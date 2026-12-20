@@ -1,6 +1,7 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('path');
 const { spawn } = require('child_process');
+const fs = require('fs');
 
 let serverProcess;
 function createWindow() {
@@ -16,5 +17,14 @@ ipcMain.handle('server:start', () => {
 });
 ipcMain.handle('server:stop', () => { if (serverProcess) { serverProcess.kill(); serverProcess = undefined; } return { running: false }; });
 ipcMain.handle('server:status', () => ({ running: Boolean(serverProcess) }));
+ipcMain.handle('mods:analyze', async () => {
+  const picked = await dialog.showOpenDialog({ properties: ['openDirectory'] });
+  if (picked.canceled) return [];
+  return fs.readdirSync(picked.filePaths[0]).map((name) => {
+    const ext = path.extname(name).toLowerCase();
+    const convertible = ['.mcpack', '.mcaddon', '.zip'].includes(ext);
+    return { name, status: convertible ? '변환 또는 설치 가능' : ext === '.jar' ? 'Java 전용 모드: 직접 실행 불가' : '지원되지 않는 형식' };
+  });
+});
 app.whenReady().then(createWindow);
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
