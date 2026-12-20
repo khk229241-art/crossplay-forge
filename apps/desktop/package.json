@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "main": "main.js",
+  "build": {
+    "appId": "com.crossplayforge.desktop",
+    "productName": "CrossPlay Forge",
+    "extraResources": [{ "from": "../../server-pack", "to": "server-pack" }],
+    "win": { "target": "nsis" }
+  },
   "scripts": { "start": "electron .", "dist": "electron-builder --win nsis" },
   "devDependencies": { "electron": "^39.2.3", "electron-builder": "^26.0.12" }
 }

@@ -6,11 +6,13 @@ const fs = require('fs');
 let serverProcess;
 function createWindow() {
   const win = new BrowserWindow({ width: 1100, height: 760, webPreferences: { preload: path.join(__dirname, 'preload.js') } });
-  win.loadFile('index.html');
+  win.loadFile(path.join(__dirname, 'index.html'));
 }
 ipcMain.handle('server:start', () => {
   if (serverProcess) return { running: true };
-  const pack = path.resolve(__dirname, '../../server-pack');
+  const source = app.isPackaged ? path.join(process.resourcesPath, 'server-pack') : path.resolve(__dirname, '../../server-pack');
+  const pack = path.join(app.getPath('userData'), 'server');
+  if (!fs.existsSync(pack)) fs.cpSync(source, pack, { recursive: true });
   serverProcess = spawn('cmd.exe', ['/c', 'start-server.bat'], { cwd: pack, windowsHide: true });
   serverProcess.once('exit', () => { serverProcess = undefined; });
   return { running: true };
