@@ -1,0 +1,17 @@
+name: Build desktop and Android apps
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+jobs:
+  desktop:
+    runs-on: windows-latest
+    defaults: { run: { working-directory: apps/desktop } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/desktop/package.json }
+      - run: npm install
+      - run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with: { name: crossplay-forge-windows, path: apps/desktop/dist/*.exe }
