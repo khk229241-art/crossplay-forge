@@ -26,8 +26,7 @@ jobs:
       - name: Create Server Pack ZIP
         run: |
           mkdir -p release_staging
-          cp server.properties eula.txt start-server.bat start-server.sh 모바일-접속-가이드.txt 안정화-최적화-전력절감-설명서.txt release_staging/ 2>/dev/null || true
-          mkdir -p release_staging/plugins/Geyser-Spigot release_staging/plugins/floodgate release_staging/config
+          cp -R server-pack/. release_staging/
           cd release_staging
           zip -r ../crossplay-server-pack.zip .
           cd ..

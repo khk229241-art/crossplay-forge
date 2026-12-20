@@ -1,0 +1,47 @@
+# CrossPlay Forge — GeyserMC Config
+bedrock:
+  address: 0.0.0.0
+  port: 19132
+  clone-remote-port: false
+  motd1: "우리들의 크로스플레이 서버"
+  motd2: "PC 자바 + 모바일 베드락 통합 생존 서버"
+  server-name: "우리들의 크로스플레이 서버"
+  compression-level: 2
+  enable-proxy-protocol: false
+
+advanced:
+  mtu: 1400
+  use-direct-byte-buffers: true
+  cache-chunks: true
+
+remote:
+  address: auto
+  port: 25565
+  auth-type: floodgate
+  allow-password-authentication: true
+  use-proxy-protocol: false
+  forward-hostname: false
+
+floodgate-key-file: key.pem
+command-suggestions: true
+passthrough-motd: true
+passthrough-protocol-name: false
+passthrough-player-counts: true
+legacy-ping-passthrough: false
+ping-passthrough-interval: 3
+forward-player-ping: true
+max-players: 20
+debug-mode: false
+allow-third-party-capes: true
+show-cooldown: actionbar
+show-coordinates: true
+disable-bedrock-scaffolding: false
+always-quick-change-armor: false
+emote-offhand-workarounds: disabled
+above-bedrock-nether-building: true
+force-resource-packs: true
+xbox-achievements-enabled: false
+metrics:
+  enabled: true
+  uuid: d0ace90a-3b91-481d-bc6e-0c86cf41b2cb
+config-version: 4

@@ -1,0 +1,19 @@
+# CrossPlay Forge — Floodgate Config
+key-file-name: key.pem
+username-prefix: "."
+replace-spaces: true
+default-locale: ko_KR
+disconnect:
+  invalid-key: "Floodgate 키가 올바르지 않습니다. 서버를 재시작하거나 key.pem을 확인하세요."
+  invalid-arguments-length: "인자 수가 올바르지 않습니다."
+player-link:
+  enabled: true
+  require-linking: false
+  enable-own-linking: true
+  allowed-linking-methods:
+    - GLOBAL_LINKING
+metrics:
+  enabled: true
+  uuid: c1a2e82e-5a17-4365-b569-8a660aa36a7d
+debug: false
+config-version: 2

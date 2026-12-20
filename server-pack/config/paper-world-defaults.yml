@@ -1,0 +1,37 @@
+# CrossPlay Forge — config/paper-world-defaults.yml
+# 적용 프리셋: balanced
+# 20 TPS 고정 및 틱 지연 방지 설정
+
+chunks:
+  auto-save-interval: 1200
+  max-auto-save-chunks-per-tick: 12
+  flush-regions-on-save: false
+
+entities:
+  spawning:
+    monster-spawn-max-light-level: -1
+    filter-bad-tile-entity-nbt-from-network: true
+    ticks-per:
+      monster-spawns: 2
+      animal-spawns: 400
+      water-spawns: 400
+      ambient-spawns: 400
+    spawn-limits:
+      monsters: 55
+      animals: 10
+      water-animals: 5
+      ambient: 2
+
+tick-rates:
+  sensor:
+    villager:
+      secondarypoisensor: 80
+  behavior:
+    villager:
+      validatenearbypoi: 80
+      acquirepoi: 120
+
+misc:
+  redstone-implementation: ALTERNATE_CURRENT
+  update-pathfinding-on-block-update: false
+  prevent-moving-into-unloaded-chunks: true
