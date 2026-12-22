@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { copyTextToClipboard } from '../utils/clipboard';
 import {
+  AUTO_SERVER_GUIDE_HTML_URL,
   COMPARE_DIAGRAM_URL,
   GUIDE_1ST_URL,
   GUIDE_BY_TOPIC_URL,
@@ -28,6 +29,7 @@ import {
   QUICKSTART_HTML_URL,
   RELEASE_TAG,
   RELEASE_URL,
+  TOPIC_GUIDE_HTML_URL,
 } from '../utils/releaseInfo';
 
 type EnvKind = 'pc' | 'plugin';
@@ -950,6 +952,34 @@ export function AiModConverterView() {
             <span className="min-w-0">
               <span className="block break-all text-[12.5px] font-bold text-slate-800">주제별 정리.html</span>
               <span className="block text-[11.5px] text-slate-500">브라우저용 왕초보 상세 설명서</span>
+            </span>
+            <ExternalLink className="ml-auto h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+          </a>
+          <a
+            href={TOPIC_GUIDE_HTML_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="ai-dl-topic-html-web"
+            className="group flex min-w-0 items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 px-3.5 py-3 transition-colors hover:bg-emerald-50"
+          >
+            <FileText className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+            <span className="min-w-0">
+              <span className="block break-all text-[12.5px] font-bold text-emerald-900">주제별 정리 — 웹 화면 바로 열기</span>
+              <span className="block text-[11.5px] text-emerald-800/70">GitHub Pages(.io)에서 코드가 아닌 화면으로 열립니다</span>
+            </span>
+            <ExternalLink className="ml-auto h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+          </a>
+          <a
+            href={AUTO_SERVER_GUIDE_HTML_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="ai-dl-auto-guide-web"
+            className="group flex min-w-0 items-center gap-2.5 rounded-xl border border-hairline bg-white px-3.5 py-3 transition-colors hover:bg-slate-50"
+          >
+            <FileText className="h-4 w-4 shrink-0 text-slate-600" aria-hidden="true" />
+            <span className="min-w-0">
+              <span className="block break-all text-[12.5px] font-bold text-slate-800">자동 서버 가이드 — 웹 화면 바로 열기</span>
+              <span className="block text-[11.5px] text-slate-500">PaperMC_AutoServer_Guide.html · ☰ 메뉴 포함</span>
             </span>
             <ExternalLink className="ml-auto h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
           </a>

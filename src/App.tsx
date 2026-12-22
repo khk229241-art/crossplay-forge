@@ -10,6 +10,7 @@ import { LiveDiagnosticsView } from './components/LiveDiagnosticsView';
 import { OptimizationGuideView } from './components/OptimizationGuideView';
 import { AiModConverterView } from './components/AiModConverterView';
 import { DownloadFlowModal } from './components/DownloadFlowModal';
+import { HelpMenuDrawer } from './components/HelpMenuDrawer';
 import type { CatalogPayload, OptimizationPreset, ServerConfig, WorkspaceTab } from './types/server';
 import { createDefaultConfig } from './utils/configGenerator';
 import { FALLBACK_CATALOG, fetchBrowserCatalog } from './utils/defaultCatalog';
@@ -71,6 +72,8 @@ export default function App() {
   const [noticeTone, setNoticeTone] = useState<'success' | 'error'>('success');
   // 다운로드 2단계 안내 모달 — 상단 '서버 팩 다운로드' · 빌더 '빠른 설치 팩 (.zip)' 클릭 시(비속어 검사 통과 후) 열린다.
   const [downloadFlowOpen, setDownloadFlowOpen] = useState(false);
+  // ☰ 전체 도움말·문제 해결 메뉴 (28개 미세 주제 + 실시간 검색)
+  const [helpMenuOpen, setHelpMenuOpen] = useState(false);
   const [customOverrides, setCustomOverrides] = useState<{
     properties?: string;
     geyser?: string;
@@ -327,6 +330,7 @@ export default function App() {
         activeTab={activeTab}
         onTabChange={setActiveTab}
         onDownloadClick={handleRequestQuickDownload}
+        onHelpClick={() => setHelpMenuOpen(true)}
         isDownloading={isDownloading}
       />
 
@@ -436,6 +440,8 @@ export default function App() {
         isDownloading={isDownloading}
         onDownloadCustomZip={() => handleDownloadBundle(false)}
       />
+
+      <HelpMenuDrawer open={helpMenuOpen} onClose={() => setHelpMenuOpen(false)} />
     </div>
   );
 }

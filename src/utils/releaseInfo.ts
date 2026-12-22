@@ -18,18 +18,25 @@ export const PC_ALLINONE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne
  */
 export const PC_EXTRAS_ZIP_FILE = 'CrossPlay_Extras_v12.3.zip';
 export const PC_EXTRAS_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/${PC_EXTRAS_ZIP_FILE}`;
-export const PC_EXTRAS_ZIP_SIZE_BYTES = 10792956;
-export const PC_EXTRAS_ZIP_SIZE_LABEL = '10.3 MB';
+export const PC_EXTRAS_ZIP_SIZE_BYTES = 11010576;
+export const PC_EXTRAS_ZIP_SIZE_LABEL = '10.5 MB';
 export const PC_EXTRAS_ZIP_SHA256 =
-  '0fd3cb55485a5d39115519c53f40a2095406bd711ce4a9da90836736c02b8f37';
+  '24c3a5a9d2ad2dd457f4b9dae77021ec4d771296dfe2327ba523f433403bf101';
 export const PC_EXTRAS_ZIP_ROLE =
-  '대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 5단계 AI 파이프라인·Geyser Extension 스캐폴드 · 오라클 연동 · 왕초보 개편 설명서만 모은 26개 파일';
+  '대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 5단계 AI 파이프라인·Geyser Extension 스캐폴드 · 로컬 샌드박스 빌더(sandbox_builder) · 오라클 연동 · ☰ 28주제 도움말 메뉴 설명서까지 모은 34개 파일';
 
 /** GitHub Pages 라이브 사이트 (메인 화면) */
 export const LIVE_SITE_URL = 'https://khk229241-art.github.io/crossplay-forge/';
 
 /** AI 모드 변환기 탭이 쓰는 다운로드 링크 (Release v12.3 자산 · Pages QuickStart) */
 export const QUICKSTART_HTML_URL = `${import.meta.env.BASE_URL}PaperMC_v12.2_QuickStart.html`;
+/**
+ * GitHub Pages(`.io`)에서 클릭 한 번으로 열리는 HTML 설명서 (ASCII 파일명 → URL 인코딩 오류 없음).
+ * - public/guides/topic-guide.html  (주제별 정리.html)
+ * - public/guides/auto-server-guide.html (PaperMC_AutoServer_Guide.html)
+ */
+export const TOPIC_GUIDE_HTML_URL = `${import.meta.env.BASE_URL}guides/topic-guide.html`;
+export const AUTO_SERVER_GUIDE_HTML_URL = `${import.meta.env.BASE_URL}guides/auto-server-guide.html`;
 export const PLUGIN_JAR_FILE = 'ModConverterPlugin-1.0.0.jar';
 export const PLUGIN_JAR_URL = `${RELEASE_DOWNLOAD_BASE}/${PLUGIN_JAR_FILE}`;
 export const PLUGIN_SOURCE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/ModConverterPlugin-1.0.0-source.zip`;
@@ -69,11 +76,11 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     id: 'pc-allinone',
     displayName: 'PaperMC_PC_AllInOne_v12.3.zip',
     fileName: 'PaperMC_PC_AllInOne_v12.3.zip',
-    sizeLabel: '1,761 KB',
-    sizeBytes: 1802827,
-    sha256: 'a624162d34ea2a66a429a0668bd66dfff64cf3f0712e024f5f6cef20bee7ebe0',
+    sizeLabel: '1,803 KB',
+    sizeBytes: 1845761,
+    sha256: 'b011d25246ba5d8584b35664f68551bb483461f5b97c6f8f39c4152bd4e603ce',
     description:
-      'PC 통합 패키지 v12.3 (2026-12-23 최종 통합 갱신) — mod_converter.py v12.3 5단계 AI 파이프라인(청크 A~E · Geyser Extension 스캐폴드 · 출력 모드 5종 · BedrockBundler 안내) · 왕초보 개편 설명서(필수/선택 체크리스트 · 비교 예시 도식 인라인 · 복사 버튼) · 비속어/패드립 차단 필터 · 스마트 앱 컨트롤 안내 · Fill v3 자동 다운로드(SHA-256 검증)',
+      'PC 통합 패키지 v12.3 (2026-12-23 ☰ 도움말 메뉴 갱신) — mod_converter.py v12.3 5단계 AI 파이프라인(청크 A~E · Geyser Extension 스캐폴드 · 출력 모드 5종 · BedrockBundler 안내) · ☰ 28개 미세 주제 실시간 검색 설명서 주입 · 왕초보 개편 설명서(필수/선택 체크리스트 · 비교 예시 도식 인라인 · 복사 버튼) · 비속어/패드립 차단 필터 · 스마트 앱 컨트롤 안내 · Fill v3 자동 다운로드(SHA-256 검증)',
     url: `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne_v12.3.zip`,
     kind: 'pc-zip',
   },
@@ -85,7 +92,7 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     sizeBytes: PC_EXTRAS_ZIP_SIZE_BYTES,
     sha256: PC_EXTRAS_ZIP_SHA256,
     description:
-      '부가 기능 전용 ZIP (맞춤 설정 ZIP만 받은 분용, 2026-12-23 신규) — 기본 서버 팩(start_server.ps1 · start-server.bat · server.properties 등)은 빼고 대시보드(viewer.py · dashboard.html) · 모바일 리모컨 앱(PaperMC_Remote_v12.3.apk) · 모드 변환기 플러그인(ModConverterPlugin-1.0.0.jar) · 오라클 클라우드 연동 · 상세 설명서 · 부가기능_구성안내.txt 만 모은 26개 파일 (맞춤 설정 ZIP과 같은 폴더에 풀면 겹치는 파일 덮어쓰기로 합쳐짐)',
+      '부가 기능 전용 ZIP (맞춤 설정 ZIP만 받은 분용, 2026-12-23 갱신) — 기본 서버 팩(start_server.ps1 · start-server.bat · server.properties 등)은 빼고 대시보드(viewer.py · dashboard.html) · 모바일 리모컨 앱(PaperMC_Remote_v12.3.apk) · 모드 변환기 플러그인(ModConverterPlugin-1.0.0.jar) · 오라클 클라우드 연동 · 상세 설명서(☰ 28주제 검색 메뉴) · 로컬 샌드박스 빌더(sandbox_builder/ — javac 자동 빌드·AI 재수정 러너 + paper_bridge 샘플) · 부가기능_구성안내.txt 만 모은 34개 파일 (맞춤 설정 ZIP과 같은 폴더에 풀면 겹치는 파일 덮어쓰기로 합쳐짐)',
     url: PC_EXTRAS_ZIP_URL,
     kind: 'extras-zip',
   },
@@ -153,11 +160,11 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     id: 'topic-html',
     displayName: '주제별 정리.html',
     fileName: 'guide_by_topic_ko.html',
-    sizeLabel: '1.1 MB',
-    sizeBytes: 1183403,
-    sha256: '8f647e05df3022e799d0ebea95d1fe23688f32994ce456385a979dc66634bab7',
+    sizeLabel: '1.2 MB',
+    sizeBytes: 1252654,
+    sha256: 'c489688c770cfdb6c7ef148f2daf3bebe6a8eec65f15a9433aa73e70d6130c41',
     description:
-      '브라우저용 왕초보 상세 매뉴얼 v12.3 — 2026-12-23 최종 통합 섹션(필수/선택 체크리스트 · 비교 예시 도식 인라인 · 5단계 AI 파이프라인/복합 라우팅/토큰 예산/90% 기준선 · 복사 버튼) · 주제별 아코디언 · 검색 (zip 안의 주제별 정리.html 과 같은 파일)',
+      '브라우저용 왕초보 상세 매뉴얼 v12.3 — ☰ 전체 도움말·문제 해결 메뉴(28개 미세 주제 실시간 검색 · 동의어 · 1클릭 복사 · 오프라인 동작) · 2026-12-23 최종 통합 섹션(필수/선택 체크리스트 · 비교 예시 도식 인라인 · 5단계 AI 파이프라인/복합 라우팅/토큰 예산/90% 기준선 · 복사 버튼) · 주제별 아코디언 · 검색 (zip 안의 주제별 정리.html 과 같은 파일)',
     url: `${RELEASE_DOWNLOAD_BASE}/guide_by_topic_ko.html`,
     kind: 'topic-html',
   },
@@ -183,11 +190,13 @@ export const RELEASE_PORTS: Array<{ port: string; proto: string; label: string }
 ];
 
 export const RELEASE_HIGHLIGHTS: string[] = [
+  '🧭 ☰ 전체 도움말·문제 해결 메뉴 (신규) — 우상단 ☰ 버튼으로 28개 미세 주제를 실시간 검색(한글 부분검색 · 동의어 · 에러 코드 매칭) · 카테고리 칩 8개 · 항목 펼침 + 1클릭 복사. 웹 앱과 오프라인 HTML 설명서 2종에 동일 적용.',
+  '📖 GitHub Pages HTML 뷰어 정리 — guides/topic-guide.html · guides/auto-server-guide.html (ASCII 파일명으로 코드 화면 없이 웹 화면 바로 열기) · 웹 앱 TopBar·ReleaseDownload·AI 탭에 바로 열기 버튼 · 여백·행간·제목 위계 정돈.',
   '🤖 AI 모드 변환기 탭 (신규) — 왕초보 명령어 생성기(실행 환경·출력 모드 5종·프로바이더·복합 라우팅·예산 6종) + 1클릭 복사 · 필수 vs 선택 체크리스트 · Java(PC) vs Bedrock(모바일) 비교 예시 도식 · 5단계 AI 파이프라인/90% 기준선/무거운 모드 판별(UNCONVERTIBLE_STOP) 안내 · 설명서·플러그인 다운로드 링크',
   '🧩 Chunk E Geyser Extension 스캐폴드 + 출력 모드 선택 (mod_converter.py · ModConverterPlugin 공통) — geyser_ext/extension.yml + GeyserDefineCustomItemsEvent · NonVanillaCustomItemDefinition Java 초안(비-바닐라 모드 아이템 등록, Geyser API 2.9.3+/2.11.0+) · BedrockBundler(Nexo/ItemsAdder, Java 21+·Paper 1.21.4+·Geyser 2.11.0+) 안내',
   '📚 설명서 왕초보 개편 — 1순위 설명서.txt · 필수_준비물_및_유의점_가이드.txt · 주제별 정리.html · PaperMC_AutoServer_Guide.html · QuickStart · 플러그인 사용법에 필수/선택 체크리스트, 용어 풀이, 복사-붙여넣기 4단계, 비교 도식 이미지 인라인',
   '🧩 ModConverterPlugin-1.0.0.jar (신규) — plugins/ 에 jar 하나만 넣으면 파이썬 없이 /modconvert analyze·convert·install·ai-rebuild · 모드 .jar 안전 분석(상한 15,000 엔트리·64MB·256MB·압축률 100x) · RP/BP 초안 · Geyser v2 매핑 · 한국어 호환성 리포트',
-  '🧩 CrossPlay_Extras_v12.3.zip (신규 · 9.5 MB) — 기본 서버 팩은 빼고 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 상세 설명서만 모은 부가 기능 ZIP(26개 파일). 웹 앱에서 맞춤 설정 ZIP을 받은 뒤 안내 모달 2단계에서 바로 받을 수 있습니다',
+  '🧩 CrossPlay_Extras_v12.3.zip (신규 · 10.5 MB) — 기본 서버 팩은 빼고 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 상세 설명서 · sandbox_builder 로컬 빌드 러너만 모은 부가 기능 ZIP(34개 파일). 웹 앱에서 맞춤 설정 ZIP을 받은 뒤 안내 모달 2단계에서 바로 받을 수 있습니다',
   '📄 PC 패키지 v12.3 갱신 — 설명서를 1순위 설명서.txt(총괄 길잡이) + 주제별 정리.html(브라우저 상세 매뉴얼)로 개편, 대시보드·런처·viewer.py 라우팅을 새 파일명에 맞춤 (zip 40개 파일 = server-pack/ 과 바이트 동일)',
   '🧩 mod_converter.py v12.3 — Zip-bomb 방어(15,000 엔트리·단일 64MB·누적 256MB·압축률 100x) · 경로 탈출 차단 · quilt.mod.json / 멀티라인 TOML / blockstates / 레시피 7종 · Geyser v2 식별자 정규화 · 손상·0바이트 자산 제외 (165/165 + 교차 패리티 112/112)',
   '📱 PaperMC_Remote_v12.3.apk (v1.2.0 · versionCode 3) — 게임 접속 앱이 아닌 선택용 원격 관리 앱 · InFlightGuard 중복 요청 방지 · 백그라운드 배터리 보호 · HTTP 1MB 상한 · BT Mutex · PIN 마스킹 · 최근 연결 PC 3개 · 로그 키워드 필터 · ConnectionBanner 원클릭 재시도 · 모던 UI 개편 (105/105 통과)',

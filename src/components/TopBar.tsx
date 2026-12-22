@@ -1,4 +1,4 @@
-import { Boxes, Download } from 'lucide-react';
+import { Boxes, Download, Menu } from 'lucide-react';
 import type { WorkspaceTab } from '../types/server';
 import { RELEASE_TAG } from '../utils/releaseInfo';
 
@@ -6,6 +6,7 @@ interface TopBarProps {
   activeTab: WorkspaceTab;
   onTabChange: (tab: WorkspaceTab) => void;
   onDownloadClick: () => void;
+  onHelpClick: () => void;
   isDownloading: boolean;
 }
 
@@ -19,7 +20,7 @@ const NAV_ITEMS: Array<{ id: WorkspaceTab; label: string }> = [
   { id: 'ai-converter', label: 'AI 모드 변환기' },
 ];
 
-export function TopBar({ activeTab, onTabChange, onDownloadClick, isDownloading }: TopBarProps) {
+export function TopBar({ activeTab, onTabChange, onDownloadClick, onHelpClick, isDownloading }: TopBarProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-white/75 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex h-14 max-w-[1320px] items-center justify-between gap-2 px-4 sm:h-16 sm:gap-5 sm:px-6">
@@ -71,8 +72,19 @@ export function TopBar({ activeTab, onTabChange, onDownloadClick, isDownloading 
           })}
         </nav>
 
-        {/* Zone 3: 단 하나의 Primary Action */}
-        <div className="flex shrink-0 items-center">
+        {/* Zone 3: ☰ 도움말 메뉴 + 단 하나의 Primary Action */}
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onHelpClick}
+            aria-label="전체 도움말·문제 해결 메뉴"
+            aria-haspopup="dialog"
+            data-testid="help-menu-button"
+            title="전체 도움말·문제 해결 메뉴 (28개 주제 실시간 검색)"
+            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-hairline bg-white/80 text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+          >
+            <Menu className="h-[19px] w-[19px]" strokeWidth={2.2} aria-hidden="true" />
+          </button>
           <button
             type="button"
             onClick={onDownloadClick}
