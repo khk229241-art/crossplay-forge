@@ -272,7 +272,7 @@ fn backup_endpoint_creates_zip_and_reports_message() {
     let mut archive = zip::ZipArchive::new(fs::File::open(&zip_path).unwrap()).unwrap();
     let mut entry_names = Vec::new();
     for i in 0..archive.len() {
-        entry_names.push(archive.by_index(i).unwrap().name().to_string());
+        entry_names.push(archive.by_index(i).unwrap().name().unwrap().to_string());
     }
     entry_names.sort();
     assert_eq!(

@@ -6,9 +6,33 @@
   "build": {
     "appId": "com.crossplayforge.desktop",
     "productName": "CrossPlay Forge",
-    "extraResources": [{ "from": "../../legacy/crossplay-forge-server-pack", "to": "server-pack" }],
-    "win": { "target": "nsis" }
+    "extraResources": [
+      {
+        "from": "../../legacy/crossplay-forge-server-pack",
+        "to": "server-pack"
+      }
+    ],
+    "win": {
+      "target": "nsis"
+    }
   },
-  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis" },
-  "devDependencies": { "electron": "^39.2.3", "electron-builder": "^26.0.12" }
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.0.12"
+  },
+  "overrides": {
+    "tar": "^8.1.12",
+    "plist": "^6.0.1",
+    "app-builder-lib": {
+      "minimatch": "^11.0.8",
+      "semver": "^7.8.6"
+    },
+    "@electron/universal": {
+      "minimatch": "^11.0.8"
+    }
+  }
 }

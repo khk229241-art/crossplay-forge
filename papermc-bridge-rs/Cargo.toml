@@ -20,7 +20,7 @@ serde_json = { version = "1", features = ["preserve_order"] }
 # SO_REUSEADDR / SO_BROADCAST 를 OS 별로 안전하게 제어
 socket2 = "0.5"
 # 월드 백업 zip (순수 Rust deflate 백엔드만 사용)
-zip = { version = "2.6", default-features = false, features = ["deflate-flate2", "flate2"] }
+zip = { version = "9.10.0", default-features = false, features = ["deflate-flate2"] }
 # zip 의 deflate 백엔드 (순수 Rust miniz_oxide — C 컴파일러 불필요)
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 # 오프라인 LAN IP 열거 (네트워크 인터페이스)
