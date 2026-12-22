@@ -8,6 +8,7 @@ import { NetworkGuideView } from './components/NetworkGuideView';
 import { MobileInviteView } from './components/MobileInviteView';
 import { LiveDiagnosticsView } from './components/LiveDiagnosticsView';
 import { OptimizationGuideView } from './components/OptimizationGuideView';
+import { AiModConverterView } from './components/AiModConverterView';
 import { DownloadFlowModal } from './components/DownloadFlowModal';
 import type { CatalogPayload, OptimizationPreset, ServerConfig, WorkspaceTab } from './types/server';
 import { createDefaultConfig } from './utils/configGenerator';
@@ -400,6 +401,8 @@ export default function App() {
         {activeTab === 'invite' && <MobileInviteView config={config} onChange={setConfig} />}
 
         {activeTab === 'diagnostics' && <LiveDiagnosticsView config={config} />}
+
+        {activeTab === 'ai-converter' && <AiModConverterView />}
       </main>
 
       <footer className="border-t border-hairline bg-white/60 backdrop-blur-sm">

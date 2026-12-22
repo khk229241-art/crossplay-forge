@@ -102,6 +102,9 @@ public final class AiRebuildService {
     // ------------------------------------------------------------------ entry
 
     public static AiRebuildResult rebuild(Path jarPath, Path outputRoot, SecurityLimits limits, AiOptions opts) {
+        if (opts != null && opts.pipeline) {
+            return AiPipelineService.rebuild(jarPath, outputRoot, limits, opts);
+        }
         long start = System.currentTimeMillis();
         AiRebuildResult res = new AiRebuildResult();
         if (limits == null) {
@@ -139,7 +142,7 @@ public final class AiRebuildService {
             }
             if (!AiOptions.isSupported(requested)) {
                 throw new AiApiException("지원하지 않는 provider 입니다: " + opts.provider
-                        + " (지원: gemini, deepseek, openai, ollama, lmstudio, auto)");
+                        + " (지원: gemini, deepseek, openai, claude, ollama, lmstudio, auto)");
             }
             String modelArg = opts.model == null ? "" : opts.model.trim();
 
@@ -170,10 +173,14 @@ public final class AiRebuildService {
                         provider = "openai";
                         model = modelArg.isEmpty() ? opts.openaiModelDefault : modelArg;
                         modelSource = modelArg.isEmpty() ? "기본값" : "요청 값";
+                    } else if (!opts.claudeKey.isEmpty()) {
+                        provider = "claude";
+                        model = modelArg.isEmpty() ? opts.claudeModelDefault : modelArg;
+                        modelSource = modelArg.isEmpty() ? "기본값" : "요청 값";
                     } else {
                         throw new AiApiException("사용 가능한 AI 제공자를 찾지 못했습니다. "
-                                + "로컬 ollama/lmstudio 를 실행하거나 환경 변수 GEMINI_API_KEY / DEEPSEEK_API_KEY / OPENAI_API_KEY 중 하나를 설정하세요. "
-                                + "(또는 /modconvert ai-rebuild <파일> <provider> [model])");
+                                + "로컬 ollama/lmstudio 를 실행하거나 환경 변수 GEMINI_API_KEY / DEEPSEEK_API_KEY / OPENAI_API_KEY / ANTHROPIC_API_KEY 중 하나를 설정하세요. "
+                                + "(또는 /modconvert ai-rebuild <파일> <provider> [model] [budget])");
                     }
                 }
             } else if ("ollama".equals(requested) || "lmstudio".equals(requested)) {
@@ -219,6 +226,10 @@ public final class AiRebuildService {
             if ("gemini".equals(provider)) {
                 HttpText ht = callGemini(client, base, model, key, prompt, opts);
                 rawText = extractGeminiText(ht.body, key);
+                respBytes = ht.body.length();
+            } else if ("claude".equals(provider)) {
+                HttpText ht = callClaude(client, base, model, key, AI_SYSTEM_PROMPT, prompt, opts);
+                rawText = extractClaudeText(ht.body, key);
                 respBytes = ht.body.length();
             } else {
                 HttpText ht = callOpenAiCompatible(client, provider, base, model, key, prompt, opts);
@@ -534,6 +545,11 @@ public final class AiRebuildService {
 
     private static HttpText callGemini(HttpClient client, String base, String model, String key,
                                        String prompt, AiOptions opts) throws AiApiException {
+        return callGeminiWith(client, base, model, key, AI_SYSTEM_PROMPT, prompt, opts);
+    }
+
+    private static HttpText callGeminiWith(HttpClient client, String base, String model, String key,
+                                           String systemPrompt, String prompt, AiOptions opts) throws AiApiException {
         String m = model.startsWith("models/") ? model.substring("models/".length()) : model;
         String url = base + "/v1beta/models/" + urlEncode(m) + ":generateContent?key=" + urlEncode(key);
         Map<String, Object> body = new LinkedHashMap<>();
@@ -550,7 +566,7 @@ public final class AiRebuildService {
         Map<String, Object> sys = new LinkedHashMap<>();
         List<Object> sysParts = new ArrayList<>();
         Map<String, Object> sysPart = new LinkedHashMap<>();
-        sysPart.put("text", AI_SYSTEM_PROMPT);
+        sysPart.put("text", systemPrompt);
         sysParts.add(sysPart);
         sys.put("parts", sysParts);
         body.put("systemInstruction", sys);
@@ -601,13 +617,18 @@ public final class AiRebuildService {
 
     private static HttpText callOpenAiCompatible(HttpClient client, String provider, String base, String model,
                                                  String key, String prompt, AiOptions opts) throws AiApiException {
+        return callOpenAiWith(client, provider, base, model, key, AI_SYSTEM_PROMPT, prompt, opts);
+    }
+
+    private static HttpText callOpenAiWith(HttpClient client, String provider, String base, String model,
+                                           String key, String systemPrompt, String prompt, AiOptions opts) throws AiApiException {
         String url = chatCompletionsUrl(base);
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", model);
         List<Object> messages = new ArrayList<>();
         Map<String, Object> sysMsg = new LinkedHashMap<>();
         sysMsg.put("role", "system");
-        sysMsg.put("content", AI_SYSTEM_PROMPT);
+        sysMsg.put("content", systemPrompt);
         messages.add(sysMsg);
         Map<String, Object> userMsg = new LinkedHashMap<>();
         userMsg.put("role", "user");
@@ -622,6 +643,80 @@ public final class AiRebuildService {
             headers.put("Authorization", "Bearer " + key);
         }
         return postJson(client, url, headers, Json.stringify(body), opts.requestTimeoutSec, opts.maxResponseBytes, key);
+    }
+
+    /** Anthropic Messages API 호출: POST {base}/v1/messages, x-api-key 헤더, anthropic-version 고정. */
+    private static HttpText callClaude(HttpClient client, String base, String model, String key,
+                                       String systemPrompt, String prompt, AiOptions opts) throws AiApiException {
+        String b = stripTrailingSlash(base);
+        String root = b.endsWith("/v1") ? b : b + "/v1";
+        String url = root + "/messages";
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("model", model);
+        body.put("max_tokens", 8192L);
+        body.put("system", systemPrompt);
+        List<Object> messages = new ArrayList<>();
+        Map<String, Object> userMsg = new LinkedHashMap<>();
+        userMsg.put("role", "user");
+        userMsg.put("content", prompt);
+        messages.add(userMsg);
+        body.put("messages", messages);
+        body.put("temperature", 0.2);
+        Map<String, String> headers = new LinkedHashMap<>();
+        headers.put("x-api-key", key);
+        headers.put("anthropic-version", "2023-06-01");
+        return postJson(client, url, headers, Json.stringify(body), opts.requestTimeoutSec, opts.maxResponseBytes, key);
+    }
+
+    /** 파이프라인/레거시 공용: provider 별로 호출하고 응답 텍스트를 추출합니다. */
+    static String callModel(HttpClient client, String provider, String base, String model, String key,
+                            String systemPrompt, String prompt, AiOptions opts) throws AiApiException {
+        if ("gemini".equals(provider)) {
+            HttpText ht = callGeminiWith(client, base, model, key, systemPrompt, prompt, opts);
+            return extractGeminiText(ht.body, key);
+        }
+        if ("claude".equals(provider)) {
+            HttpText ht = callClaude(client, base, model, key, systemPrompt, prompt, opts);
+            return extractClaudeText(ht.body, key);
+        }
+        HttpText ht = callOpenAiWith(client, provider, base, model, key, systemPrompt, prompt, opts);
+        return extractOpenAiText(ht.body, key);
+    }
+
+    /** Anthropic Messages 응답({content:[{type:"text", text:...}]})에서 텍스트를 추출합니다. */
+    static String extractClaudeText(String body, String secret) throws AiApiException {
+        try {
+            Map<String, Object> root = Json.asObject(Json.parse(body, 100));
+            if (root == null) {
+                throw new AiApiException("Claude 응답 형식 오류");
+            }
+            Map<String, Object> err = Json.asObject(root.get("error"));
+            if (err != null) {
+                String msg = Json.str(err, "message");
+                if (msg.isEmpty()) {
+                    msg = Json.stringifyCompact(err);
+                }
+                throw new AiApiException("Claude API 오류: " + redact(msg, secret));
+            }
+            StringBuilder sb = new StringBuilder();
+            List<Object> content = Json.asList(root.get("content"));
+            if (content != null) {
+                for (Object o : content) {
+                    Map<String, Object> cm = Json.asObject(o);
+                    if (cm != null && "text".equals(Json.str(cm, "type")) && cm.get("text") instanceof String) {
+                        sb.append((String) cm.get("text"));
+                    }
+                }
+            }
+            String text = sb.toString().trim();
+            if (text.isEmpty()) {
+                String stop = Json.str(root, "stop_reason");
+                throw new AiApiException("Claude 응답 텍스트가 비어 있습니다" + (stop.isEmpty() ? "" : " (stop_reason=" + stop + ")"));
+            }
+            return text;
+        } catch (Json.JsonException ex) {
+            throw new AiApiException("Claude 응답 JSON 파싱 실패");
+        }
     }
 
     private static String extractOpenAiText(String body, String secret) throws AiApiException {
@@ -927,6 +1022,7 @@ public final class AiRebuildService {
             out = redact(out, opts.geminiKey);
             out = redact(out, opts.deepseekKey);
             out = redact(out, opts.openaiKey);
+            out = redact(out, opts.claudeKey);
         }
         return out;
     }

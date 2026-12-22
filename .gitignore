@@ -34,3 +34,8 @@ server-pack/bedrock_addons_out/*
 server-pack/ai_rebuild_draft/
 server-pack/*.spec
 server-pack/*.exe
+
+# 바이너리 실행물은 git 커밋 금지 (GitHub Release 자산 / source zip 으로만 배포)
+*.jar
+*.zip
+*.apk

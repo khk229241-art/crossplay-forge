@@ -706,7 +706,7 @@ public final class AiRebuildSelfTest {
         checkEq(res.status, "error", "연결 불가: 상태 error");
         check(res.error.contains("연결하지 못했습니다") || res.error.contains("요청 실패"), "연결 불가: 메시지 — " + res.error);
 
-        AiOptions bad = fastOptions("claude", "");
+        AiOptions bad = fastOptions("unknownprov", "");
         AiRebuildResult res2 = AiRebuildService.rebuild(jar, work.resolve("out-badprov"), SecurityLimits.defaults(), bad);
         checkEq(res2.status, "error", "미지원 provider: 상태 error");
         check(res2.error.contains("지원하지 않는 provider"), "미지원 provider: 메시지 — " + res2.error);
@@ -774,9 +774,10 @@ public final class AiRebuildSelfTest {
         checkEq(AiOptions.envKeyName("deepseek"), "DEEPSEEK_API_KEY", "deepseek env 이름");
         checkEq(AiOptions.envKeyName("openai"), "OPENAI_API_KEY", "openai env 이름");
         checkEq(AiOptions.envKeyName("ollama"), "", "ollama는 키 없음");
+        checkEq(AiOptions.envKeyName("claude"), "ANTHROPIC_API_KEY", "claude env 이름");
         AiOptions def = new AiOptions();
-        check(def.geminiKey.isEmpty() && def.deepseekKey.isEmpty() && def.openaiKey.isEmpty(), "AiOptions 기본 키 값은 빈 문자열(config 로드 없음)");
-        check(AiOptions.isSupported("auto") && AiOptions.isSupported("lmstudio") && !AiOptions.isSupported("claude"),
+        check(def.geminiKey.isEmpty() && def.deepseekKey.isEmpty() && def.openaiKey.isEmpty() && def.claudeKey.isEmpty(), "AiOptions 기본 키 값은 빈 문자열(config 로드 없음)");
+        check(AiOptions.isSupported("auto") && AiOptions.isSupported("lmstudio") && AiOptions.isSupported("claude") && !AiOptions.isSupported("unknownprov"),
                 "지원 provider 목록 검증");
     }
 }

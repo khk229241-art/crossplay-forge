@@ -207,21 +207,35 @@ public final class ConversionService {
         AiOptions o = new AiOptions();
         String cfgProvider = plugin.getConfig().getString("ai.provider", "auto");
         o.provider = (providerArg == null || providerArg.trim().isEmpty()) ? cfgProvider : providerArg.trim();
-        o.model = modelArg == null ? "" : modelArg.trim();
+        // 모델 인자로 '-' (또는 'auto') 를 주면 자동 감지/기본 모델을 사용합니다(명령어에서 예산·모드를 지정하려면 자리표시자가 필요).
+        String mArg = modelArg == null ? "" : modelArg.trim();
+        o.model = ("-".equals(mArg) || "auto".equalsIgnoreCase(mArg)) ? "" : mArg;
         o.geminiBase = envOrDefault("GEMINI_API_BASE", plugin.getConfig().getString("ai.gemini-url", o.geminiBase));
         o.deepseekBase = envOrDefault("DEEPSEEK_API_BASE", plugin.getConfig().getString("ai.deepseek-url", o.deepseekBase));
         o.openaiBase = envOrDefault("OPENAI_API_BASE", plugin.getConfig().getString("ai.openai-url", o.openaiBase));
+        o.claudeBase = envOrDefault("ANTHROPIC_BASE_URL", plugin.getConfig().getString("ai.claude-url", o.claudeBase));
         o.ollamaBase = envOrDefault("OLLAMA_BASE_URL", plugin.getConfig().getString("ai.ollama-url", o.ollamaBase));
         o.lmstudioBase = envOrDefault("LMSTUDIO_BASE_URL", plugin.getConfig().getString("ai.lmstudio-url", o.lmstudioBase));
         // API 키는 환경 변수에서만 읽습니다(config.yml 값은 읽지 않음)
         o.geminiKey = env("GEMINI_API_KEY");
         o.deepseekKey = env("DEEPSEEK_API_KEY");
         o.openaiKey = env("OPENAI_API_KEY");
+        o.claudeKey = env("ANTHROPIC_API_KEY");
         o.geminiModelDefault = plugin.getConfig().getString("ai.gemini-model", o.geminiModelDefault);
         o.deepseekModelDefault = plugin.getConfig().getString("ai.deepseek-model", o.deepseekModelDefault);
         o.openaiModelDefault = plugin.getConfig().getString("ai.openai-model", o.openaiModelDefault);
+        o.claudeModelDefault = plugin.getConfig().getString("ai.claude-model", o.claudeModelDefault);
         o.ollamaModelDefault = plugin.getConfig().getString("ai.ollama-model", o.ollamaModelDefault);
         o.lmstudioModelDefault = plugin.getConfig().getString("ai.lmstudio-model", o.lmstudioModelDefault);
+        // 5단계 파이프라인(기본 켜짐) + 예산 모드 + 복합 라우팅(환경변수 우선, 없으면 config)
+        o.pipeline = plugin.getConfig().getBoolean("ai.pipeline", true);
+        o.budget = plugin.getConfig().getString("ai.budget", o.budget);
+        o.lightProvider = envOrDefault("AI_LIGHT_PROVIDER", plugin.getConfig().getString("ai.light-provider", ""));
+        o.lightModel = envOrDefault("AI_LIGHT_MODEL", plugin.getConfig().getString("ai.light-model", ""));
+        o.strongProvider = envOrDefault("AI_STRONG_PROVIDER", plugin.getConfig().getString("ai.strong-provider", ""));
+        o.strongModel = envOrDefault("AI_STRONG_MODEL", plugin.getConfig().getString("ai.strong-model", ""));
+        String cfgMode = AiOptions.normalizeOutputMode(plugin.getConfig().getString("ai.output-mode", "full"));
+        o.outputMode = cfgMode == null ? "full" : cfgMode;
         o.connectTimeoutSec = plugin.getConfig().getInt("ai.connect-timeout-seconds", o.connectTimeoutSec);
         o.requestTimeoutSec = plugin.getConfig().getInt("ai.request-timeout-seconds", o.requestTimeoutSec);
         o.detectTimeoutSec = plugin.getConfig().getInt("ai.detect-timeout-seconds", o.detectTimeoutSec);
@@ -234,6 +248,14 @@ public final class ConversionService {
     }
 
     public void submitAiRebuild(CommandSender sender, String fileName, String providerArg, String modelArg) {
+        submitAiRebuild(sender, fileName, providerArg, modelArg, null, null);
+    }
+
+    public void submitAiRebuild(CommandSender sender, String fileName, String providerArg, String modelArg, String budgetArg) {
+        submitAiRebuild(sender, fileName, providerArg, modelArg, budgetArg, null);
+    }
+
+    public void submitAiRebuild(CommandSender sender, String fileName, String providerArg, String modelArg, String budgetArg, String modeArg) {
         if (!busy.compareAndSet(false, true)) {
             send(sender, PREFIX + "&c이미 작업이 진행 중입니다: &f" + currentTask
                     + "&c. &7(/modconvert status 로 확인)");
@@ -248,17 +270,36 @@ public final class ConversionService {
             return;
         }
         final AiOptions opts = aiOptions(providerArg, modelArg);
+        if (budgetArg != null && !budgetArg.trim().isEmpty()) {
+            String b = budgetArg.trim().toLowerCase(Locale.ROOT);
+            if (AiOptions.isBudgetMode(b)) {
+                opts.budget = b;
+            } else {
+                send(sender, PREFIX + "&c알 수 없는 예산 모드: &f" + budgetArg
+                        + " &7(지원: auto, low, medium, high, adaptive, unlimited) — auto 로 진행합니다.");
+                opts.budget = "auto";
+            }
+        }
+        if (modeArg != null && !modeArg.trim().isEmpty()) {
+            String mn = AiOptions.normalizeOutputMode(modeArg);
+            if (mn != null) {
+                opts.outputMode = mn;
+            } else {
+                send(sender, PREFIX + "&c알 수 없는 출력 모드: &f" + modeArg
+                        + " &7(지원: full, rp-mapping, bedrock-addon, paper-plugin, geyser-extension) — " + opts.outputMode + " 로 진행합니다.");
+            }
+        }
         currentTask = "ai-rebuild " + fileName;
         lastMode = "ai-rebuild";
         startedAt = System.currentTimeMillis();
         final SecurityLimits limits = limits();
-        send(sender, PREFIX + "&e" + fileName + " AI 재구현 &e초안&e 생성을 시작했습니다... &7(비동기 - 서버 틱 영향 없음)");
+        send(sender, PREFIX + "&e" + fileName + " AI 재구현 &e초안&e 생성을 시작했습니다... &7(비동기 - 서버 틱 영향 없음 / 5단계 파이프라인, 예산 모드: " + opts.budget + ", 출력 모드: " + opts.outputMode + ")");
         send(sender, PREFIX + "&7주의: 결과는 &f검토·빌드 후 사용하는 초안 코드&7이며, 복잡한 모드의 완전 자동 변환을 보장하지 않습니다. " + AiRebuildService.LICENSE_NOTICE);
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             try {
                 AiRebuildResult res = AiRebuildService.rebuild(jar, outputDir, limits, opts);
                 lastFinishedAt = System.currentTimeMillis();
-                if ("ok".equals(res.status)) {
+                if ("ok".equals(res.status) || "partial".equals(res.status)) {
                     String summary = aiSummaryText(res);
                     lastSummary = ChatColor.stripColor(ChatColor.translateAlternateColorCodes('&', summary));
                     for (String line : summary.split("\n")) {
@@ -291,7 +332,8 @@ public final class ConversionService {
 
     private String aiSummaryText(AiRebuildResult res) {
         StringBuilder sb = new StringBuilder();
-        sb.append(PREFIX).append("&aAI 재구현 초안 생성을 마쳤습니다: &f").append(res.analysis.jarFile).append("\n");
+        sb.append(PREFIX).append("&aAI 재구현 초안 생성을 마쳤습니다: &f").append(res.analysis.jarFile)
+                .append(" &7(상태: " + res.status + ")").append("\n");
         sb.append(PREFIX).append("· provider/model: &f").append(res.providerModelLabel())
                 .append(" &7(").append(res.modelSource).append(")\n");
         String sum = res.summary == null ? "" : res.summary.replace("\n", " ");
@@ -307,6 +349,27 @@ public final class ConversionService {
                 break;
             }
             sb.append(PREFIX).append("  &7- &f").append(f).append("\n");
+        }
+        if (res.pipeline) {
+            sb.append(PREFIX).append("· 5단계 파이프라인: Gate0=").append(res.gate0Status)
+                    .append(" / 통합검증=").append(res.integratedStatus)
+                    .append(" / 예산=").append(res.budgetEffective).append("\n");
+            Object om = res.pipelineSummary.get("output_mode");
+            if (om instanceof java.util.Map) {
+                sb.append(PREFIX).append("· 출력 모드: &f").append(((java.util.Map<?, ?>) om).get("label"))
+                        .append(" &7(").append(((java.util.Map<?, ?>) om).get("id")).append(")\n");
+            }
+            if (res.parityScore >= 0) {
+                sb.append(PREFIX).append("· parity_score: &f").append(res.parityScore).append("% → 판정 &e").append(res.verdict).append("\n");
+            }
+            if (res.guidance != null && !res.guidance.isEmpty()) {
+                sb.append(PREFIX).append("· 안내: &f").append(res.guidance).append("\n");
+            }
+            if (!res.choices.isEmpty()) {
+                sb.append(PREFIX).append("&c선택 안내: [").append(String.join(" / ", res.choices)).append("]").append("\n");
+                sb.append(PREFIX).append("&7  · 다시 시도: 예산(high/unlimited)·강한 모델(--ai-strong-*)로 재실행 / 수동 전환: 파이프라인_검증리포트.txt 확인 / 포기: 기존 자산만 사용").append("\n");
+            }
+            sb.append(PREFIX).append("· 상세 리포트: &f").append(relToData(res.pipelineReportPath)).append(" / 파이프라인_검증리포트.txt\n");
         }
         sb.append(PREFIX).append("· 초안 폴더: &f").append(relToData(res.draftDir)).append("/\n");
         sb.append(PREFIX).append("  &7계획: ").append(AiRebuildService.PLAN_FILE_NAME).append(" / 안내: ").append(AiRebuildService.README_FILE_NAME).append("\n");

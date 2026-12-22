@@ -28,7 +28,9 @@ import re
 import shutil
 import socket
 import stat
+import subprocess
 import sys
+import tempfile
 import traceback
 import urllib.error
 import urllib.request
@@ -2106,7 +2108,18 @@ def _mod_report_lines(mod, index):
     ai = mod.get("ai_rebuild")
     if isinstance(ai, dict):
         lines.append("  [AI 재구현 초안]")
-        if ai.get("status") == "ok":
+        if ai.get("mode") == "pipeline":
+            ps = ai.get("pipeline_summary") or {}
+            budx = ps.get("budget") or {}
+            lines.append(f"      · 모드: 5단계 파이프라인 / 예산 {budx.get('requested')} → {budx.get('effective')}")
+            lines.append(f"      · Gate0={ps.get('gate0')} / 청크={ps.get('chunks')} / 통합검증={ps.get('integrated')}")
+            lines.append(f"      · parity_score: {ps.get('parity_score')}% → {ps.get('verdict')}")
+            if ps.get("guidance"):
+                lines.append(f"      · 안내: {ps.get('guidance')}")
+            if ps.get("choices"):
+                lines.append("      · 선택 안내: [" + " / ".join(ps["choices"]) + "]")
+            lines.append(f"      · 상세 리포트: {ai.get('pipeline_report_path')} / {ai.get('text_report_path')}")
+        if ai.get("status") in ("ok", "partial"):
             lines.append(f"      · 상태: 생성 완료 (provider={ai.get('provider')}, model={ai.get('model')})")
             if ai.get("model_source"):
                 lines.append(f"      · 모델 선택 근거: {ai.get('model_source')}")
@@ -2269,6 +2282,16 @@ AI_PROVIDERS = {
         "default_base": "https://api.openai.com/v1",
         "env_model": "OPENAI_MODEL",
     },
+    "claude": {
+        # Anthropic Messages API: https://api.anthropic.com/v1/messages, x-api-key 헤더, ANTHROPIC_API_KEY 환경변수 전용
+        "env_key": "ANTHROPIC_API_KEY",
+        "default_model": "claude-sonnet-4-5",
+        "fallback_models": [],
+        "env_base": "ANTHROPIC_BASE_URL",
+        "default_base": "https://api.anthropic.com",
+        "env_model": "ANTHROPIC_MODEL",
+        "anthropic_version": "2023-06-01",
+    },
     "ollama": {
         # 로컬 LLM(Ollama, LM Studio 등 OpenAI 호환 엔드포인트). API 키 불필요(비어 있어도 호출).
         "env_key": "OLLAMA_API_KEY",
@@ -2279,8 +2302,18 @@ AI_PROVIDERS = {
         "default_base": "http://localhost:11434/v1",
         "env_model": "OLLAMA_MODEL",
     },
+    "lmstudio": {
+        # LM Studio 로컬 LLM(OpenAI 호환 /v1). API 키 불필요. 모델은 /api/ps → /api/tags → /v1/models 순 자동 감지.
+        "env_key": "LMSTUDIO_API_KEY",
+        "optional_key": True,
+        "default_model": "",
+        "fallback_models": [],
+        "env_base": "LMSTUDIO_BASE_URL",
+        "default_base": "http://localhost:1234/v1",
+        "env_model": "LMSTUDIO_MODEL",
+    },
 }
-AI_PROVIDER_ORDER = ("gemini", "deepseek", "openai", "ollama")
+AI_PROVIDER_ORDER = ("gemini", "deepseek", "openai", "claude", "ollama", "lmstudio")
 AI_MAX_FILES = 40
 AI_MAX_FILE_CHARS = 200_000
 AI_MAX_TOTAL_CHARS = 1_000_000
@@ -2331,7 +2364,7 @@ def _redact_secret(text, secret):
     out = "" if text is None else str(text)
     if secret:
         out = out.replace(secret, "***REDACTED***")
-    out = re.sub(r"(?i)(x-goog-api-key|authorization|api[_-]?key)\s*[:=]\s*\S+", r"\1: ***REDACTED***", out)
+    out = re.sub(r"(?i)(x-goog-api-key|x-api-key|anthropic-version|authorization|api[_-]?key)\s*[:=]\s*\S+", r"\1: ***REDACTED***", out)
     return out
 
 
@@ -2521,14 +2554,56 @@ def _call_gemini(api_key, prompt, model, base, timeout):
     raise AiApiError("[gemini] 사용 가능한 모델이 없습니다.", provider="gemini")
 
 
-def _call_chat_provider(provider, api_key, prompt, model, base, timeout):
+def _extract_claude_text(data, model):
+    """Anthropic Messages API 응답({content:[{type:"text", text:...}]})에서 텍스트를 추출합니다."""
+    if not isinstance(data, dict):
+        raise AiApiError("[claude] AI 응답 형식이 예상과 다릅니다(JSON 객체 아님).", provider="claude")
+    if isinstance(data.get("error"), dict):
+        emsg = _redact_secret(str(data["error"].get("message", ""))[:200], "")
+        raise AiApiError(f"[claude] API 오류 응답: {emsg}", provider="claude")
+    parts = []
+    content = data.get("content")
+    if isinstance(content, list):
+        for item in content:
+            if isinstance(item, dict) and item.get("type") == "text" and isinstance(item.get("text"), str):
+                parts.append(item["text"])
+    text = "".join(parts).strip()
+    if not text:
+        stop = str(data.get("stop_reason") or "")
+        raise AiApiError(
+            f"[claude] 응답에 텍스트가 없습니다(모델 {model}" + (f", stop_reason={stop}" if stop else "") + ").",
+            provider="claude",
+        )
+    return text
+
+
+def _call_claude(api_key, prompt, model, base, timeout, system_prompt=None):
+    """Anthropic Messages API 호출: POST {base}/v1/messages, x-api-key 헤더, anthropic-version 고정."""
+    cfg = AI_PROVIDERS["claude"]
+    base = (base or cfg["default_base"]).rstrip("/")
+    root = base if base.endswith("/v1") else base + "/v1"
+    url = root + "/messages"
+    payload = {
+        "model": model,
+        "max_tokens": 8192,
+        "system": system_prompt or AI_SYSTEM_PROMPT,
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.2,
+    }
+    headers = {"x-api-key": api_key, "anthropic-version": cfg.get("anthropic_version", "2023-06-01")}
+    data = _post_ai_json(url, headers, payload, timeout, api_key, "claude", cfg["env_key"])
+    text = _extract_claude_text(data, model)
+    return text, model, [{"model": model, "status": "ok"}]
+
+
+def _call_chat_provider(provider, api_key, prompt, model, base, timeout, system_prompt=None):
     cfg = AI_PROVIDERS[provider]
     base = (base or cfg["default_base"]).rstrip("/")
     url = base + "/chat/completions"
     payload = {
         "model": model,
         "messages": [
-            {"role": "system", "content": AI_SYSTEM_PROMPT},
+            {"role": "system", "content": system_prompt or AI_SYSTEM_PROMPT},
             {"role": "user", "content": prompt},
         ],
         "temperature": 0.2,
@@ -2540,18 +2615,22 @@ def _call_chat_provider(provider, api_key, prompt, model, base, timeout):
     return text, model, [{"model": model, "status": "ok"}]
 
 
-def _call_ai_provider(ai_cfg, prompt):
+def _call_ai_provider(ai_cfg, prompt, system_prompt=None):
     provider = ai_cfg["provider"]
     if provider == "gemini":
         return _call_gemini(ai_cfg["api_key"], prompt, ai_cfg["model"], ai_cfg.get("base"), ai_cfg["timeout"])
-    if provider in ("deepseek", "openai", "ollama"):
-        return _call_chat_provider(provider, ai_cfg["api_key"], prompt, ai_cfg["model"], ai_cfg.get("base"), ai_cfg["timeout"])
-    raise AiApiError(f"지원하지 않는 AI 제공자: {provider} (지원: gemini, deepseek, openai, ollama)", provider=provider)
+    if provider == "claude":
+        return _call_claude(ai_cfg["api_key"], prompt, ai_cfg["model"], ai_cfg.get("base"), ai_cfg["timeout"], system_prompt)
+    if provider in ("deepseek", "openai", "ollama", "lmstudio"):
+        return _call_chat_provider(provider, ai_cfg["api_key"], prompt, ai_cfg["model"], ai_cfg.get("base"), ai_cfg["timeout"], system_prompt)
+    raise AiApiError(
+        f"지원하지 않는 AI 제공자: {provider} (지원: gemini, deepseek, openai, claude, ollama, lmstudio)", provider=provider
+    )
 
 
 def _detect_provider_from_env():
-    # ollama 는 키가 필요 없어 자동 감지 대상에서 제외합니다(실수로 로컬 호출하지 않도록 명시 선택).
-    for p in ("gemini", "deepseek", "openai"):
+    # ollama/lmstudio 는 키가 필요 없어 자동 감지 대상에서 제외합니다(실수로 로컬 호출하지 않도록 명시 선택).
+    for p in ("gemini", "deepseek", "openai", "claude"):
         if os.environ.get(AI_PROVIDERS[p]["env_key"], "").strip():
             return p
     return None
@@ -2560,6 +2639,8 @@ def _detect_provider_from_env():
 def _find_ollama_env():
     if os.environ.get("OLLAMA_BASE_URL", "").strip() or os.environ.get("OLLAMA_MODEL", "").strip():
         return "ollama"
+    if os.environ.get("LMSTUDIO_BASE_URL", "").strip() or os.environ.get("LMSTUDIO_MODEL", "").strip():
+        return "lmstudio"
     return None
 
 
@@ -2698,8 +2779,8 @@ def _pick_local_model_auto(models):
     return best
 
 
-def _resolve_local_model(base_url, timeout, interactive, explicit_model):
-    """ollama 모델명 결정: 직접 지정 > 실행 중(/api/ps) > 설치됨(/api/tags) > OpenAI /models > 기본값."""
+def _resolve_local_model(base_url, timeout, interactive, explicit_model, default_model=None):
+    """로컬 모델명 결정: 직접 지정 > 실행 중(/api/ps) > 설치됨(/api/tags) > OpenAI /models > 기본값."""
     info = {"model": None, "source": None, "running": [], "installed": [], "candidates": [], "errors": []}
     if explicit_model:
         info["model"] = explicit_model.strip()
@@ -2712,7 +2793,7 @@ def _resolve_local_model(base_url, timeout, interactive, explicit_model):
     info["errors"] = disc["errors"]
     cands = disc["all"]
     if not cands:
-        info["model"] = AI_PROVIDERS["ollama"]["default_model"]
+        info["model"] = AI_PROVIDERS["ollama"]["default_model"] if default_model is None else default_model
         info["source"] = "기본값(모델 목록 감지 실패" + (": " + "; ".join(disc["errors"])[:160] if disc["errors"] else "") + ")"
         return info
     auto = _pick_local_model_auto(cands)
@@ -3183,6 +3264,13 @@ AI_README_TEXT = """============================================================
 
 
 def _run_ai_for_mod(base, mod, ai_cfg):
+    """--ai-rebuild 진입점. 기본은 5단계 파이프라인, ai_cfg['pipeline']==False 면 기존 단일 호출(레거시) 호환."""
+    if ai_cfg.get("pipeline", True):
+        return _run_pipeline_for_mod(base, mod, ai_cfg)
+    return _run_ai_for_mod_legacy(base, mod, ai_cfg)
+
+
+def _run_ai_for_mod_legacy(base, mod, ai_cfg):
     draft_rel = (mod["outputs"]["folder"].rstrip("/") + "/ai_rebuild_draft")
     draft_dir = os.path.join(base, *draft_rel.split("/"))
     summary = _build_mod_ai_summary(mod)
@@ -3261,10 +3349,2476 @@ def _run_ai_for_mod(base, mod, ai_cfg):
 
 
 # ---------------------------------------------------------------------------
+# 5단계 AI 재구현 파이프라인 (Stage 1~5)
+#   Gate 0: 사전 AI 역량/포맷 체크(짧은 JSON 스키마 핑)
+#   Stage 1: 정밀 분해/분석 -> analysis_blueprint.json + 게이트 검증
+#   Stage 2: 파일/기능별 분리 생성 (Chunk A~D) + 청크별 통과 게이트(검사->수정->재검사)
+#   Stage 3: 통합 조립 (파일 안전 기록 + UUID/의존성/텍스처 경로 자동 연결)
+#   Stage 4: 통합 2회 연속 교차 검증 + 문제 파일만 재수정(최대 2회/예산별) 루프
+#   Stage 5: 최종 종합 리포트 (pipeline_report.json + 파이프라인_검증리포트.txt)
+#   토큰 예산/탐색 강도 모드: auto|low|medium|high|adaptive|unlimited
+# ---------------------------------------------------------------------------
+AI_PIPELINE_PROMPT_VERSION = "mod-rebuild-pipeline-v1"
+AI_BUDGET_MODES = ("auto", "low", "medium", "high", "adaptive", "unlimited")
+AI_BUDGET_PROFILES = {
+    "low": {
+        "max_retries": 1, "prompt_chars": 3500, "gate_checks": 1,
+        "integrated_required": 2, "integrated_max_repairs": 1, "detail": "brief", "max_full_rounds": 1,
+        "label": "low(절약: 요약 축소, max_retries=1, 최소 재검사)",
+    },
+    "medium": {
+        "max_retries": 2, "prompt_chars": 6000, "gate_checks": 2,
+        "integrated_required": 2, "integrated_max_repairs": 2, "detail": "normal", "max_full_rounds": 2,
+        "label": "medium(균형: 핵심 분석, max_retries=2, 단계별 게이트+통합 2회 검사)",
+    },
+    "high": {
+        "max_retries": 3, "prompt_chars": 9000, "gate_checks": 2,
+        "integrated_required": 2, "integrated_max_repairs": 3, "detail": "detailed", "max_full_rounds": 3,
+        "label": "high(정밀: 상세 분석, max_retries=3, 강화 검증)",
+    },
+    "unlimited": {
+        "max_retries": 5, "prompt_chars": 12000, "gate_checks": 2,
+        "integrated_required": 2, "integrated_max_repairs": 5, "detail": "full", "max_full_rounds": 4,
+        "label": "unlimited(무제한: 최대 상세도, max_retries=5, 통합 반복 재검사)",
+    },
+}
+AI_BUDGET_ADAPTIVE_ORDER = ("low", "medium", "high")
+
+AI_GATE0_PROMPT = (
+    "[GATE0] AI 역량/포맷 사전 점검입니다. 설명·코드블록 없이 아래 JSON 객체 하나만 정확히 출력하세요.\n"
+    "{\"ok\": true, \"skill\": \"mod-rebuild-v1\"}"
+)
+AI_GATE0_SKILL = "mod-rebuild-v1"
+
+AI_CHUNK_SPECS = (
+    {
+        "id": "A", "key": "rp_manifest", "title": "Bedrock Resource Pack 보완 메타/설명", "role": "light",
+        "prefixes": ("rp/",), "required": ("rp/rp_manifest.json",),
+        "schema_hint": (
+            "files 배열에 rp/rp_manifest.json 을 넣으세요. content 는 다음 스키마의 JSON 문자열이어야 합니다:\n"
+            "{\"format_version\":2,\"header\":{\"name\":\"...\",\"description\":\"...\",\"uuid\":\"<UUID>\",\"version\":[1,0,0],"
+            "\"min_engine_version\":[1,20,0]},\"modules\":[{\"type\":\"resources\",\"uuid\":\"<UUID>\",\"version\":[1,0,0]}],"
+            "\"textures\":{\"item\":{\"<아틀라스 키>\":\"textures/...\"},\"terrain\":{...}},\"icon\":\"pack_icon.png\"}\n"
+            "규칙: textures 의 모든 경로는 블루프린트의 실제 텍스처 파일 목록(textures.files)에 있는 'textures/...' 경로만 쓰세요. "
+            "UUID 는 8-4-4-4-12 형식. 아이콘은 pack_icon=true 일 때만 \"pack_icon.png\" 를 쓰세요. 설명은 한국어로."
+        ),
+    },
+    {
+        "id": "B", "key": "geyser_mapping", "title": "Geyser v2 커스텀 아이템/블록 매핑 JSON", "role": "light",
+        "prefixes": ("geyser/",), "required": ("geyser/geyser_custom_mappings.json",),
+        "schema_hint": (
+            "files 배열에 geyser/geyser_custom_mappings.json 을 넣으세요. content 는 다음 스키마의 JSON 문자열이어야 합니다:\n"
+            "{\"format_version\":2,\"items\":{\"<java:item>\":[{\"type\":\"definition\",\"model\":\"<bedrock_id>\","
+            "\"bedrock_identifier\":\"<bedrock_id>\"}]},\"blocks\":{}}\n"
+            "규칙: model/bedrock_identifier 는 소문자 [a-z0-9_.:-] 만 사용하고, 블루프린트 items 의 표시 이름/키와 연결하세요. "
+            "아이템이 없으면 items 를 {} 로 두세요. 블록은 확실한 것만 blocks(객체)에 넣고 불확실하면 비워 두세요. 주석 금지."
+        ),
+    },
+    {
+        "id": "C", "key": "bedrock_script", "title": "Bedrock @minecraft/server JavaScript Script API 모듈", "role": "strong",
+        "prefixes": ("bp/",), "required": ("bp/manifest.json", "bp/scripts/main.js"),
+        "schema_hint": (
+            "files 배열에 bp/manifest.json 과 bp/scripts/main.js 를 넣으세요.\n"
+            "bp/manifest.json content(JSON 문자열): {\"format_version\":2,\"header\":{\"name\":\"...\",\"description\":\"...\","
+            "\"uuid\":\"<UUID>\",\"version\":[1,0,0],\"min_engine_version\":[1,20,0]},\"modules\":[{\"type\":\"script\","
+            "\"language\":\"javascript\",\"entry\":\"scripts/main.js\",\"uuid\":\"<UUID>\",\"version\":[1,0,0]}],"
+            "\"dependencies\":[{\"module_name\":\"@minecraft/server\",\"version\":\"1.13.0\"}]}\n"
+            "bp/scripts/main.js content: 공식 @minecraft/server ES 모듈. `import { world, system } from \"@minecraft/server\";` 를 쓰고, "
+            "원본 모드의 아이템 사용/이벤트를 흉내내는 기본 이벤트 리스너와 TODO 주석을 작성하세요. 문법 오류(괄호/따옴표/export) 금지."
+        ),
+    },
+    {
+        "id": "D", "key": "paper_bridge", "title": "Paper 크로스플레이 연동 플러그인 초안", "role": "strong",
+        "prefixes": ("paper_bridge/",), "required": ("paper_bridge/plugin.yml",),
+        "schema_hint": (
+            "files 배열에 paper_bridge/plugin.yml 과 paper_bridge/src/main/java/com/geonhu/bridge/BridgePlugin.java 를 넣으세요.\n"
+            "plugin.yml(content): name, version, main: com.geonhu.bridge.BridgePlugin, api-version: '1.20', commands: modbridge ...\n"
+            "BridgePlugin.java(content): package com.geonhu.bridge; import org.bukkit.plugin.java.JavaPlugin; "
+            "public final class BridgePlugin extends JavaPlugin { onEnable/onDisable + 커맨드/이벤트 스텁(TODO) }. "
+            "Paper API 1.20.4 기준으로 존재하는 클래스만 쓰고, 불확실한 API 는 TODO 주석으로 남기세요. 중괄호/세미콜론 문법을 지키세요."
+        ),
+    },
+    {
+        "id": "E", "key": "geyser_extension", "title": "Geyser Extension 스캐폴드 (비-바닐라 아이템 등록)", "role": "strong",
+        "prefixes": ("geyser_ext/",), "required": ("geyser_ext/extension.yml",),
+        "schema_hint": (
+            "files 배열에 geyser_ext/extension.yml 과 geyser_ext/src/main/java/com/geonhu/geyserext/<클래스>.java 를 넣으세요.\n"
+            "extension.yml(content): id(소문자로 시작하는 [a-z0-9-_] 64자 이하, 예: modbridge_aimod), name(영문/숫자/_.- 만, 예: ModBridgeAimod), "
+            "main: com.geonhu.geyserext.<클래스>, api: 2.9.3, version: 1.0.0, authors: [ModConverter].\n"
+            "Java(content): package com.geonhu.geyserext; ... public class <클래스> implements Extension { "
+            "@Subscribe public void onDefineCustomItems(GeyserDefineCustomItemsEvent event) { "
+            "event.register(NonVanillaCustomItemDefinition.builder(Identifier.of(\"<java:item>\"), Identifier.of(\"<bedrock_id>\"), <javaId>)"
+            ".displayName(\"...\").translationString(\"item.<ns>.<id>\").build()); } }\n"
+            "규칙: 비-바닐라(모드) 아이템은 JSON 매핑이 아니라 Geyser API(NonVanillaCustomItemDefinition, Geyser 2.9.3+ / 권장 2.11.0+)로만 등록됩니다. "
+            "import 는 org.geysermc.event.subscribe.Subscribe, org.geysermc.geyser.api.event.lifecycle.GeyserDefineCustomItemsEvent, "
+            "org.geysermc.geyser.api.extension.Extension, org.geysermc.geyser.api.item.custom.v2.NonVanillaCustomItemDefinition, org.geysermc.geyser.api.util.Identifier 를 쓰세요. "
+            "블루프린트 items 의 모든 아이템(java_id)을 Identifier.of(\"<java_id>\") 로 등록하고, javaId 는 TODO 주석으로 남기세요. 실제 컴파일에는 Geyser API 의존성이 필요합니다."
+        ),
+    },
+)
+
+# ---------------------------------------------------------------------------
+# 출력 모드 선택 (Chunk E = Geyser Extension 스캐폴드 포함)
+# ---------------------------------------------------------------------------
+AI_OUTPUT_MODES = {
+    "full": {"label": "전체 통합", "chunks": ("A", "B", "C", "D", "E")},
+    "rp-mapping": {"label": "리소스팩+매핑만", "chunks": ("A", "B")},
+    "bedrock-addon": {"label": "Bedrock JS 애드온", "chunks": ("C",)},
+    "paper-plugin": {"label": "Paper 플러그인 초안", "chunks": ("D",)},
+    "geyser-extension": {"label": "Geyser Extension", "chunks": ("E",)},
+}
+AI_DEFAULT_OUTPUT_MODE = "full"
+AI_OUTPUT_MODE_ALIASES = {
+    "all": "full", "full": "full", "전체": "full", "전체통합": "full", "전체 통합": "full",
+    "rp-mapping": "rp-mapping", "rp_mapping": "rp-mapping", "rp": "rp-mapping", "resourcepack": "rp-mapping",
+    "bedrock-addon": "bedrock-addon", "bedrock_addon": "bedrock-addon", "addon": "bedrock-addon", "bp": "bedrock-addon",
+    "paper-plugin": "paper-plugin", "paper_plugin": "paper-plugin", "plugin": "paper-plugin", "paper": "paper-plugin",
+    "geyser-extension": "geyser-extension", "geyser_extension": "geyser-extension", "geyser-ext": "geyser-extension",
+    "extension": "geyser-extension", "geyser": "geyser-extension",
+}
+
+
+# BedrockBundler (Nexo / ItemsAdder 사용 시 선택 연동) 공식 요구사항 안내 문구
+BEDROCKBUNDLER_GUIDE = {
+    "name": "BedrockBundler",
+    "for": "Nexo / ItemsAdder 로 커스텀 아이템·블록·가구·GUI 를 만드는 서버",
+    "requires": {"java": "21+", "server": "Paper 1.21.4+ (또는 Purpur/Leaf/Folia 포크)", "geyser": "2.11.0+",
+                 "content_plugin": "Nexo 1.29+ 또는 ItemsAdder 4.0.x", "floodgate": "권장(프록시 Geyser 에서 가구 사용 시 필수)"},
+    "steps": [
+        "1) plugins/ 폴더에 BedrockBundler.jar 를 Nexo/ItemsAdder·Geyser-Spigot 과 나란히 넣습니다.",
+        "2) plugins/Geyser-Spigot/config.yml 에 enable-custom-content: true 가 켜져 있는지 확인합니다.",
+        "3) 서버를 시작하면 BedrockBundler 가 확장을 plugins/Geyser-Spigot/extensions/ 에 자동 설치합니다.",
+        "4) /iazip(ItemsAdder) 또는 Nexo 팩 생성(/nexo reload) 후 서버를 한 번 더 재시작합니다. (Geyser 는 시작할 때만 커스텀 콘텐츠를 읽습니다)",
+        "명령어: /bedrockbundler (/bb) · 권한: bedrockbundler.admin · 베타 버전이므로 서버 백업 후 시도하세요. (구 BedrockAdder jar 는 삭제)",
+    ],
+    "note": "BedrockBundler 는 Nexo·ItemsAdder 의 Java 리소스팩을 Bedrock 리소스팩(.mcpack)과 Geyser 커스텀 아이템/블록 정의로 서버 안에서 자체 변환합니다(외부 업로드 없음).",
+}
+
+
+def _resolve_output_mode(requested):
+    """출력 모드 문자열 → (mode_id, label, chunk_ids). 미지정/미인식은 full 로 폴백."""
+    raw = (requested or "").strip().lower()
+    mode = AI_OUTPUT_MODE_ALIASES.get(raw, AI_DEFAULT_OUTPUT_MODE) if raw else AI_DEFAULT_OUTPUT_MODE
+    if mode not in AI_OUTPUT_MODES:
+        mode = AI_DEFAULT_OUTPUT_MODE
+    spec = AI_OUTPUT_MODES[mode]
+    return mode, spec["label"], tuple(spec["chunks"])
+
+
+AI_PIPELINE_SYSTEM_PROMPT = """You are a Minecraft crossplay engineer building a DRAFT re-implementation of a Java Edition mod for a PaperMC server that also serves Bedrock players through Geyser.
+Hard rules:
+- Never claim a full or automatic conversion. Outputs are drafts that must be reviewed, built and tested.
+- Reply with ONLY one JSON object (optionally inside a ```json code fence) of the form:
+  {"summary":"한국어 요약","warnings":["..."],"files":[{"path":"relative/safe/path.ext","content":"full file text"}]}
+- Every path is relative, inside the chunk's allowed folder, without '..' or a leading slash. Never include secrets or API keys.
+- JSON content must be valid JSON text (a string), not JavaScript objects.
+- Explain limitations in Korean inside summary/warnings; mark uncertain APIs as TODO comments.
+"""
+
+
+def _resolve_budget_mode(requested, provider):
+    """(effective_mode, reason) 반환. auto: 로컬 LLM 은 unlimited, 유료 API 는 medium."""
+    r = (requested or "auto").strip().lower()
+    if r in ("", "auto"):
+        if provider in ("ollama", "lmstudio"):
+            return "unlimited", "auto 규칙: 로컬 LLM(" + str(provider) + ") → unlimited"
+        return "medium", "auto 규칙: 유료 API(" + str(provider) + ") → medium"
+    if r in AI_BUDGET_PROFILES or r == "adaptive":
+        return r, "직접 지정"
+    return None, f"알 수 없는 예산 모드 '{r}' (지원: auto, low, medium, high, adaptive, unlimited)"
+
+
+def _budget_state(requested, provider):
+    eff, reason = _resolve_budget_mode(requested, provider)
+    state = {
+        "requested": (requested or "auto").strip().lower() or "auto",
+        "effective": eff,
+        "reason": reason,
+        "adaptive": eff == "adaptive",
+        "level": "low" if eff == "adaptive" else None,
+        "history": [],
+        "consecutive_passes": 0,
+        "max_retries_used": 0,
+    }
+    return state
+
+
+def _budget_profile_for(state, mode=None):
+    """현재 유효 프로필(딕셔너리 복사본). mode 를 주면 그 모드를 강제로 사용합니다."""
+    if mode is not None:
+        return dict(AI_BUDGET_PROFILES.get(mode, AI_BUDGET_PROFILES["medium"]))
+    if state is None:
+        return dict(AI_BUDGET_PROFILES["medium"])
+    if state.get("adaptive"):
+        lvl = state.get("level") or "low"
+        return dict(AI_BUDGET_PROFILES.get(lvl, AI_BUDGET_PROFILES["low"]))
+    eff = state.get("effective") or "medium"
+    if eff == "adaptive":
+        return dict(AI_BUDGET_PROFILES["low"])
+    return dict(AI_BUDGET_PROFILES.get(eff, AI_BUDGET_PROFILES["medium"]))
+
+
+def _adaptive_escalate(state, where, reason):
+    """adaptive 모드: low→medium→high 로 한 단계 격상하고 이력을 기록합니다."""
+    if not state or not state.get("adaptive"):
+        return None
+    lvl = state.get("level") or "low"
+    try:
+        idx = AI_BUDGET_ADAPTIVE_ORDER.index(lvl)
+    except ValueError:
+        idx = 0
+    nxt = AI_BUDGET_ADAPTIVE_ORDER[min(idx + 1, len(AI_BUDGET_ADAPTIVE_ORDER) - 1)]
+    state["consecutive_passes"] = 0
+    if nxt != lvl:
+        state["level"] = nxt
+        state["history"].append({"step": where, "from": lvl, "to": nxt, "direction": "up", "reason": reason})
+    return nxt
+
+
+def _adaptive_relax(state, where):
+    """adaptive 모드: 연속 통과가 2회 이상이면 한 단계 낮춥니다(low 아래로는 내리지 않음)."""
+    if not state or not state.get("adaptive"):
+        return None
+    state["consecutive_passes"] = int(state.get("consecutive_passes") or 0) + 1
+    if state["consecutive_passes"] < 2:
+        return None
+    lvl = state.get("level") or "low"
+    try:
+        idx = AI_BUDGET_ADAPTIVE_ORDER.index(lvl)
+    except ValueError:
+        idx = 0
+    nxt = AI_BUDGET_ADAPTIVE_ORDER[max(idx - 1, 0)]
+    state["consecutive_passes"] = 0
+    if nxt != lvl:
+        state["level"] = nxt
+        state["history"].append({"step": where, "from": lvl, "to": nxt, "direction": "down", "reason": "연속 통과 2회 → 토큰 절약"})
+    return nxt
+
+
+def _read_json_file(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f), None
+    except (OSError, ValueError, UnicodeDecodeError) as exc:
+        return None, f"{type(exc).__name__}"
+
+
+def _pipeline_collect_assets(base, mod):
+    """모드 출력 폴더의 RP 아틀라스/텍스처/언어/매핑 초안을 읽어 블루프린트 재료를 모읍니다."""
+    folder = os.path.join(base, *mod["outputs"]["folder"].split("/"))
+    rp_dir = os.path.join(folder, "rp")
+    info = {
+        "folder": folder, "rp_dir": rp_dir, "item_atlas": {}, "terrain_atlas": {},
+        "texture_files": [], "texture_file_set": set(), "lang_files": [], "lang_entries": {},
+        "mapping": None, "mapping_rel": None,
+        "pack_icon": os.path.isfile(os.path.join(rp_dir, "pack_icon.png")),
+        "rp_manifest": None,
+    }
+    for kind, fname in (("item", "item_texture.json"), ("terrain", "terrain_texture.json")):
+        data, _err = _read_json_file(os.path.join(rp_dir, "textures", fname))
+        if isinstance(data, dict) and isinstance(data.get("texture_data"), dict):
+            out = {}
+            for k, v in list(data["texture_data"].items())[:300]:
+                paths = v.get("textures") if isinstance(v, dict) else None
+                if isinstance(paths, list) and paths and isinstance(paths[0], str):
+                    out[str(k)] = paths[0]
+                elif isinstance(paths, str):
+                    out[str(k)] = paths
+            info["item_atlas" if kind == "item" else "terrain_atlas"] = out
+    tex_root = os.path.join(rp_dir, "textures")
+    if os.path.isdir(tex_root):
+        for root, dirs, files in os.walk(tex_root):
+            dirs.sort()
+            files.sort()
+            for fn in files:
+                if not fn.lower().endswith((".png", ".jpg", ".jpeg", ".tga")):
+                    continue
+                rel = os.path.relpath(os.path.join(root, fn), rp_dir).replace(os.sep, "/")
+                rel_noext = os.path.splitext(rel)[0]
+                if rel_noext not in info["texture_file_set"]:
+                    info["texture_file_set"].add(rel_noext)
+                    if len(info["texture_files"]) < 400:
+                        info["texture_files"].append(rel_noext)
+    texts_dir = os.path.join(rp_dir, "texts")
+    if os.path.isdir(texts_dir):
+        for fn in sorted(os.listdir(texts_dir)):
+            if not fn.lower().endswith(".lang"):
+                continue
+            loc = os.path.splitext(fn)[0]
+            info["lang_files"].append(loc)
+            entries = {}
+            try:
+                with open(os.path.join(texts_dir, fn), "r", encoding="utf-8", errors="replace") as f:
+                    for ln in f:
+                        if "=" in ln and len(entries) < 120:
+                            k, v = ln.rstrip("\n").split("=", 1)
+                            entries[k] = v
+            except OSError:
+                pass
+            info["lang_entries"][loc] = entries
+    for cand in ("geyser_mappings/geyser_custom_mappings_draft.json", "geyser_custom_mappings_draft.json"):
+        p = os.path.join(folder, *cand.split("/"))
+        data, _err = _read_json_file(p)
+        if isinstance(data, dict):
+            info["mapping"] = data
+            info["mapping_rel"] = cand
+            break
+    rp_man, _err = _read_json_file(os.path.join(rp_dir, "manifest.json"))
+    if isinstance(rp_man, dict):
+        info["rp_manifest"] = rp_man
+    return info
+
+
+def _blueprint_texture_for_item(java_id, atlas, file_set):
+    jid = str(java_id)
+    if jid in atlas:
+        return atlas[jid]
+    for k, v in atlas.items():
+        if str(k).lower() == jid.lower():
+            return v
+    ns, _sep, stem = jid.partition(":")
+    if not stem:
+        ns, stem = "minecraft", jid
+    for cand in (f"textures/{ns}/item/{stem}", f"textures/{ns}/block/{stem}", f"textures/{ns}/items/{stem}"):
+        if cand in file_set:
+            return cand
+    return ""
+
+
+def _build_analysis_blueprint(base, mod, tool_label):
+    """Stage 1: 정밀 분해/분석 -> 구조화된 블루프린트(dict) + 검증 경고."""
+    info = _pipeline_collect_assets(base, mod)
+    st = mod["stats"]
+    mapping_items = {}
+    if isinstance(info["mapping"], dict) and isinstance(info["mapping"].get("items"), dict):
+        mapping_items = info["mapping"]["items"]
+    items = []
+    seen = set()
+    candidates = list(st.get("model_list") or []) + list(mapping_items.keys()) + list(info["item_atlas"].keys())
+    for java_id in candidates:
+        jid = str(java_id)
+        if jid in seen:
+            continue
+        seen.add(jid)
+        if len(items) >= 120:
+            break
+        ident = ""
+        defs = mapping_items.get(jid)
+        if isinstance(defs, list) and defs and isinstance(defs[0], dict):
+            ident = str(defs[0].get("bedrock_identifier") or defs[0].get("model") or "")
+        if not ident:
+            ident = _normalize_bedrock_id(jid) or jid
+        icon = _blueprint_texture_for_item(jid, info["item_atlas"], info["texture_file_set"])
+        display = ""
+        for loc in ("ko_kr", "en_us", "ko_KR", "en_US"):
+            ent = info["lang_entries"].get(loc) or {}
+            for key in (f"item.{jid}", f"block.{jid}", "item." + jid.replace(":", ".")):
+                if key in ent:
+                    display = ent[key]
+                    break
+            if display:
+                break
+        items.append({
+            "java_id": jid,
+            "bedrock_identifier": ident,
+            "model": ident,
+            "icon_texture": icon,
+            "icon_exists": bool(icon and icon in info["texture_file_set"]),
+            "display_name": display,
+            "custom_model_data": (st.get("mapping_custom_model_data") or {}).get(ident, [])[:20],
+        })
+    blocks = []
+    for bid in list(st.get("block_model_list") or [])[:80]:
+        icon = _blueprint_texture_for_item(bid, info["terrain_atlas"], info["texture_file_set"])
+        blocks.append({
+            "java_id": bid,
+            "bedrock_identifier": _normalize_bedrock_id(bid) or bid,
+            "icon_texture": icon,
+            "icon_exists": bool(icon and icon in info["texture_file_set"]),
+        })
+    recipes_converted = [
+        {"source": r.get("source"), "java_type": r.get("java_type"), "identifier": r.get("identifier"),
+         "output": r.get("output", ""), "bedrock_type": r.get("bedrock_type", "")}
+        for r in st.get("recipes_converted", [])[:60]
+    ]
+    recipes_skipped = [
+        {"file": r.get("file"), "type": r.get("type"), "reason": r.get("reason")}
+        for r in st.get("recipes_skipped", [])[:30]
+    ]
+    structure = mod.get("structure", {}) or {}
+    hay = " ".join(
+        [str(x) for x in (structure.get("packages") or [])]
+        + [str(x) for x in (structure.get("class_samples") or [])]
+        + [str(x) for x in (structure.get("string_clues") or [])]
+    ).lower()
+    bb_detected = any(k in hay for k in ("nexo", "itemsadder", "items_adder"))
+    class_samples = list(structure.get("class_samples") or [])[:80]
+    event_clues = [
+        c for c in class_samples
+        if re.search(r"(Listener|Event|Handler|Command|Tick|Interact|Use|Mixin|Block|Item)", str(c))
+    ][:30]
+    bp = {
+        "schema_version": 1,
+        "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "tool": tool_label,
+        "source_jar": {"file": mod["jar_file"], "sha256": mod.get("jar_sha256", ""), "size": mod.get("jar_size", 0)},
+        "mod": {
+            "id": mod.get("mod_id") or mod.get("folder_name", ""),
+            "folder_name": mod.get("folder_name", ""),
+            "name": mod.get("name", ""),
+            "version": mod.get("version", ""),
+            "loaders": mod.get("loaders", []),
+            "description": mod.get("description", ""),
+            "grade": mod.get("grade", ""),
+            "grade_reasons": mod.get("grade_reasons", []),
+        },
+        "metadata": {
+            "meta_files": mod.get("meta_files", []),
+            "entrypoint_count": mod.get("entrypoint_count", 0),
+            "mixin_files": [mf.get("file") for mf in mod.get("mixin_files", []) if isinstance(mf, dict)],
+            "mixin_class_total": mod.get("mixin_class_total", 0),
+        },
+        "items": items,
+        "blocks": blocks,
+        "recipes": {"converted": recipes_converted, "skipped": recipes_skipped},
+        "textures": {
+            "count": st.get("textures", 0),
+            "item_atlas": info["item_atlas"],
+            "terrain_atlas": info["terrain_atlas"],
+            "files": info["texture_files"],
+        },
+        "lang": {"locales": info["lang_files"], "entries": info["lang_entries"]},
+        "classes": {
+            "count": mod.get("class_count", 0),
+            "categories": {k: list(v)[:12] for k, v in (mod.get("categories") or {}).items()},
+            "packages": list(structure.get("packages") or [])[:15],
+            "class_samples": class_samples,
+            "string_clues": list(structure.get("string_clues") or [])[:60],
+            "event_clues": event_clues,
+        },
+        "assets": {
+            "rp_folder_present": os.path.isdir(info["rp_dir"]),
+            "pack_icon": bool(info["pack_icon"]),
+            "mapping_draft_present": bool(info["mapping"]),
+        },
+        "integrations": {
+            "bedrockbundler": {
+                "detected_nexo_or_itemsadder": bb_detected,
+                "name": BEDROCKBUNDLER_GUIDE["name"],
+                "for": BEDROCKBUNDLER_GUIDE["for"],
+                "requires": dict(BEDROCKBUNDLER_GUIDE["requires"]),
+                "steps": list(BEDROCKBUNDLER_GUIDE["steps"]),
+                "note": BEDROCKBUNDLER_GUIDE["note"],
+            }
+        },
+    }
+    warnings = _validate_blueprint_content(bp)
+    bp["validation"] = {"ok": True, "errors": [], "warnings": warnings, "gate": "Stage 1 blueprint"}
+    return bp, info, warnings
+
+
+def _validate_blueprint_content(bp):
+    """블루프린트 내용 검증. 치명 오류가 있으면 errors 를 bp['validation'] 에 넣도록 반환 목록은 경고만."""
+    warnings = []
+    if not isinstance(bp, dict):
+        return ["블루프린트가 JSON 객체가 아닙니다"]
+    items = bp.get("items") if isinstance(bp.get("items"), list) else []
+    blocks = bp.get("blocks") if isinstance(bp.get("blocks"), list) else []
+    textures = bp.get("textures") if isinstance(bp.get("textures"), dict) else {}
+    recipes = bp.get("recipes") if isinstance(bp.get("recipes"), dict) else {}
+    classes = bp.get("classes") if isinstance(bp.get("classes"), dict) else {}
+    lang = bp.get("lang") if isinstance(bp.get("lang"), dict) else {}
+    if not items and not blocks and not textures.get("count") and not recipes.get("converted") and not classes.get("count"):
+        warnings.append("빈 모드 jar 로 보입니다: 아이템·블록·텍스처·클래스·레시피가 모두 없습니다.")
+    if not items:
+        warnings.append("아이템 모델을 찾지 못했습니다(블록/자원 전용 모드일 수 있음).")
+    missing_icon = [it.get("java_id") for it in items if isinstance(it, dict) and not it.get("icon_exists")]
+    if missing_icon:
+        warnings.append(f"아이콘 텍스처를 찾지 못한 아이템 {len(missing_icon)}개: " + ", ".join(str(x) for x in missing_icon[:8]))
+    if items and not bp.get("assets", {}).get("mapping_draft_present"):
+        warnings.append("Geyser 매핑 초안이 없어 기본 스캐폴드로 생성합니다.")
+    if not lang.get("entries"):
+        warnings.append("언어 파일 항목이 없습니다.")
+    if not recipes.get("converted") and recipes.get("skipped"):
+        warnings.append(f"변환된 레시피 0건(건너뜀 {len(recipes.get('skipped'))}건).")
+    return warnings
+
+
+def _validate_blueprint_file(path):
+    """Stage 1 게이트: 디스크의 analysis_blueprint.json 재검증(JSON 유효성 + 필수 키 + 누락 경고)."""
+    errors = []
+    data, err = _read_json_file(path)
+    if err:
+        return [f"analysis_blueprint.json JSON 파싱 오류: {err}"], []
+    if not isinstance(data, dict):
+        return ["analysis_blueprint.json 최상위가 JSON 객체가 아닙니다"], []
+    for key in ("schema_version", "mod", "items", "blocks", "recipes", "textures", "lang", "classes"):
+        if key not in data:
+            errors.append(f"필수 키 누락: {key}")
+    if not isinstance(data.get("mod"), dict) or not data["mod"].get("id"):
+        errors.append("mod.id 가 비어 있습니다.")
+    for key, typ in (("items", list), ("blocks", list), ("recipes", dict), ("textures", dict), ("lang", dict), ("classes", dict)):
+        if key in data and not isinstance(data.get(key), typ):
+            errors.append(f"'{key}' 형식이 올바르지 않습니다({type(data.get(key)).__name__}).")
+    warnings = _validate_blueprint_content(data) if not errors else []
+    return errors, warnings
+
+
+def _blueprint_prompt_json(bp, max_chars):
+    """프롬프트용 축약 블루프린트 JSON. max_chars 를 넘으면 목록을 줄여 토큰을 절약합니다."""
+    import copy as _copy
+    data = _copy.deepcopy(bp)
+    data.pop("validation", None)
+
+    def size():
+        return len(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+
+    def shrink_lists(limit_scale):
+        t = data.get("textures")
+        if isinstance(t, dict):
+            if isinstance(t.get("files"), list):
+                t["files"] = t["files"][:max(8, int(len(t["files"]) * limit_scale))]
+            for k in ("item_atlas", "terrain_atlas"):
+                if isinstance(t.get(k), dict) and len(t[k]) > 30:
+                    t[k] = dict(list(t[k].items())[:30])
+        lg = data.get("lang")
+        if isinstance(lg, dict) and isinstance(lg.get("entries"), dict):
+            for loc in list(lg["entries"].keys()):
+                ent = lg["entries"][loc]
+                if isinstance(ent, dict) and len(ent) > 25:
+                    lg["entries"][loc] = dict(list(ent.items())[:25])
+        cl = data.get("classes")
+        if isinstance(cl, dict):
+            for k in ("packages", "class_samples", "string_clues", "event_clues"):
+                if isinstance(cl.get(k), list):
+                    cl[k] = cl[k][: max(4, int(len(cl[k]) * limit_scale))]
+        rc = data.get("recipes")
+        if isinstance(rc, dict) and isinstance(rc.get("converted"), list):
+            rc["converted"] = rc["converted"][: max(4, int(len(rc["converted"]) * limit_scale))]
+        if isinstance(data.get("items"), list):
+            data["items"] = data["items"][: max(4, int(len(data["items"]) * limit_scale))]
+
+    scale = 1.0
+    while size() > max_chars and scale > 0.05:
+        scale *= 0.7
+        shrink_lists(0.7)
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    if len(text) > max_chars:
+        text = text[:max_chars]
+    return text
+
+
+def _blueprint_context(bp):
+    """UUID 자동 연결/스캐폴드용 최소 문맥."""
+    return {
+        "mod_id": str(bp.get("mod", {}).get("id") or "mod"),
+        "name": str(bp.get("mod", {}).get("name") or "mod"),
+        "version": str(bp.get("mod", {}).get("version") or ""),
+        "sha": str(bp.get("source_jar", {}).get("sha256") or ""),
+        "items": bp.get("items") or [],
+        "blocks": bp.get("blocks") or [],
+        "textures": bp.get("textures") or {},
+        "lang": bp.get("lang") or {},
+        "recipes": bp.get("recipes") or {},
+    }
+
+
+def _build_chunk_prompt(bp, chunk, prompt_chars):
+    bp_json = _blueprint_prompt_json(bp, max(1200, prompt_chars - 1200))
+    return (
+        f"[STAGE2-CHUNK-{chunk['id']}] Bedrock/Paper 재구현 초안 생성 — {chunk['title']}\n"
+        "아래 analysis_blueprint.json 요약을 근거로 이 청크가 담당하는 파일만 생성하세요.\n"
+        "응답은 반드시 ```json 코드 블록 하나(또는 순수 JSON 객체)로, "
+        '{"summary":"한국어 요약","warnings":["..."],"files":[{"path":"...","content":"..."}]} 형식이어야 합니다.\n'
+        f"허용 경로 접두사: {', '.join(chunk['prefixes'])} (그 밖의 경로는 차단됩니다).\n"
+        f"필수 파일: {', '.join(chunk['required'])}\n"
+        "규칙: 파일 content 안에는 비밀값/API 키를 넣지 마세요. 초안이며 자동 완전 변환이 아님을 summary/warnings 에 밝히세요.\n"
+        f"[청크 스키마 안내]\n{chunk['schema_hint']}\n"
+        f"=== analysis_blueprint.json 요약 ===\n{bp_json}\n=== 끝 ===\n"
+    )
+
+
+def _parse_chunk_files(text):
+    """AI 응답에서 files 배열을 추출합니다. ({summary, warnings, files}, error_or_none) 반환."""
+    notes = {"summary": "", "warnings": []}
+    stripped = (text or "").strip()
+    obj = None
+    if stripped.startswith("{"):
+        obj = _try_json(stripped)
+    if not isinstance(obj, dict):
+        for _lang, _meta, content in _AI_FENCE_RE.findall(text or ""):
+            cand = _try_json(content.strip())
+            if isinstance(cand, dict) and ("files" in cand or "summary" in cand):
+                obj = cand
+                break
+    if not isinstance(obj, dict):
+        first, last = stripped.find("{"), stripped.rfind("}")
+        if first >= 0 and last > first:
+            obj = _try_json(stripped[first:last + 1])
+    if not isinstance(obj, dict):
+        return None, "AI 응답에서 JSON 객체(files 배열)를 찾지 못했습니다."
+    if isinstance(obj.get("summary"), str):
+        notes["summary"] = obj["summary"].strip()[:2000]
+    if isinstance(obj.get("warnings"), list):
+        notes["warnings"] = [str(w)[:300] for w in obj["warnings"][:30]]
+    files = []
+    raw_files = obj.get("files")
+    if isinstance(raw_files, list):
+        for it in raw_files:
+            if isinstance(it, dict) and isinstance(it.get("path"), str) and isinstance(it.get("content"), str):
+                files.append({"path": it["path"].strip(), "content": it["content"]})
+    elif isinstance(raw_files, dict):
+        for p, c in raw_files.items():
+            if isinstance(p, str) and isinstance(c, str):
+                files.append({"path": p.strip(), "content": c})
+    if not files:
+        return None, "AI 응답 JSON에 files 배열(경로+내용)이 없습니다."
+    return {"notes": notes, "files": files}, None
+
+
+def _uuid4_det(sha, kind):
+    """결정론적 UUID(테스트 재현성). 형식은 8-4-4-4-12."""
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"modconverter:{sha}:{kind}"))
+
+
+def _minify_json(obj):
+    return json.dumps(obj, ensure_ascii=False, indent=2)
+
+
+def _scaffold_chunk_a(bp, info):
+    ctx = _blueprint_context(bp)
+    sha = ctx["sha"]
+    header_uuid = _uuid4_det(sha, "rp_header")
+    module_uuid = _uuid4_det(sha, "rp_module")
+    doc = {
+        "format_version": 2,
+        "header": {
+            "name": (ctx["name"] or ctx["mod_id"]) + " RP 보완",
+            "description": (ctx["name"] or ctx["mod_id"]) + " Bedrock 리소스팩 보완 메타 초안. 비-AI 기본 스캐폴드이며 검토 후 사용하세요.",
+            "uuid": header_uuid,
+            "version": [1, 0, 0],
+            "min_engine_version": [1, 20, 0],
+        },
+        "modules": [{"type": "resources", "uuid": module_uuid, "version": [1, 0, 0]}],
+        "textures": {"item": dict(info.get("item_atlas") or {}), "terrain": dict(info.get("terrain_atlas") or {})},
+    }
+    if info.get("pack_icon"):
+        doc["icon"] = "pack_icon.png"
+    return {"rp/rp_manifest.json": _minify_json(doc)}
+
+
+def _scaffold_chunk_b(bp, info):
+    items = {}
+    mapping = info.get("mapping")
+    if isinstance(mapping, dict) and isinstance(mapping.get("items"), dict):
+        items = mapping["items"]
+    else:
+        for it in bp.get("items") or []:
+            jid = it.get("java_id")
+            ident = it.get("bedrock_identifier") or it.get("model")
+            if jid and ident:
+                items[jid] = [{"type": "definition", "model": ident, "bedrock_identifier": ident}]
+    doc = {"format_version": 2, "items": items, "blocks": {}}
+    return {"geyser/geyser_custom_mappings.json": _minify_json(doc)}
+
+
+def _scaffold_chunk_c(bp):
+    ctx = _blueprint_context(bp)
+    sha = ctx["sha"]
+    manifest = {
+        "format_version": 2,
+        "header": {
+            "name": (ctx["name"] or ctx["mod_id"]) + " BP Script 초안",
+            "description": (ctx["name"] or ctx["mod_id"]) + " Bedrock @minecraft/server 기본 스캐폴드 초안(비-AI). 검토 후 사용하세요.",
+            "uuid": _uuid4_det(sha, "bp_header"),
+            "version": [1, 0, 0],
+            "min_engine_version": [1, 20, 0],
+        },
+        "modules": [{
+            "type": "script", "language": "javascript", "entry": "scripts/main.js",
+            "uuid": _uuid4_det(sha, "bp_script_module"), "version": [1, 0, 0],
+        }],
+        "dependencies": [{"module_name": "@minecraft/server", "version": "1.13.0"}],
+    }
+    item_ids = [it.get("bedrock_identifier") or it.get("java_id") for it in (bp.get("items") or []) if isinstance(it, dict)]
+    item_ids = [x for x in item_ids if x][:40]
+    js = (
+        "// ModConverter 비-AI 기본 스캐폴드 (초안) - 원본 모드: " + (ctx["name"] or ctx["mod_id"]) + " (" + ctx["mod_id"] + ")\n"
+        "// Bedrock 정식 Script API(@minecraft/server)용 기본 뼈대이며, 모드 로직을 자동 변환한 것이 아닙니다.\n"
+        "// 검토 후 world.afterEvents / system.afterEvents 에 실제 기능을 직접 구현하세요.\n"
+        "import { world, system } from \"@minecraft/server\";\n\n"
+        "const MOD_ID = \"" + re.sub(r"[^a-zA-Z0-9_]", "_", ctx["mod_id"]) + "\";\n"
+        "const ITEM_IDS = " + json.dumps(item_ids, ensure_ascii=False) + ";\n\n"
+        "system.afterEvents.scriptEventReceive.subscribe((event) => {\n"
+        "  if (event.id === `mc:${MOD_ID}_status`) {\n"
+        "    const player = event.sourceEntity;\n"
+        "    if (player && typeof player.sendMessage === \"function\") {\n"
+        "      player.sendMessage(`[${MOD_ID}] 아이템 ${ITEM_IDS.length}개 / 초안 스캐폴드 동작 중`);\n"
+        "    }\n"
+        "  }\n"
+        "});\n\n"
+        "world.afterEvents.itemUse.subscribe((event) => {\n"
+        "  const item = event.itemStack;\n"
+        "  if (!item) {\n"
+        "    return;\n"
+        "  }\n"
+        "  // TODO: 원본 모드의 아이템 사용 로직을 Paper 브리지 명령/스코어보드 연동으로 구현하세요.\n"
+        "  if (ITEM_IDS.includes(item.typeId)) {\n"
+        "    event.source.sendMessage(`[${MOD_ID}] ${item.typeId} 사용 (기본 스캐폴드)`);\n"
+        "  }\n"
+        "});\n"
+    )
+    return {"bp/manifest.json": _minify_json(manifest), "bp/scripts/main.js": js}
+
+
+def _scaffold_chunk_d(bp):
+    ctx = _blueprint_context(bp)
+    plugin_yml = (
+        "name: ModBridgeDraft\n"
+        "version: 0.1.0\n"
+        "main: com.geonhu.bridge.BridgePlugin\n"
+        "api-version: '1.20'\n"
+        "author: ModConverter\n"
+        "description: ModConverter 재구현 초안용 Paper 크로스플레이 브리지 플러그인 (비-AI 기본 스캐폴드, 미검증)\n"
+        "commands:\n"
+        "  modbridge:\n"
+        "    description: 모드 재구현 브리지 상태 확인 (초안)\n"
+        "    usage: /modbridge\n"
+        "    permission: modconverter.admin\n"
+        "permissions:\n"
+        "  modconverter.admin:\n"
+        "    description: ModConverter 브리지 명령 사용\n"
+        "    default: op\n"
+    )
+    java = (
+        "package com.geonhu.bridge;\n\n"
+        "import org.bukkit.plugin.java.JavaPlugin;\n\n"
+        "/**\n"
+        " * ModConverter 비-AI 기본 스캐폴드 (초안) - 원본 모드: " + (ctx["name"] or ctx["mod_id"]).replace("*/", "*") + " (" + ctx["mod_id"].replace("*/", "*") + ")\n"
+        " * PaperMC 서버에서 Bedrock(Geyser) 플레이어와 연동하기 위한 브리지 플러그인 뼈대입니다.\n"
+        " * 원본 모드 로직을 자동 변환한 것이 아니므로 반드시 직접 검토·구현하세요.\n"
+        " */\n"
+        "public final class BridgePlugin extends JavaPlugin {\n"
+        "    @Override\n"
+        "    public void onEnable() {\n"
+        "        getLogger().info(\"ModBridgeDraft 초안 활성화 - TODO: 원본 모드 로직을 Paper API 이벤트/커맨드로 재구현하세요.\");\n"
+        "    }\n\n"
+        "    @Override\n"
+        "    public void onDisable() {\n"
+        "        getLogger().info(\"ModBridgeDraft 초안 비활성화\");\n"
+        "    }\n"
+        "}\n"
+    )
+    return {
+        "paper_bridge/plugin.yml": plugin_yml,
+        "paper_bridge/src/main/java/com/geonhu/bridge/BridgePlugin.java": java,
+    }
+
+
+def _scaffold_chunk_e(bp):
+    """Chunk E — Geyser Extension 스캐폴드 (extension.yml + Extension 구현 Java).
+
+    공식 Geyser API 기준: 비-바닐라(모드) 아이템은 JSON 매핑이 아니라 GeyserDefineCustomItemsEvent 에서
+    NonVanillaCustomItemDefinition 으로만 등록할 수 있습니다(Geyser API 2.9.3+, 권장 2.11.0+).
+    """
+    ctx = _blueprint_context(bp)
+    raw_id = str(ctx["mod_id"] or "mod")
+    ext_id = ("modbridge_" + re.sub(r"[^a-z0-9_]", "_", raw_id.lower()))[:64]
+    if not ext_id or not ext_id[0].isalpha():
+        ext_id = "modbridge_mod"
+    name_field = "ModBridge" + (re.sub(r"[^A-Za-z0-9_.-]", "", raw_id) or "Mod")
+    class_name = (re.sub(r"[^A-Za-z0-9]", "", raw_id.title()) or "Mod") + "BridgeExtension"
+    pkg = "com.geonhu.geyserext"
+    yml = (
+        "# Geyser Extension 메타데이터 (Geyser 가 extensions/ 폴더의 jar 에서 extension.yml 을 찾아 로드합니다)\n"
+        f"id: {ext_id}\n"
+        f"name: {name_field}\n"
+        f"main: {pkg}.{class_name}\n"
+        "api: 2.9.3\n"
+        "version: 1.0.0\n"
+        "authors:\n"
+        "  - ModConverter\n"
+    )
+    regs = []
+    for idx, it in enumerate((bp.get("items") or [])[:64]):
+        if not isinstance(it, dict):
+            continue
+        jid = str(it.get("java_id") or "").strip()
+        if not jid:
+            continue
+        bid = str(it.get("bedrock_identifier") or it.get("model") or "").strip() or (_normalize_bedrock_id(jid) or "")
+        if not bid:
+            bid = re.sub(r"[^a-z0-9_]", "_", jid.lower()) or "custom_item"
+        disp = str(it.get("display_name") or jid).replace("\\", "\\\\").replace('"', '\\"')
+        safe_jid = jid.replace("\\", "\\\\").replace('"', '\\"')
+        safe_bid = bid.replace("\\", "\\\\").replace('"', '\\"')
+        trans = ("item." + jid.replace(":", ".")).replace("\\", "\\\\").replace('"', '\\"')
+        regs.append(
+            "        // TODO: javaId(%d)는 모드 아이템 등록 ID(BuiltInRegistries.ITEM.getId)로 맞추세요.\n"
+            "        event.register(NonVanillaCustomItemDefinition.builder(\n"
+            "                Identifier.of(\"%s\"),\n"
+            "                Identifier.of(\"%s\"),\n"
+            "                %d)\n"
+            "                .displayName(\"%s\")\n"
+            "                .translationString(\"%s\")\n"
+            "                .build());" % (idx, safe_jid, safe_bid, idx, disp, trans)
+        )
+    if not regs:
+        regs.append(
+            "        // TODO: 블루프린트에 아이템이 없어 예시 등록만 넣었습니다. 실제 아이템으로 바꾸세요.\n"
+            "        event.register(NonVanillaCustomItemDefinition.builder(\n"
+            "                Identifier.of(\"%s:example_item\"),\n"
+            "                Identifier.of(\"%s_example_item\"),\n"
+            "                0)\n"
+            "                .displayName(\"Example Item\")\n"
+            "                .translationString(\"item.%s.example_item\")\n"
+            "                .build());" % (ext_id, ext_id, ext_id)
+        )
+    java = (
+        "package " + pkg + ";\n\n"
+        "import org.geysermc.event.subscribe.Subscribe;\n"
+        "import org.geysermc.geyser.api.event.lifecycle.GeyserDefineCustomItemsEvent;\n"
+        "import org.geysermc.geyser.api.extension.Extension;\n"
+        "import org.geysermc.geyser.api.item.custom.v2.NonVanillaCustomItemDefinition;\n"
+        "import org.geysermc.geyser.api.util.Identifier;\n\n"
+        "/**\n"
+        " * ModConverter 비-AI 기본 스캐폴드 (초안) — Geyser Extension.\n"
+        " * 원본 모드: " + str(ctx["name"] or raw_id).replace("*/", "*") + " (" + raw_id.replace("*/", "*") + ")\n"
+        " * 비-바닐라(모드) 아이템은 JSON custom_mappings 가 아니라 이 이벤트(GeyserDefineCustomItemsEvent)에서\n"
+        " * NonVanillaCustomItemDefinition 으로 등록합니다(공식 Geyser API 2.9.3+ / 권장 Geyser 2.11.0+).\n"
+        " * 빌드에는 Geyser API 의존성(org.geysermc.geyser:api)이 필요하며, 완성 jar 를\n"
+        " * plugins/Geyser-Spigot/extensions/ 폴더에 넣으면 Geyser 시작 시 로드됩니다.\n"
+        " */\n"
+        "public class " + class_name + " implements Extension {\n\n"
+        "    @Subscribe\n"
+        "    public void onDefineCustomItems(GeyserDefineCustomItemsEvent event) {\n"
+        + "\n".join(regs) + "\n"
+        "    }\n"
+        "}\n"
+    )
+    return {
+        "geyser_ext/extension.yml": yml,
+        "geyser_ext/src/main/java/com/geonhu/geyserext/" + class_name + ".java": java,
+    }
+
+
+def _scaffold_for_chunk(chunk_id, bp, info):
+    if chunk_id == "A":
+        return _scaffold_chunk_a(bp, info)
+    if chunk_id == "B":
+        return _scaffold_chunk_b(bp, info)
+    if chunk_id == "C":
+        return _scaffold_chunk_c(bp)
+    if chunk_id == "E":
+        return _scaffold_chunk_e(bp)
+    return _scaffold_chunk_d(bp)
+
+
+_JSON_TEXTURE_EXTS = (".png", ".jpg", ".jpeg", ".tga")
+_UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+_BEDROCK_ID_RE = re.compile(r"^[a-z0-9_.:-]+$")
+
+
+def _texture_exists_in_rp(rp_dir, tex_path):
+    """rp 폴더 실제 파일 존재 여부. tex_path 는 'textures/...' (확장자 없음/있음 모두 허용)."""
+    rel = tex_path.replace("\\", "/").lstrip("/")
+    base = os.path.splitext(rel)[0]
+    for ext in _JSON_TEXTURE_EXTS:
+        if os.path.isfile(os.path.join(rp_dir, *(base + ext).split("/"))):
+            return True
+    return False
+
+
+def _version_list_ok(v):
+    return isinstance(v, list) and len(v) == 3 and all(isinstance(x, int) and not isinstance(x, bool) and x >= 0 for x in v)
+
+
+def _validate_rp_manifest_content(content, bp, info, files_root):
+    errs = []
+    try:
+        doc = json.loads(content)
+    except (ValueError, TypeError) as exc:
+        return [f"JSON 파싱 오류: {exc}"], "json"
+    if not isinstance(doc, dict):
+        return ["rp_manifest.json 최상위가 JSON 객체가 아닙니다"], "json"
+    if doc.get("format_version") != 2:
+        errs.append("format_version 은 2 여야 합니다.")
+    header = doc.get("header")
+    if not isinstance(header, dict):
+        errs.append("header 객체가 없습니다.")
+    else:
+        if not isinstance(header.get("name"), str) or not header.get("name", "").strip():
+            errs.append("header.name 이 비어 있습니다.")
+        if not isinstance(header.get("description"), str) or not header.get("description", "").strip():
+            errs.append("header.description 이 비어 있습니다.")
+        if not isinstance(header.get("uuid"), str) or not _UUID_RE.match(str(header.get("uuid"))):
+            errs.append("header.uuid 가 UUID 형식이 아닙니다.")
+        if header.get("version") is not None and not _version_list_ok(header.get("version")):
+            errs.append("header.version 이 [정수,정수,정수] 형식이 아닙니다.")
+    modules = doc.get("modules")
+    if not isinstance(modules, list) or not modules:
+        errs.append("modules 배열이 비어 있습니다.")
+    else:
+        seen_res = False
+        for m in modules:
+            if not isinstance(m, dict):
+                errs.append("modules 항목이 객체가 아닙니다.")
+                continue
+            if m.get("type") == "resources":
+                seen_res = True
+            if not isinstance(m.get("uuid"), str) or not _UUID_RE.match(str(m.get("uuid"))):
+                errs.append("modules[].uuid 가 UUID 형식이 아닙니다.")
+            if m.get("version") is not None and not _version_list_ok(m.get("version")):
+                errs.append("modules[].version 이 [정수,정수,정수] 형식이 아닙니다.")
+        if not seen_res:
+            errs.append("modules 에 type=resources 모듈이 없습니다.")
+    textures = doc.get("textures")
+    if not isinstance(textures, dict):
+        errs.append("textures 객체(item/terrain 매핑)가 없습니다.")
+    else:
+        rp_dir = info.get("rp_dir", "")
+        rp_files = info.get("texture_file_set") or set()
+        for group in ("item", "terrain"):
+            g = textures.get(group)
+            if g is None:
+                continue
+            if not isinstance(g, dict):
+                errs.append(f"textures.{group} 는 객체여야 합니다.")
+                continue
+            for key, path in list(g.items())[:200]:
+                if not isinstance(path, str) or not path.startswith("textures/") or ".." in path.split("/") or path.startswith("/"):
+                    errs.append(f"textures.{group}.{key} 경로가 안전한 'textures/...' 형식이 아닙니다: {str(path)[:80]}")
+                    continue
+                norm = os.path.splitext(path)[0]
+                if norm not in rp_files and not _texture_exists_in_rp(rp_dir, path):
+                    errs.append(f"텍스처 경로가 존재하지 않습니다: {path} (키 {key})")
+    icon = doc.get("icon")
+    if icon is not None:
+        if not isinstance(icon, str) or ".." in icon or icon.startswith("/"):
+            errs.append("icon 경로가 안전하지 않습니다.")
+        elif not (os.path.isfile(os.path.join(info.get("rp_dir", ""), icon.replace("/", os.sep)))
+                  or os.path.isfile(os.path.join(files_root, "rp", icon.replace("/", os.sep)))):
+            errs.append(f"icon 파일이 rp 폴더에 없습니다: {icon}")
+    return errs, "json+schema+texture"
+
+
+def _normalize_key_for_match(raw):
+    return re.sub(r"[^a-z0-9_.:-]+", "_", str(raw).lower())
+
+
+def _validate_geyser_mapping_content(content, bp, info, files_root):
+    try:
+        doc = json.loads(content)
+    except (ValueError, TypeError) as exc:
+        return [f"JSON 파싱 오류: {exc}"], "json"
+    if not isinstance(doc, dict):
+        return ["geyser_custom_mappings.json 최상위가 JSON 객체가 아닙니다"], "json"
+    errs = []
+    if doc.get("format_version") != 2:
+        errs.append("format_version 은 2 (Geyser v2 매핑)여야 합니다.")
+    items = doc.get("items")
+    if not isinstance(items, dict):
+        errs.append("items 객체가 없습니다.")
+        items = {}
+    atlas_keys = {_normalize_key_for_match(k) for k in (info.get("item_atlas") or {})}
+    bp_idents = {_normalize_key_for_match(it.get("bedrock_identifier") or "") for it in (bp.get("items") or [])}
+    bp_icons = {str(it.get("icon_texture") or "") for it in (bp.get("items") or [])}
+    for java_id, defs in list(items.items())[:200]:
+        if not isinstance(java_id, str) or ":" not in java_id:
+            errs.append(f"items 키가 'namespace:id' 형식이 아닙니다: {str(java_id)[:60]}")
+        if not isinstance(defs, list) or not defs:
+            errs.append(f"items['{str(java_id)[:60]}'] 정의 목록이 비어 있습니다.")
+            continue
+        for d in defs[:5]:
+            if not isinstance(d, dict):
+                errs.append(f"items['{str(java_id)[:60]}'] 정의가 객체가 아닙니다.")
+                continue
+            model = d.get("model") or d.get("bedrock_identifier")
+            if not isinstance(model, str) or not _BEDROCK_ID_RE.match(model):
+                errs.append(f"items['{str(java_id)[:60]}'] model/bedrock_identifier 가 비었거나 허용 문자([a-z0-9_.:-])가 아닙니다: {str(model)[:60]}")
+                continue
+            norm = _normalize_key_for_match(model)
+            linked = norm in atlas_keys or norm in bp_idents or any(norm in _normalize_key_for_match(p) for p in bp_icons) or bool(
+                norm in {_normalize_key_for_match(x.split("/")[-1]) for x in (info.get("texture_file_set") or set())}
+            )
+            if not linked and (atlas_keys or bp_idents):
+                errs.append(f"매핑 모델 '{model}' 에 대응하는 텍스처/아이템을 찾을 수 없습니다.")
+    blocks = doc.get("blocks")
+    if blocks is not None and not isinstance(blocks, dict):
+        errs.append("blocks 는 객체여야 합니다.")
+    return errs, "json+schema+texture"
+
+
+def _validate_bp_manifest_content(content, bp, info, files_root):
+    try:
+        doc = json.loads(content)
+    except (ValueError, TypeError) as exc:
+        return [f"JSON 파싱 오류: {exc}"], "json"
+    if not isinstance(doc, dict):
+        return ["bp/manifest.json 최상위가 JSON 객체가 아닙니다"], "json"
+    errs = []
+    if doc.get("format_version") != 2:
+        errs.append("format_version 은 2 여야 합니다.")
+    header = doc.get("header")
+    header_uuid = None
+    if not isinstance(header, dict):
+        errs.append("header 객체가 없습니다.")
+    else:
+        header_uuid = header.get("uuid")
+        if not isinstance(header_uuid, str) or not _UUID_RE.match(str(header_uuid)):
+            errs.append("header.uuid 가 UUID 형식이 아닙니다.")
+        if not isinstance(header.get("name"), str) or not header.get("name", "").strip():
+            errs.append("header.name 이 비어 있습니다.")
+        if not isinstance(header.get("description"), str) or not header.get("description", "").strip():
+            errs.append("header.description 이 비어 있습니다.")
+        if header.get("version") is not None and not _version_list_ok(header.get("version")):
+            errs.append("header.version 이 [정수,정수,정수] 형식이 아닙니다.")
+    modules = doc.get("modules")
+    script_entry = None
+    script_uuid = None
+    if not isinstance(modules, list) or not modules:
+        errs.append("modules 배열이 비어 있습니다.")
+    else:
+        for m in modules:
+            if not isinstance(m, dict):
+                errs.append("modules 항목이 객체가 아닙니다.")
+                continue
+            if m.get("uuid") is not None and (not isinstance(m.get("uuid"), str) or not _UUID_RE.match(str(m.get("uuid")))):
+                errs.append("modules[].uuid 가 UUID 형식이 아닙니다.")
+            if m.get("type") == "script":
+                script_entry = m.get("entry")
+                script_uuid = m.get("uuid")
+                if m.get("language") != "javascript":
+                    errs.append("script 모듈의 language 는 javascript 여야 합니다.")
+                if not isinstance(script_entry, str) or not script_entry.endswith(".js") or ".." in script_entry:
+                    errs.append("script 모듈의 entry 가 안전한 .js 경로가 아닙니다.")
+        if script_entry is None:
+            errs.append("type=script 모듈이 없습니다.")
+    if script_uuid is not None and header_uuid is not None and script_uuid == header_uuid:
+        errs.append("header.uuid 와 script 모듈 uuid 가 같습니다(달라야 합니다).")
+    deps = doc.get("dependencies")
+    if not isinstance(deps, list) or not any(
+        isinstance(d, dict) and d.get("module_name") == "@minecraft/server" and isinstance(d.get("version"), str) and d.get("version")
+        for d in deps or []
+    ):
+        errs.append("dependencies 에 @minecraft/server 모듈(version 포함)이 없습니다.")
+    if isinstance(script_entry, str) and script_entry:
+        candidate = os.path.join(files_root, "bp", script_entry.replace("/", os.sep))
+        if not os.path.isfile(candidate):
+            errs.append(f"script entry 파일이 없습니다: bp/{script_entry}")
+    return errs, "json+manifest+uuid+dependency"
+
+
+def _strip_js_lexical(text):
+    """JS 에서 주석과 문자열/템플릿 내용을 공백으로 치환한 코드 본문을 반환(문자열 이탈 오류도 함께)."""
+    out = []
+    errors = []
+    i, n, line = 0, len(text), 1
+    state = None
+    while i < n:
+        ch = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+        if ch == "\n":
+            line += 1
+        if state in ("'", '"', "`"):
+            if ch == "\\":
+                if i + 1 >= n:
+                    errors.append(f"줄 {line}: 문자열 끝의 이스케이프가 잘렸습니다.")
+                    break
+                out.append("  ")
+                i += 2
+                continue
+            if ch == state:
+                state = None
+                out.append(ch)
+            elif ch == "\n" and state != "`":
+                errors.append(f"줄 {line}: 문자열이 닫히지 않았습니다.")
+                out.append("\n")
+                state = None
+                i += 1
+                continue
+            else:
+                out.append(" " if ch != "\n" else "\n")
+            i += 1
+            continue
+        if state == "//":
+            if ch == "\n":
+                state = None
+                out.append("\n")
+            else:
+                out.append(" ")
+            i += 1
+            continue
+        if state == "/*":
+            if ch == "*" and nxt == "/":
+                state = None
+                out.append("  ")
+                i += 2
+                continue
+            out.append("\n" if ch == "\n" else " ")
+            i += 1
+            continue
+        if ch in ("'", '"', "`"):
+            state = ch
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "/" and nxt == "/":
+            state = "//"
+            out.append("  ")
+            i += 2
+            continue
+        if ch == "/" and nxt == "*":
+            state = "/*"
+            out.append("  ")
+            i += 2
+            continue
+        out.append(ch)
+        i += 1
+    if state in ("'", '"', "`"):
+        errors.append("파일 끝까지 문자열이 닫히지 않았습니다.")
+    if state == "/*":
+        errors.append("블록 주석이 닫히지 않았습니다.")
+    return "".join(out), errors
+
+
+def _static_js_check(text):
+    """node 가 없을 때 쓰는 정적 JS 검사(괄호/문자열/주석/import/export 밸런스)."""
+    code, errors = _strip_js_lexical(text)
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    line = 1
+    for ch in code:
+        if ch == "\n":
+            line += 1
+        elif ch in "([{":
+            stack.append((ch, line))
+        elif ch in ")]}":
+            if not stack or stack[-1][0] != pairs[ch]:
+                errors.append(f"괄호 불일치: '{ch}' (줄 {line})")
+            else:
+                stack.pop()
+    for ch, ln in stack[:5]:
+        errors.append(f"괄호 '{ch}' 가 닫히지 않았습니다(줄 {ln})")
+    exports = re.findall(r"\bexport\b", code)
+    valid_exports = re.findall(
+        r"\bexport\s+(?:default\s+|async\s+)?(?:function|class|const|let|var|\{|\*)", code
+    )
+    if len(exports) != len(valid_exports):
+        errors.append(f"export 구문 형식 오류({len(exports)}개 중 {len(valid_exports)}개만 유효한 export 문)")
+    for m in re.finditer(r"^[ \t]*import\s+([^\n]+)$", code, re.MULTILINE):
+        stmt = m.group(1).strip()
+        if re.match(r"^['\"][^'\"]+['\"]\s*;?$", stmt):
+            continue
+        if not re.search(r"\bfrom\s+['\"][^'\"]+['\"]\s*;?$", stmt):
+            errors.append("import 구문 형식 오류: " + stmt[:60])
+    return errors
+
+
+def _js_syntax_check(text):
+    """(errors, validator_label). node --check 가 가능하면 사용하고, 없으면 정적 검사로 폴백."""
+    node = shutil.which("node")
+    if node:
+        tmp_path = None
+        try:
+            fd, tmp_path = tempfile.mkstemp(suffix=".mjs", prefix="mc_js_check_")
+            with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+            proc = subprocess.run([node, "--check", tmp_path], capture_output=True, timeout=20)
+            if proc.returncode == 0:
+                return [], "js:node-check"
+            err_text = (proc.stderr or b"").decode("utf-8", errors="replace").strip().splitlines()
+            short = " / ".join(x.strip() for x in err_text[:4])[:600]
+            return [f"node --check 구문 오류: {short}"], "js:node-check"
+        except (OSError, subprocess.SubprocessError):
+            pass
+        finally:
+            if tmp_path:
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass
+    return _static_js_check(text), "js:static"
+
+
+def _static_java_check(text, path):
+    errors = []
+    code, lex_err = _strip_js_lexical(text)
+    errors.extend("Java " + e for e in lex_err)
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    line = 1
+    for ch in code:
+        if ch == "\n":
+            line += 1
+        elif ch in "([{":
+            stack.append((ch, line))
+        elif ch in ")]}":
+            if not stack or stack[-1][0] != pairs[ch]:
+                errors.append(f"Java 괄호 불일치: '{ch}' (줄 {line})")
+            else:
+                stack.pop()
+    for ch, ln in stack[:5]:
+        errors.append(f"Java 괄호 '{ch}' 가 닫히지 않았습니다(줄 {ln})")
+    base = os.path.splitext(os.path.basename(path))[0]
+    if not re.search(r"^\s*package\s+[A-Za-z0-9_.]+\s*;", text, re.MULTILINE):
+        errors.append("Java package 선언이 없습니다.")
+    if not re.search(r"\b(class|interface|enum|record)\s+" + re.escape(base) + r"\b", code):
+        errors.append(f"파일 이름({base}.java)과 같은 클래스 선언이 없습니다.")
+    return errors
+
+
+def _validate_plugin_yml(content, files_root):
+    errs = []
+    lines = content.splitlines()
+    kv = {}
+    for ln in lines:
+        m = re.match(r"^([A-Za-z0-9_-]+)\s*:\s*(.+?)\s*$", ln)
+        if m and m.group(1) not in kv:
+            kv[m.group(1)] = m.group(2).strip().strip("'\"")
+    for req in ("name", "version", "main", "api-version"):
+        if not kv.get(req):
+            errs.append(f"plugin.yml 필수 키 누락: {req}")
+    main = kv.get("main", "")
+    if main:
+        pkg, _dot, cls = main.rpartition(".")
+        if not pkg or not cls:
+            errs.append("plugin.yml main 은 '패키지.클래스' 형식이어야 합니다.")
+        else:
+            java_rel = os.path.join("paper_bridge", "src", "main", "java", *pkg.split("."), cls + ".java")
+            jp = os.path.join(files_root, java_rel)
+            if not os.path.isfile(jp):
+                errs.append(f"plugin.yml main 클래스 파일이 없습니다: {java_rel.replace(os.sep, '/')}")
+            else:
+                try:
+                    with open(jp, "r", encoding="utf-8", errors="replace") as f:
+                        jt = f.read()
+                    if f"package {pkg};" not in jt:
+                        errs.append("Java 파일 package 가 plugin.yml main 과 일치하지 않습니다.")
+                except OSError:
+                    errs.append("Java 파일을 읽지 못했습니다.")
+    return errs
+
+
+def _parse_simple_yaml_kv(content):
+    """최상위 'key: value' 만 읽는 아주 얇은 YAML 파서(확장 메타검증용)."""
+    kv = {}
+    for ln in (content or "").splitlines():
+        if ln.startswith((" ", "\t", "#")):
+            continue
+        m = re.match(r"^([A-Za-z0-9_-]+)\s*:\s*(.+?)\s*$", ln)
+        if m and m.group(1) not in kv:
+            v = m.group(2).strip()
+            if len(v) >= 2 and ((v[0] == v[-1] == '"') or (v[0] == v[-1] == "'")):
+                v = v[1:-1]
+            kv[m.group(1)] = v
+    return kv
+
+
+_GEYSER_EXT_ID_RE = re.compile(r"^[a-z][a-z0-9-_]{0,63}$")
+_GEYSER_EXT_NAME_RE = re.compile(r"^[A-Za-z_.-]+$")
+_GEYSER_EXT_API_RE = re.compile(r"^\d+\.\d+\.\d+$")
+
+
+def _validate_extension_yml(content, files_root):
+    """Geyser Extension extension.yml 스키마 검증(공식: id/name/main/api + main 클래스 존재)."""
+    errs = []
+    if "\t" in content:
+        errs.append("YAML 에 탭 문자가 있습니다(공백으로 바꾸세요).")
+    kv = _parse_simple_yaml_kv(content)
+    for req in ("id", "name", "main", "api", "version"):
+        if not kv.get(req):
+            errs.append("extension.yml 필수 키 누락: " + req)
+    if kv.get("id") and not _GEYSER_EXT_ID_RE.match(kv["id"]):
+        errs.append("extension.yml id 형식 오류: 소문자로 시작하는 [a-z0-9-_] 64자 이하 (예: modbridge_aimod)")
+    if kv.get("name") and not _GEYSER_EXT_NAME_RE.match(kv["name"]):
+        errs.append("extension.yml name 형식 오류: 영문/숫자/_.- 만 사용 (예: ModBridgeAimod)")
+    if kv.get("api") and not _GEYSER_EXT_API_RE.match(kv["api"]):
+        errs.append("extension.yml api 형식 오류: x.y.z (예: 2.9.3)")
+    main = kv.get("main") or ""
+    if main:
+        dot = main.rfind(".")
+        if dot <= 0 or dot == len(main) - 1:
+            errs.append("extension.yml main 은 '패키지.클래스' 형식이어야 합니다.")
+        else:
+            pkg, cls = main[:dot], main[dot + 1:]
+            java_rel = "geyser_ext/src/main/java/" + pkg.replace(".", "/") + "/" + cls + ".java"
+            jp = os.path.join(files_root, *java_rel.split("/"))
+            if not os.path.isfile(jp):
+                errs.append("extension.yml main 클래스 파일이 없습니다: " + java_rel)
+            else:
+                try:
+                    with open(jp, "r", encoding="utf-8", errors="replace") as fh:
+                        jt = fh.read()
+                    if ("package " + pkg + ";") not in jt:
+                        errs.append("Java 파일 package 가 extension.yml main 과 일치하지 않습니다.")
+                    if not re.search(r"\bclass\s+" + re.escape(cls) + r"\b", jt):
+                        errs.append("Java 파일에 클래스 선언 " + cls + " 이 없습니다.")
+                except OSError:
+                    pass
+    return errs
+
+
+def _validate_geyser_ext_java(content, rel_path):
+    """Geyser Extension 본체 Java 검증(정적 구문 + 공식 Geyser API 사용 여부)."""
+    errs = list(_static_java_check(content, rel_path))
+    flat = re.sub(r"\s+", " ", content or "")
+    if "implements Extension" not in flat:
+        errs.append("Geyser Extension 클래스는 'implements Extension' 이어야 합니다.")
+    if "GeyserDefineCustomItemsEvent" not in content or "org.geysermc.geyser.api.event.lifecycle.GeyserDefineCustomItemsEvent" not in content:
+        errs.append("GeyserDefineCustomItemsEvent import/사용이 필요합니다(아이템 등록은 Geyser 시작 시 이 이벤트에서 수행).")
+    if "@Subscribe" not in content or "org.geysermc.event.subscribe.Subscribe" not in content:
+        errs.append("이벤트 메서드에는 @Subscribe (org.geysermc.event.subscribe.Subscribe) 가 필요합니다.")
+    if "NonVanillaCustomItemDefinition" not in content or "org.geysermc.geyser.api.item.custom.v2.NonVanillaCustomItemDefinition" not in content:
+        errs.append("비-바닐라(모드) 아이템은 NonVanillaCustomItemDefinition 으로 등록해야 합니다.")
+    if "Identifier.of(" not in content or "org.geysermc.geyser.api.util.Identifier" not in content:
+        errs.append("아이템 식별자에 Identifier.of(\"namespace:item\") 를 사용하고 Identifier 를 import 하세요.")
+    if "event.register(" not in content:
+        errs.append("event.register(...) 호출이 없습니다.")
+    return errs
+
+
+def _validate_chunk_file(chunk_id, rel_path, content, bp, info, files_root):
+    """(errors list, validator label) 반환. 파일 내용 검증(경로 안전은 별도)."""
+    ext = os.path.splitext(rel_path)[1].lower()
+    if not isinstance(content, str) or not content.strip():
+        return ["파일 내용이 비어 있습니다."], "content"
+    if rel_path == "rp/rp_manifest.json":
+        return _validate_rp_manifest_content(content, bp, info, files_root)
+    if rel_path == "geyser/geyser_custom_mappings.json":
+        return _validate_geyser_mapping_content(content, bp, info, files_root)
+    if rel_path == "geyser_ext/extension.yml":
+        return _validate_extension_yml(content, files_root), "yaml+extension-schema+main-class"
+    if rel_path.startswith("geyser_ext/") and ext == ".java":
+        return _validate_geyser_ext_java(content, rel_path), "java:geyser-extension"
+    if rel_path == "bp/manifest.json":
+        return _validate_bp_manifest_content(content, bp, info, files_root)
+    if rel_path == "paper_bridge/plugin.yml":
+        return _validate_plugin_yml(content, files_root), "yaml+schema+main-class"
+    if ext == ".json":
+        try:
+            data = json.loads(content)
+        except (ValueError, TypeError) as exc:
+            return [f"JSON 파싱 오류: {exc}"], "json"
+        if not isinstance(data, dict):
+            return ["JSON 최상위가 객체가 아닙니다."], "json"
+        return [], "json"
+    if ext in (".js", ".mjs"):
+        errs, label = _js_syntax_check(content)
+        return errs, label
+    if ext == ".java":
+        return _static_java_check(content, rel_path), "java:static"
+    if ext in (".yml", ".yaml"):
+        if "\t" in content:
+            return ["YAML 에 탭 문자가 있습니다(공백으로 바꾸세요)."], "yaml"
+        return [], "yaml"
+    return [], "text"
+
+
+def _chunk_path_ok(chunk, rel_path):
+    if not isinstance(rel_path, str) or not rel_path:
+        return False
+    np = rel_path.replace("\\", "/")
+    if np.startswith("/") or ".." in np.split("/"):
+        return False
+    return any(np.startswith(pref) for pref in chunk["prefixes"])
+
+
+def _write_pipeline_file(files_root, rel_path, content):
+    """공통 경로 검증(_safe_ai_relpath) 후 files_root 아래에 기록. (written_path|None, reason|None)."""
+    safe = _safe_ai_relpath(rel_path)
+    if safe is None:
+        return None, "안전하지 않은 경로(.. / 절대경로 / 허용되지 않은 확장자) — 차단"
+    root_abs = os.path.abspath(files_root)
+    dest = os.path.abspath(os.path.join(root_abs, *safe.split("/")))
+    try:
+        if os.path.commonpath([root_abs, dest]) != root_abs:
+            return None, "경로 탈출 차단(commonpath)"
+    except ValueError:
+        return None, "경로 검증 실패"
+    try:
+        parent = os.path.dirname(dest)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(dest, "w", encoding="utf-8", newline="\n") as f:
+            f.write(content if content.endswith("\n") else content + "\n")
+    except OSError as exc:
+        return None, f"저장 실패: {type(exc).__name__}"
+    return safe, None
+
+
+def _build_repair_prompt(chunk, failing, errors_by_path, prompt_chars):
+    """해당 파일 + 정확한 오류 로그만 담은 재수정 프롬프트."""
+    parts = [
+        f"[REPAIR-CHUNK-{chunk['id']}] 이전 응답에서 다음 파일들이 검증을 통과하지 못했습니다. "
+        "오류를 고친 '전체 파일'을 다시 제시하세요.",
+        "응답은 ```json 코드 블록 하나(또는 순수 JSON 객체): "
+        '{"summary":"수정 요약","warnings":[],"files":[{"path":"...","content":"..."}]}',
+        f"허용 경로 접두사: {', '.join(chunk['prefixes'])}",
+    ]
+    budget = max(1500, prompt_chars - 500)
+    for item in errors_by_path:
+        path = item["path"]
+        content = item.get("content", "")
+        parts.append(f"\n--- 파일: {path} ---\n[정확한 오류 로그]\n" + "\n".join("- " + e for e in item["errors"][:12]))
+        snippet = content[:budget] + ("\n...(생략)" if len(content) > budget else "")
+        parts.append("--- 현재 파일 내용 ---\n" + snippet)
+    parts.append("\n규칙: 오류가 지적된 파일만 같은 경로로 반환하세요. content 는 파일 전체 내용이어야 합니다.")
+    return "\n".join(parts)
+
+
+def _run_chunk_gate(chunk, files_root, bp, info, chunk_files, max_checks=2):
+    """청크 파일들을 1~2회 검증. (results list[{path, content, errors, validator}], total_errors)."""
+    results = []
+    total = 0
+    for rel_path, content in chunk_files:
+        errs_total = []
+        validator = "content"
+        for _i in range(max(1, min(2, max_checks))):
+            errs, validator = _validate_chunk_file(chunk["id"], rel_path, content, bp, info, files_root)
+            errs_total = errs
+            if not errs:
+                break
+        total += len(errs_total)
+        results.append({"path": rel_path, "content": content, "errors": errs_total, "validator": validator})
+    return results, total
+
+
+def _integrated_cross_check(files_root, bp, info):
+    """Stage 4 통합 2회 교차 검증용: 전체 파일 구문 + UUID/의존성/텍스처/참조 교차 검사."""
+    errors = []
+    files_present = []
+    for root, dirs, files in os.walk(files_root):
+        dirs.sort()
+        files.sort()
+        for fn in files:
+            full = os.path.join(root, fn)
+            rel = os.path.relpath(full, files_root).replace(os.sep, "/")
+            files_present.append(rel)
+    files_present.sort()
+    json_docs = {}
+    for rel in files_present:
+        chunk_id = ("A" if rel.startswith("rp/") else "B" if rel.startswith("geyser/") else "C" if rel.startswith("bp/")
+                    else "D" if rel.startswith("paper_bridge/") else "E" if rel.startswith("geyser_ext/") else None)
+        if chunk_id is None:
+            errors.append({"path": rel, "errors": ["허용된 청크 폴더(rp/, geyser/, bp/, paper_bridge/, geyser_ext/) 밖의 파일입니다."]})
+            continue
+        try:
+            with open(os.path.join(files_root, *rel.split("/")), "r", encoding="utf-8", errors="replace") as f:
+                content = f.read()
+        except OSError:
+            errors.append({"path": rel, "errors": ["파일을 읽지 못했습니다."]})
+            continue
+        errs, label = _validate_chunk_file(chunk_id, rel, content, bp, info, files_root)
+        if errs:
+            errors.append({"path": rel, "errors": errs, "content": content, "validator": label})
+        if rel.endswith(".json"):
+            try:
+                json_docs[rel] = json.loads(content)
+            except ValueError:
+                pass
+    # UUID 유일성/형식 교차 검사
+    seen_uuids = {}
+    for rel, doc in json_docs.items():
+        if not isinstance(doc, dict):
+            continue
+        header = doc.get("header")
+        if isinstance(header, dict) and isinstance(header.get("uuid"), str):
+            u = header["uuid"].lower()
+            if not _UUID_RE.match(u):
+                errors.append({"path": rel, "errors": [f"header.uuid 형식 오류: {u[:60]}"]})
+            elif u in seen_uuids:
+                errors.append({"path": rel, "errors": [f"UUID 중복: {u} (다른 파일 {seen_uuids[u]} 와 겹침)"]})
+            else:
+                seen_uuids[u] = rel
+        mods = doc.get("modules")
+        if isinstance(mods, list):
+            for m in mods:
+                if isinstance(m, dict) and isinstance(m.get("uuid"), str):
+                    u = m["uuid"].lower()
+                    if not _UUID_RE.match(u):
+                        errors.append({"path": rel, "errors": [f"modules[].uuid 형식 오류: {u[:60]}"]})
+                    elif u in seen_uuids:
+                        errors.append({"path": rel, "errors": [f"UUID 중복: {u} (다른 파일/module {seen_uuids[u]} 와 겹침)"]})
+                    else:
+                        seen_uuids[u] = rel
+    # 매니페스트 의존성/스크립트 진입점 교차 검사
+    bp_man = json_docs.get("bp/manifest.json")
+    if isinstance(bp_man, dict):
+        deps = bp_man.get("dependencies")
+        if not (isinstance(deps, list) and any(isinstance(d, dict) and d.get("module_name") == "@minecraft/server" for d in deps or [])):
+            errors.append({"path": "bp/manifest.json", "errors": ["dependencies 에 @minecraft/server 가 없습니다."]})
+        mods = bp_man.get("modules") if isinstance(bp_man.get("modules"), list) else []
+        for m in mods:
+            if isinstance(m, dict) and m.get("type") == "script":
+                entry = str(m.get("entry") or "")
+                target = os.path.join(files_root, "bp", *entry.split("/")) if entry else None
+                if not entry or not os.path.isfile(target or ""):
+                    errors.append({"path": "bp/manifest.json", "errors": [f"script entry 파일이 없습니다: bp/{entry}"]})
+    if "bp/manifest.json" in json_docs and "bp/scripts/main.js" not in files_present:
+        errors.append({"path": "bp/scripts/main.js", "errors": ["main.js 파일이 누락되었습니다."]})
+    if "rp/rp_manifest.json" in json_docs:
+        rpman = json_docs["rp/rp_manifest.json"]
+        textures = rpman.get("textures") if isinstance(rpman, dict) else None
+        rp_files = info.get("texture_file_set") or set()
+        rp_dir = info.get("rp_dir", "")
+        if isinstance(textures, dict):
+            for group in ("item", "terrain"):
+                g = textures.get(group)
+                if isinstance(g, dict):
+                    for key, path in g.items():
+                        if isinstance(path, str) and path.startswith("textures/"):
+                            norm = os.path.splitext(path)[0]
+                            if norm not in rp_files and not _texture_exists_in_rp(rp_dir, path):
+                                errors.append({"path": "rp/rp_manifest.json", "errors": [f"텍스처 경로가 실제 rp 폴더에 없습니다: {path} ({key})"]})
+    # Geyser 매핑 ↔ RP 매니페스트/아틀라스 교차 참조
+    geyser = json_docs.get("geyser/geyser_custom_mappings.json")
+    if isinstance(geyser, dict) and isinstance(geyser.get("items"), dict):
+        rpman = json_docs.get("rp/rp_manifest.json") if isinstance(json_docs.get("rp/rp_manifest.json"), dict) else {}
+        rp_item_keys = set()
+        if isinstance(rpman.get("textures"), dict) and isinstance(rpman["textures"].get("item"), dict):
+            rp_item_keys = {_normalize_key_for_match(k) for k in rpman["textures"]["item"].keys()}
+        atlas = {_normalize_key_for_match(k) for k in (info.get("item_atlas") or {})}
+        known = rp_item_keys | atlas
+        for java_id, defs in geyser["items"].items():
+            if not isinstance(defs, list):
+                continue
+            for d in defs:
+                if isinstance(d, dict) and isinstance(d.get("model"), str):
+                    if known and _normalize_key_for_match(d["model"]) not in known:
+                        # 모델이 아틀라스 키와 직접 같지 않으면 최소한 bedrock_identifier 정규화가 같아야 함
+                        if _normalize_key_for_match(d.get("bedrock_identifier") or "") not in known:
+                            errors.append({"path": "geyser/geyser_custom_mappings.json", "errors": [f"매핑 모델 '{d['model']}' 이 rp_manifest/아틀라스 텍스처 키와 연결되지 않습니다."]})
+    # plugin.yml main ↔ Java 파일
+    if "paper_bridge/plugin.yml" in files_present:
+        try:
+            with open(os.path.join(files_root, "paper_bridge", "plugin.yml"), "r", encoding="utf-8", errors="replace") as f:
+                perrs = _validate_plugin_yml(f.read(), files_root)
+            if perrs:
+                errors.append({"path": "paper_bridge/plugin.yml", "errors": perrs})
+        except OSError:
+            pass
+    # Geyser Extension: extension.yml ↔ Java 클래스 교차 + 블루프린트 아이템 등록 여부
+    if "geyser_ext/extension.yml" in files_present:
+        try:
+            with open(os.path.join(files_root, "geyser_ext", "extension.yml"), "r", encoding="utf-8", errors="replace") as f:
+                eerrs = _validate_extension_yml(f.read(), files_root)
+            if eerrs:
+                errors.append({"path": "geyser_ext/extension.yml", "errors": eerrs})
+        except OSError:
+            pass
+        ext_java_rels = [r for r in files_present if r.startswith("geyser_ext/") and r.endswith(".java")]
+        if ext_java_rels:
+            joined = ""
+            for jr in ext_java_rels:
+                try:
+                    with open(os.path.join(files_root, *jr.split("/")), "r", encoding="utf-8", errors="replace") as f:
+                        joined += f.read() + "\n"
+                except OSError:
+                    pass
+            bp_items = [it for it in (bp.get("items") or []) if isinstance(it, dict) and it.get("java_id")]
+            if 0 < len(bp_items) <= 64:
+                missing = []
+                for it in bp_items:
+                    jid = str(it.get("java_id"))
+                    if ('Identifier.of("' + jid + '")') not in joined and ("Identifier.of('" + jid + "')") not in joined:
+                        missing.append(jid)
+                if missing:
+                    errors.append({"path": ext_java_rels[0],
+                                   "errors": ["Geyser Extension 에 등록되지 않은 블루프린트 아이템 " + str(len(missing)) + "개: " + ", ".join(missing[:8])]})
+    # 중복 오류 정리
+    dedup = []
+    seen = set()
+    for e in errors:
+        key = (e["path"], tuple(e["errors"]))
+        if key not in seen:
+            seen.add(key)
+            dedup.append(e)
+    return dedup
+
+
+def _pipeline_write_reports(draft_dir, result, report):
+    """pipeline_report.json + 파이프라인_검증리포트.txt + AI_REBUILD_PLAN.md + README_주의사항.txt 기록."""
+    report_path = os.path.join(draft_dir, "pipeline_report.json")
+    with open(report_path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(report, f, ensure_ascii=False, indent=2)
+    lines = []
+    ap = lines.append
+    ap("=" * 70)
+    ap(f"  모드 재구현 5단계 AI 파이프라인 검증 리포트 ({TOOL_VERSION})")
+    ap("=" * 70)
+    ap(f"생성 시각        : {report.get('generated_at')}")
+    ap(f"대상 jar         : {report.get('jar')}")
+    ap(f"AI 제공자/모델   : {report.get('provider') or '(없음)'} / {report.get('model') or '(없음)'}")
+    om = report.get("output_mode") or {}
+    ap(f"출력 모드        : {om.get('label')} ({om.get('id')}) — 청크 {', '.join(om.get('chunks') or [])}")
+    bud = report.get("budget") or {}
+    ap(f"토큰 예산 모드   : 요청={bud.get('requested')} → 적용={bud.get('effective')} ({bud.get('reason')})")
+    ap(f"  · 최대 재시도(max_retries): {bud.get('max_retries')} / 프롬프트 한도: {bud.get('prompt_chars')}자")
+    if bud.get("adaptive_history"):
+        ap("  · adaptive 전환 이력:")
+        for h in bud["adaptive_history"]:
+            ap(f"      - {h.get('step')}: {h.get('from')} → {h.get('to')} ({h.get('direction')}, {h.get('reason')})")
+    ap("")
+    ap("[고지]")
+    ap("· 이 결과물은 AI와 비-AI 스캐폴드가 만든 '초안'이며 컴파일·동작·원본 모드 100% 동일성을 보장하지 않습니다.")
+    ap("· 직접 만든 모드이거나 라이선스상 허용된 오픈소스 모드만 분석·재구현하세요. 라이선스가 불명확한 모드의 코드를 복제·배포하지 마세요.")
+    ap("· API 키는 환경변수/실행 중 입력으로만 받으며 이 리포트·폴더·로그에 저장하지 않습니다.")
+    ap("")
+    g0 = report.get("gate0") or {}
+    ap("-" * 70)
+    ap("Gate 0 — 사전 AI 역량/포맷 체크 (짧은 JSON 스키마 핑)")
+    ap(f"  상태     : {g0.get('status')}")
+    ap(f"  시도 횟수: {g0.get('attempts')} / 기대 스킬 태그: {g0.get('expected')}")
+    if g0.get("note"):
+        ap(f"  메모     : {g0.get('note')}")
+    if g0.get("response_excerpt"):
+        ap(f"  응답 요약: {str(g0.get('response_excerpt'))[:200]}")
+    ap("")
+    for stage in report.get("stages", []):
+        ap("-" * 70)
+        ap(f"Stage {stage.get('stage')} — {stage.get('name')} : {stage.get('status')}")
+        if stage.get("stage") == 1:
+            gate = stage.get("gate") or {}
+            ap(f"  · 게이트 검사: {gate.get('checks')}회 / 오류 {gate.get('errors')}건 / 경고 {len(gate.get('warnings') or [])}건")
+            for w in (gate.get("warnings") or [])[:12]:
+                ap(f"      - 경고: {w}")
+            c = stage.get("counts") or {}
+            ap(f"  · 설계도: 아이템 {c.get('items')} / 블록 {c.get('blocks')} / 레시피(변환) {c.get('recipes')} / 텍스처 {c.get('textures')} / 클래스 {c.get('classes')} / 언어 {c.get('lang_entries')}")
+            ap(f"  · 파일: {stage.get('file')}")
+        elif stage.get("stage") == 2:
+            for ch in stage.get("chunks") or []:
+                gate = ch.get("gate") or {}
+                ap(f"  · Chunk {ch.get('id')} [{ch.get('title')}] : {ch.get('status')} (검사 {len(gate.get('checks') or [])}회, 재시도 {gate.get('retries')}회)")
+                for fe in ch.get("files") or []:
+                    ap(f"      - {fe.get('path')} : {fe.get('status')} [{fe.get('source')}] ({fe.get('validator')})")
+                    for e in (fe.get("errors") or [])[:5]:
+                        ap(f"          ! {e}")
+                for b in ch.get("blocked_paths") or []:
+                    ap(f"      - 차단된 경로: {b.get('path')} ({b.get('reason')})")
+                if ch.get("error"):
+                    ap(f"      - 오류: {ch.get('error')}")
+        elif stage.get("stage") == 3:
+            ap(f"  · 조립 위치: {stage.get('files_root')} / 디렉토리: {', '.join(stage.get('directories') or [])}")
+            ap(f"  · 조립 파일 {len(stage.get('files') or [])}개: " + ", ".join(stage.get("files") or []))
+            if stage.get("blocked_paths"):
+                for b in stage["blocked_paths"]:
+                    ap(f"      - 차단된 경로: {b.get('path')} ({b.get('reason')})")
+        elif stage.get("stage") == 4:
+            ic = stage.get("integrated_cross_check") or {}
+            ap(f"  · 통합 교차 검증: {ic.get('status')} (연속 통과 {ic.get('consecutive_clean')}/{ic.get('required_consecutive_clean')}, 재수정 {ic.get('repairs')}회)")
+            for c in ic.get("checks") or []:
+                ap(f"      - 검사 #{c.get('check')}: 오류 {c.get('errors')}건" + (f" ({c.get('note')})" if c.get("note") else ""))
+                for e in (c.get("detail") or [])[:8]:
+                    ap(f"          ! {e.get('path')}: {', '.join(e.get('errors') or [])[:3]}")
+        ap("")
+    ap("-" * 70)
+    ap("Stage 5 — 최종 종합 분류")
+    files_summary = report.get("files") or {}
+    ap(f"  · 통과한 파일 ({len(files_summary.get('passed') or [])}개): " + (", ".join(files_summary.get("passed") or []) or "없음"))
+    ap(f"  · 자동 수정으로 복구된 파일 ({len(files_summary.get('repaired') or [])}개): " + (", ".join(files_summary.get("repaired") or []) or "없음"))
+    ap(f"  · 수동 확인 필요 파일 ({len(files_summary.get('manual_check') or [])}개): " + (", ".join(files_summary.get("manual_check") or []) or "없음"))
+    ap(f"  · 차단된 경로 ({len(files_summary.get('blocked') or [])}개): " + (", ".join(files_summary.get("blocked") or []) or "없음"))
+    calls = report.get("calls") or {}
+    ap(f"  · AI 호출 추정/실측: 총 {calls.get('total')}회 (Gate0 {calls.get('gate0')}, Stage2 생성 {calls.get('stage2')}, 파일 수정 {calls.get('repair')}, 통합 수정 {calls.get('integrated_repair')})")
+    ap(f"  · 재시도 횟수 합계: {calls.get('retries_total')}회")
+    ap("")
+    rt = report.get("routing") or {}
+    ap("-" * 70)
+    ap("복합 AI 라우팅 (light=가벼운 단계 / strong=어려운 단계)")
+    ap(f"  · 단일 제공자 폴백 여부: {rt.get('fallback_single')}")
+    lp = rt.get("light") or {}
+    sp = rt.get("strong") or {}
+    ap(f"  · light : {lp.get('provider') or '(없음)'} / {lp.get('model') or '(없음)'}")
+    ap(f"  · strong: {sp.get('provider') or '(없음)'} / {sp.get('model') or '(없음)'}")
+    ap("  · 역할 배정: Gate0·Chunk A/B=light, Chunk C/D·모든 재수정=strong")
+    for c in (rt.get("calls") or [])[:40]:
+        ap(f"      - {c.get('step')}: {c.get('role')} → {c.get('provider')}/{c.get('model')}")
+    ap("")
+    ps = report.get("parity_score") or {}
+    ap("-" * 70)
+    ap(f"Java↔Bedrock 일치율/완성도 점수(parity_score): {ps.get('score')}% (기준선 {ps.get('threshold')}%)")
+    ap(f"  · 판정: {ps.get('verdict')} / 최대 재시도 라운드 {ps.get('max_full_rounds')} (사용 {ps.get('full_rounds_used')})")
+    ap(f"  · 안내: {ps.get('guidance')}")
+    for c in ps.get("components") or []:
+        ap(f"      - {c.get('name')}: {c.get('earned')}/{c.get('weight')} · {c.get('evidence')}")
+    for p in ps.get("penalties") or []:
+        ap(f"      - 감점 {p.get('name')}: -{p.get('points')} ({p.get('evidence')})")
+    if ps.get("choices"):
+        ap("  · 선택 안내: [" + " / ".join(ps["choices"]) + "]")
+    ap("")
+    # Geyser Extension / BedrockBundler 연동 안내 (선택 기능)
+    ap("-" * 70)
+    ap("[선택] Geyser Extension 스캐폴드 사용 방법 (비-바닐라 모드 아이템 등록)")
+    ap("  · Geyser Extension 은 plugins/Geyser-Spigot/extensions/ 폴더에 넣는 확장 jar 입니다.")
+    ap("  · 비-바닐라(모드) 아이템은 JSON custom_mappings 로는 등록할 수 없고,")
+    ap("    GeyserDefineCustomItemsEvent + NonVanillaCustomItemDefinition (Geyser API 2.9.3+, 권장 Geyser 2.11.0+) 로만 등록됩니다.")
+    ap("  · 생성 파일: files/geyser_ext/extension.yml + files/geyser_ext/src/main/java/.../*.java (초안 스캐폴드)")
+    ap("  · 빌드: Geyser API 의존성(org.geysermc.geyser:api:2.9.3+)을 추가해 컴파일 → jar 생성 → extensions/ 에 배치 → 서버 재시작")
+    ap("  · 서버 설정: plugins/Geyser-Spigot/config.yml 의 enable-custom-content: true 필요")
+    ap("")
+    ap("-" * 70)
+    ap("[선택] BedrockBundler 자동 연동 안내 — Nexo / ItemsAdder 사용 서버")
+    bb = report.get("bedrockbundler_guide") or BEDROCKBUNDLER_GUIDE
+    ap("  · " + str(bb.get("note")))
+    req = bb.get("requires") or {}
+    ap(f"  · 요구 사항: Java {req.get('java')} / {req.get('server')} / Geyser {req.get('geyser')} / {req.get('content_plugin')}")
+    for stp in (bb.get("steps") or []):
+        ap("  " + str(stp))
+    ap("")
+    ap("· 이 리포트는 파이프라인이 실제로 실행한 검증 결과만 기록합니다. 실패/수동 확인 항목은 숨기지 않았습니다.")
+    ap("=" * 70)
+    text_path = os.path.join(draft_dir, "파이프라인_검증리포트.txt")
+    with open(text_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+    # AI_REBUILD_PLAN.md (기존 사용자 흐름 호환)
+    plan_lines = [
+        f"# AI 재구현 초안 계획 (5단계 파이프라인) - {report.get('mod_name')} ({report.get('mod_id')})",
+        "",
+        f"- 생성 시각: {report.get('generated_at')}",
+        f"- 원본 jar: {report.get('jar')}",
+        f"- AI 제공자/모델: {report.get('provider') or '(없음)'} / {report.get('model') or '(없음)'}",
+        f"- 토큰 예산 모드: {bud.get('requested')} → {bud.get('effective')} ({bud.get('reason')})",
+        f"- 파이프라인 상태: {report.get('pipeline_status')}",
+        f"- Gate 0 사전 점검: {(report.get('gate0') or {}).get('status')}",
+        f"- Stage 4 통합 교차 검증: {((report.get('stages') or [{}, {}, {}, {}])[3].get('integrated_cross_check') or {}).get('status') if len(report.get('stages') or []) > 3 else ''}",
+        "",
+        "> ⚠️ 이 계획과 파일은 AI/비-AI 스캐폴드가 만든 재구현 **초안**이며, 컴파일·동작·원본 모드 100% 동일성을 보장하지 않습니다.",
+        "> 서버에 넣기 전에 직접 검토·컴파일·테스트하세요. 라이선스가 허용된 모드만 사용하세요.",
+        "",
+        "## 생성 파일 (files/)",
+    ]
+    for fw in result.get("files_written") or []:
+        plan_lines.append(f"- files/{fw}")
+    if result.get("files_skipped"):
+        plan_lines += ["", "## 저장하지 않은 항목 (안전/형식)"]
+        for s in result["files_skipped"]:
+            plan_lines.append(f"- `{s.get('path')}` : {s.get('reason')}")
+    plan_lines += [
+        "",
+        "## 상세 검증 결과",
+        "- pipeline_report.json / 파이프라인_검증리포트.txt 를 확인하세요.",
+        "",
+        "---",
+        "이 문서는 mod_converter.py 의 5단계 AI 재구현 파이프라인(--ai-rebuild)으로 생성된 초안입니다. 자동 완전 변환이 아닙니다.",
+    ]
+    with open(os.path.join(draft_dir, "AI_REBUILD_PLAN.md"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(plan_lines) + "\n")
+    with open(os.path.join(draft_dir, "README_주의사항.txt"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(AI_README_TEXT)
+    return report_path, text_path
+
+
+def _role_cfg(ai_cfg, role):
+    """light/strong 역할 설정. 미지정이면 단일 --ai-provider 설정으로 폴백합니다."""
+    if not ai_cfg:
+        return None
+    sub = ai_cfg.get(role)
+    if isinstance(sub, dict) and sub.get("provider"):
+        return sub
+    return ai_cfg
+
+
+def _ai_call(ai_cfg, role, prompt, system_prompt, calls, routing, step):
+    """역할(light/strong)별 AI 호출 + 호출/라우팅 기록."""
+    cfg = _role_cfg(ai_cfg, role)
+    calls["total"] += 1
+    calls.setdefault("by_role", {"light": 0, "strong": 0})
+    calls["by_role"][role] = calls["by_role"].get(role, 0) + 1
+    routing.append({
+        "step": step, "role": role, "provider": cfg.get("provider"), "model": cfg.get("model"),
+        "fallback_single": cfg is ai_cfg,
+    })
+    return _call_ai_provider(cfg, prompt, system_prompt)
+
+
+def _compute_parity_score(bp, info, files_root, assembled_files, files_passed, files_repaired,
+                          files_manual, stage1_status, gate0, int_status, budget_state, full_rounds_used,
+                          active_chunks=None):
+    """실제 검증 근거로 0~100% 일치율/완성도 점수(parity_score)와 판정을 계산합니다.
+
+    active_chunks(선택): 출력 모드에 포함된 청크 ID 목록. 일부 모드(예: rp-mapping)에서는
+    해당 모드가 만들 수 없는 구성요소를 분모에서 빼고 100점 만점으로 정규화합니다.
+    """
+    threshold = 90
+    components = []
+    penalties = []
+    active = set(active_chunks) if active_chunks else {"A", "B", "C", "D", "E"}
+    include_asset = ("A" in active) or ("B" in active)
+    items = bp.get("items") or []
+    items_with_icon = sum(1 for it in items if isinstance(it, dict) and it.get("icon_exists"))
+    item_ratio = (items_with_icon / len(items)) if items else 1.0
+    # rp_manifest 실제 매핑 유효 수
+    rp_mapped_valid = 0
+    rp_mapped_total = 0
+    rp_path = os.path.join(files_root, "rp", "rp_manifest.json")
+    try:
+        with open(rp_path, "r", encoding="utf-8") as f:
+            rp_doc = json.load(f)
+        tex = rp_doc.get("textures") if isinstance(rp_doc, dict) else None
+        if isinstance(tex, dict):
+            for group in ("item", "terrain"):
+                g = tex.get(group)
+                if isinstance(g, dict):
+                    for _k, v in g.items():
+                        rp_mapped_total += 1
+                        if isinstance(v, str) and os.path.splitext(v)[0] in (info.get("texture_file_set") or set()):
+                            rp_mapped_valid += 1
+    except (OSError, ValueError):
+        pass
+    atlas_total = len(info.get("item_atlas") or {}) + len(info.get("terrain_atlas") or {})
+    if atlas_total > 0:
+        atlas_ratio = min(1.0, rp_mapped_valid / atlas_total)
+    else:
+        atlas_ratio = 1.0 if rp_mapped_total == 0 else (rp_mapped_valid / max(1, rp_mapped_total))
+    rc = bp.get("recipes") or {}
+    conv_n = len(rc.get("converted") or [])
+    skip_n = len(rc.get("skipped") or [])
+    recipe_ratio = (conv_n / (conv_n + skip_n)) if (conv_n + skip_n) > 0 else 1.0
+    asset_earned = round(35.0 * (0.5 * item_ratio + 0.25 * atlas_ratio + 0.25 * recipe_ratio), 1)
+    asset_earned_eff = asset_earned if include_asset else 0.0
+    components.append({
+        "name": "자산 변환 커버리지", "weight": (35 if include_asset else 0), "earned": asset_earned_eff,
+        "evidence": {
+            "items_with_icon": f"{items_with_icon}/{len(items)}",
+            "rp_manifest_textures_valid": f"{rp_mapped_valid}/{rp_mapped_total} (아틀라스 {atlas_total}개)",
+            "recipes_converted": f"{conv_n}/{conv_n + skip_n}",
+        },
+    })
+    total_files = len(assembled_files)
+    ok_files = [x for x in assembled_files if x not in files_manual]
+    file_ratio = (len(ok_files) / total_files) if total_files else 0.0
+    struct_earned = round(30.0 * file_ratio, 1)
+    components.append({
+        "name": "구조 검증 통과율(manifest/매핑/JS/JSON/plugin.yml)", "weight": 30, "earned": struct_earned,
+        "evidence": {"validated_files": f"{len(ok_files)}/{total_files}",
+                       "passed": len(files_passed), "repaired": len(files_repaired), "manual_check": len(files_manual)},
+    })
+    int_earned = 0.0
+    int_ev = {}
+    if gate0.get("status") == "PASSED":
+        int_earned += 5
+    int_ev["gate0"] = gate0.get("status")
+    if stage1_status == "PASSED":
+        int_earned += 5
+    int_ev["stage1_gate"] = stage1_status
+    if int_status == "PASSED_2X":
+        int_earned += 10
+    elif int_status == "PASSED_AFTER_REPAIR_2X":
+        int_earned += 7
+    int_ev["integrated_cross_check"] = int_status
+    components.append({"name": "게이트/통합 2회 교차 검증", "weight": 20, "earned": int_earned, "evidence": int_ev})
+    bridge_earned = 0.0
+    bp_ok = "bp/manifest.json" in assembled_files and "bp/scripts/main.js" in assembled_files \
+        and "bp/scripts/main.js" not in files_manual and "bp/manifest.json" not in files_manual
+    pb_ok = "paper_bridge/plugin.yml" in assembled_files \
+        and any(x.startswith("paper_bridge/src/main/java/") and x.endswith(".java") for x in assembled_files) \
+        and "paper_bridge/plugin.yml" not in files_manual
+    has_ext_java = any(x.startswith("geyser_ext/src/main/java/") and x.endswith(".java") for x in assembled_files)
+    ge_ok = "geyser_ext/extension.yml" in assembled_files and has_ext_java \
+        and "geyser_ext/extension.yml" not in files_manual \
+        and not any(x.startswith("geyser_ext/") and x in files_manual for x in assembled_files)
+    bridge_parts = [(cid, ok) for cid, ok in (("C", bp_ok), ("D", pb_ok), ("E", ge_ok)) if cid in active]
+    if bridge_parts:
+        per = 15.0 / len(bridge_parts)
+        bridge_earned = round(per * sum(1 for _cid, ok in bridge_parts if ok), 2)
+    components.append({"name": "Bedrock Script / Paper 브리지 / Geyser Extension 산출", "weight": (15 if bridge_parts else 0),
+                       "earned": bridge_earned,
+                       "evidence": {"bedrock_script_files_ok": bp_ok, "paper_bridge_files_ok": pb_ok,
+                                    "geyser_extension_files_ok": ge_ok, "mode_chunks": sorted(active)}})
+    mixin_total = int((bp.get("metadata") or {}).get("mixin_class_total") or 0)
+    heavy_keys = [k for k in (bp.get("classes") or {}).get("categories", {}) if k in HEAVY_CATEGORIES]
+    if mixin_total > 0:
+        penalties.append({"name": "Mixin 코드 감점", "points": round(min(25.0, 8.0 + mixin_total * 2.0), 1),
+                          "evidence": f"Mixin 클래스 {mixin_total}개 - Bedrock으로 자동 이식 불가"})
+    if heavy_keys:
+        penalties.append({"name": "무거운 Java 코드 카테고리 감점", "points": round(min(15.0, len(heavy_keys) * 4.0), 1),
+                          "evidence": "감지 카테고리: " + ", ".join(heavy_keys)})
+    if gate0.get("status") != "PASSED":
+        penalties.append({"name": "AI 생성 미실행", "points": 30.0,
+                          "evidence": f"Gate0={gate0.get('status')} — AI 파일 생성이 실행되지 않아 비-AI 기본 스캐폴드만 반영"})
+    penalty = min(55.0, sum(p["points"] for p in penalties))
+    # 출력 모드별 정규화: 이 모드가 만들 수 없는 구성요소는 분모에서 제외합니다.
+    applicable = []
+    if include_asset:
+        applicable.append((35.0, asset_earned))
+    applicable.append((30.0, struct_earned))
+    applicable.append((20.0, int_earned))
+    if bridge_parts:
+        applicable.append((15.0, bridge_earned))
+    total_weight = sum(w for w, _e in applicable) or 100.0
+    earned_sum = sum(e for _w, e in applicable)
+    raw_score = (earned_sum / total_weight * 100.0) - (penalty * total_weight / 100.0)
+    score = max(0.0, min(100.0, round(raw_score, 1)))
+    prof = _budget_profile_for(budget_state)
+    max_full_rounds = int(prof.get("max_full_rounds", 2))
+    heavy_count = len(heavy_keys)
+    unconvertible = (mixin_total >= 6) or (heavy_count >= 4) or (mixin_total > 0 and len(items) == 0)
+    if score >= threshold:
+        verdict = "PASS"
+        guidance = "90% 기준선 이상입니다. 다만 초안이므로 직접 검토·빌드·테스트 후 사용하세요."
+        weakest = None
+    else:
+        weakest_entry = min(components, key=lambda c: (c["earned"] / c["weight"]) if c["weight"] else 0)
+        weakest = weakest_entry["name"]
+        if unconvertible or full_rounds_used >= max_full_rounds:
+            verdict = "UNCONVERTIBLE_STOP"
+            guidance = ("도저히 자동 변환이 어려운 모드입니다. "
+                        f"(parity_score {score}% < {threshold}% / 사유: "
+                        + ("Mixin/무거운 Java 코드 과다" if unconvertible else f"재시도 상한선 max_full_rounds={max_full_rounds} 도달")
+                        + ") 선택: [다시 시도 / 수동 전환 / 포기]")
+        else:
+            verdict = "BELOW_THRESHOLD"
+            guidance = (f"parity_score {score}% < {threshold}% — '{weakest}' 단계가 가장 약합니다. "
+                        f"상한선(max_full_rounds={max_full_rounds}, 사용 {full_rounds_used}) 이내이므로 "
+                        "부족한 단계부터 예산 모드를 올리거나 더 강한 모델로 재시도 권장.")
+    return {
+        "score": score, "threshold": threshold, "verdict": verdict, "guidance": guidance,
+        "components": components, "penalties": penalties, "penalty_total": round(penalty, 1),
+        "max_full_rounds": max_full_rounds, "full_rounds_used": full_rounds_used,
+        "weakest_stage": weakest,
+        "choices": (["다시 시도", "수동 전환", "포기"] if verdict == "UNCONVERTIBLE_STOP" else []),
+    }
+
+
+def _run_pipeline_for_mod(base, mod, ai_cfg, skip_reason=None, requested_budget_override=None,
+                          requested_output_mode=None):
+    """5단계 파이프라인 실행. ai_cfg 가 None 이면 Stage 1 + 비-AI 기본 스캐폴드만 생성(정직한 오류 기록)."""
+    mode_req = requested_output_mode if requested_output_mode is not None else ((ai_cfg or {}).get("output_mode"))
+    output_mode_id, output_mode_label, active_ids = _resolve_output_mode(mode_req)
+    active_specs = [c for c in AI_CHUNK_SPECS if c["id"] in active_ids]
+    draft_rel = (mod["outputs"]["folder"].rstrip("/") + "/ai_rebuild_draft")
+    draft_dir = os.path.join(base, *draft_rel.split("/"))
+    files_root = os.path.join(draft_dir, "files")
+    result = {
+        "status": "error", "mode": "pipeline", "provider": ai_cfg.get("provider") if ai_cfg else None,
+        "model": ai_cfg.get("model") if ai_cfg else None, "error": None, "draft_dir": draft_rel,
+        "files_written": [], "files_skipped": [], "prompt_chars": 0, "attempts": [],
+    }
+    api_key = (ai_cfg or {}).get("api_key") or ""
+    requested_budget = (requested_budget_override or (ai_cfg or {}).get("budget") or "auto")
+    started = datetime.now()
+    calls = {"total": 0, "gate0": 0, "stage2": 0, "repair": 0, "integrated_repair": 0, "retries_total": 0,
+             "by_role": {"light": 0, "strong": 0}}
+    routing = []
+
+    # 초안 폴더 초기화(이전 파이프라인 산출물만 안전하게 비움)
+    try:
+        if os.path.isdir(draft_dir):
+            shutil.rmtree(draft_dir)
+        os.makedirs(files_root, exist_ok=True)
+    except OSError as exc:
+        result["error"] = f"초안 폴더 생성 실패: {type(exc).__name__}"
+        return result
+
+    # ---------- Stage 1: 정밀 분해/분석 ----------
+    bp, info, bp_warnings = _build_analysis_blueprint(base, mod, f"mod_converter.py {TOOL_VERSION}")
+    bp_path = os.path.join(draft_dir, "analysis_blueprint.json")
+    with open(bp_path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(bp, f, ensure_ascii=False, indent=2)
+    stage1_checks = []
+    s1_errors, s1_warnings = _validate_blueprint_file(bp_path)
+    stage1_checks.append({"check": 1, "errors": len(s1_errors), "warnings": len(s1_warnings)})
+    if s1_errors:
+        # 비-AI 게이트: 블루프린트를 다시 생성해 1회 복구 시도 후 재검사
+        bp, info, bp_warnings = _build_analysis_blueprint(base, mod, f"mod_converter.py {TOOL_VERSION}")
+        with open(bp_path, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(bp, f, ensure_ascii=False, indent=2)
+        s1_errors, s1_warnings = _validate_blueprint_file(bp_path)
+        stage1_checks.append({"check": 2, "errors": len(s1_errors), "warnings": len(s1_warnings)})
+    stage1_status = "PASSED" if not s1_errors else "FAILED_NEEDS_MANUAL_REVIEW"
+    stage1 = {
+        "stage": 1, "name": "정밀 분해/분석", "status": stage1_status, "file": "analysis_blueprint.json",
+        "gate": {"checks": len(stage1_checks), "errors": len(s1_errors), "warnings": s1_warnings, "history": stage1_checks},
+        "counts": {
+            "items": len(bp.get("items") or []), "blocks": len(bp.get("blocks") or []),
+            "recipes": len((bp.get("recipes") or {}).get("converted") or []),
+            "textures": (bp.get("textures") or {}).get("count", 0),
+            "classes": (bp.get("classes") or {}).get("count", 0),
+            "lang_entries": sum(len(v) for v in ((bp.get("lang") or {}).get("entries") or {}).values() if isinstance(v, dict)),
+        },
+        "errors": s1_errors,
+    }
+
+    # ---------- AI 사용 가능 여부 + 예산 모드 ----------
+    ai_ok = ai_cfg is not None
+    budget_state = _budget_state(requested_budget, (ai_cfg or {}).get("provider"))
+    if not ai_ok:
+        budget_reason = "AI 미사용(키/제공자 없음): 예산 모드와 무관하게 비-AI 기본 스캐폴드만 생성"
+        ai_skip_note = result.get("error") or (ai_cfg or {}).get("skip_reason") or skip_reason or "AI 제공자/키 없음"
+    else:
+        budget_reason = budget_state["reason"]
+        ai_skip_note = None
+    # ---------- Gate 0: 사전 AI 역량/포맷 체크 ----------
+    gate0 = {"status": "SKIPPED_NO_KEY", "attempts": 0, "expected": AI_GATE0_SKILL, "response_excerpt": "", "note": ""}
+    if ai_ok:
+        gate0["status"] = "FAILED_NEEDS_MANUAL_REVIEW"
+        gate0["note"] = "아직 점검하지 않음"
+        gate_prompt = AI_GATE0_PROMPT
+        for attempt in range(1, 3):  # 최초 1회 + 안내 재시도 1회
+            gate0["attempts"] = attempt
+            calls["gate0"] += 1
+            try:
+                text, _mu, _att = _ai_call(ai_cfg, "light", gate_prompt, AI_PIPELINE_SYSTEM_PROMPT, calls, routing, "gate0")
+            except AiApiError as exc:
+                gate0["note"] = _redact_secret(str(exc), api_key)[:300]
+                if attempt == 1:
+                    gate_prompt = (AI_GATE0_PROMPT + "\n중요: 이전 응답이 실패했습니다. 오직 JSON 객체 {\"ok\": true, \"skill\": \"mod-rebuild-v1\"} 만 출력하세요.")
+                    continue
+                break
+            gate0["response_excerpt"] = _redact_secret(text, api_key)[:200].replace("\n", " ")
+            ok = False
+            obj = None
+            stripped = text.strip()
+            if stripped.startswith("{"):
+                obj = _try_json(stripped)
+            if not isinstance(obj, dict):
+                for _l, _m, c in _AI_FENCE_RE.findall(text):
+                    cand = _try_json(c.strip())
+                    if isinstance(cand, dict):
+                        obj = cand
+                        break
+            if isinstance(obj, dict) and obj.get("ok") is True and obj.get("skill") == AI_GATE0_SKILL:
+                ok = True
+            if ok:
+                gate0["status"] = "PASSED"
+                gate0["note"] = f"{attempt}회 만에 유효한 JSON/지시 준수 확인"
+                break
+            gate0["note"] = "응답이 기대 JSON 스키마와 다릅니다(ok=true, skill=mod-rebuild-v1 필요)"
+            if attempt == 1:
+                gate_prompt = (AI_GATE0_PROMPT + "\n중요: 이전 응답이 형식과 달랐습니다. 다른 문장 없이 {\"ok\": true, \"skill\": \"mod-rebuild-v1\"} 만 출력하세요.")
+        if gate0["status"] != "PASSED":
+            gate0["note"] = (gate0.get("note") or "") + " → 1회 안내 재시도 후에도 실패: Stage 2 AI 생성을 중단하고 비-AI 기본 스캐폴드만 유지합니다."
+    else:
+        gate0["note"] = "AI 키/제공자가 없어 사전 점검을 건너뛰었습니다. 비-AI 기본 스캐폴드만 생성합니다."
+
+    # ---------- Stage 2 + 청크별 통과 게이트 ----------
+    chunks_report = []
+    blocked_all = []
+    all_files_meta = {}
+    # 먼저 모든 청크의 비-AI 기본 스캐폴드를 조립(키 없이도 Stage 1~3 기본 산출 보장)
+    scaffolds = {ch["id"]: _scaffold_for_chunk(ch["id"], bp, info) for ch in active_specs}
+    for ch in active_specs:
+        for rel, content in scaffolds[ch["id"]].items():
+            if not _chunk_path_ok(ch, rel):
+                blocked_all.append({"path": rel, "reason": "청크 허용 접두사 밖"})
+                continue
+            wp, reason = _write_pipeline_file(files_root, rel, content)
+            if wp is None:
+                blocked_all.append({"path": rel, "reason": reason})
+            else:
+                all_files_meta[wp] = {"source": "base_scaffold", "chunk": ch["id"], "status": "passed", "validator": ""}
+
+    for ch in active_specs:
+        chunk_rec = {
+            "id": ch["id"], "key": ch["key"], "title": ch["title"], "status": "",
+            "gate": {"checks": [], "passed": False, "retries": 0}, "files": [], "blocked_paths": [], "error": None,
+        }
+        chunk_files = [(rel, scaffolds[ch["id"]][rel]) for rel in scaffolds[ch["id"]] if _chunk_path_ok(ch, rel)]
+        if not ai_ok:
+            chunk_rec["status"] = "SKIPPED_NO_KEY"
+            chunk_rec["error"] = ai_skip_note
+        elif gate0["status"] != "PASSED":
+            chunk_rec["status"] = "SKIPPED_GATE0_FAILED"
+            chunk_rec["error"] = "Gate 0 사전 AI 역량/포맷 체크 실패로 Stage 2 AI 생성을 중단했습니다."
+        else:
+            prof = _budget_profile_for(budget_state)
+            result["prompt_chars"] = max(result["prompt_chars"], len(_build_chunk_prompt(bp, ch, prof["prompt_chars"])))
+            prompt = _build_chunk_prompt(bp, ch, prof["prompt_chars"])
+            attempts = 0
+            chunk_ai_map = {}
+            while True:
+                calls["stage2" if attempts == 0 else "repair"] += 1
+                call_role = ch["role"] if attempts == 0 else "strong"
+                call_step = f"chunk-{ch['id']}.generate" if attempts == 0 else f"chunk-{ch['id']}.repair-{attempts}"
+                try:
+                    text, _mu, _att = _ai_call(ai_cfg, call_role, prompt, AI_PIPELINE_SYSTEM_PROMPT, calls, routing, call_step)
+                except AiApiError as exc:
+                    chunk_rec["error"] = _redact_secret(str(exc), api_key)[:400]
+                    budget_state["consecutive_passes"] = 0
+                    if attempts == 0:
+                        chunk_rec["status"] = "API_ERROR"
+                    break
+                parsed, perr = _parse_chunk_files(text)
+                if parsed is None:
+                    check = {"attempt": attempts, "errors": 1, "validator": "json-response", "error": perr}
+                    chunk_rec["gate"]["checks"].append(check)
+                    if attempts >= prof["max_retries"]:
+                        chunk_rec["status"] = "FAILED_NEEDS_MANUAL_REVIEW"
+                        chunk_rec["error"] = perr
+                        break
+                    attempts += 1
+                    calls["retries_total"] += 1
+                    _adaptive_escalate(budget_state, f"chunk-{ch['id']}", "AI 응답 JSON 파싱 실패")
+                    prof = _budget_profile_for(budget_state)
+                    chunk_rec["gate"]["retries"] += 1
+                    prompt = (f"[REPAIR-CHUNK-{ch['id']}] 이전 응답에서 JSON 파일 배열을 찾지 못했습니다.\n"
+                              f"[정확한 오류 로그]\n- {perr}\n응답 원문 일부: {str(text)[:300]}\n"
+                              "다시 ```json 코드 블록 하나로 {\"summary\":\"...\",\"warnings\":[],\"files\":[{\"path\":\"...\",\"content\":\"...\"}]} 를 반환하세요.")
+                    continue
+                chunk_rec["ai_summary"] = parsed["notes"].get("summary", "")
+                # 파일 경로/안전 검사 + 기록
+                written_this = []
+                blocked_this = []
+                for f in parsed["files"]:
+                    rel = f["path"].replace("\\", "/")
+                    if not _chunk_path_ok(ch, rel):
+                        blocked_this.append({"path": rel[:120], "reason": f"청크 {ch['id']} 허용 접두사({', '.join(ch['prefixes'])}) 밖 — 차단"})
+                        continue
+                    wp, reason = _write_pipeline_file(files_root, rel, f["content"])
+                    if wp is None:
+                        blocked_this.append({"path": rel[:120], "reason": reason})
+                        continue
+                    written_this.append(wp)
+                    chunk_ai_map[wp] = f["content"]
+                chunk_files = [(p, c) for p, c in chunk_ai_map.items() if os.path.isfile(os.path.join(files_root, *p.split("/")))]
+                for p in written_this:
+                    all_files_meta[p] = {"source": "ai", "chunk": ch["id"], "status": "passed", "validator": ""}
+                # 게이트 검증(1~2회)
+                results, total_errs = _run_chunk_gate(ch, files_root, bp, info, chunk_files, max_checks=prof["gate_checks"])
+                chunk_rec["gate"]["checks"].append({"attempt": attempts, "errors": total_errs, "validator": results[0]["validator"] if results else "none"})
+                failing = [r for r in results if r["errors"]]
+                if blocked_this:
+                    chunk_rec["blocked_paths"].extend(blocked_this)
+                    for b in blocked_this:
+                        blocked_all.append(b)
+                if not failing and not blocked_this:
+                    if attempts == 0:
+                        chunk_rec["status"] = "PASSED"
+                        result["files_written"] = sorted(set(result["files_written"]) | set(written_this))
+                    else:
+                        for p in written_this:
+                            all_files_meta[p]["status"] = "repaired"
+                            all_files_meta[p]["source"] = "ai_repaired"
+                        chunk_rec["status"] = "PASSED_AFTER_REPAIR"
+                    _adaptive_relax(budget_state, f"chunk-{ch['id']}")
+                    break
+                # 오류 -> 재수정 요청 (해당 파일 + 정확한 오류 로그만)
+                if attempts >= prof["max_retries"]:
+                    budget_state["consecutive_passes"] = 0
+                    chunk_rec["status"] = "FAILED_NEEDS_MANUAL_REVIEW"
+                    chunk_rec["error"] = f"검증 오류가 재시도 한도(max_retries={prof['max_retries']}) 안에 해결되지 않았습니다."
+                    for r in failing:
+                        if r.get("path") in all_files_meta:
+                            all_files_meta[r["path"]]["status"] = "manual_check"
+                        chunk_rec["files"].append({"path": r["path"], "status": "manual_check", "source": all_files_meta.get(r["path"], {}).get("source", "ai"),
+                                                   "validator": r["validator"], "errors": r["errors"][:10]})
+                    break
+                attempts += 1
+                calls["retries_total"] += 1
+                _adaptive_escalate(budget_state, f"chunk-{ch['id']}", f"검증 오류 {total_errs}건 → 수정/재검사")
+                prof = _budget_profile_for(budget_state)
+                chunk_rec["gate"]["retries"] += 1
+                prompt = _build_repair_prompt(ch, None, failing, prof["prompt_chars"])
+            chunk_rec["gate"]["passed"] = chunk_rec["status"] in ("PASSED", "PASSED_AFTER_REPAIR")
+        # 청크 기본 스캐폴드/최종 파일 검증 요약(비-AI 포함)
+        if chunk_rec["status"] in ("SKIPPED_NO_KEY", "SKIPPED_GATE0_FAILED", "API_ERROR"):
+            results, total_errs = _run_chunk_gate(ch, files_root, bp, info, chunk_files, max_checks=1)
+            chunk_rec["gate"]["checks"].append({"attempt": 0, "errors": total_errs, "validator": results[0]["validator"] if results else "none", "source": "base_scaffold"})
+            for r in results:
+                chunk_rec["files"].append({"path": r["path"], "status": "passed" if not r["errors"] else "manual_check",
+                                           "source": all_files_meta.get(r["path"], {}).get("source", "base_scaffold"),
+                                           "validator": r["validator"], "errors": r["errors"][:10]})
+                if r["path"] in all_files_meta and r["errors"]:
+                    all_files_meta[r["path"]]["status"] = "manual_check"
+            chunk_rec["gate"]["passed"] = not any(r["errors"] for r in results)
+            if chunk_rec["status"] == "API_ERROR":
+                chunk_rec["gate"]["passed"] = chunk_rec["gate"]["passed"] and False
+        else:
+            # 이미 검증된 결과로 chunk_rec["files"] 채우기
+            for r in results if 'results' in dir() else []:
+                pass
+            # final validation snapshot for records
+            final_pairs = []
+            for rel in list(scaffolds[ch["id"]].keys()):
+                fp = os.path.join(files_root, *rel.split("/"))
+                if os.path.isfile(fp):
+                    with open(fp, "r", encoding="utf-8", errors="replace") as fh:
+                        final_pairs.append((rel, fh.read()))
+            final_res, _te = _run_chunk_gate(ch, files_root, bp, info, final_pairs, max_checks=1)
+            chunk_rec["files"] = [
+                {"path": r["path"], "status": ("passed" if all_files_meta.get(r["path"], {}).get("status") == "passed"
+                                                else "repaired" if all_files_meta.get(r["path"], {}).get("status") == "repaired"
+                                                else "manual_check" if r["errors"] or all_files_meta.get(r["path"], {}).get("status") == "manual_check"
+                                                else "passed"),
+                 "source": all_files_meta.get(r["path"], {}).get("source", "ai"),
+                 "validator": r["validator"], "errors": r["errors"][:10]}
+                for r in final_res
+            ]
+        chunks_report.append(chunk_rec)
+
+    # ---------- Stage 3: 통합 조립 ----------
+    assembled_files = []
+    for root, dirs, files in os.walk(files_root):
+        dirs.sort()
+        files.sort()
+        for fn in files:
+            rel = os.path.relpath(os.path.join(root, fn), files_root).replace(os.sep, "/")
+            assembled_files.append(rel)
+    assembled_files.sort()
+    directories = sorted({rel.split("/")[0] for rel in assembled_files if "/" in rel})
+    stage3 = {
+        "stage": 3, "name": "통합 조립", "status": "PASSED", "files_root": "files",
+        "directories": directories, "files": assembled_files,
+        "blocked_paths": blocked_all,
+        "linking": {
+            "uuid_linked": any(r in ("rp/rp_manifest.json", "bp/manifest.json") for r in assembled_files),
+            "dependency_linked": "bp/manifest.json" in assembled_files,
+            "texture_paths": sum(len(v) for v in (info.get("item_atlas") or {}).values() if v) + sum(len(v) for v in (info.get("terrain_atlas") or {}).values() if v),
+        },
+    }
+
+    # ---------- Stage 4: 통합 2회 연속 교차 검증 + 재수정 루프 ----------
+    prof = _budget_profile_for(budget_state) if ai_ok else _budget_profile_for(None, "low")
+    required_clean = 2
+    max_int_repairs = prof["integrated_max_repairs"] if ai_ok else 0
+    int_history = []
+    int_repairs = 0
+    consecutive = 0
+    check_no = 0
+    while check_no < 12:
+        check_no += 1
+        errs = _integrated_cross_check(files_root, bp, info)
+        detail = [{"path": e["path"], "errors": e["errors"][:6]} for e in errs[:20]]
+        int_history.append({"check": check_no, "errors": len(errs), "detail": detail,
+                            "note": "통합 교차 검증(구문+UUID+의존성+텍스처+참조)"})
+        if not errs:
+            consecutive += 1
+            if consecutive >= required_clean:
+                break
+            continue
+        consecutive = 0
+        if not ai_ok or gate0["status"] != "PASSED" or int_repairs >= max_int_repairs:
+            break
+        int_repairs += 1
+        calls["integrated_repair"] += 1
+        calls["retries_total"] += 1
+        _adaptive_escalate(budget_state, f"integrated-check-{check_no}", f"통합 교차 검증 오류 {len(errs)}건 → 문제 파일 재수정")
+        prof = _budget_profile_for(budget_state)
+        max_int_repairs = prof["integrated_max_repairs"]
+        # 문제 파일만 재수정 요청
+        failing = []
+        for e in errs[:8]:
+            p = e["path"]
+            fpath = os.path.join(files_root, *p.split("/"))
+            content = e.get("content")
+            if content is None and os.path.isfile(fpath):
+                try:
+                    with open(fpath, "r", encoding="utf-8", errors="replace") as fh:
+                        content = fh.read()
+                except OSError:
+                    content = ""
+            failing.append({"path": p, "errors": e["errors"], "content": content or ""})
+        chunk_for_path = None
+        first_path = failing[0]["path"] if failing else ""
+        if first_path.startswith("rp/"):
+            chunk_for_path = next(c for c in AI_CHUNK_SPECS if c["id"] == "A")
+        elif first_path.startswith("geyser_ext/"):
+            chunk_for_path = next(c for c in AI_CHUNK_SPECS if c["id"] == "E")
+        elif first_path.startswith("geyser/"):
+            chunk_for_path = next(c for c in AI_CHUNK_SPECS if c["id"] == "B")
+        elif first_path.startswith("bp/"):
+            chunk_for_path = next(c for c in AI_CHUNK_SPECS if c["id"] == "C")
+        else:
+            chunk_for_path = next(c for c in AI_CHUNK_SPECS if c["id"] == "D")
+        prompt = (f"[INTEGRATED-REPAIR attempt={int_repairs}] 통합 교차 검증에서 아래 파일들이 실패했습니다. "
+                  "오류를 고친 '전체 파일'을 같은 경로로 반환하세요.\n"
+                  "응답: ```json 코드 블록 하나 {\"summary\":\"...\",\"warnings\":[],\"files\":[{\"path\":\"...\",\"content\":\"...\"}]}\n"
+                  + _build_repair_prompt(chunk_for_path, None, failing, prof["prompt_chars"]))
+        try:
+            text, _mu, _att = _ai_call(ai_cfg, "strong", prompt, AI_PIPELINE_SYSTEM_PROMPT, calls, routing, f"integrated.repair-{int_repairs}")
+        except AiApiError as exc:
+            int_history[-1]["note"] += " / 수정 호출 오류: " + _redact_secret(str(exc), api_key)[:160]
+            break
+        parsed, perr = _parse_chunk_files(text)
+        if parsed is None:
+            int_history[-1]["note"] += " / 수정 응답 파싱 실패: " + str(perr)[:120]
+            continue
+        for f in parsed["files"]:
+            rel = f["path"].replace("\\", "/")
+            if not (rel.startswith(("rp/", "geyser/", "bp/", "paper_bridge/", "geyser_ext/"))):
+                blocked_all.append({"path": rel[:120], "reason": "통합 수정 응답이 허용 디렉토리 밖 — 차단"})
+                continue
+            wp, reason = _write_pipeline_file(files_root, rel, f["content"])
+            if wp is None:
+                blocked_all.append({"path": rel[:120], "reason": reason})
+                continue
+            all_files_meta.setdefault(wp, {"source": "ai", "chunk": "?", "validator": ""})
+            all_files_meta[wp]["source"] = "ai_repaired"
+            all_files_meta[wp]["status"] = "repaired"
+    if consecutive >= required_clean:
+        int_status = "PASSED_2X" if int_repairs == 0 else "PASSED_AFTER_REPAIR_2X"
+    else:
+        int_status = "FAILED_NEEDS_MANUAL_REVIEW"
+    # 최종 상태 기준 파일 분류
+    final_err_paths = set()
+    final_check = _integrated_cross_check(files_root, bp, info)
+    for e in final_check:
+        final_err_paths.add(e["path"])
+    files_passed, files_repaired, files_manual = [], [], []
+    for rel in assembled_files:
+        meta = all_files_meta.get(rel, {"source": "unknown", "status": "passed"})
+        if rel in final_err_paths or meta.get("status") == "manual_check":
+            files_manual.append(rel)
+        elif meta.get("status") == "repaired" or meta.get("source") == "ai_repaired":
+            files_repaired.append(rel)
+        else:
+            files_passed.append(rel)
+    for ch in chunks_report:
+        for fe in ch.get("files") or []:
+            if fe.get("status") == "manual_check" and fe["path"] not in files_manual:
+                files_manual.append(fe["path"])
+    result["files_written"] = assembled_files
+    result["files_skipped"] = [{"path": b["path"], "reason": b["reason"]} for b in blocked_all]
+    stage4 = {
+        "stage": 4, "name": "단계별 자동 검증 & 오류 재수정 루프",
+        "status": int_status + (" (단계별 게이트 포함)" if any(c["gate"]["passed"] for c in chunks_report) else ""),
+        "integrated_cross_check": {
+            "required_consecutive_clean": required_clean,
+            "consecutive_clean": consecutive,
+            "repairs": int_repairs,
+            "max_repairs": prof["integrated_max_repairs"] if ai_ok else 0,
+            "status": int_status,
+            "checks": int_history,
+        },
+        "chunk_gates": [{"id": c["id"], "status": c["status"], "gate_passed": c["gate"]["passed"],
+                         "checks": len(c["gate"]["checks"]), "retries": c["gate"]["retries"]} for c in chunks_report],
+    }
+    stage5 = {"stage": 5, "name": "최종 종합 리포트", "status": "PASSED",
+              "text_report": "파이프라인_검증리포트.txt", "json_report": "pipeline_report.json"}
+
+    # 전체 상태
+    any_chunk_ai_ok = any(c["status"] in ("PASSED", "PASSED_AFTER_REPAIR") for c in chunks_report)
+    if not ai_ok:
+        overall = "error"
+        result["error"] = ai_skip_note
+    elif gate0["status"] != "PASSED":
+        overall = "error"
+        result["error"] = "Gate 0 사전 AI 역량/포맷 체크 실패: " + (gate0.get("note") or "")
+    elif int_status.startswith("PASSED") and all(c["status"] in ("PASSED", "PASSED_AFTER_REPAIR") for c in chunks_report) and stage1_status == "PASSED":
+        overall = "ok"
+    elif any_chunk_ai_ok or int_status.startswith("PASSED"):
+        overall = "partial"
+        failed = [c["id"] for c in chunks_report if c["status"] not in ("PASSED", "PASSED_AFTER_REPAIR")]
+        result["error"] = f"일부 청크/검증이 재시도 한도 내 통과하지 못했습니다(수동 확인 필요): 청크 {','.join(failed) or '-'} / 통합 {int_status}"
+    else:
+        overall = "error"
+        result["error"] = "모든 AI 청크가 실패했습니다: " + (chunks_report[0].get("error") or "원인 미상")
+    result["status"] = overall
+    result["blueprint_path"] = f"{draft_rel}/analysis_blueprint.json"
+    result["pipeline_report_path"] = f"{draft_rel}/pipeline_report.json"
+    result["text_report_path"] = f"{draft_rel}/파이프라인_검증리포트.txt"
+
+    chunk_retries = sum(c["gate"]["retries"] for c in chunks_report)
+    full_rounds_used = int(chunk_retries + int_repairs)
+    parity = _compute_parity_score(
+        bp, info, files_root, assembled_files, files_passed, files_repaired, files_manual,
+        stage1_status, gate0, int_status, budget_state, full_rounds_used, active_chunks=active_ids,
+    )
+    light_cfg = _role_cfg(ai_cfg, "light") if ai_cfg else None
+    strong_cfg = _role_cfg(ai_cfg, "strong") if ai_cfg else None
+    routing_report = {
+        "fallback_single": bool(
+            not (ai_cfg or {}).get("light") and not (ai_cfg or {}).get("strong")
+        ),
+        "light": ({"provider": light_cfg.get("provider"), "model": light_cfg.get("model")} if light_cfg else None),
+        "strong": ({"provider": strong_cfg.get("provider"), "model": strong_cfg.get("model")} if strong_cfg else None),
+        "role_map": {c["id"]: c["role"] for c in active_specs},
+        "calls": routing,
+        "output_mode": output_mode_id,
+    }
+    result["parity_score"] = parity["score"]
+    result["verdict"] = parity["verdict"]
+    result["parity"] = parity
+    result["routing"] = routing_report
+    budget_report = {
+        "requested": budget_state["requested"],
+        "effective": (budget_state["effective"] if ai_ok else "unused(no_ai_key)"),
+        "reason": budget_reason, "max_retries": prof["max_retries"], "prompt_chars": prof["prompt_chars"],
+        "adaptive_history": budget_state.get("history") or [],
+        "label": prof.get("label", ""), "max_full_rounds": parity["max_full_rounds"],
+        "full_rounds_used": full_rounds_used,
+    }
+    if budget_state.get("adaptive"):
+        budget_report["adaptive_final_level"] = budget_state.get("level")
+    report = {
+        "schema_version": 1, "prompt_version": AI_PIPELINE_PROMPT_VERSION, "pipeline": "5-stage",
+        "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "tool": f"mod_converter.py {TOOL_VERSION}",
+        "jar": mod["jar_file"], "jar_sha256": mod.get("jar_sha256", ""),
+        "mod_id": mod.get("mod_id") or mod.get("folder_name"), "mod_name": mod.get("name", ""),
+        "provider": (ai_cfg or {}).get("provider"), "model": (ai_cfg or {}).get("model"),
+        "ai_available": ai_ok, "pipeline_status": overall,
+        "output_mode": {"id": output_mode_id, "label": output_mode_label, "chunks": list(active_ids)},
+        "bedrockbundler_guide": BEDROCKBUNDLER_GUIDE,
+        "budget": budget_report, "gate0": gate0, "routing": routing_report,
+        "parity_score": parity,
+        "stages": [stage1, {"stage": 2, "name": "파일/기능별 분리 생성 (Chunk-by-chunk)",
+                             "status": ("PASSED" if all(c["status"] in ("PASSED", "PASSED_AFTER_REPAIR") for c in chunks_report)
+                                        else "PARTIAL" if any(c["status"] in ("PASSED", "PASSED_AFTER_REPAIR") for c in chunks_report)
+                                        else "SKIPPED_NO_KEY" if not ai_ok else "FAILED_NEEDS_MANUAL_REVIEW"),
+                             "chunks": chunks_report}, stage3, stage4, stage5],
+        "files": {"passed": files_passed, "repaired": files_repaired, "manual_check": files_manual,
+                  "blocked": [b["path"] for b in blocked_all]},
+        "calls": calls,
+        "elapsed_ms": int((datetime.now() - started).total_seconds() * 1000),
+        "notices": [
+            "이 결과물은 AI/비-AI 스캐폴드가 만든 초안이며 컴파일·동작·원본 모드 100% 동일성을 보장하지 않습니다.",
+            "직접 만든 모드이거나 라이선스상 허용된 오픈소스 모드만 분석·재구현하세요. 라이선스가 불명확한 모드의 코드를 복제·배포하지 마세요.",
+            "API 키는 환경변수/실행 중 입력으로만 받으며 리포트/로그/파일에 저장·출력하지 않습니다.",
+            "AI 생성 코드는 서버에 넣기 전에 모두 직접 검토하세요(임의 명령 실행/네트워크 접근 여부 확인).",
+        ],
+    }
+    report_path, text_path = _pipeline_write_reports(draft_dir, result, report)
+    result["pipeline_summary"] = {
+        "gate0": gate0["status"], "budget": budget_report, "integrated": int_status,
+        "output_mode": {"id": output_mode_id, "label": output_mode_label, "chunks": list(active_ids)},
+        "chunks": {c["id"]: c["status"] for c in chunks_report},
+        "passed_files": len(files_passed), "repaired_files": len(files_repaired),
+        "manual_check_files": len(files_manual), "blocked": len(blocked_all),
+        "calls": calls, "parity_score": parity["score"], "verdict": parity["verdict"],
+        "guidance": parity["guidance"], "choices": parity["choices"],
+        "routing": routing_report,
+    }
+    if api_key:
+        api_key = ""
+    return result
+
+
+def _resolve_ai_role_cfg(role_label, provider, model, timeout=120, interactive=False):
+    """복합 라우팅용 light/strong 역할 설정 해석. 실패 시 (None, 사유) 반환 → 단일 설정으로 폴백."""
+    p = (provider or "").strip().lower()
+    if not p:
+        return None, f"{role_label}: provider 미지정 → 단일 제공자로 폴백"
+    if p not in AI_PROVIDERS:
+        return None, f"{role_label}: 알 수 없는 AI 제공자 '{p}' → 단일 제공자로 폴백"
+    cfg_p = AI_PROVIDERS[p]
+    optional = bool(cfg_p.get("optional_key"))
+    key = os.environ.get(cfg_p["env_key"], "").strip()
+    if not key and interactive and not optional:
+        key = _prompt_api_key(p)
+    if not key and not optional:
+        return None, f"{role_label}: {p} API 키 없음(환경변수 {cfg_p['env_key']}) → 단일 제공자로 폴백"
+    explicit_model = (model or os.environ.get(cfg_p["env_model"], "")).strip()
+    base_url = os.environ.get(cfg_p["env_base"], "").strip() or cfg_p["default_base"]
+    base_url, problem = _check_ai_base_url(base_url, p, cfg_p["env_base"])
+    if problem:
+        return None, f"{role_label}: {problem} → 단일 제공자로 폴백"
+    if p in ("ollama", "lmstudio"):
+        local = _resolve_local_model(base_url, timeout, interactive, explicit_model, default_model=cfg_p["default_model"])
+        m = local["model"]
+    else:
+        m = explicit_model or cfg_p["default_model"]
+    return {"provider": p, "api_key": key, "model": m, "base": base_url, "timeout": timeout}, None
+
+
+# ---------------------------------------------------------------------------
 # main
 # ---------------------------------------------------------------------------
 def main(base_dir=None, sync_geyser=False, interactive=False, ai_rebuild=False,
-         ai_provider=None, ai_model=None, ai_api_key=None, ai_timeout=120):
+         ai_provider=None, ai_model=None, ai_api_key=None, ai_timeout=120,
+         ai_pipeline=True, ai_budget="auto", ai_light_provider=None, ai_light_model=None,
+         ai_strong_provider=None, ai_strong_model=None, ai_output_mode="full"):
     base = base_dir or BASE_DIR
     p = _paths(base)
     try:
@@ -3340,18 +5894,22 @@ def main(base_dir=None, sync_geyser=False, interactive=False, ai_rebuild=False,
     ai_notice = None
     ai_results = []
     ai_ok = 0
+    ai_partial = 0
     ai_failed = 0
     ai_model_source = None
     ai_local_info = None
     if ai_requested and mods:
         provider = (ai_provider or "").strip().lower() or _detect_provider_from_env() or _find_ollama_env()
+        pipeline_enabled = bool(ai_pipeline)
+        ai_cfg = None
+        no_key_reason = None
         if not provider:
-            ai_notice = (
-                "AI 제공자/API 키를 찾지 못했습니다. 환경변수 GEMINI_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY 중 "
-                "하나를 설정하거나 대화형 실행에서 키를 입력하세요. 로컬 LLM은 --ai-provider ollama 로 선택할 수 있습니다(키 불필요). (기존 자산 추출 결과는 그대로 보존됩니다)"
+            no_key_reason = (
+                "AI 제공자/API 키를 찾지 못했습니다. 환경변수 GEMINI_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY 중 "
+                "하나를 설정하거나 대화형 실행에서 키를 입력하세요. 로컬 LLM은 --ai-provider ollama 또는 lmstudio 로 선택할 수 있습니다(키 불필요)."
             )
         elif provider not in AI_PROVIDERS:
-            ai_notice = f"알 수 없는 AI 제공자 '{provider}'. 지원: gemini, deepseek, openai, ollama (기존 자산 추출 결과는 보존됩니다)"
+            no_key_reason = f"알 수 없는 AI 제공자 '{provider}'. 지원: gemini, deepseek, openai, claude, ollama, lmstudio"
         else:
             cfg_p = AI_PROVIDERS[provider]
             optional_key = bool(cfg_p.get("optional_key"))
@@ -3359,19 +5917,19 @@ def main(base_dir=None, sync_geyser=False, interactive=False, ai_rebuild=False,
             if not api_key and interactive and not optional_key:
                 api_key = _prompt_api_key(provider)
             if not api_key and not optional_key:
-                ai_notice = (
-                    f"{provider} API 키가 없습니다. 환경변수 {cfg_p['env_key']} 를 설정하거나 대화형 실행에서 키를 입력하세요. "
-                    "(기존 자산 추출 결과는 그대로 보존됩니다)"
+                no_key_reason = (
+                    f"{provider} API 키가 없습니다. 환경변수 {cfg_p['env_key']} 를 설정하거나 대화형 실행에서 키를 입력하세요."
                 )
             else:
                 explicit_model = (ai_model or os.environ.get(cfg_p["env_model"], "")).strip()
                 base_url = os.environ.get(cfg_p["env_base"], "").strip() or cfg_p["default_base"]
                 base_url, base_url_problem = _check_ai_base_url(base_url, provider, cfg_p["env_base"])
                 if base_url_problem:
-                    ai_notice = base_url_problem + " (기존 자산 추출 결과는 그대로 보존됩니다)"
+                    no_key_reason = base_url_problem
                 else:
-                    if provider == "ollama":
-                        local = _resolve_local_model(base_url, ai_timeout, interactive, explicit_model)
+                    if provider in ("ollama", "lmstudio"):
+                        local = _resolve_local_model(base_url, ai_timeout, interactive, explicit_model,
+                                                     default_model=cfg_p["default_model"])
                         model = local["model"]
                         ai_model_source = local["source"]
                         ai_local_info = {
@@ -3384,27 +5942,71 @@ def main(base_dir=None, sync_geyser=False, interactive=False, ai_rebuild=False,
                     else:
                         model = explicit_model or cfg_p["default_model"]
                         ai_model_source = "직접 지정(--ai-model/환경변수)" if explicit_model else "제공자 기본 모델"
-                    ai_cfg = {"provider": provider, "api_key": api_key, "model": model, "base": base_url, "timeout": ai_timeout}
+                    ai_cfg = {"provider": provider, "api_key": api_key, "model": model, "base": base_url,
+                              "timeout": ai_timeout, "pipeline": pipeline_enabled, "budget": (ai_budget or "auto"),
+                              "output_mode": (ai_output_mode or "full")}
+                    # 복합 라우팅: light(가벼운 단계) / strong(어려운 단계). 미지정 시 위 단일 설정으로 폴백합니다.
+                    if ai_light_provider or ai_light_model:
+                        lcfg, lnote = _resolve_ai_role_cfg(
+                            "light", ai_light_provider or provider,
+                            ai_light_model if ai_light_model else (model if not ai_light_provider else ""),
+                            timeout=ai_timeout, interactive=interactive)
+                        if lcfg is not None:
+                            ai_cfg["light"] = lcfg
+                            print(f"[AI] light 모델: {lcfg['provider']} / {lcfg['model']}")
+                        else:
+                            print("[AI] " + lnote)
+                    if ai_strong_provider or ai_strong_model:
+                        scfg, snote = _resolve_ai_role_cfg(
+                            "strong", ai_strong_provider or provider,
+                            ai_strong_model if ai_strong_model else (model if not ai_strong_provider else ""),
+                            timeout=ai_timeout, interactive=interactive)
+                        if scfg is not None:
+                            ai_cfg["strong"] = scfg
+                            print(f"[AI] strong 모델: {scfg['provider']} / {scfg['model']}")
+                        else:
+                            print("[AI] " + snote)
                     ai_provider_used = provider
                     ai_model_used = model
-                    for m in mods:
-                        ai_res = _run_ai_for_mod(base, m, ai_cfg)
-                        ai_res["model_source"] = ai_model_source
-                        m["ai_rebuild"] = ai_res
-                        if ai_res.get("status") == "ok":
-                            ai_ok += 1
-                        else:
-                            ai_failed += 1
-                        ai_results.append({
-                            "mod_id": m["mod_id"],
-                            "folder_name": m["folder_name"],
-                            "status": ai_res.get("status"),
-                            "model": ai_res.get("model"),
-                            "files_written": ai_res.get("files_written", []),
-                            "files_skipped": [s.get("path") for s in ai_res.get("files_skipped", [])],
-                            "error": ai_res.get("error"),
-                        })
-                    api_key = ""
+        if ai_cfg is None and pipeline_enabled:
+            ai_notice = no_key_reason + (
+                " (기존 자산 추출 결과는 보존되고, 5단계 파이프라인의 Stage 1 설계도 + 비-AI 기본 스캐폴드만 생성됩니다)"
+            )
+        elif ai_cfg is None:
+            ai_notice = no_key_reason + " (기존 자산 추출 결과는 그대로 보존됩니다)"
+        for m in mods:
+            if ai_cfg is not None:
+                ai_res = _run_ai_for_mod(base, m, ai_cfg)
+                ai_res["model_source"] = ai_model_source
+            elif pipeline_enabled:
+                ai_res = _run_pipeline_for_mod(base, m, None, skip_reason=no_key_reason, requested_budget_override=ai_budget,
+                                               requested_output_mode=ai_output_mode)
+                ai_res["model_source"] = None
+            else:
+                continue
+            m["ai_rebuild"] = ai_res
+            st = ai_res.get("status")
+            if st == "ok":
+                ai_ok += 1
+            elif st == "partial":
+                ai_partial += 1
+            else:
+                ai_failed += 1
+            ai_results.append({
+                "mod_id": m["mod_id"],
+                "folder_name": m["folder_name"],
+                "status": st,
+                "mode": ai_res.get("mode"),
+                "provider": ai_res.get("provider"),
+                "model": ai_res.get("model"),
+                "files_written": ai_res.get("files_written", []),
+                "files_skipped": [s.get("path") for s in ai_res.get("files_skipped", [])],
+                "error": ai_res.get("error"),
+                "parity_score": ai_res.get("parity_score"),
+                "verdict": ai_res.get("verdict"),
+                "pipeline_summary": ai_res.get("pipeline_summary"),
+            })
+        api_key = ""
     for m in mods:
         m.setdefault("ai_rebuild", None)
 
@@ -3433,9 +6035,23 @@ def main(base_dir=None, sync_geyser=False, interactive=False, ai_rebuild=False,
                     + " / 설치됨 "
                     + (", ".join(ai_local_info.get("installed") or [])[:300] or "없음")
                 )
-            lines.append("· API 키 없음(로컬 LLM)" if ai_provider_used == "ollama" else "· API 키는 리포트/로그/파일에 저장되지 않습니다.")
-            lines.append(f"· 결과: 생성 완료 {ai_ok}개, 실패 {ai_failed}개")
-        lines.append("· AI 생성 초안은 컴파일·동작·원본 모드 100% 동일성을 보장하지 않습니다. 서버에 넣기 전 직접 검토·컴파일·테스트하세요.")
+            lines.append("· API 키 없음(로컬 LLM)" if ai_provider_used in ("ollama", "lmstudio") else "· API 키는 리포트/로그/파일에 저장되지 않습니다.")
+            lines.append(f"· 결과: 생성 완료 {ai_ok}개, 부분(수동 확인 필요) {ai_partial}개, 실패 {ai_failed}개")
+            for m in mods:
+                ar = m.get("ai_rebuild")
+                if isinstance(ar, dict) and ar.get("mode") == "pipeline":
+                    ps = ar.get("pipeline_summary") or {}
+                    budx = ps.get("budget") or {}
+                    omv = ps.get("output_mode") or {}
+                    lines.append(f"· [{m['folder_name']}] 5단계 파이프라인: Gate0={ps.get('gate0')} / 통합={ps.get('integrated')} / 청크={ps.get('chunks')}")
+                    lines.append(f"    - 출력 모드: {omv.get('label')} ({omv.get('id')})")
+                    lines.append(f"    - 예산 모드: {budx.get('requested')} → {budx.get('effective')} ({budx.get('reason')})")
+                    lines.append(f"    - parity_score: {ps.get('parity_score')}% → 판정 {ps.get('verdict')}")
+                    if ps.get("guidance"):
+                        lines.append(f"    - 안내: {ps.get('guidance')}")
+                    if ps.get("choices"):
+                        lines.append("    - 선택 안내: [" + " / ".join(ps["choices"]) + "]")
+            lines.append("· AI 생성 초안은 컴파일·동작·원본 모드 100% 동일성을 보장하지 않습니다. 서버에 넣기 전 직접 검토·컴파일·테스트하세요.")
         lines.append("· API 키는 리포트/로그/파일에 저장되지 않습니다.")
         lines.append("")
 
@@ -3488,9 +6104,10 @@ def main(base_dir=None, sync_geyser=False, interactive=False, ai_rebuild=False,
         lines.append(f"· Geyser packs 복사 {len(sync_report['copied'])}건, 복사 실패 {len(sync_report['failed'])}건, BP 복사 제외 {len(sync_report['excluded_bp'])}건")
     if ai_requested:
         if ai_notice:
-            lines.append("· AI 재구현 초안: 건너뜀(제공자/키 없음 또는 오류 안내 확인)")
+            lines.append("· AI 재구현 초안: AI 호출 없음(키/제공자 없음 또는 오류 안내 확인) — 비-AI 기본 스캐폴드만 생성"
+                         if any(m.get("ai_rebuild") for m in mods) else "· AI 재구현 초안: 건너뜀(제공자/키 없음 또는 오류 안내 확인)")
         else:
-            lines.append(f"· AI 재구현 초안: 제공자 {ai_provider_used}, 생성 완료 {ai_ok}개, 실패 {ai_failed}개")
+            lines.append(f"· AI 재구현 초안: 제공자 {ai_provider_used}, 생성 완료 {ai_ok}개, 부분 {ai_partial}개, 실패 {ai_failed}개")
     lines.append("· 다시 강조: 추출된 것은 '초안'이며, 코드 로직은 변환되지 않았습니다. 인게임 동작은 미검증입니다.")
     lines.append("")
 
@@ -3527,7 +6144,11 @@ def main(base_dir=None, sync_geyser=False, interactive=False, ai_rebuild=False,
             "local_model_discovery": ai_local_info,
             "notice": ai_notice,
             "ok": ai_ok,
+            "partial": ai_partial,
             "failed": ai_failed,
+            "pipeline": bool(ai_pipeline),
+            "budget_requested": (ai_budget or "auto"),
+            "output_mode": (ai_output_mode or "full"),
             "results": ai_results,
             "note": "AI 생성 초안은 컴파일·동작·원본 모드 100% 동일성을 보장하지 않음. API 키는 저장하지 않음.",
         },
@@ -3567,6 +6188,26 @@ def main(base_dir=None, sync_geyser=False, interactive=False, ai_rebuild=False,
             summary += f", BP 복사 제외 {len(sync_report['excluded_bp'])}건"
     if interactive and not sync_geyser and mods:
         print("[안내] --sync-geyser 옵션(또는 y 입력)을 쓰면 *_RP_draft.mcpack 만 Geyser packs 폴더로 자동 복사됩니다.")
+    # verdict UNCONVERTIBLE_STOP: 비대화형은 안내 출력만, 대화형은 선택 안내 표시(자동 재실행은 하지 않음)
+    stop_mods = [m for m in mods if (m.get("ai_rebuild") or {}).get("verdict") == "UNCONVERTIBLE_STOP"]
+    for m in stop_mods:
+        ps = (m.get("ai_rebuild") or {}).get("pipeline_summary") or {}
+        print(f"[판정] {m['folder_name']}: UNCONVERTIBLE_STOP — 도저히 자동 변환이 어려운 모드입니다. (parity_score {ps.get('parity_score')}%)")
+        print("  선택 안내: [다시 시도 / 수동 전환 / 포기]")
+        print("  · 다시 시도: 예산 모드를 high/unlimited 로 올리거나 --ai-strong-provider/--ai-strong-model 로 더 강한 모델을 지정해 재실행")
+        print("  · 수동 전환: 파이프라인_검증리포트.txt 의 '수동 확인 필요 파일'을 직접 구현")
+        print("  · 포기: 자동 변환을 중단하고 기존 자산 추출 결과만 사용")
+        if interactive:
+            try:
+                ans = input("선택 [1] 다시 시도 [2] 수동 전환 [3] 포기 (Enter=나중에): ").strip()
+            except (EOFError, KeyboardInterrupt, OSError):
+                ans = ""
+            if ans in ("1", "다시 시도"):
+                print("[안내] 예산/모델을 올려 같은 명령을 다시 실행해 주세요. (이번 실행은 결과를 보존했습니다)")
+            elif ans in ("2", "수동 전환"):
+                print("[안내] 파이프라인_검증리포트.txt 를 열어 수동 확인 필요 파일 목록을 확인하세요.")
+            elif ans in ("3", "포기"):
+                print("[안내] 자동 변환을 중단했습니다. 기존 자산 추출 결과는 그대로 남아 있습니다.")
     print(f"[요약] {summary}")
     return summary
 
@@ -3585,12 +6226,25 @@ def _cli(argv=None):
     parser.add_argument(
         "--ai-rebuild",
         action="store_true",
-        help="선택: AI API(gemini/deepseek/openai/ollama 로컬 LLM)로 재구현 초안 생성. 기본 비활성",
+        help="선택: AI API(gemini/deepseek/openai/claude/ollama/lmstudio)로 5단계 재구현 파이프라인 초안 생성. 기본 비활성",
     )
-    parser.add_argument("--ai-provider", choices=["gemini", "deepseek", "openai", "ollama"], default=None,
-                        help="AI 제공자 (ollama: 로컬 LLM OpenAI 호환 엔드포인트, 키 불필요)")
+    parser.add_argument("--ai-provider", choices=["gemini", "deepseek", "openai", "claude", "ollama", "lmstudio"], default=None,
+                        help="AI 제공자 (ollama/lmstudio: 로컬 LLM, 키 불필요 / claude: ANTHROPIC_API_KEY)")
     parser.add_argument("--ai-model", default=None, help="AI 모델 이름 (기본값은 제공자별 기본 모델)")
     parser.add_argument("--ai-timeout", type=int, default=120, help="AI API 타임아웃(초)")
+    parser.add_argument("--ai-pipeline", dest="ai_pipeline", action="store_true", default=True,
+                        help="5단계 분할 파이프라인 실행 (기본값: 켜짐)")
+    parser.add_argument("--no-ai-pipeline", dest="ai_pipeline", action="store_false",
+                        help="5단계 파이프라인 대신 기존 단일 호출(레거시) 사용")
+    parser.add_argument("--ai-budget", choices=["auto", "low", "medium", "high", "adaptive", "unlimited"], default="auto",
+                        help="토큰 예산/탐색 강도 모드 (auto: 로컬 LLM=unlimited, 유료 API=medium)")
+    parser.add_argument("--ai-light-provider", default=None, help="복합 라우팅: 가벼운 단계(Gate0/Stage1 요약/RP·Geyser JSON)용 AI 제공자")
+    parser.add_argument("--ai-light-model", default=None, help="복합 라우팅: light 모델 이름")
+    parser.add_argument("--ai-strong-provider", default=None, help="복합 라우팅: 어려운 단계(JS/Paper Java/재수정)용 AI 제공자")
+    parser.add_argument("--ai-strong-model", default=None, help="복합 라우팅: strong 모델 이름")
+    parser.add_argument("--ai-output-mode", choices=["full", "rp-mapping", "paper-plugin", "bedrock-addon", "geyser-extension"],
+                        default="full", help="출력 모드: full(전체 통합 A~E) | rp-mapping(리소스팩+매핑) | paper-plugin(Paper 플러그인) | "
+                                             "bedrock-addon(Bedrock JS) | geyser-extension(Geyser Extension 스캐폴드)")
     args = parser.parse_args(argv)
     interactive = (not args.no_prompt) and bool(getattr(sys.stdin, "isatty", lambda: False)())
     sync = bool(args.sync_geyser)
@@ -3618,15 +6272,15 @@ def _cli(argv=None):
         detected = _detect_provider_from_env() or _find_ollama_env()
         try:
             ans = input(
-                "AI 제공자를 고르세요 [1] gemini [2] deepseek [3] openai [4] ollama(로컬 LLM, 키 불필요)"
+                "AI 제공자를 고르세요 [1] gemini [2] deepseek [3] openai [4] ollama [5] claude [6] lmstudio"
                 + (f" (Enter={detected})" if detected else " (Enter=gemini)") + ": "
             ).strip().lower()
         except (EOFError, KeyboardInterrupt, OSError):
             ans = ""
         mapping = {
-            "1": "gemini", "2": "deepseek", "3": "openai", "4": "ollama",
+            "1": "gemini", "2": "deepseek", "3": "openai", "4": "ollama", "5": "claude", "6": "lmstudio",
             "gemini": "gemini", "deepseek": "deepseek", "openai": "openai", "ollama": "ollama",
-            "local": "ollama", "lmstudio": "ollama",
+            "claude": "claude", "lmstudio": "lmstudio", "local": "ollama",
         }
         provider = mapping.get(ans) or detected or "gemini"
     return main(
@@ -3636,6 +6290,13 @@ def _cli(argv=None):
         ai_provider=provider,
         ai_model=args.ai_model,
         ai_timeout=max(5, int(args.ai_timeout or 120)),
+        ai_pipeline=bool(args.ai_pipeline),
+        ai_budget=args.ai_budget,
+        ai_light_provider=args.ai_light_provider,
+        ai_light_model=args.ai_light_model,
+        ai_strong_provider=args.ai_strong_provider,
+        ai_strong_model=args.ai_strong_model,
+        ai_output_mode=args.ai_output_mode,
     )
 
 

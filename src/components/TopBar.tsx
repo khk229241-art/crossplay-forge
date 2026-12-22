@@ -16,6 +16,7 @@ const NAV_ITEMS: Array<{ id: WorkspaceTab; label: string }> = [
   { id: 'network', label: '네트워크' },
   { id: 'invite', label: '모바일 초대' },
   { id: 'diagnostics', label: '접속 진단' },
+  { id: 'ai-converter', label: 'AI 모드 변환기' },
 ];
 
 export function TopBar({ activeTab, onTabChange, onDownloadClick, isDownloading }: TopBarProps) {

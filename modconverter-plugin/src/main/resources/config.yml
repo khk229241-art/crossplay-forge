@@ -24,12 +24,32 @@ max-compression-ratio: 100
 #   GEMINI_API_KEY / DEEPSEEK_API_KEY / OPENAI_API_KEY
 # ============================================================
 ai:
-  # 기본 provider: auto | gemini | deepseek | openai | ollama | lmstudio
+  # 기본 provider: auto | gemini | deepseek | openai | claude | ollama | lmstudio
   # auto: 실행 중인 로컬 ollama → lmstudio → 환경 변수 키가 있는 클라우드 provider 순으로 시도
   provider: auto
   gemini-model: gemini-2.5-flash
   deepseek-model: deepseek-chat
   openai-model: gpt-4o-mini
+  claude-model: claude-sonnet-4-5
+  # claude: https://api.anthropic.com/v1/messages (ANTHROPIC_API_KEY 환경 변수 전용)
+  claude-url: https://api.anthropic.com
+  # 5단계 AI 재구현 파이프라인 (Gate0 사전점검 → Stage1~5). false 면 기존 단일 호출(레거시)
+  pipeline: true
+  # 토큰 예산/탐색 강도: auto | low | medium | high | adaptive | unlimited
+  #   auto: 로컬 LLM(ollama/lmstudio)=unlimited, 유료 API(claude/gemini/deepseek/openai)=medium
+  budget: auto
+  # 출력 모드: full | rp-mapping | bedrock-addon | paper-plugin | geyser-extension
+  #   full(기본): 전체 청크 A~E (RP메타·Geyser매핑·Bedrock JS·Paper 브리지·Geyser Extension 스캐폴드)
+  #   rp-mapping: 리소스팩+매핑만(A,B) / bedrock-addon: Bedrock JS(C) / paper-plugin: Paper 플러그인 초안(D)
+  #   geyser-extension: Geyser Extension 스캐폴드(E) — 비-바닐라(모드) 아이템을 GeyserDefineCustomItemsEvent 로 등록
+  output-mode: full
+  # 복합 AI 라우팅(선택) — 환경 변수 AI_LIGHT_PROVIDER / AI_LIGHT_MODEL / AI_STRONG_PROVIDER / AI_STRONG_MODEL 우선
+  #   light: Gate0 핑, Chunk A(RP 메타)/B(Geyser 매핑 JSON)  /  strong: Chunk C(@minecraft/server JS)/D(Paper Java), 모든 재수정
+  #   비워 두면 위 단일 provider/model 로 폴백합니다.
+  light-provider: ""
+  light-model: ""
+  strong-provider: ""
+  strong-model: "" 
   # 로컬 LLM 주소 (모델명 생략 시 /api/ps → /api/tags → /v1/models 순으로 자동 감지)
   ollama-url: http://127.0.0.1:11434
   lmstudio-url: http://127.0.0.1:1234

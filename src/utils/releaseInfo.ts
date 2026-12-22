@@ -18,15 +18,26 @@ export const PC_ALLINONE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne
  */
 export const PC_EXTRAS_ZIP_FILE = 'CrossPlay_Extras_v12.3.zip';
 export const PC_EXTRAS_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/${PC_EXTRAS_ZIP_FILE}`;
-export const PC_EXTRAS_ZIP_SIZE_BYTES = 9983565;
-export const PC_EXTRAS_ZIP_SIZE_LABEL = '9.5 MB';
+export const PC_EXTRAS_ZIP_SIZE_BYTES = 10792956;
+export const PC_EXTRAS_ZIP_SIZE_LABEL = '10.3 MB';
 export const PC_EXTRAS_ZIP_SHA256 =
-  '5fe1e9c4d74db61b7fc9464146a17c3ea7cc315309661e04f1153480a3f35638';
+  '0fd3cb55485a5d39115519c53f40a2095406bd711ce4a9da90836736c02b8f37';
 export const PC_EXTRAS_ZIP_ROLE =
-  '대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 상세 설명서만 모은 26개 파일';
+  '대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 5단계 AI 파이프라인·Geyser Extension 스캐폴드 · 오라클 연동 · 왕초보 개편 설명서만 모은 26개 파일';
 
 /** GitHub Pages 라이브 사이트 (메인 화면) */
 export const LIVE_SITE_URL = 'https://khk229241-art.github.io/crossplay-forge/';
+
+/** AI 모드 변환기 탭이 쓰는 다운로드 링크 (Release v12.3 자산 · Pages QuickStart) */
+export const QUICKSTART_HTML_URL = `${import.meta.env.BASE_URL}PaperMC_v12.2_QuickStart.html`;
+export const PLUGIN_JAR_FILE = 'ModConverterPlugin-1.0.0.jar';
+export const PLUGIN_JAR_URL = `${RELEASE_DOWNLOAD_BASE}/${PLUGIN_JAR_FILE}`;
+export const PLUGIN_SOURCE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/ModConverterPlugin-1.0.0-source.zip`;
+export const PLUGIN_GUIDE_URL = `${RELEASE_DOWNLOAD_BASE}/modconverter_guide_ko.txt`;
+export const GUIDE_BY_TOPIC_URL = `${RELEASE_DOWNLOAD_BASE}/guide_by_topic_ko.html`;
+export const GUIDE_1ST_URL = `${RELEASE_DOWNLOAD_BASE}/guide_1st_ko.txt`;
+/** 예시 도식 이미지 (Pages public/images) — 이해용 구조 비교 예시 도식(실제 게임 캡처 아님) */
+export const COMPARE_DIAGRAM_URL = `${import.meta.env.BASE_URL}images/java-vs-bedrock-flow.png`;
 
 export type ReleaseAssetKind =
   | 'pc-zip'
@@ -58,11 +69,11 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     id: 'pc-allinone',
     displayName: 'PaperMC_PC_AllInOne_v12.3.zip',
     fileName: 'PaperMC_PC_AllInOne_v12.3.zip',
-    sizeLabel: '1,043 KB',
-    sizeBytes: 1068227,
-    sha256: '47a2207ae5620654cf6e42f34096b9b52f844b510998b489018f4f5678cc3269',
+    sizeLabel: '1,761 KB',
+    sizeBytes: 1802827,
+    sha256: 'a624162d34ea2a66a429a0668bd66dfff64cf3f0712e024f5f6cef20bee7ebe0',
     description:
-      'PC 통합 패키지 v12.3 (필터 확장 갱신) — 비속어·커뮤니티 은어·성드립·혐오표현·우회 표기(초성·자모·영문 leet·두벌식 타자) 자동 차단 필터(viewer.py·dashboard.html) · 스마트 앱 컨트롤(GUI+CMD) 강조 안내 · mod_converter.py v12.3 · 1순위 설명서.txt · 주제별 정리.html · Fill v3 자동 다운로드(SHA-256 검증) · 로컬 CSRF/DNS 리바인딩 방어 · 원자적 백업/복원',
+      'PC 통합 패키지 v12.3 (2026-12-23 최종 통합 갱신) — mod_converter.py v12.3 5단계 AI 파이프라인(청크 A~E · Geyser Extension 스캐폴드 · 출력 모드 5종 · BedrockBundler 안내) · 왕초보 개편 설명서(필수/선택 체크리스트 · 비교 예시 도식 인라인 · 복사 버튼) · 비속어/패드립 차단 필터 · 스마트 앱 컨트롤 안내 · Fill v3 자동 다운로드(SHA-256 검증)',
     url: `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne_v12.3.zip`,
     kind: 'pc-zip',
   },
@@ -94,11 +105,11 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     id: 'modconverter-plugin',
     displayName: 'ModConverterPlugin-1.0.0.jar',
     fileName: 'ModConverterPlugin-1.0.0.jar',
-    sizeLabel: '128 KB',
-    sizeBytes: 130850,
-    sha256: '770aee96b4f00a1c6cee69ea817f2a0f971eb972211f878398b7f8df80792fe9',
+    sizeLabel: '201 KB',
+    sizeBytes: 205893,
+    sha256: '7eb38d01d4bafbd6db22eb1d3a937d139cca5f86714be96ddffe766a6a7694e8',
     description:
-      '⭐ 새 단독 플러그인 v1.0.0 — plugins/ 폴더에 jar 하나만 넣으면 파이썬 없이 동작. /modconvert analyze·convert·install·ai-rebuild, 모드 .jar 분석·Bedrock 초안(RP/BP/Geyser v2 매핑)·한국어 호환성 리포트 (Paper 1.20.4~1.21.x · Java 17+)',
+      '⭐ 단독 플러그인 v1.0.0 (2026-12-23 갱신) — plugins/ 폴더에 jar 하나만 넣으면 파이썬 없이 동작. /modconvert analyze·convert·install·ai-rebuild(5단계 A~E · Geyser Extension 스캐폴드 · 출력 모드 5종 · BedrockBundler 안내 · 복합 라우팅 · 예산 6종) (Paper 1.20.4~1.21.x · Java 17+, 자체 테스트 530/530)',
     url: `${RELEASE_DOWNLOAD_BASE}/ModConverterPlugin-1.0.0.jar`,
     kind: 'plugin-jar',
   },
@@ -106,11 +117,11 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     id: 'plugin-guide',
     displayName: 'ModConverterPlugin_설치및사용법.txt',
     fileName: 'modconverter_guide_ko.txt',
-    sizeLabel: '26 KB',
-    sizeBytes: 26510,
-    sha256: '4200c636f36f708c096b0018ca87e66cb6e3eba9e8651ab04bfa79aabc4ff520',
+    sizeLabel: '40 KB',
+    sizeBytes: 41161,
+    sha256: '0f596951ece6eabd9af6bfe8e7f0a75ca5487252a1a6630c86b51458759a2aa5',
     description:
-      'ModConverterPlugin v1.0.0 설치·명령어·AI provider·한계 고지 안내 (Release 파일명 modconverter_guide_ko.txt · 표시 이름 ModConverterPlugin_설치및사용법.txt)',
+      'ModConverterPlugin v1.0.0 설치·명령어·AI provider·출력 모드·Geyser Extension·BedrockBundler·필수/선택 체크리스트·한계 고지 안내 (Release 파일명 modconverter_guide_ko.txt · 표시 이름 ModConverterPlugin_설치및사용법.txt)',
     url: `${RELEASE_DOWNLOAD_BASE}/modconverter_guide_ko.txt`,
     kind: 'pc-manual',
   },
@@ -118,11 +129,11 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     id: 'plugin-source',
     displayName: 'ModConverterPlugin-1.0.0-source.zip',
     fileName: 'ModConverterPlugin-1.0.0-source.zip',
-    sizeLabel: '2.3 MB',
-    sizeBytes: 2439354,
-    sha256: '377c1f8b54ce118795fd9aa51429a40c46b3fcf7ff55c4426454b3b8c52b4ddb',
+    sizeLabel: '2.4 MB',
+    sizeBytes: 2511856,
+    sha256: 'a50014b14b32954da1085240f175c0a1289ff501de325dc43ab3483794d3c0c6',
     description:
-      'ModConverterPlugin v1.0.0 전체 소스 + 빌드용 libs/(paper-api · adventure · examination · bungeecord-chat) + build.sh · test.sh (JAVA_HOME 미지정 시 PATH의 JDK 17+ 사용 · Git 저장소에는 libs/*.jar 를 커밋하지 않아 이 zip 으로 제공)',
+      'ModConverterPlugin v1.0.0 전체 소스(Chunk E Geyser Extension · 출력 모드 · BedrockBundler 포함) + 빌드용 libs/ + build.sh · test.sh (JAVA_HOME 미지정 시 PATH의 JDK 17+ 사용 · 자체 테스트 530/530 · Git 저장소에는 jar/zip 미커밋)',
     url: `${RELEASE_DOWNLOAD_BASE}/ModConverterPlugin-1.0.0-source.zip`,
     kind: 'source-zip',
   },
@@ -130,11 +141,11 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     id: 'pc-manual',
     displayName: '1순위 설명서.txt',
     fileName: 'guide_1st_ko.txt',
-    sizeLabel: '69 KB',
-    sizeBytes: 70856,
-    sha256: '60fda885a4d7612ee4605e635dfaf75c296efca120ef72a8877057b95214beef',
+    sizeLabel: '79 KB',
+    sizeBytes: 80479,
+    sha256: '39c2c9b74b2cbce067a67cffded01752cb1dfa35436214cbcd936175c344a571',
     description:
-      '맨 먼저 읽는 총괄 길잡이 — 3줄 요약 · 처음 시작 5단계 체크리스트 · "이럴 땐 이 파일" 길잡이 · FAQ (zip 안의 1순위 설명서.txt 와 같은 파일)',
+      '맨 먼저 읽는 총괄 길잡이 — 3줄 요약 · 왕초보 필수/선택 설치 체크리스트 · 처음 시작 5단계 체크리스트 · [8] AI 모드 변환기(5단계 파이프라인 · Geyser Extension · BedrockBundler · 무거운 모드 판별 · 결과물 공유) · FAQ (zip 안의 1순위 설명서.txt 와 같은 파일)',
     url: `${RELEASE_DOWNLOAD_BASE}/guide_1st_ko.txt`,
     kind: 'pc-manual',
   },
@@ -142,11 +153,11 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     id: 'topic-html',
     displayName: '주제별 정리.html',
     fileName: 'guide_by_topic_ko.html',
-    sizeLabel: '687 KB',
-    sizeBytes: 703524,
-    sha256: 'e4ae15d4edb60961a1915cae123e7d8f22dc3c590e4b846897907c3b2cc15c89',
+    sizeLabel: '1.1 MB',
+    sizeBytes: 1183403,
+    sha256: '8f647e05df3022e799d0ebea95d1fe23688f32994ce456385a979dc66634bab7',
     description:
-      '브라우저용 상세 매뉴얼 v12.3 — 주제별 아코디언 정리 · 검색 · v12.3 변경 사항 (zip 안의 주제별 정리.html 과 같은 파일, 대시보드 📚 주제별 정리 버튼과 동일)',
+      '브라우저용 왕초보 상세 매뉴얼 v12.3 — 2026-12-23 최종 통합 섹션(필수/선택 체크리스트 · 비교 예시 도식 인라인 · 5단계 AI 파이프라인/복합 라우팅/토큰 예산/90% 기준선 · 복사 버튼) · 주제별 아코디언 · 검색 (zip 안의 주제별 정리.html 과 같은 파일)',
     url: `${RELEASE_DOWNLOAD_BASE}/guide_by_topic_ko.html`,
     kind: 'topic-html',
   },
@@ -172,6 +183,9 @@ export const RELEASE_PORTS: Array<{ port: string; proto: string; label: string }
 ];
 
 export const RELEASE_HIGHLIGHTS: string[] = [
+  '🤖 AI 모드 변환기 탭 (신규) — 왕초보 명령어 생성기(실행 환경·출력 모드 5종·프로바이더·복합 라우팅·예산 6종) + 1클릭 복사 · 필수 vs 선택 체크리스트 · Java(PC) vs Bedrock(모바일) 비교 예시 도식 · 5단계 AI 파이프라인/90% 기준선/무거운 모드 판별(UNCONVERTIBLE_STOP) 안내 · 설명서·플러그인 다운로드 링크',
+  '🧩 Chunk E Geyser Extension 스캐폴드 + 출력 모드 선택 (mod_converter.py · ModConverterPlugin 공통) — geyser_ext/extension.yml + GeyserDefineCustomItemsEvent/NonVanillaCustomItemDefinition Java 초안(비-바닐라 모드 아이템 등록, Geyser API 2.9.3+/2.11.0+) · BedrockBundler(Nexo/ItemsAdder, Java 21+·Paper 1.21.4+·Geyser 2.11.0+) 안내',
+  '📚 설명서 왕초보 개편 — 1순위 설명서.txt · 필수_준비물_및_유의점_가이드.txt · 주제별 정리.html · PaperMC_AutoServer_Guide.html · QuickStart · 플러그인 사용법에 필수/선택 체크리스트, 용어 풀이, 복사-붙여넣기 4단계, 비교 도식 이미지 인라인',
   '🧩 ModConverterPlugin-1.0.0.jar (신규) — plugins/ 에 jar 하나만 넣으면 파이썬 없이 /modconvert analyze·convert·install·ai-rebuild · 모드 .jar 안전 분석(상한 15,000 엔트리·64MB·256MB·압축률 100x) · RP/BP 초안 · Geyser v2 매핑 · 한국어 호환성 리포트',
   '🧩 CrossPlay_Extras_v12.3.zip (신규 · 9.5 MB) — 기본 서버 팩은 빼고 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 상세 설명서만 모은 부가 기능 ZIP(26개 파일). 웹 앱에서 맞춤 설정 ZIP을 받은 뒤 안내 모달 2단계에서 바로 받을 수 있습니다',
   '📄 PC 패키지 v12.3 갱신 — 설명서를 1순위 설명서.txt(총괄 길잡이) + 주제별 정리.html(브라우저 상세 매뉴얼)로 개편, 대시보드·런처·viewer.py 라우팅을 새 파일명에 맞춤 (zip 40개 파일 = server-pack/ 과 바이트 동일)',

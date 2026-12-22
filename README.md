@@ -84,14 +84,14 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
 
 | 자산 (Release 파일명) | 표시 이름 | 크기 | SHA-256 | 다운로드 |
 | --- | --- | ---: | --- | --- |
-| `PaperMC_PC_AllInOne_v12.3.zip` | PC 통합 패키지 (갱신) | 1,068,227 B (약 1,043 KB) | `47a2207ae5620654cf6e42f34096b9b52f844b510998b489018f4f5678cc3269` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_PC_AllInOne_v12.3.zip) |
-| `CrossPlay_Extras_v12.3.zip` | 부가 기능 전용 ZIP (맞춤 ZIP만 받은 경우) | 9,983,565 B (약 9.5 MB) | `5fe1e9c4d74db61b7fc9464146a17c3ea7cc315309661e04f1153480a3f35638` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/CrossPlay_Extras_v12.3.zip) |
+| `PaperMC_PC_AllInOne_v12.3.zip` | PC 통합 패키지 (갱신) | 1,802,827 B (약 1,761 KB) | `a624162d34ea2a66a429a0668bd66dfff64cf3f0712e024f5f6cef20bee7ebe0` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_PC_AllInOne_v12.3.zip) |
+| `CrossPlay_Extras_v12.3.zip` | 부가 기능 전용 ZIP (맞춤 ZIP만 받은 경우) | 10,792,956 B (약 10.3 MB) | `0fd3cb55485a5d39115519c53f40a2095406bd711ce4a9da90836736c02b8f37` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/CrossPlay_Extras_v12.3.zip) |
 | `PaperMC_Remote_v12.3.apk` | 안드로이드 리모컨 앱 v1.2.0 (모던 UI) | 9,590,053 B (약 9.1 MB) | `224bebe46913202947742cae40d0603fd241d8183442ac53ee5c727810a5a0bb` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_Remote_v12.3.apk) |
-| `ModConverterPlugin-1.0.0.jar` | 단독 모드 변환 플러그인 v1.0.0 | 130,850 B (약 128 KB) | `770aee96b4f00a1c6cee69ea817f2a0f971eb972211f878398b7f8df80792fe9` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/ModConverterPlugin-1.0.0.jar) |
-| `modconverter_guide_ko.txt` | ModConverterPlugin_설치및사용법.txt | 26,510 B (약 26 KB) | `4200c636f36f708c096b0018ca87e66cb6e3eba9e8651ab04bfa79aabc4ff520` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/modconverter_guide_ko.txt) |
-| `ModConverterPlugin-1.0.0-source.zip` | 플러그인 전체 소스 + libs | 2,439,354 B (약 2.3 MB) | `377c1f8b54ce118795fd9aa51429a40c46b3fcf7ff55c4426454b3b8c52b4ddb` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/ModConverterPlugin-1.0.0-source.zip) |
-| `guide_1st_ko.txt` | 1순위 설명서.txt | 70,856 B (약 69 KB) | `60fda885a4d7612ee4605e635dfaf75c296efca120ef72a8877057b95214beef` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/guide_1st_ko.txt) |
-| `guide_by_topic_ko.html` | 주제별 정리.html | 703,524 B (약 687 KB) | `e4ae15d4edb60961a1915cae123e7d8f22dc3c590e4b846897907c3b2cc15c89` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/guide_by_topic_ko.html) |
+| `ModConverterPlugin-1.0.0.jar` | 단독 모드 변환 플러그인 v1.0.0 | 205,893 B (약 201 KB) | `7eb38d01d4bafbd6db22eb1d3a937d139cca5f86714be96ddffe766a6a7694e8` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/ModConverterPlugin-1.0.0.jar) |
+| `modconverter_guide_ko.txt` | ModConverterPlugin_설치및사용법.txt | 41,161 B (약 40 KB) | `0f596951ece6eabd9af6bfe8e7f0a75ca5487252a1a6630c86b51458759a2aa5` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/modconverter_guide_ko.txt) |
+| `ModConverterPlugin-1.0.0-source.zip` | 플러그인 전체 소스 + libs | 2,511,856 B (약 2.4 MB) | `a50014b14b32954da1085240f175c0a1289ff501de325dc43ab3483794d3c0c6` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/ModConverterPlugin-1.0.0-source.zip) |
+| `guide_1st_ko.txt` | 1순위 설명서.txt | 80,479 B (약 79 KB) | `39c2c9b74b2cbce067a67cffded01752cb1dfa35436214cbcd936175c344a571` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/guide_1st_ko.txt) |
+| `guide_by_topic_ko.html` | 주제별 정리.html | 1,183,403 B (약 1.1 MB) | `8f647e05df3022e799d0ebea95d1fe23688f32994ce456385a979dc66634bab7` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/guide_by_topic_ko.html) |
 | `mobile_manual_ko.txt` | 휴대폰용_사용설명서.txt | 8,958 B (약 8.7 KB) | `bb966c23349fd111a402192a6f3016ca42e1e5b306b1a08c070df7d46150f998` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/mobile_manual_ko.txt) |
 
 > GitHub Release 자산 파일명은 한글을 `_` 로 치환해 ASCII 파일명(`guide_1st_ko.txt`,
@@ -136,6 +136,22 @@ PC 통합 패키지의 파이썬 변환기(`mod_converter.py` v12.3)를 **서버
 ---
 
 ## v12.3 핵심 변경 · 수정 사항
+
+### 🚀 2026-12-23 최종 통합 — Geyser Extension · 설명서 왕초보 개편 · Pages AI 모드 변환기 탭 · 5방면/7영역 검증
+
+- **Chunk E / 출력 모드 선택 (PC ↔ 플러그인 동일 구조)** — `Geyser Extension` 스캐폴드(`geyser_ext/extension.yml` + `geyser_ext/src/main/java/com/geonhu/geyserext/*BridgeExtension.java`, 공식 Geyser API `GeyserDefineCustomItemsEvent` + `NonVanillaCustomItemDefinition` 기반 — 비-바닐라(모드) 아이템 등록, Geyser API 2.9.3+/권장 2.11.0+). 출력 모드 5종: `full`(A~E 전체 통합, 기본) · `rp-mapping` · `paper-plugin` · `bedrock-addon` · `geyser-extension` (PC `--ai-output-mode` · 플러그인 `/mc ai-rebuild ... [mode]` · `config.yml ai.output-mode`, 패리티는 모드 기준으로 정규화)
+- **BedrockBundler 연동 안내** — Nexo/ItemsAdder 서버용 요구 사항(Java 21+ · Paper 1.21.4+ · Geyser 2.11.0+ · Nexo 1.29+/ItemsAdder 4.0.x)과 4단계(plugins/ 배치 → `enable-custom-content: true` → 확장 자동 설치 → 재시작)를 리포트·설명서·웹 UI·플러그인 사용법에 반영, `analysis_blueprint.json > integrations.bedrockbundler` 에 기록
+- **검증** — `pyflakes` 0 · Python 회귀 165/165 · PC 파이프라인 233/233 · Java 530/530(188+135+207) · PC↔플러그인 패리티 15/15 · Paper 1.20.4 E2E(청크 A~E PASSED · 통합 PASSED_2X) · `JAVA_HOME` 미지정 source zip 재빌드·재테스트 530/530
+- **Java(PC) vs Bedrock(모바일) 비교 예시 도식** — `public/images/java-vs-bedrock-flow.png` (Playwright HTML→PNG, 2880px 선명 렌더, "이해용 구조 비교 예시 도식 (실제 게임 캡처 아님)" 정직 표기) · `주제별 정리.html` · `PaperMC_AutoServer_Guide.html` · `PaperMC_v12.2_QuickStart.html` 에 base64 인라인 삽입
+- **모든 설명서 왕초보 개편** — `1순위 설명서.txt` · `필수_준비물_및_유의점_가이드.txt` · `주제별 정리.html` · `PaperMC_AutoServer_Guide.html` · `PaperMC_v12.2_QuickStart.html` · `ModConverterPlugin_설치및사용법.txt` · `README.md` · `CHANGELOG.md` · `부가기능_구성안내.txt`
+  - 상단 **필수 vs 선택 설치 체크리스트** · 로컬 LLM 2줄 안내(무료 · RAM/VRAM · 연동 범위) · 1줄 용어 풀이(enable-custom-content · BedrockBundler · Geyser Extension · Ollama · 환경 변수 · CMD/PowerShell/.bat)
+  - 복사-붙여넣기 4단계 + 정확한 파일 경로 + 바꾸기 전 vs 바꾼 후 코드 + HTML 1클릭 `복사` 버튼
+  - 5단계 AI 파이프라인 · 복합 라우팅 · 토큰 예산 6종 · parity_score 90% 기준선 · UNCONVERTIBLE_STOP(`[다시 시도 / 수동 전환 / 포기]`) · Stage 1 분석이 필요한 이유 3가지 · 결과물 공유 방법(`output/<모드ID>/` zip 공유, 원본 .jar·API 키 포함 금지) · 무거운 모드 사전 판별
+- **GitHub Pages `AI 모드 변환기` 탭** — `src/components/AiModConverterView.tsx` (실행 환경 PC/플러그인 · 출력 모드 5종 · 프로바이더 7종 · 복합 라우팅 토글 · 예산 6종 → 즉시 명령어 생성 + 1클릭 복사 · 재시도 프리셋 버튼 · 필수/선택 체크리스트 · 웹 가능 vs 설치 필요 2열 표 · 비교 도식 · 다운로드 링크 6종) · 기존 탭/모달/비속어 필터 100% 보존
+- **ZIP 3종 재포장** — `PaperMC_PC_AllInOne_v12.3.zip` **1,802,827 B** `a624162d…e7ebe0` (server-pack 40개 파일 바이트 동일) · `crossplay-server-pack.zip` **1,804,033 B** `5688e3fe…ce090` · `CrossPlay_Extras_v12.3.zip` **10,792,956 B** `0fd3cb55…8f37` (26개 파일 — 최신 변환기·플러그인·설명서·APK·`부가기능_구성안내.txt`(향후 `sandbox_builder.py` 예정 1줄 포함))
+- **Release `v12.3` 자산 13개 교체** — 크기·SHA-256 전부 갱신 · 비로그인 GET HTTP 200 및 교체본 SHA-256 일치 확인 · `main` 푸시 → `Deploy GitHub Pages` 성공 · 라이브 Playwright(PC 1280×900 + 모바일 390×844) 검증
+- **저장소 위생** — `.gitignore` 에 `*.jar` · `*.zip` · `*.apk` 추가(바이너리 실행물 git 커밋 금지)
+
 
 ### 🧩 `mod_converter.py` v12.3 — 업그레이드 · 안전성 · 최적화
 
@@ -295,6 +311,7 @@ PC 통합 패키지의 파이썬 변환기(`mod_converter.py` v12.3)를 **서버
 | 네트워크 | playit.gg · 포트포워딩 · LAN 3가지 연결 모드 안내 |
 | 모바일 초대 | `minecraft://` 딥링크 + QR 코드 초대장 생성 |
 | 접속 진단 | PC(TCP)·모바일(UDP) 실시간 핑 테스트 |
+| AI 모드 변환기 (2026-12-23 신규) | 왕초보 명령어 생성기(실행 환경·출력 모드 5종·프로바이더·복합 라우팅·예산 6종) + 1클릭 복사 · 필수 vs 선택 체크리스트 · 비교 예시 도식 · 5단계 AI 파이프라인/90% 기준선/무거운 모드 판별 안내 · 설명서·플러그인 다운로드 링크 |
 
 v12.3 반영 사항 (웹 앱):
 
@@ -338,17 +355,18 @@ Node.js 22 이상을 권장합니다. 외부 API 없이도 내장 표준 카탈�
 | 항목 | 결과 |
 | --- | --- |
 | `mod_converter.py` v12.3 단위 테스트 | **165 / 165 통과** |
-| `mod_converter.py` v12.3 교차 패리티 테스트 | **112 / 112 통과** |
-| `ModConverterPlugin` v1.0.0 자체 테스트 (`modconverter-plugin/test.sh`, JDK 17) | 핵심 E2E **188 / 188** · AI mock 통합 **134 / 134** 통과 |
+| `mod_converter.py` v12.3 5단계 AI 파이프라인 mock 테스트 | **233 / 233 통과** (Chunk E Geyser Extension · 출력 모드 5종 · BedrockBundler 안내 포함) |
+| `mod_converter.py` v12.3 교차 패리티 테스트 | **112 / 112 통과** (별도 5단계 PC↔플러그인 패리티 15/15 필드 일치 · 청크 A~E) |
+| `ModConverterPlugin` v1.0.0 자체 테스트 (`modconverter-plugin/test.sh`, JDK 17) | 핵심 E2E **188 / 188** · AI mock 통합 **135 / 135** · 5단계 파이프라인 **207 / 207** = **530 / 530 통과** |
 | APK 단위 테스트 (Kotlin/Gradle, 모던 UI `UiPaletteTest` 9개 포함) | **105 / 105 통과** |
 | 보안 점검 (로컬 `npm audit` · `cargo audit` · OSV) | **취약점 0건** (Rust `zip 9.10.0`, `apps/desktop` `electron 45.8.2` + `overrides`) |
 | GitHub Actions Rust 브리지 3종 · Desktop Setup EXE 빌드 | **성공** |
-| 웹 앱 타입체크 `tsc --noEmit` | **오류 0건** |
+| 웹 앱 타입체크 `tsc --noEmit` | **오류 0건** · AI 모드 변환기 탭 로컬 Playwright PC/모바일 50/50 · 설명서 HTML 3종 60/60 |
 | 비속어·은어·성드립·혐오표현 차단 필터 단위 테스트 (웹 TS + PC `viewer.py` + `dashboard.html`) | 차단 154건 · 정상 이름 통과 43건 **197/197 통과** · TS/Python/JS 3자 동작 일치 401/401 |
-| `ModConverterPlugin-1.0.0-source.zip` `JAVA_HOME` 미지정 `./build.sh` · `./test.sh` | 핵심 E2E 188/188 · AI mock 134/134 **통과** |
+| `ModConverterPlugin-1.0.0-source.zip` `JAVA_HOME` 미지정 `./build.sh` · `./test.sh` | 핵심 E2E 188/188 · AI mock 135/135 · 파이프라인 207/207(=530/530) **통과** |
 | 웹 앱 프로덕션 빌드 `vite build` | **성공** |
-| GitHub Release `v12.3` 자산 12개 URL (비로그인 GET) | **HTTP 200** · 직접 첨부 8개 크기·SHA-256 일치 |
-| `server-pack/` ↔ `PaperMC_PC_AllInOne_v12.3.zip` | 40개 파일 **바이트 단위 일치** (SHA-256 `47a2207a…cc3269`) |
+| GitHub Release `v12.3` 자산 13개 URL (비로그인 GET) | **HTTP 200** · 13개 전부 교체본 크기·SHA-256 일치 |
+| `server-pack/` ↔ `PaperMC_PC_AllInOne_v12.3.zip` | 40개 파일 **바이트 단위 일치** (SHA-256 `a624162d…e7ebe0`) |
 | GitHub Pages <https://khk229241-art.github.io/crossplay-forge/> | **HTTP 200** |
 | PC 패키지 회귀 (v12.2 기준 — v12.2 zip 40개와 비교해 v12.3 갱신본은 변경 26개 · 삭제 2개(`manual.html`·`사용설명서.txt`) · 추가 2개(`1순위 설명서.txt`·`주제별 정리.html`), 바이트 동일 12개) | `v12_test.py` 247 / 247 · `v122_extra.py` 45 / 45 · `converters_e2e.py` 292 / 292 · Chromium `verify_v122.py` 124 / 124 |
 | Rust 브리지 (v12.2 기준, `papermc-bridge-rs/` 변경 없음) | `cargo test` 57 / 57 · 정적 musl 빌드 성공 · E2E 61 / 61 |

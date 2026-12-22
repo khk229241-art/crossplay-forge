@@ -22,3 +22,5 @@ echo "=== 핵심 E2E 테스트 ==="
 "$JAVA" -cp "build/classes:build/test-classes:$CP" com.geonhu.modconverter.ModConverterSelfTest build/selftest-work
 echo "=== AI 재구현 통합 테스트 (mock HTTP) ==="
 "$JAVA" -cp "build/classes:build/test-classes:$CP" com.geonhu.modconverter.AiRebuildSelfTest build/ai-selftest-work
+echo "=== 5단계 AI 파이프라인 통합 테스트 (mock HTTP: Gate0/게이트/통합2회/Claude/예산/라우팅/parity) ==="
+"$JAVA" -cp "build/classes:build/test-classes:$CP" com.geonhu.modconverter.AiPipelineSelfTest build/pipeline-selftest-work test-fixtures

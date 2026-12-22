@@ -58,6 +58,48 @@
 ================================================================
 
 
+
+================================================================
+ ★★ 2026-12-23 최종 통합 — 왕초보 필수 vs 선택 설치 체크리스트 ★★
+================================================================
+ [필수] 기본 크로스플레이에 꼭 필요한 것
+  1) Java 17+  (Paper 1.21.4 이상을 쓰면 Java 21+)
+       · Java = 마인크래프트 서버를 실행해 주는 프로그램(무료).
+  2) Geyser-Spigot + Floodgate  (실행 스크립트가 자동 다운로드)
+       · Geyser = PC(Java) 서버에 모바일(Bedrock) 친구가 들어오게 해 주는 "통역 플러그인"
+       · Floodgate = 모바일 친구가 PC 계정 없이도 들어오게 해 주는 짝꿍 플러그인
+  3) plugins/Geyser-Spigot/config.yml 에서 enable-custom-content: true 켜기
+       · 뜻: "서버의 커스텀 아이템·리소스팩을 모바일 친구에게도 보여 줘" 라는 스위치.
+       · 순서: ① 메모장으로 config.yml 열기 → ② enable-custom-content: false 찾기
+               → ③ false 를 true 로 바꿔 저장 → ④ 서버 재시작
+
+ [선택] 쓸 때만 설치 (안 써도 기본 크로스플레이는 됩니다)
+  · ModConverterPlugin-1.0.0.jar ..... 서버 안에서 분석·변환 (파이썬 불필요, plugins/ 에 넣기)
+  · Python 3.9+ ....................... PC에서 mod_converter.py 실행할 때만
+  · BedrockBundler .................... Nexo/ItemsAdder 사용 시 (Java 21+ · Paper 1.21.4+ · Geyser 2.11.0+)
+  · Ollama / LM Studio 또는 AI API 키 ... 5단계 AI 재구현(초안 생성)을 할 때만
+  · Node.js ........................... Bedrock JS 자동 구문 검사 (없어도 정적 검사 동작)
+
+ [로컬 LLM 2줄 안내]
+  · 로컬 LLM(Ollama / LM Studio)은 API 키 없이 내 PC 내부(localhost:11434 / localhost:1234)에서
+    직접 계산하므로 요금 대신 내 PC RAM/VRAM을 사용합니다.
+  · 연동 범위: PC용 mod_converter.py/.bat 및 같은 PC의 ModConverterPlugin 에서는 바로 자동 연동
+    (실행 중인 모델 자동 감지)되지만, 공개 .io 웹사이트나 폰의 PaperMC_Remote_v12.3.apk 에서는
+    내 PC localhost 에 직접 접근할 수 없습니다.
+
+ [왕초보 1줄 용어 풀이]
+  · enable-custom-content: true — Geyser 가 커스텀 아이템·리소스팩을 Bedrock 에게도 보내게 하는 스위치
+  · BedrockBundler — Nexo/ItemsAdder 가 만든 Java 리소스팩을 Bedrock 팩 + Geyser 매핑으로 서버에서
+                     자동 변환해 주는 플러그인(베타)
+  · Geyser Extension — Geyser 전용 확장 jar. 비-바닐라(모드) 아이템을 GeyserDefineCustomItemsEvent 로
+                       등록할 때 씁니다
+  · Ollama — 내 PC에서 인터넷 없이 돌아가는 무료 로컬 AI 실행기 (기본 주소 localhost:11434)
+  · 환경 변수 — Windows 가 프로그램에 미리 알려 주는 "비밀 메모". API 키는 여기에만 넣습니다(파일 저장 금지)
+  · CMD — Windows 검은색 명령 창 · PowerShell — Windows 파란색 명령 창
+  · .bat — 더블클릭으로 실행되는 명령 묶음 파일
+================================================================
+
+
 ================================================================
 [1] 이 파일부터 보세요 — 무엇을 먼저 열면 되나요?
 ================================================================
@@ -953,6 +995,90 @@ Q25. 오라클 VM 연결·SSH가 안 돼요.
   · PyInstaller : Python 프로그램을 EXE 실행 파일로 묶어 주는 도구.
   · Ollama : 내 PC에서 인터넷 없이 돌아가는 로컬 AI 실행기.
   · API 키 : 외부 AI 서비스에 요청할 때 쓰는 비밀 열쇠(저장·출력되지 않음).
+
+
+================================================================
+[8] AI 모드 변환기 — 5단계 AI 파이프라인 · Geyser Extension · BedrockBundler
+================================================================
+
+  >>> 5단계 AI 파이프라인 (PC mod_converter.py --ai-rebuild  ·  서버 /mc ai-rebuild 공통)
+  · Gate 0  : 사전 AI 역량/포맷 체크 — 짧은 JSON 핑 {"ok": true, "skill": "mod-rebuild-v1"}
+  · Stage 1 : 정밀 분해/분석 — AI 없이도 텍스처·이름·조합법·클래스 단서를 뽑아 설계도 생성
+              → analysis_blueprint.json
+  · Stage 2 : 청크별 분리 생성 + 청크별 통과 게이트(검사→수정→재검사)
+              A RP 보완 메타 · B Geyser v2 매핑 · C Bedrock @minecraft/server JS
+              D Paper 브리지 플러그인 · E Geyser Extension 스캐폴드
+  · Stage 3 : 통합 조립 (경로 탈출·절대경로·확장자 검사 후 files/ 아래에 정리)
+  · Stage 4 : 통합 2회 연속 교차 검증 + 문제 파일만 재수정
+  · Stage 5 : 최종 종합 리포트 — pipeline_report.json · 파이프라인_검증리포트.txt · parity_score 판정
+
+  >>> 출력 모드 선택 (무엇을 만들까요?)
+  · full (기본) ........ 전체 통합 (A B C D E)
+  · rp-mapping ......... 리소스팩 + Geyser 매핑만 (A B)
+  · bedrock-addon ...... Bedrock JS 애드온 (C)
+  · paper-plugin ....... Paper 플러그인 초안 (D)
+  · geyser-extension ... Geyser Extension 스캐폴드 (E)
+  → PC: --ai-output-mode <모드>  ·  플러그인: /mc ai-rebuild ... [mode] 또는 config.yml ai.output-mode
+
+  >>> 토큰 예산 모드 (6종)
+  · auto(로컬 LLM=unlimited, 유료 API=medium) / low / medium / high / adaptive / unlimited
+
+  >>> 복합 AI 라우팅 (light / strong)
+  · light = Gate 0 핑 · Chunk A(RP 메타) · Chunk B(Geyser JSON)
+  · strong = Chunk C(Bedrock JS) · Chunk D(Paper Java) · Chunk E(Geyser Extension) · 모든 실패 재수정
+  · PC: --ai-light-provider/--ai-light-model  --ai-strong-provider/--ai-strong-model
+  · 플러그인: 환경 변수 AI_LIGHT_PROVIDER / AI_LIGHT_MODEL / AI_STRONG_PROVIDER / AI_STRONG_MODEL
+              (또는 config.yml ai.light-* / ai.strong-*)
+
+  >>> 왕초보 복사-붙여넣기 4단계 (PC 예시 · Ollama 로컬 LLM · 전체 통합)
+   1) 변환할 모드 .jar 를 server-pack\java_mods\ 폴더에 넣습니다.
+   2) 아래 명령을 복사해 CMD 또는 PowerShell 에서 실행합니다.
+        cd server-pack
+        python mod_converter.py --ai-rebuild --no-prompt --ai-provider ollama --ai-budget auto --ai-output-mode full
+   3) 결과는 server-pack\bedrock_addons_out\<모드ID>\ai_rebuild_draft\ 에 생깁니다.
+   4) pipeline_report.json · 파이프라인_검증리포트.txt 를 읽고, 초안을 직접 검토·빌드한 뒤 서버에 넣습니다.
+   ※ 서버 플러그인이면: /mc ai-rebuild my-mod-1.0.0.jar ollama - auto full   (모델 자리에 - → 자동 감지)
+
+  >>> Geyser Extension 왕초보 4단계 (비-바닐라 모드 아이템 등록)
+   · 비-바닐라(모드) 아이템은 JSON custom_mappings 로는 등록할 수 없고, 공식 Geyser API 의
+     GeyserDefineCustomItemsEvent 에서 NonVanillaCustomItemDefinition 으로만 등록됩니다
+     (Geyser API 2.9.3+ / 권장 Geyser 2.11.0+).
+   1) AI 모드 변환기를 출력 모드 geyser-extension 또는 full 로 실행합니다.
+   2) files/geyser_ext/extension.yml 과
+      files/geyser_ext/src/main/java/com/geonhu/geyserext/<이름>BridgeExtension.java 를 확인합니다.
+   3) Geyser API 의존성(org.geysermc.geyser:api:2.9.3)을 추가해 컴파일하고 .jar 로 만듭니다.
+   4) plugins/Geyser-Spigot/extensions/ 폴더에 jar 를 넣고 서버를 재시작합니다.
+      (plugins/Geyser-Spigot/config.yml 의 enable-custom-content: true 확인)
+
+  >>> BedrockBundler 자동 연동 (선택) — Nexo / ItemsAdder 서버
+   요구: Java 21+ · Paper 1.21.4+ (또는 Purpur/Leaf/Folia) · Geyser 2.11.0+ · Nexo 1.29+ 또는 ItemsAdder 4.0.x
+   (베타 — 서버 백업 후 시도)
+   1) plugins/ 폴더에 BedrockBundler.jar 를 Nexo/ItemsAdder·Geyser-Spigot 과 나란히 넣습니다.
+   2) plugins/Geyser-Spigot/config.yml 에 enable-custom-content: true 가 켜져 있는지 확인합니다.
+   3) 서버를 시작하면 BedrockBundler 가 확장을 plugins/Geyser-Spigot/extensions/ 에 자동 설치합니다.
+   4) /iazip 또는 Nexo 팩 생성(/nexo reload) 후 서버를 한 번 더 재시작합니다.
+      (Geyser 는 시작할 때만 커스텀 콘텐츠를 읽습니다) · 명령어 /bedrockbundler (/bb)
+
+  >>> 분석 기능(Stage 1)이 꼭 필요한 이유 3가지
+   ① AI 없이 뽑을 수 있는 자산(텍스처·이름·조합법)은 무료·정확하게 먼저 분리합니다.
+   ② 토큰 폭탄·오류 방지 — analysis_blueprint.json 설계도로 정말 필요한 부분만 AI 에 전달합니다.
+   ③ 변환 불가 모드(Mixin 과다 등)를 사전 판별합니다.
+
+  >>> 결과물 파일 공유 방법
+   · 한 PC에서 분석·변환한 output/<모드ID>/ 폴더 전체를 .zip 으로 묶어 친구 PC/서버에 보내면,
+     친구는 AI API 키나 Ollama 없이 다시 분석하지 않고도 바로 적용할 수 있습니다.
+   · ⚠ 단, 저작권 있는 모드 원본 .jar 와 개인 API 키는 절대 포함하지 마세요.
+
+  >>> 무거운 모드 사전 판별 (parity_score 90% 기준선)
+   · Stage 1 설계도 분석 → parity_score(0~100%) 계산
+   · 90% 이상 → PASS (그래도 초안이므로 직접 검토·빌드·테스트)
+   · 90% 미만 → BELOW_THRESHOLD — 가장 약한 단계를 짚어 재시도 권장(예산 상향·강한 모델)
+   · 상한선 도달·복구 불가(Mixin 6개 이상 등) → UNCONVERTIBLE_STOP
+       "도저히 자동 변환이 어려운 모드입니다" + 선택 안내 [다시 시도 / 수동 전환 / 포기]
+       - 다시 시도: 예산 high/unlimited, --ai-strong-provider/--ai-strong-model 로 더 강한 모델
+       - 수동 전환: 파이프라인_검증리포트.txt 의 '수동 확인 필요 파일' 직접 구현
+       - 포기: 자동 변환 중단, 기존 자산 추출 결과만 사용
+================================================================
 
 ================================================================
   1순위 설명서 끝 — 이제 [2]의 5단계부터 시작하세요!

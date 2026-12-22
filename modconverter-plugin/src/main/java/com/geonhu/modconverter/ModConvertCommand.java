@@ -68,13 +68,17 @@ public final class ModConvertCommand implements TabExecutor {
             case "ai-rebuild":
             case "airebuild":
                 if (args.length < 2) {
-                    service.send(sender, ConversionService.PREFIX + "&c사용법: /" + label + " ai-rebuild <파일명.jar> [provider] [model]");
-                    service.send(sender, ConversionService.PREFIX + "&7provider: gemini | deepseek | openai | ollama | lmstudio (생략 시 config ai.provider/로컬 ollama 자동)");
+                    service.send(sender, ConversionService.PREFIX + "&c사용법: /" + label + " ai-rebuild <파일명.jar> [provider] [model] [budget] [mode]");
+                    service.send(sender, ConversionService.PREFIX + "&7provider: gemini | deepseek | openai | claude | ollama | lmstudio (생략 시 config ai.provider/로컬 ollama 자동)");
+                    service.send(sender, ConversionService.PREFIX + "&7budget: auto | low | medium | high | adaptive | unlimited (auto: 로컬 LLM=unlimited, 유료 API=medium)");
+                    service.send(sender, ConversionService.PREFIX + "&7mode: full | rp-mapping | bedrock-addon | paper-plugin | geyser-extension (출력 모드, 기본 full=A~E)");
                     return true;
                 }
                 String prov = args.length >= 3 ? args[2] : null;
                 String mdl = args.length >= 4 ? args[3] : null;
-                service.submitAiRebuild(sender, args[1], prov, mdl);
+                String budget = args.length >= 5 ? args[4] : null;
+                String outMode = args.length >= 6 ? args[5] : null;
+                service.submitAiRebuild(sender, args[1], prov, mdl, budget, outMode);
                 return true;
             default:
                 service.send(sender, ConversionService.PREFIX + "&c알 수 없는 하위 명령어: &f" + args[0]);
@@ -92,9 +96,13 @@ public final class ModConvertCommand implements TabExecutor {
         service.send(sender, p + "&f/modconvert analyze <파일명.jar> &7- 분석 + 호환성 리포트 (비동기)");
         service.send(sender, p + "&f/modconvert convert <파일명.jar> &7- 분석 + RP/BP/매핑 초안 생성 (비동기)");
         service.send(sender, p + "&f/modconvert install <모드ID> &7- *_rp.zip 을 Geyser packs 로 복사(.bak 백업)");
-        service.send(sender, p + "&f/modconvert ai-rebuild <파일명.jar> [provider] [model] &7- AI 재구현 초안 코드 생성(비동기)");
-        service.send(sender, p + "&7· AI provider: gemini / deepseek / openai / ollama / lmstudio (생략 시 config ai.provider 또는 로컬 ollama 자동)");
-        service.send(sender, p + "&7· API 키는 환경 변수 GEMINI_API_KEY / DEEPSEEK_API_KEY / OPENAI_API_KEY 에서만 읽습니다(config.yml 저장 금지).");
+        service.send(sender, p + "&f/modconvert ai-rebuild <파일명.jar> [provider] [model] [budget] [mode] &7- 5단계 AI 재구현 파이프라인 초안 생성(비동기)");
+        service.send(sender, p + "&7· AI provider: gemini / deepseek / openai / claude / ollama / lmstudio (생략 시 config ai.provider 또는 로컬 ollama 자동)");
+        service.send(sender, p + "&7· budget: auto(로컬=unlimited, 유료=medium) / low / medium / high / adaptive / unlimited");
+        service.send(sender, p + "&7· model 자리에 &f-&7 를 쓰면 모델 자동 감지(예: /mc ai-rebuild mod.jar ollama - auto geyser-extension)");
+        service.send(sender, p + "&7· mode: full(기본·A~E) / rp-mapping(리소스팩+매핑) / bedrock-addon(Bedrock JS) / paper-plugin(Paper 플러그인) / geyser-extension(Geyser Extension 스캐폴드)");
+        service.send(sender, p + "&7· 5단계: Gate0 사전점검 → Stage1 설계도 → Stage2 청크(A~E)+게이트 → Stage3 조립 → Stage4 통합 2회 교차검증 → Stage5 리포트");
+        service.send(sender, p + "&7· API 키는 환경 변수 GEMINI_API_KEY / DEEPSEEK_API_KEY / OPENAI_API_KEY / ANTHROPIC_API_KEY 에서만 읽습니다(config.yml 저장 금지).");
         service.send(sender, p + "&7· AI 결과는 검토·빌드 후 사용하는 '초안'이며 완전 자동 변환을 보장하지 않습니다.");
         service.send(sender, p + "&7· " + AiRebuildService.LICENSE_NOTICE);
         service.send(sender, p + "&f/modconvert status &7- 작업 상태와 폴더 경로");
@@ -189,6 +197,26 @@ public final class ModConvertCommand implements TabExecutor {
                 for (String prov : AiOptions.SUPPORTED_PROVIDERS) {
                     if (prov.startsWith(args[2].toLowerCase(Locale.ROOT))) {
                         out.add(prov);
+                    }
+                }
+            }
+        }
+        if (args.length == 5) {
+            String sub = args[0].toLowerCase(Locale.ROOT);
+            if ("ai-rebuild".equals(sub) || "airebuild".equals(sub)) {
+                for (String b : new String[]{"auto", "low", "medium", "high", "adaptive", "unlimited"}) {
+                    if (b.startsWith(args[4].toLowerCase(Locale.ROOT))) {
+                        out.add(b);
+                    }
+                }
+            }
+        }
+        if (args.length == 6) {
+            String sub = args[0].toLowerCase(Locale.ROOT);
+            if ("ai-rebuild".equals(sub) || "airebuild".equals(sub)) {
+                for (String m : AiOptions.OUTPUT_MODES) {
+                    if (m.startsWith(args[5].toLowerCase(Locale.ROOT))) {
+                        out.add(m);
                     }
                 }
             }
