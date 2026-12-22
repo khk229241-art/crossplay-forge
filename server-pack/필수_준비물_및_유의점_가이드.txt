@@ -1,5 +1,5 @@
 ================================================================
-  마크 크로스플레이 서버 올인원 패키지 (PC 통합 v12.2)
+  마크 크로스플레이 서버 올인원 패키지 (PC 통합 v12.3)
   [필수 준비물 및 실행 전·중 유의점 가이드]
 ================================================================
 
@@ -76,7 +76,7 @@ PC(Java)와 모바일·콘솔(Bedrock)이 함께 접속하는 마인크래프트
      이 패키지의 .bat 들은 python이 실패하면 py -3 로 자동 전환합니다.
      근본 해결은 python.org 설치 + Windows 설정 > 앱 > 고급 앱 설정 >
      앱 실행 별칭에서 가짜 python.exe/python3.exe 끄기입니다.
-   · Python이 없어도 manual.html·dashboard.html 미리보기는 열 수 있지만,
+   · Python이 없어도 주제별 정리.html·dashboard.html 미리보기는 열 수 있지만,
      서버 자동 시작/종료, 실시간 로그 저장, 백업/복원, 정밀 자동 진단,
      리소스팩·모드 변환은 Python이 있어야 동작합니다.
 
@@ -276,21 +276,21 @@ PC(Java)와 모바일·콘솔(Bedrock)이 함께 접속하는 마인크래프트
 ----------------------------------------------------------------
 [7] 패키지 폴더 구조
 ----------------------------------------------------------------
-  사용설명서.txt                     처음 실행부터 문제 해결까지 메인 설명서
+  1순위 설명서.txt                     맨 먼저 읽는 총괄 길잡이(5단계 체크리스트·상황별·FAQ)
   필수_준비물_및_유의점_가이드.txt    지금 보고 계신 필수 준비물·유의점 안내서
   start_all.bat                      통합 메뉴 런처 ([1] 대시보드 시작 [추천])
   서버실행.bat                        start_server.ps1 로 서버만 실행
-  build_exe.bat                      PaperMC_PC_Server_v12.2.exe 빌드
+  build_exe.bat                      PaperMC_PC_Server_v12.3.exe 빌드
   자동진단_실행.bat                   패널 없이 단독 오류·환경 진단
   firewall.bat / remove_firewall.bat 방화벽 규칙(TCP 25565 / UDP 19132) 추가·삭제
   리소스팩_자동변환.bat               java_packs(.zip) -> bedrock_packs(.mcpack)
   PC모드_베드락변환_분석기.bat         java_mods(.jar) 분석·자산 초안·AI 초안
-  설명서_바로열기.bat                 사용설명서.txt 열기
+  설명서_바로열기.bat                 1순위 설명서.txt 열기
   가이드열기.bat                     PaperMC_AutoServer_Guide.html 열기
   모바일앱_실행.bat                   휴대폰 리모컨 브리지 (HTTP 8765 / UDP 8766)
   블루투스_실행.bat                   블루투스 브리지 (RFCOMM 채널 4)
-  dashboard.html / manual.html / PaperMC_AutoServer_Guide.html
-                                     웹 제어 대시보드 / 상세 설명서 / PaperMC 가이드
+  dashboard.html / 주제별 정리.html / PaperMC_AutoServer_Guide.html
+                                     웹 제어 대시보드 / 브라우저용 주제별 정리 매뉴얼 / PaperMC 가이드
   mobile_app.html / manifest.json / icon-192.png / icon-512.png
                                      휴대폰 브라우저 리모컨 화면과 홈 화면 아이콘
   viewer.py                          PC 대시보드 로컬 서버 (127.0.0.1:8787·Watchdog·로그·진단 API)

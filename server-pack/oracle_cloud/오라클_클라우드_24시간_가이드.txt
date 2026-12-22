@@ -1,6 +1,6 @@
 ================================================================
   [선택] 오라클 클라우드 24시간 서버 가이드 (쉬운 설명판)
-  PaperMC PC 올인원 통합 패키지 v12.2 · oracle_cloud\
+  PaperMC PC 올인원 통합 패키지 v12.3 · oracle_cloud\
 ================================================================
 
 이 폴더(oracle_cloud\)는 "원하는 사용자만" 오라클 클라우드(Always Free) 위에서
@@ -179,7 +179,7 @@ oracle_cloud\oracle_connect.bat 을 더블클릭합니다.
     plugins\                Geyser-Spigot.jar, Floodgate-Spigot.jar 등
     logs\latest.log         최근 서버 로그 (모바일 앱 '최근 로그'가 읽는 파일)
     backups\                모바일 앱 월드 백업(world_mobile_*.zip) 저장 위치
-    mobile_bridge.py        휴대폰 리모컨 브리지 (v12.2 프로토콜)
+    mobile_bridge.py        휴대폰 리모컨 브리지 (v12.3 프로토콜)
     mobile_config.json      브리지 PIN 저장 (첫 실행 시 생성)
     start.sh / mc_stop.sh   서버 실행 / 안전 종료
     start_bridge.sh         python3 mobile_bridge.py --no-qr
@@ -254,7 +254,7 @@ oracle_cloud\oracle_connect.bat 을 더블클릭합니다.
 
 
 ----------------------------------------------------------------
-[7] 휴대폰 앱(PaperMC_Remote_v12.2.apk)으로 조작하기
+[7] 휴대폰 앱(PaperMC_Remote_v12.3.apk)으로 조작하기
 ----------------------------------------------------------------
 브리지(mobile_bridge.py)는 PC 패키지와 완전히 같은 프로토콜입니다.
   · HTTP 8765, X-PIN 헤더 인증, GET /api/status, POST /api/backup

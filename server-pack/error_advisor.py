@@ -16,7 +16,7 @@ if getattr(sys, "frozen", False):
 else:
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-APP_VERSION = "v12.2"
+APP_VERSION = "v12.3"
 PANEL_PORT = 8787   # viewer.py PC 대시보드 기본 포트 (실제 포트는 run_health_check(panel_port=...)로 전달)
 BRIDGE_PORT = 8765  # mobile_bridge.py 휴대폰 리모컨 브리지 (APK 호환 고정)
 

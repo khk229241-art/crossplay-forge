@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>마크 크로스플레이 서버 올인원 상세 설명서 v12.2</title>
+<title>마크 크로스플레이 서버 올인원 주제별 정리 v12.3</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
   :root {
@@ -187,89 +187,109 @@
 
   .preview-hint { display: inline-block; margin-top: 6px; color: var(--muted); font-size: 0.82rem; line-height: 1.55; }
   .preview-hint code { font-size: 0.85em; }
+
+  /* v12.3: 초보자용 긴 코드·표가 모바일에서도 가로 넘침 없이 줄바꿈되게 */
+  .content, .rowacc-body, .content p, .content li, .content td, .content th,
+  .content .kv-v, .rowacc-title { overflow-wrap: anywhere; word-break: break-word; }
+  .content code, .rowacc-body code { overflow-wrap: anywhere; word-break: break-word; }
+  table { table-layout: fixed; }
+  @media (max-width: 800px) {
+    main { width: 100%; max-width: 100%; margin-left: 0; margin-right: 0; }
+    .rowacc-body { padding-left: 16px; min-width: 0; }
+    .acc-list, .rowacc-kv, .rowacc-kv .kv-v { max-width: 100%; min-width: 0; }
+    .rowacc-body table { display: block; width: 100%; max-width: 100%; overflow-x: auto; font-size: 0.82rem; }
+  }
+  @media (max-width: 640px) {
+    .rowacc-title { white-space: normal; overflow: visible; text-overflow: clip; }
+  }
 </style>
 </head>
 <body>
 <div class="scroll-progress-bar" id="scrollProgressBar" aria-hidden="true"></div>
 <aside>
-  <h1>📘 HTML 상세 설명서</h1>
-  <p>PaperMC PC 올인원 통합 패키지 v12.2</p>
+  <h1>📚 주제별 정리</h1>
+  <p>PaperMC PC 올인원 통합 패키지 v12.3</p>
   <a class="back" href="dashboard.html">← 대시보드 열기</a>
-  <input class="search" id="tocSearch" type="search" placeholder="🔎 이 설명서에서 검색 (예: 8787, 포트, 백업)" autocomplete="off">
+  <input class="search" id="tocSearch" type="search" placeholder="🔎 이 설명서에서 검색 (예: 플러그인, 8787, 백업)" autocomplete="off">
   <div class="side-actions">
     <button type="button" id="btnExpandAll">모두 펼치기</button>
     <button type="button" id="btnCollapseAll">모두 접기</button>
   </div>
   <nav class="toc" id="toc">
-    <button class="nav-btn" data-target="s0">★ 3분 빠른 시작</button>
+    <button class="nav-btn" data-target="s0">★ 처음 5단계 빠른 시작</button>
     <button class="nav-btn" data-target="productPreview">🖥️ 제품 화면 미리보기</button>
-    <button class="nav-btn" data-target="s1">1. 크로스플레이 원리</button>
+    <button class="nav-btn" data-target="s1">1. 크로스플레이 원리·용어</button>
     <button class="nav-btn" data-target="s2">2. 폴더·파일별 설명</button>
     <button class="nav-btn" data-target="s3">3. 처음 설치·실행 순서</button>
-    <button class="nav-btn" data-target="s4">4. 스마트 모드</button>
+    <button class="nav-btn" data-target="s4">4. 스마트 모드·전원·백업</button>
     <button class="nav-btn" data-target="s5">5. 플러그인·리소스팩·PC 모드</button>
-    <button class="nav-btn" data-target="s6">6. 방화벽·포트·외부 접속</button>
+    <button class="nav-btn" data-target="s6">6. 방화벽·포트·친구 초대</button>
     <button class="nav-btn" data-target="s7">7. 꼭 지킬 점·문제 해결</button>
-    <button class="nav-btn" data-target="s8">8. 로그 자동 저장·오류 리포트</button>
+    <button class="nav-btn" data-target="s8">8. 로그·오류 리포트</button>
     <button class="nav-btn" data-target="s9">9. 자동 진단·휴대폰 리모컨</button>
-    <button class="nav-btn" data-target="s10">10. 오라클 클라우드(선택)</button>
+    <button class="nav-btn" data-target="s10">10. 오라클 24시간(선택)</button>
+    <button class="nav-btn" data-target="s11">11. v12.3 바뀐 점</button>
   </nav>
 </aside>
 
 <main>
   <div class="hero">
-    <h1>마크 크로스플레이 서버 올인원 상세 설명서 <span class="ver">v12.2</span></h1>
-    <p>PC(Java)와 모바일·콘솔(Bedrock)이 함께 노는 서버를 켜고, 관리하고, 문제가 생기면 스스로 원인을 찾아 고치는 통합 패키지입니다. 처음이면 아래 <b>3분 빠른 시작</b>만 따라 하세요.</p>
+    <h1>마크 크로스플레이 서버 주제별 정리 <span class="ver">v12.3</span></h1>
+    <p>PC(Java)와 모바일·콘솔(Bedrock)이 함께 노는 서버를 <b>처음 만져 보는 분</b>도 따라올 수 있도록, 모든 주제를 쉬운 말·비유·단계별 순서로 풀어 쓴 브라우저 매뉴얼입니다. 먼저 <code>1순위 설명서.txt</code>로 길을 잡고, 궁금한 주제를 왼쪽 목차나 검색창에서 찾아 펼쳐 보세요.</p>
   </div>
 
-  <!-- 0. 3분 빠른 시작 -->
+  <!-- 0. 처음 5단계 빠른 시작 -->
   <div class="quick" id="s0">
-    <h2>★ 3분 빠른 시작</h2>
-    <div class="sub">처음 한 번만 이 순서대로 하면 서버가 열립니다.</div>
-    <div class="acc-list acc-steps" role="list" aria-label="3분 빠른 시작 순서">
+    <h2>★ 처음 5단계 빠른 시작</h2>
+    <div class="sub">처음 한 번만 이 순서대로 하면 서버가 열립니다. 각 단계의 자세한 설명은 3번 섹션에 있습니다.</div>
+<div class="acc-list acc-steps" role="list">
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-idx" aria-hidden="true">1</span><span class="rowacc-title">압축 풀기</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>zip 파일을 우클릭 → <b>압축 풀기</b>로 <code>C:\mc_server</code> 같은 일반 폴더에 완전히 풉니다. (zip 안에서 바로 실행하지 마세요)</p></div>
+      <summary class="rowacc-sum"><span class="rowacc-idx" aria-hidden="true">1</span><span class="rowacc-title">zip 압축을 완전히 풀기</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>zip 파일을 우클릭 → <b>압축 풀기</b>로 <code>C:\mc_server</code> 같은 일반 폴더에 <b>완전히</b> 풉니다. zip 안에서 더블클릭하면 파일이 임시 폴더에서만 돌아가서 설정·월드가 사라질 수 있으니 꼭 먼저 푸세요.</p><div class="rowacc-kv"><span class="kv-k">추천 위치</span><span class="kv-v"><code>C:\mc_server\</code></span></div><div class="rowacc-kv"><span class="kv-k">피할 위치</span><span class="kv-v">OneDrive 동기화 폴더, <code>C:\Program Files\</code>, Temp, 너무 길거나 한글·공백이 많은 경로</span></div></div>
     </details>
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-idx" aria-hidden="true">2</span><span class="rowacc-title">준비물 3가지 넣기</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><b>Java 21(64비트)</b> 설치 · PaperMC 코어를 <code>server/server.jar</code>로 저장 · <code>Geyser-Spigot.jar</code>와 <code>Floodgate-Spigot.jar</code>를 <code>server/plugins/</code>에 넣기</p></div>
+      <summary class="rowacc-sum"><span class="rowacc-idx" aria-hidden="true">2</span><span class="rowacc-title">준비물 3가지 + Java 21 넣기</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><b>Java 21(64비트)</b> 설치 → PaperMC 공식 사이트에서 받은 코어를 <code>server\server.jar</code>로 저장 → <code>Geyser-Spigot.jar</code>와 <code>Floodgate-Spigot.jar</code>를 <b>한 쌍으로</b> <code>server\plugins\</code>에 넣습니다.</p><div class="note">Geyser·Floodgate는 PC Java와 모바일 Bedrock을 이어 주는 <b>통역사·출입증</b> 플러그인입니다. 둘 중 하나만 있으면 모바일이 들어오지 못합니다.</div></div>
     </details>
       <details class="rowacc">
       <summary class="rowacc-sum"><span class="rowacc-idx" aria-hidden="true">3</span><span class="rowacc-title">대시보드 켜기</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><code>start_all.bat</code>을 더블클릭하고 메뉴에서 <b>[1] 대시보드 시작 [추천]</b>을 고릅니다. 브라우저에 <code>http://127.0.0.1:8787/dashboard.html</code>이 열립니다. (최초 1회는 <code>build_exe.bat</code>으로 <code>PaperMC_PC_Server_v12.2.exe</code>를 만들어 그걸 켜도 됩니다)</p></div>
+      <div class="rowacc-body"><p><code>start_all.bat</code>을 더블클릭하고 메뉴에서 <b>[1] 대시보드 시작 [추천]</b>을 고릅니다. 검은 창이 열리면서 브라우저에 <code>http://127.0.0.1:8787/dashboard.html</code>이 열립니다.</p><div class="rowacc-kv"><span class="kv-k">검은 창</span><span class="kv-v">닫으면 대시보드도 꺼집니다. 서버를 쓰는 동안 그대로 두세요.</span></div><div class="rowacc-kv"><span class="kv-k">EXE가 더 편하면</span><span class="kv-v"><code>build_exe.bat</code>으로 <code>PaperMC_PC_Server_v12.3.exe</code>를 만들어 실행해도 됩니다(최초 1회, 선택).</span></div></div>
     </details>
       <details class="rowacc">
       <summary class="rowacc-sum"><span class="rowacc-idx" aria-hidden="true">4</span><span class="rowacc-title">서버 켜기</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>대시보드의 <b>[▶ 서버 시작]</b>을 누릅니다. 콘솔에 <code>Done!</code>이 나오면 성공입니다. 끌 때는 꼭 <b>[■ 안전 종료]</b>를 누르세요.</p></div>
+      <div class="rowacc-body"><p>대시보드의 <b>[▶ 서버 시작]</b>을 누릅니다. 콘솔에 <code>Done (X.XXXs)! For help, type help</code>가 나오면 성공입니다. 처음 한 번은 <code>server\eula.txt</code>가 <code>eula=true</code>로 자동 설정됩니다(Mojang 이용약관 동의).</p><div class="danger"><b>끌 때</b>는 검은 콘솔 창의 <b>X</b>가 아니라 대시보드의 <b>[■ 안전 종료]</b>를 누르거나 콘솔에 <code>stop</code>을 입력하세요. 그래야 월드(맵)가 안전하게 저장됩니다.</div></div>
     </details>
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-idx" aria-hidden="true">5</span><span class="rowacc-title">친구 부르기·휴대폰 조작</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><b>[🔗 초대·접속]</b> 탭에서 주소를 복사해 보내고, 외부 친구가 있다면 <code>firewall.bat</code>을 관리자 권한으로 실행하세요. 휴대폰 리모컨은 <code>모바일앱_실행.bat</code>을 켜고 앱(<code>PaperMC_Remote_v12.2.apk</code>, 앱 v1.1.0 · 기존 v11 APK 호환)이나 브라우저로 연결합니다.</p></div>
+      <summary class="rowacc-sum"><span class="rowacc-idx" aria-hidden="true">5</span><span class="rowacc-title">친구 부르기·휴대폰으로 조작</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><b>[🔗 초대·접속]</b> 탭에서 <b>[카톡·디코용 초대장 복사]</b>를 눌러 주소를 보내고, 외부 친구가 있으면 <code>firewall.bat</code>을 관리자 권한으로 실행＋공유기 포트포워딩을 합니다. 휴대폰 리모컨은 <code>모바일앱_실행.bat</code>을 켜고 앱(<code>PaperMC_Remote_v12.3.apk</code>, v1.2.0 · 기존 앱 위에 덮어 설치 가능)이나 브라우저로 연결합니다.</p></div>
     </details>
     </div>
     <div class="acc-list acc-ports" role="list" aria-label="포트 안내">
       <details class="rowacc rowacc-plain">
-      <summary class="rowacc-sum"><span class="rowacc-title">PC 대시보드 (내 PC 브라우저)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><code>http://127.0.0.1:8787</code> · viewer.py 기본 포트</p></div>
+      <summary class="rowacc-sum"><span class="rowacc-title">PC 대시보드</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><code>http://127.0.0.1:8787</code> · <code>viewer.py</code>가 내 PC 안에서만 엽니다.</div>
     </details>
       <details class="rowacc rowacc-plain">
       <summary class="rowacc-sum"><span class="rowacc-title">휴대폰 리모컨 브리지 (같은 Wi-Fi)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><code>HTTP 8765 / UDP 8766</code> · mobile_bridge.py (APK 호환 고정)</p></div>
+      <div class="rowacc-body"><code>HTTP 8765</code> · <code>mobile_bridge.py</code> (앱 호환을 위해 고정)</div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">휴대폰의 PC 자동 찾기</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><code>UDP 8766</code> · 같은 Wi-Fi에서 PC가 <code>MCREMOTE_HERE</code>로 대답합니다.</div>
     </details>
       <details class="rowacc rowacc-plain">
       <summary class="rowacc-sum"><span class="rowacc-title">마크 서버 접속 포트</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><code>PC(Java) TCP 25565 · 모바일(Bedrock) UDP 19132</code></p></div>
+      <div class="rowacc-body"><code>PC(Java) TCP 25565</code> · <code>모바일(Bedrock) UDP 19132</code> (오라클 안내에서는 <code>TCP 19132</code>도 함께 엽니다)</div>
     </details>
     </div>
-    <div class="note" style="margin-bottom:0;">대시보드(<code>8787</code>)와 휴대폰 리모컨(<code>8765</code>)은 <b>포트가 다르므로 동시에 켜도 충돌하지 않습니다.</b> 8787이 이미 쓰이면 대시보드가 다음 빈 포트(8788~)를 자동으로 찾아 안내합니다.</div>
+    <div class="note" style="margin-bottom:0;">대시보드(<code>8787</code>)와 휴대폰 리모컨(<code>8765</code>)은 <b>하는 일과 번호가 달라서 동시에 켜도 충돌하지 않습니다.</b> 8787이 이미 다른 프로그램에 쓰이면 8788~8807 중 빈 번호를 자동으로 찾아 “대신 8788 번으로 열었습니다”라고 알려 줍니다.</div>
   </div>
 
-  <!-- 제품 화면 미리보기 (브라우저 창 목업 + 실제 v12.2 렌더링 캡처) -->
+  <!-- 제품 화면 미리보기 (브라우저 창 목업 + 실제 렌더링 캡처) -->
   <section class="preview-section" id="productPreview" aria-labelledby="previewTitle">
     <div class="preview-heading">
       <h2 id="previewTitle">🖥️ 제품 화면 미리보기</h2>
-      <p>설치하기 전에 실제 v12.2 화면부터 구경해 보세요. 아래 탭을 눌러 <b>PC 대시보드(8787)</b>와 <b>휴대폰 리모컨(8765)</b>을 바꿔 볼 수 있고, 화면을 클릭하면 크게 확대됩니다.<br><span class="preview-hint">※ <b>휴대폰 리모컨(8765)</b> 탭의 <b>[실제 화면 열기 ↗]</b>는 <code>http://PC주소:8765/</code>로 열립니다. PC에서 <code>모바일앱_실행.bat</code>을 먼저 실행해야 열립니다.</span></p>
+      <p>설치하기 전에 실제 제품 화면부터 구경해 보세요. 아래 탭을 눌러 <b>PC 대시보드(8787)</b>와 <b>휴대폰 리모컨(8765)</b>을 바꿔 볼 수 있고, 화면을 클릭하면 크게 확대됩니다.<br><span class="preview-hint">※ <b>휴대폰 리모컨(8765)</b> 탭의 <b>[실제 화면 열기 ↗]</b>는 <code>http://PC주소:8765/</code>로 열립니다. PC에서 <code>모바일앱_실행.bat</code>을 먼저 실행해야 열립니다.</span></p>
     </div>
     <div class="browser-mock" role="group" aria-label="제품 화면 브라우저 창 목업">
       <div class="browser-chrome">
@@ -293,7 +313,7 @@
         </figure>
       </div>
     </div>
-    <p class="preview-caption">🖼 실제 v12.2 실행 화면을 헤드리스 Chromium으로 캡처했습니다 (2026-12-22, 1440×900 · 480×800) · 화면을 클릭하면 크게 보기</p>
+    <p class="preview-caption">🖼 실제 대시보드·휴대폰 리모컨 화면을 헤드리스 Chromium으로 캡처했습니다 (2026-12-22, 1440×900 · 480×800) · 화면을 클릭하면 크게 보기</p>
   </section>
 
   <!-- 제품 화면 확대 보기(라이트박스) -->
@@ -307,250 +327,522 @@
 
   <!-- 1 -->
   <details class="acc" id="s1" open>
-    <summary><span>1. 크로스플레이 원리: 왜 그냥 열면 모바일이 못 들어오나요?</span><span class="arrow">▼</span></summary>
+    <summary><span>1. 크로스플레이 원리와 처음 보는 말 — 왜 그냥 열면 모바일이 못 들어오나요?</span><span class="arrow">▼</span></summary>
     <div class="content">
-      <p>PC(Java Edition)와 모바일(Bedrock Edition)은 이름만 같고 통신 방식과 데이터 구조가 다른 게임입니다.</p>
-      <div class="acc-list acc-table" role="list">
+      <p><b>이 섹션을 읽으면</b> “Java·Bedrock·Geyser·플러그인·포트”가 한 번에 이해됩니다. 이미 서버가 잘 돌아가면 5번(플러그인·리소스팩)이나 7번(문제 해결)으로 건너뛰어도 됩니다.</p>
+<div class="acc-list acc-table" role="list">
       <details class="rowacc rowacc-plain">
-      <summary class="rowacc-sum"><span class="rowacc-title">통신 포트</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">PC (Java Edition)</span><span class="kv-v"><code>TCP 25565</code></span></div><div class="rowacc-kv"><span class="kv-k">모바일·콘솔 (Bedrock Edition)</span><span class="kv-v"><code>UDP 19132</code></span></div></div>
+      <summary class="rowacc-sum"><span class="rowacc-title">같은 마크인데 왜 PC와 모바일이 바로 못 만나나요?</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>겉은 같은 게임이지만, <b>PC(Java Edition)</b>과 <b>모바일·콘솔(Bedrock Edition)</b>은 말이 다른 두 나라 같습니다. 주고받는 신호(패킷)의 생김새도, 물건(블록)을 부르는 번호도 다릅니다. 그래서 그냥 서버를 열면 모바일은 “그런 말 못 알아듣겠어요” 하고 문 앞에서 돌아갑니다.</p><ul><li><b>PC(Java)</b>: 문 번호 <code>TCP 25565</code>, Java 정품 계정으로 출입, 서버 프로그램은 주로 PaperMC.</li><li><b>모바일·콘솔(Bedrock)</b>: 문 번호 <code>UDP 19132</code>, Microsoft/Xbox 계정으로 출입.</li><li><b>해결책</b>: 서버 안에 <b>Geyser(통역사)</b>와 <b>Floodgate(모바일 출입증)</b> 플러그인을 넣으면 두 나라가 같은 방에서 놀 수 있습니다.</li></ul></div>
     </details>
       <details class="rowacc rowacc-plain">
-      <summary class="rowacc-sum"><span class="rowacc-title">계정 인증</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">PC (Java Edition)</span><span class="kv-v">Java 정품 계정</span></div><div class="rowacc-kv"><span class="kv-k">모바일·콘솔 (Bedrock Edition)</span><span class="kv-v">Xbox Live 계정</span></div></div>
+      <summary class="rowacc-sum"><span class="rowacc-title">한눈에 보는 포트 지도 — “문 번호” 정리</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>포트(port)는 컴퓨터 안의 <b>문 번호</b>입니다. 같은 번호를 두 프로그램이 동시에 쓰면 충돌하므로, 이 패키지는 역할별로 번호를 나눠 두었습니다.</p><div class="rowacc-kv"><span class="kv-k">PC 대시보드</span><span class="kv-v"><code>8787</code> — 내 PC 브라우저에서 서버를 켜고 끄는 제어판. 외부에 열지 마세요.</span></div><div class="rowacc-kv"><span class="kv-k">휴대폰 리모컨</span><span class="kv-v"><code>HTTP 8765</code> — 같은 Wi-Fi의 휴대폰 앱·브라우저가 상태·백업을 물어보는 창구.</span></div><div class="rowacc-kv"><span class="kv-k">PC 자동 찾기</span><span class="kv-v"><code>UDP 8766</code> — 휴대폰 앱이 같은 Wi-Fi에서 PC를 찾을 때 부르는 번호.</span></div><div class="rowacc-kv"><span class="kv-k">Java 서버</span><span class="kv-v"><code>TCP 25565</code> — PC 마크가 접속하는 문. 친구 초대 때 열어도 됩니다.</span></div><div class="rowacc-kv"><span class="kv-k">Bedrock 서버</span><span class="kv-v"><code>UDP 19132</code> — 모바일 마크가 접속하는 문. (오라클 구성에 따라 <code>TCP 19132</code>도 함께 엽니다.)</span></div></div>
     </details>
       <details class="rowacc rowacc-plain">
-      <summary class="rowacc-sum"><span class="rowacc-title">데이터 구조</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">PC (Java Edition)</span><span class="kv-v">Java 패킷·블록 ID</span></div><div class="rowacc-kv"><span class="kv-k">모바일·콘솔 (Bedrock Edition)</span><span class="kv-v">Bedrock 패킷·블록 ID</span></div></div>
+      <summary class="rowacc-sum"><span class="rowacc-title">Geyser (가이저) — 말을 통역하는 플러그인</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><b>한 줄 뜻</b>: 모바일이 보내는 Bedrock 신호를 PC가 알아듣는 Java 신호로 실시간 번역해 주는 <b>통역사</b>입니다.</p><p><b>비유</b>: 한국어만 하는 사장님(Paper 서버)과 영어만 하는 손님(모바일) 사이에 앉아 통역해 주는 직원이 Geyser입니다.</p><p><b>어디에 넣나요?</b> <code>server\plugins\Geyser-Spigot.jar</code> — 이 폴더에 넣고 서버를 시작하면 됩니다.</p><div class="note">Geyser가 없으면 모바일은 주소를 넣어도 절대 들어오지 못합니다. PC만 할 때는 없어도 되지만, 크로스플레이를 하려면 필수입니다.</div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">Floodgate (플러드게이트) — 모바일 전용 출입증</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><b>한 줄 뜻</b>: 모바일 유저가 <b>PC 계정을 따로 사지 않아도</b> Xbox 계정만으로 정품 서버에 들어오게 해 주는 짝꿍 플러그인입니다.</p><p><b>비유</b>: PC 손님은 신분증(Java 계정)을 보여 주고, 모바일 손님은 Xbox 손목밴드를 보여 주면 통과시키는 안내원입니다. <b>Geyser와 항상 한 쌍</b>으로 넣습니다.</p><div class="rowacc-kv"><span class="kv-k">파일 위치</span><span class="kv-v"><code>server\plugins\Floodgate-Spigot.jar</code></span></div><div class="rowacc-kv"><span class="kv-k">알아둘 점</span><span class="kv-v">Floodgate를 쓰면 모바일 유저 닉네임 앞에 점(.)이 붙습니다. 예: <code>.Steve</code></span></div><div class="rowacc-kv"><span class="kv-k">첫 실행 뒤</span><span class="kv-v"><code>server\plugins\Geyser-Spigot\config.yml</code>의 <code>auth-type</code>이 <code>floodgate</code>여야 합니다. 대시보드로 서버를 시작하면 online으로 되어 있을 때 자동으로 floodgate로 고쳐 줍니다.</span></div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">ViaVersion (비아버전) — 버전 차이를 이어 주는 어댑터 (선택)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>모바일 마크가 자동 업데이트되어 서버(예: 1.21.1)보다 버전이 높아지면 <code>Outdated client / Outdated server</code>가 날 수 있습니다. 이때 <code>server\plugins\</code>에 ViaVersion을 넣으면 최신 클라이언트가 조금 낮은 서버로도 들어올 수 있습니다.</p><p>ViaBackwards는 반대로 <b>구버전 클라이언트</b>가 신버전 서버에 들어오게 돕는 짝입니다. 모바일 업데이트 직후에는 Geyser·Floodgate를 가장 먼저 최신으로 바꾸는 것이 좋습니다.</p></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">꼭 알아야 할 단어 12개 — 한 줄 비유 사전</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">PaperMC</span><span class="kv-v">Java 마크 서버를 빠르고 안정적으로 돌리는 <b>서버 운영체제</b> 같은 프로그램.</span></div><div class="rowacc-kv"><span class="kv-k">server.jar</span><span class="kv-v">서버의 <b>두뇌 파일</b>. <code>server\server.jar</code> 자리에 놓습니다.</span></div><div class="rowacc-kv"><span class="kv-k">플러그인</span><span class="kv-v">서버에만 끼우는 <b>추가 기능 앱</b>. Java·모바일 모두 같은 서버 기능을 누립니다. (<code>server\plugins\</code>)</span></div><div class="rowacc-kv"><span class="kv-k">모드</span><span class="kv-v">PC 게임 본체를 직접 개조하는 <b>비공식 확장팩</b>. PC와 서버 양쪽에 같은 모드가 필요하고, 모바일은 못 읽습니다.</span></div><div class="rowacc-kv"><span class="kv-k">리소스팩</span><span class="kv-v">세상의 그림·글씨·소리를 꾸미는 <b>스킨 꾸러미</b>. Java용과 Bedrock용 형식이 달라 변환이 필요합니다.</span></div><div class="rowacc-kv"><span class="kv-k">셰이더</span><span class="kv-v">물·그림자·햇빛을 영화처럼 바꾸는 <b>그래픽 마술</b>. PC 그래픽카드용이라 모바일로 그대로 옮기지 못합니다.</span></div><div class="rowacc-kv"><span class="kv-k">JVM / Java 21</span><span class="kv-v">Java 프로그램을 돌리는 <b>엔진</b>. 최신 PaperMC는 Java 21(64비트)이 필요합니다.</span></div><div class="rowacc-kv"><span class="kv-k">TPS</span><span class="kv-v">서버가 1초에 게임을 몇 번 처리하는지. <b>20에 가까울수록</b> 부드럽습니다.</span></div><div class="rowacc-kv"><span class="kv-k">포트포워딩</span><span class="kv-v">공유기에서 “이 번호로 온 손님은 이 PC로 보내라”고 <b>안내 데스크</b>를 놓는 일.</span></div><div class="rowacc-kv"><span class="kv-k">PIN</span><span class="kv-v">휴대폰 리모컨에 들어갈 때 쓰는 <b>6자리 비밀번호</b>. <code>mobile_config.json</code>에 저장됩니다.</span></div><div class="rowacc-kv"><span class="kv-k">UAC</span><span class="kv-v">Windows가 “관리자 권한으로 실행할까요?” 하고 묻는 <b>파란 확인 창</b>. [예]를 누르세요.</span></div><div class="rowacc-kv"><span class="kv-k">Python</span><span class="kv-v">대시보드·진단기·변환기를 돌리는 <b>공통 도구</b>. 3.8 이상(권장 3.10+)이 필요합니다.</span></div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">무엇을 만지고, 무엇은 건드리지 않나요?</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><b>마음대로 눌러도 되는 것</b>: <code>.bat</code> 배치파일(더블클릭), <code>start_all.bat</code> 메뉴, 대시보드 버튼, 설명서 파일.</p><p><b>건드리지 않아도 되는 것</b>: <code>viewer.py</code>, <code>error_advisor.py</code>, <code>mod_converter.py</code> 같은 <b>.py 프로그램 파일</b>. 실행은 배치파일이 알아서 해 줍니다.</p><div class="warn">파일 이름을 바꾸거나 다른 폴더로 옮기면 배치파일이 못 찾습니다. 특히 <code>server.jar</code>·<code>server\plugins\</code>·폴더 구조는 그대로 두세요.</div></div>
     </details>
     </div>
-      <div class="acc-list" role="list">
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">GeyserMC (가이저)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>모바일이 보내는 UDP 패킷을 PC가 알아듣는 TCP 패킷으로 실시간 번역해 주는 <b>통역기 플러그인</b>입니다.</p></div>
-    </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">Floodgate (플러드게이트)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>모바일 유저가 PC 계정을 따로 사지 않아도 <b>Xbox 계정만으로</b> 접속할 수 있게 인증을 통과시켜 주는 짝꿍 플러그인입니다. (두 개는 항상 한 쌍)</p></div>
-    </details>
-    </div>
-      <div class="note"><b>쉬운 말로:</b> 서버(<b>문</b>, 포트)는 PC용 <code>25565</code>와 모바일용 <code>19132</code> 두 개가 있고, Geyser가 그 사이 통역사 역할을 합니다.</div>
     </div>
   </details>
 
   <!-- 2 -->
   <details class="acc" id="s2">
-    <summary><span>2. 폴더·파일별 설명 (이 파일은 언제 누르나요?)</span><span class="arrow">▼</span></summary>
+    <summary><span>2. 폴더·파일별 설명 — 이 파일은 언제 열고, 어디에 넣나요?</span><span class="arrow">▼</span></summary>
     <div class="content">
-      <h3>꼭 필요한 것</h3>
-      <div class="acc-list" role="list">
+      <p>zip을 풀면 파일이 40개쯤 보여서 겁이 날 수 있습니다. <b>처음에 실제로 누르는 파일은 5개 남짓</b>이고, 나머지는 프로그램이 알아서 부르는 부품입니다. 아래에서 “언제 여는지”만 찾아보세요.</p>
+      <h3>1) 설명서 — 맨 먼저 여는 것</h3>
+<div class="acc-list" role="list">
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>start_all.bat</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>통합 메뉴 런처. <b>[1] 대시보드 시작</b>(추천)으로 제어 패널(<code>viewer.py</code>)을 켭니다. 서버 실행·진단·변환·방화벽 메뉴도 여기서 고를 수 있습니다.</p></div>
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>1순위 설명서.txt</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>이 패키지에서 <b>맨 먼저 읽는 총괄 길잡이</b>. 3줄 요약 → 5단계 체크리스트 → 파일 지도 → 상황별 따라 하기 → FAQ 순서로 안내합니다. (<code>설명서_바로열기.bat</code> 또는 메모장으로 엽니다.)</p></div>
     </details>
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>dashboard.html</code> + <code>viewer.py</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><code>127.0.0.1:8787</code> 로컬 제어 패널. 서버 시작/종료/재시작, 콘솔, 초대·QR, 백업, 리소스팩 변환, PC 모드 안내, 로그·오류 리포트, 자동 진단, 스마트 모드, Watchdog(크래시 자동 복구)를 제공합니다.</p></div>
-    </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>server/</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>PaperMC <code>server.jar</code>, <code>server.properties</code>, <code>plugins/</code>(Geyser·Floodgate)가 들어가는 서버 본체입니다.</p></div>
-    </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>사용설명서.txt</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>처음부터 문제 해결까지 한 번에 담은 메인 텍스트 설명서. (<code>설명서_바로열기.bat</code> 또는 메모장)</p></div>
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>주제별 정리.html</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>지금 보고 있는 <b>브라우저용 주제별 상세 매뉴얼</b>. 왼쪽 목차·검색·접기/펼치기·제품 화면 미리보기를 제공합니다. 대시보드 상단 <b>[📚 주제별 정리]</b> 버튼이나 <code>start_all.bat</code> → <b>[10] 설명서 열기</b> → <b>[2]</b>로도 엽니다.</p></div>
     </details>
       <details class="rowacc">
       <summary class="rowacc-sum"><span class="rowacc-title"><code>필수_준비물_및_유의점_가이드.txt</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>준비물 체크리스트, 포트, 보안, 오류 요약표. 대시보드 상단 <b>[📋 준비물 .txt]</b> 버튼으로도 봅니다.</p></div>
+      <div class="rowacc-body"><p>준비물 체크리스트, Java/PaperMC/Geyser 상세 설치, 포트포워딩, 보안, 오류 요약표를 담은 빠른 참고서. 대시보드 상단 <b>[📋 준비물 .txt]</b> 버튼으로도 봅니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>PaperMC_AutoServer_Guide.html</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>PaperMC·하이브리드 코어가 무엇인지, <code>start_server.ps1</code>이 어떤 일을 자동으로 하는지 그림처럼 설명한 가이드. <code>가이드열기.bat</code> 또는 대시보드 상단 <b>[📗 PaperMC 가이드]</b>로 엽니다.</p></div>
     </details>
     </div>
-      <h3>필요할 때만 누르는 것</h3>
-      <div class="acc-list" role="list">
+      <h3>2) 통합 메뉴·리모컨 — 더블클릭하는 배치파일</h3>
+<div class="acc-list" role="list">
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>서버실행.bat</code> + <code>start_server.ps1</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>대시보드 없이 <code>server.jar</code>만 간단히 실행. (PC 사양 자동 감지, Aikar's Flags, 코어 자동 다운로드, 크래시 재시작)</p></div>
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>start_all.bat</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>이 패키지의 <b>통합 메뉴 런처</b>. 더블클릭하면 번호 메뉴가 나옵니다.</p><div class="rowacc-kv"><span class="kv-k">[1] 대시보드 시작</span><span class="kv-v">PC 제어 패널 (추천·기본)</span></div><div class="rowacc-kv"><span class="kv-k">[2] 서버만 바로 실행</span><span class="kv-v"><code>start_server.ps1</code> 콘솔 실행</span></div><div class="rowacc-kv"><span class="kv-k">[3] / [4]</span><span class="kv-v">휴대폰 Wi-Fi 리모컨 / 블루투스 리모컨</span></div><div class="rowacc-kv"><span class="kv-k">[5] / [6] / [7]</span><span class="kv-v">자동 진단 / 리소스팩 변환 / PC 모드 분석</span></div><div class="rowacc-kv"><span class="kv-k">[8] / [9] / [10]</span><span class="kv-v">방화벽 규칙 추가 / 삭제 / 설명서 열기</span></div></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>설명서_바로열기.bat</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><code>1순위 설명서.txt</code>를 한 번에 엽니다. 메모장에서 찾기(Ctrl+F)로 원하는 단어를 검색할 수 있습니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>가이드열기.bat</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><code>PaperMC_AutoServer_Guide.html</code>을 기본 브라우저로 엽니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>모바일앱_실행.bat</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>휴대폰 리모컨 브리지(<code>mobile_bridge.py</code>)를 켭니다. <b>HTTP 8765 / UDP 8766</b>. <code>모바일앱_실행.bat --reset-pin</code>처럼 PIN 재발급 옵션을 그대로 넘길 수 있습니다.</p></div>
+    </details>
+    </div>
+      <h3>3) 서버 실행·방화벽·진단 — 필요할 때만 누르는 배치파일</h3>
+<div class="acc-list" role="list">
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>서버실행.bat</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>대시보드 없이 <code>start_server.ps1</code>로 서버만 콘솔에서 실행합니다. Python 없이 Java만 있으면 됩니다. <code>server\server.jar</code>가 없으면 PaperMC 공식 Fill v3 API에서 1.21.1 최신 STABLE을 자동으로 받고 SHA256 무결성까지 확인합니다.</p></div>
     </details>
       <details class="rowacc">
       <summary class="rowacc-sum"><span class="rowacc-title"><code>build_exe.bat</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><code>PaperMC_PC_Server_v12.2.exe</code>(대시보드·진단·리소스팩·PC 모드 분석 포함)를 만듭니다. 최초 1회, 인터넷 필요.</p></div>
-    </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>자동진단_실행.bat</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>패널이 안 켜질 때 단독으로 환경·오류 진단 (<code>error_advisor.py</code>).</p></div>
+      <div class="rowacc-body"><p>대시보드·진단·리소스팩 변환·PC 모드 분석을 하나로 묶은 <code>PaperMC_PC_Server_v12.3.exe</code>를 만듭니다(최초 1회, 인터넷 필요, 1~3분). PyInstaller가 자동 설치됩니다. <b>EXE는 반드시 이 폴더 안에 두세요.</b> 밖으로 옮기면 <code>server</code>·<code>logs</code>를 못 찾습니다.</p></div>
     </details>
       <details class="rowacc">
       <summary class="rowacc-sum"><span class="rowacc-title"><code>firewall.bat</code> / <code>remove_firewall.bat</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>Windows 방화벽에 TCP 25565·UDP 19132 허용 규칙 추가/삭제 (관리자 권한).</p></div>
+      <div class="rowacc-body"><p>Windows Defender 방화벽에 <code>TCP 25565</code>(PC)와 <code>UDP 19132</code>(모바일) 인바운드 규칙을 추가/삭제합니다. 실행하면 UAC 창이 뜨고, [예]를 누르면 자동으로 관리자 권한으로 다시 실행됩니다. 이미 등록된 규칙은 중복 등록하지 않습니다.</p></div>
     </details>
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>리소스팩_자동변환.bat</code> + <code>resource_pack_converter.py</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><code>java_packs/*.zip</code>을 모바일용 <code>bedrock_packs/*.mcpack</code>으로 변환(텍스처·언어·사운드 초안). Geyser packs 폴더로 자동 복사 선택 가능.</p></div>
-    </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>PC모드_베드락변환_분석기.bat</code> + <code>mod_converter.py</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>PC 모드(<code>.jar</code>) 분석·자산 초안 추출·호환 리포트. 선택으로 AI API 또는 로컬 LLM 재구현 초안(<code>--ai-rebuild</code>).</p></div>
-    </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>모바일앱_실행.bat</code> + <code>mobile_bridge.py</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>같은 Wi-Fi에서 휴대폰 앱·브라우저로 상태·로그·월드 백업을 조작하는 브리지 (<b>HTTP 8765 / UDP 자동 탐색 8766</b>).</p></div>
-    </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>mobile_app.html</code> / <code>manifest.json</code> / <code>icon-192.png</code> / <code>icon-512.png</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>휴대폰 브라우저 접속(<code>http://PC IP:8765</code>) 시 뜨는 리모컨 화면과 홈 화면 추가용 아이콘.</p></div>
-    </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>블루투스_실행.bat</code> + <code>bluetooth_bridge.py</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>Wi-Fi 없이 블루투스(SPP, RFCOMM 채널 4)로 조작. Windows 기본 Python이 블루투스 소켓을 지원하지 않으면 블루투스 테더링 + <code>모바일앱_실행.bat</code>을 씁니다.</p></div>
-    </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>oracle_cloud/</code> (선택)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>오라클 클라우드 Always Free VM에 24시간 서버를 돌릴 때 쓰는 폴더입니다. VM 자동 설치 <code>setup_oracle_mc.sh</code>, Windows 연결 메뉴 <code>oracle_connect.bat</code>(업로드·월드 전송·리모컨 브리지 8765 SSH 터널), 가이드 <code>오라클_클라우드_24시간_가이드.txt</code>.</p></div>
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>자동진단_실행.bat</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>대시보드가 안 켜질 때 <code>error_advisor.py</code>만 단독으로 돌려 환경·오류를 진단하고 <code>logs\error_reports\</code>에 리포트를 남깁니다.</p></div>
     </details>
     </div>
-      <h3>설명서·보조 파일</h3>
-      <div class="acc-list" role="list">
+      <h3>4) 변환기·블루투스 — 파일을 바꿀 때 누르는 배치파일</h3>
+<div class="acc-list" role="list">
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>manual.html</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>지금 보고 있는 상세 HTML 설명서 · <code>PaperMC_AutoServer_Guide.html</code> — PaperMC 개념과 <code>start_server.ps1</code> 안내 (<code>가이드열기.bat</code>)</p></div>
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>리소스팩_자동변환.bat</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><code>java_packs\*.zip</code>(PC Java용 리소스팩)을 모바일 Bedrock용 <code>bedrock_packs\*.mcpack</code>으로 바꿉니다. 질문에 Y를 하면 <code>server\plugins\Geyser-Spigot\packs\</code>로도 복사합니다. 자세한 사용법은 <b>5번 섹션</b>에 있습니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>PC모드_베드락변환_분석기.bat</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><code>java_mods\*.jar</code>(Fabric / Quilt / Forge / NeoForge 모드)을 분석해 자산 초안과 호환 리포트를 만듭니다. 질문에서 AI 재구현 초안(<code>--ai-rebuild</code>)도 고를 수 있습니다. <code>mod_converter.py</code>는 <b>v12.3</b>입니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>블루투스_실행.bat</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>Wi-Fi 없이 블루투스(SPP, RFCOMM 채널 4)로 상태·로그·백업을 조작하는 <code>bluetooth_bridge.py</code>를 실행합니다. Windows에서는 Python 3.9 이상이 필요합니다.</p></div>
+    </details>
+    </div>
+      <h3>5) 화면과 아이콘</h3>
+<div class="acc-list" role="list">
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>dashboard.html</code> + <code>viewer.py</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><b>PC 제어 대시보드</b>(<code>127.0.0.1:8787</code>). 서버 시작/안전 종료/재시작, 콘솔, 초대·QR, 백업·복원, 리소스팩 변환, PC 모드 안내, 로그·오류, 자동 진단, 스마트 모드, Watchdog(크래시 자동 복구)를버튼으로 다룹니다. <code>dashboard.html</code>을 직접 두 번 클릭하면 <b>미리보기 모드</b>로만 열리고 실제 제어는 안 되니 <code>start_all.bat</code> → [1]로 여세요.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>mobile_app.html</code> · <code>manifest.json</code> · <code>icon-192.png</code> · <code>icon-512.png</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>휴대폰 브라우저에서 <code>http://PC IP:8765</code>로 접속했을 때 뜨는 리모컨 화면과 “홈 화면에 추가”용 아이콘·설정입니다. 앱을 따로 설치하기 싫을 때 쓰면 좋습니다.</p></div>
+    </details>
+    </div>
+      <h3>6) 프로그램 엔진 — 직접 열지 않아도 되는 .py / .ps1</h3>
+<div class="acc-list" role="list">
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>viewer.py</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>PC 대시보드 로컬 서버. 기본 <code>8787</code>, <code>--port</code> 또는 환경변수 <code>PAPERMC_PANEL_PORT</code>로 바꿀 수 있고, 이미 쓰이면 <code>8788~8807</code> 중 빈 번호를 찾습니다. <code>--no-browser</code>, <code>--no-window</code> 옵션도 있습니다.</p></div>
     </details>
       <details class="rowacc">
       <summary class="rowacc-sum"><span class="rowacc-title"><code>error_advisor.py</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>오류 자동 진단 엔진 · <code>panel_config.json</code> — 패널 설정(모드·웹훅) · <code>mobile_config.json</code> — 브리지 PIN 저장(자동 생성)</p></div>
+      <div class="rowacc-body"><p>오류 자동 분석·플러그인·포트 정밀 진단 엔진. 대시보드의 진단 기능과 <code>자동진단_실행.bat</code>이 이 파일을 부릅니다.</p></div>
     </details>
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">저장 폴더 안내 (<code>backups/</code> · <code>logs/</code> · <code>java_packs/</code> · <code>bedrock_packs/</code> · <code>java_mods/</code> · <code>bedrock_addons_out/</code>)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><code>backups/</code> 월드 백업 · <code>logs/</code> 앱·서버 로그 · <code>logs/error_reports/</code> 오류 리포트 · <code>java_packs/</code>·<code>bedrock_packs/</code> 리소스팩 원본/결과 · <code>java_mods/</code>·<code>bedrock_addons_out/</code> PC 모드 원본/결과</p></div>
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>resource_pack_converter.py</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>Java 리소스팩 → Bedrock <code>.mcpack</code> 변환기. <code>--sync-geyser</code>, <code>--no-prompt</code> 옵션이 있습니다.</p></div>
     </details>
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>.github/workflows/build-exe.yml</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>GitHub Actions에서 <code>PaperMC_PC_Server_v12.2.exe</code>를 자동 빌드하는 설정</p></div>
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>mod_converter.py</code> (v12.3)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>PC 모드(<code>.jar</code>) 분석·자산 추출·AI 재구현 초안 도구. <code>--sync-geyser</code>, <code>--ai-rebuild</code>, <code>--ai-provider</code>, <code>--ai-model</code>, <code>--ai-timeout</code>, <code>--no-prompt</code> 옵션이 있습니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>mobile_bridge.py</code> / <code>bluetooth_bridge.py</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>휴대폰 Wi-Fi 리모컨 브리지 / 블루투스(SPP, RFCOMM 채널 4) 브리지. <code>mobile_bridge.py</code>는 <code>--reset-pin</code>, <code>--port</code>, <code>--discovery-port</code>, <code>--no-qr</code> 옵션이 있습니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>start_server.ps1</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>PC 사양(전체 RAM·가용 RAM·CPU 코어)을 자동 감지해 Aikar’s Flags를 조정하고, <code>server.jar</code>가 없으면 내려받고, EULA를 묻고, 크래시 시 재시작하는 PowerShell 스크립트입니다.</p></div>
     </details>
     </div>
+      <h3>7) 작업 폴더 — 데이터가 쌓이는 곳</h3>
+<div class="acc-list" role="list">
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>server\</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>서버의 <b>본체 폴더</b>. <code>server.jar</code>, <code>eula.txt</code>, <code>server.properties</code>, <code>world\</code>(월드), <code>logs\</code>, <code>plugins\</code>가 여기에 생깁니다.</p><div class="note">이 zip에는 <code>server.jar</code>와 <code>Geyser/Floodgate .jar</code>가 <b>들어 있지 않습니다.</b> 직접 준비해 넣어야 합니다.</div></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>server\plugins\</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>PaperMC <b>플러그인</b>을 넣는 곳. <code>Geyser-Spigot.jar</code>, <code>Floodgate-Spigot.jar</code>, ViaVersion, LuckPerms 같은 서버용 추가 기능이 여기 살고, 첫 실행 뒤 플러그인별 설정 폴더(예: <code>Geyser-Spigot\</code>)가 생깁니다. <b>PC 모드는 여기 넣어도 동작하지 않습니다.</b></p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>backups\</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>월드 백업 zip이 쌓이는 곳. 대시보드 백업은 <code>world_backup_날짜.zip</code>(최신 7개 유지), 휴대폰 백업은 <code>world_mobile_</code>(5개), 블루투스는 <code>world_bt_</code>(5개)로 접두어별로 관리합니다. 직접 넣은 다른 zip은 자동 삭제하지 않습니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>logs\</code> · <code>logs\error_reports\</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>앱·서버·변환·런처 로그(<code>.txt</code>)와 오류 리포트가 저장되는 곳. 자세한 파일 이름은 <b>8번 섹션</b>을 보세요.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>java_packs\</code> → <code>bedrock_packs\</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>리소스팩 변환의 <b>원본(.zip) → 결과(.mcpack)</b> 폴더. <code>java_packs</code>에는 Java 리소스팩 <b>.zip만</b>, <code>bedrock_packs</code>에는 모바일용 <code>.mcpack</code>이 생깁니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>java_mods\</code> → <code>bedrock_addons_out\</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>PC 모드 분석의 <b>원본(.jar) → 결과 폴더</b>. <code>bedrock_addons_out\&lt;모드ID&gt;\</code>에 <code>rp\</code>, <code>bp\recipes\</code>, <code>normalized_assets.json</code>, <code>geyser_custom_mappings_draft.json</code>, <code>report.txt</code>, AI 초안 <code>ai_rebuild_draft\</code> 등이 생깁니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>oracle_cloud\</code> (선택)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>오라클 클라우드 24시간 서버 도우미. <code>setup_oracle_mc.sh</code>(Ubuntu VM 자동 설치), <code>oracle_connect.bat</code>(Windows 연결 메뉴 [1]~[6]), <code>오라클_클라우드_24시간_가이드.txt</code>. PC 기능은 오라클 없이도 그대로 동작합니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>.github\workflows\build-exe.yml</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>GitHub Actions에서 <code>PaperMC_PC_Server_v12.3.exe</code>를 자동 빌드하는 설정 파일. 평소에는 열 필요 없습니다.</p></div>
+    </details>
+    </div>
+      <h3>8) 자동으로 생기는 파일 — 비밀번호가 들어 있으니 공유 금지</h3>
+<div class="acc-list" role="list">
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>panel_config.json</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>대시보드 설정(스마트 모드, Discord 웹훅 등)이 자동 저장됩니다. Discord 웹훅 주소는 화면·로그·<code>/api/status</code>에서 끝 4자리만 보이게 가려집니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>mobile_config.json</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>휴대폰 리모컨 브리지의 <b>6자리 PIN</b>이 저장됩니다. 처음 실행 때 자동 생성. <b>남에게 주지 마세요.</b> <code>--reset-pin</code>으로 새 PIN을 받을 수 있습니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>server\eula.txt</code> · <code>server\server.properties</code> · <code>server\world\</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>서버를 처음 시작할 때 자동으로 만들어지는 파일·월드. <code>eula.txt</code>는 자동으로 <code>eula=true</code>가 되고, <code>server.properties</code>에는 기본 최적화(시야 8 등)가 들어갑니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">그 밖에 자동으로 생기는 것</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><code>oracle_cloud\oracle_config.bat</code>(오라클 연결 설정 저장 시), SSH 개인 키(<code>.key/.pem</code>), <code>server\world_before_restore\</code>(백업 복원 전 월드 보관). 모두 나만 보관하세요.</p></div>
+    </details>
+    </div>
+      <div class="warn"><b>건드리지 않아도 되는 것:</b> <code>viewer.py</code>, <code>error_advisor.py</code>, <code>resource_pack_converter.py</code>, <code>mod_converter.py</code>, <code>mobile_bridge.py</code>, <code>bluetooth_bridge.py</code>, <code>start_server.ps1</code>은 배치파일이 호출하는 엔진입니다. 이름을 바꾸거나 메모장으로 고치지 마세요.</div>
     </div>
   </details>
 
   <!-- 3 -->
   <details class="acc" id="s3">
-    <summary><span>3. 처음 설치·실행 순서</span><span class="arrow">▼</span></summary>
+    <summary><span>3. 처음 설치·실행 순서 — 압축 풀기부터 첫 접속까지</span><span class="arrow">▼</span></summary>
     <div class="content">
-      <div class="acc-list" role="list">
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">Java 21 설치(최초 1회)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>Adoptium Temurin 등에서 Windows x64 <code>.msi</code>를 설치합니다. cmd에서 <code>java -version</code>에 21 이상·64-Bit가 보이면 정상입니다.</p></div>
+      <p>순서대로 <b>1 → 2 → 3…</b>만 따라 하세요. 위에서 아래로 하나씩 펼쳐 보면 됩니다.</p>
+<div class="acc-list acc-steps" role="list">
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">압축은 “완전히” 풀기 — zip 안에서 실행하면 안 돼요</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>zip 파일을 우클릭 → <b>압축 풀기</b>(Windows 11은 “압축 풀기” / “모두 압축 풀기”)로 원하는 폴더에 완전히 풉니다. 탐색기에서 zip을 연 다음 안의 <code>start_all.bat</code>을 그냥 더블클릭하면 파일들이 임시 폴더에서만 풀려 설정·월드가 사라지거나 오류가 납니다.</p><div class="rowacc-kv"><span class="kv-k">추천 위치</span><span class="kv-v"><code>C:\mc_server\</code>처럼 짧고 영문 위주인 일반 폴더</span></div><div class="rowacc-kv"><span class="kv-k">피할 위치</span><span class="kv-v">OneDrive 동기화 폴더, <code>C:\Program Files\</code>, <code>%TEMP%</code>, 경로가 아주 길거나 한글·공백이 많은 폴더 (권한·잠금·긴 경로 오류 원인)</span></div><div class="rowacc-kv"><span class="kv-k">풀고 나면</span><span class="kv-v"><code>PaperMC_PC_AllInOne_v12.3\</code> 폴더 안에 <code>start_all.bat</code>, <code>server</code>, <code>logs</code> 등이 보입니다.</span></div></div>
     </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">서버 코어 준비</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>PaperMC 공식 사이트에서 받은 <code>.jar</code>을 <code>server/server.jar</code> 이름으로 저장합니다. (수십 MB 크기 확인)</p></div>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">Java 21 (64비트) 설치 — 서버를 돌리는 엔진</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>마크 서버는 Java라는 프로그램 위에서 움직입니다. 최신 PaperMC는 <b>Java 21 64비트</b>가 필요합니다.</p><ol><li>Adoptium Temurin 21(Windows x64 <code>.msi</code>)을 설치합니다. (공식 사이트: adoptium.net)</li><li>명령 프롬프트(cmd)를 열고 <code>java -version</code>을 칩니다.</li><li><code>21.x</code>와 <code>64-Bit</code>가 보이면 성공입니다.</li></ol><div class="warn"><b>흔한 실수</b>: 32비트 Java를 설치하면 RAM을 2GB 이상 못 쓰면서 <code>Invalid maximum heap size</code> 오류가 납니다. 설치는 64비트(x64)로만 하세요.</div></div>
     </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">크로스플레이 플러그인</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><code>Geyser-Spigot.jar</code>와 <code>Floodgate-Spigot.jar</code>를 <code>server/plugins/</code>에 넣습니다.</p></div>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">PaperMC 서버 코어 → <code>server\server.jar</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>PaperMC 공식 사이트(papermc.io/downloads/paper)에서 <b>1.21.1</b> 최신 STABLE <code>.jar</code>을 받아 파일 이름을 정확히 <code>server.jar</code>로 바꾸고 <code>server\</code> 폴더에 넣습니다.</p><div class="rowacc-kv"><span class="kv-k">넣는 위치</span><span class="kv-v"><code>server\server.jar</code> (예: <code>C:\mc_server\PaperMC_PC_AllInOne_v12.3\server\server.jar</code>)</span></div><div class="rowacc-kv"><span class="kv-k">크기 확인</span><span class="kv-v">보통 <b>수십 MB</b>여야 합니다. 수 KB짜리라면 브라우저 오류 페이지를 저장한 것입니다.</span></div><div class="rowacc-kv"><span class="kv-k">다른 코어</span><span class="kv-v">Purpur·Arclight 같은 다른 코어를 쓰려면 그 <code>.jar</code>를 똑같이 <code>server.jar</code>로 이름만 바꿔 덮어쓰면 됩니다.</span></div><div class="note">자동 다운로드를 원하면 <code>server\server.jar</code>를 비워 두고 <code>서버실행.bat</code>을 실행하세요. PaperMC 공식 Fill v3 API에서 1.21.1 STABLE을 받고 SHA256 무결성을 확인합니다.</div></div>
     </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">실행</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><code>start_all.bat</code> → <b>[1] 대시보드 시작</b>, 또는 <code>build_exe.bat</code>으로 만든 <code>PaperMC_PC_Server_v12.2.exe</code>를 실행합니다.</p></div>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">크로스플레이 플러그인 2개 → <code>server\plugins\</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>GeyserMC 공식 사이트(geysermc.org/download)에서 <b>Geyser-Spigot.jar</b>와 <b>Floodgate-Spigot.jar</b>를 받아 <b>둘 다</b> <code>server\plugins\</code> 폴더에 넣습니다.</p><ul><li><b>두 파일은 항상 한 쌍!</b> 하나만 넣으면 모바일이 인증을 통과하지 못합니다.</li><li>같은 플러그인의 구버전과 신버전을 함께 넣으면 충돌합니다. 한 버전만 남기세요.</li><li>플러그인 이름을 <code>server.jar</code>로 바꿔 넣으면 서버가 실행되지 않습니다. 위치를 꼭 확인하세요.</li><li>첫 실행 뒤 생기는 <code>server\plugins\Geyser-Spigot\config.yml</code>의 <code>auth-type</code>은 <code>floodgate</code>여야 하며, 대시보드로 서버를 시작하면 자동으로 보정됩니다.</li></ul></div>
     </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">EULA 자동 처리</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>서버를 시작하면 <code>server/eula.txt</code>가 없거나 <code>eula=false</code>일 때 <code>eula=true</code>로 자동 변경됩니다. (Minecraft 이용약관 동의로 간주)</p></div>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">Python 3.8 이상 설치 (권장 3.10+) — 대시보드·변환기 구동</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><code>python.org</code>에서 Python 3.10 이상을 설치합니다. 설치 첫 화면의 <b>[Add python.exe to PATH]</b>를 꼭 체크하세요. Python이 없어도 <code>주제별 정리.html</code>·<code>dashboard.html</code> 미리보기는 열리지만, 서버 시작/종료·자동 진단·백업·변환은 Python이 있어야 동작합니다.</p><div class="rowacc-kv"><span class="kv-k">선택 패키지 (없어도 기본은 동작)</span><span class="kv-v"><code>pip install psutil pillow qrcode pywebview</code> — psutil(CPU/RAM 실시간), pillow+qrcode(QR 코드), pywebview(브라우저 대신 독립 창)</span></div><div class="warn"><b>코드 9009 / Store 창만 뜰 때</b>: python.org 설치 + PATH 체크, Windows 설정 → 앱 → 고급 앱 설정 → 앱 실행 별칭에서 <code>python.exe</code>/<code>python3.exe</code> 끄기. 이 패키지의 <code>.bat</code>들은 python이 실패하면 <code>py -3</code>로 자동 전환합니다.</div></div>
     </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">방화벽</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>외부 친구가 접속하려면 <code>firewall.bat</code>을 관리자 권한으로 실행합니다.</p></div>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">대시보드 켜기 — <code>start_all.bat</code> → [1]</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><code>start_all.bat</code>을 더블클릭하고 <b>[1] 대시보드 시작 [추천·기본]</b>을 누릅니다(그냥 Enter를 쳐도 1번이 선택됩니다). 검은 창이 열리고 기본 브라우저에 <code>http://127.0.0.1:8787/dashboard.html</code>이 자동으로 열립니다.</p><ul><li>검은 창을 닫으면 대시보드도 꺼집니다. 쓰는 동안 최소화만 하세요.</li><li>Python이 없으면 “정적 HTML 모드”로 <code>dashboard.html</code> 미리보기와 <code>1순위 설명서.txt</code>만 열립니다.</li><li><code>build_exe.bat</code>으로 <code>PaperMC_PC_Server_v12.3.exe</code>를 만들어 더블클릭해도 같은 대시보드가 열립니다(최초 1회, 선택).</li></ul></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">서버 첫 시작 — <b>[▶ 서버 시작]</b> → <code>Done!</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>대시보드 <b>[🏠 상태·전원]</b> 탭에서 <b>[▶ 서버 시작]</b>을 누릅니다. 처음 한 번은 <code>server\eula.txt</code>가 없거나 <code>eula=false</code>여도 <code>eula=true</code>로 자동으로 바뀝니다(Mojang EULA 동의로 간주). 콘솔에 <code>Done (X.XXXs)! For help, type help</code>가 나오면 서버가 열린 것입니다.</p><p>처음에는 월드를 만드느라 30초~1분쯤 걸릴 수 있습니다. 대시보드 <b>[💻 콘솔]</b>에서 진행 상황을 볼 수 있습니다.</p><div class="danger"><b>끌 때는 반드시 [■ 안전 종료]</b>. 콘솔 창 오른쪽 위 X로 끄면 월드가 저장되지 않거나 손상될 수 있습니다.</div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">잘 열렸나 확인하기 — 내 PC에서 먼저 접속</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>같은 PC의 마크(Java)에서 <code>127.0.0.1:25565</code>로 접속해 봅니다. 모바일은 PC와 같은 Wi-Fi에 연결한 뒤 서버 주소에 PC의 내부 IP(<code>192.168.x.x</code>, 대시보드 <b>[🏠 상태·전원]</b>에서 확인)를 넣고 포트 <code>19132</code>로 접속합니다. <code>online-mode=true</code>이면 PC는 Java 정품 계정, 모바일은 Xbox 계정으로 로그인해야 합니다.</p><p>접속 주소는 <b>[🔗 초대·접속]</b> 탭에서 <b>[카톡·디코용 초대장 복사]</b>로 한 번에 복사할 수 있습니다.</p></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">외부 친구·휴대폰 리모컨은 다음 단계</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>같은 Wi-Fi까지 열렸으면, 외부 친구는 <code>firewall.bat</code> 관리자 실행 + 공유기 포트포워딩(6번 섹션), 휴대폰 리모컨은 <code>모바일앱_실행.bat</code>(9번 섹션)로 이어가세요. 서버를 껐다 켜기 전에는 꼭 <b>[💾 백업]</b>을 권장합니다.</p></div>
     </details>
     </div>
-      <div class="warn"><b>서버 끄는 방법(중요):</b> 콘솔 창 오른쪽 위 <b>X</b>로 강제 종료하지 마세요. 대시보드의 <b>[■ 안전 종료]</b> 버튼을 누르거나 콘솔에 <code>stop</code>을 입력합니다.</div>
+      <div class="note"><b>무엇이 자동으로 만들어지나요?</b> 서버 첫 시작 때 <code>server\eula.txt</code>(eula=true), <code>server\server.properties</code>(기본 최적화), <code>server\world\</code>(월드), <code>logs\</code>, <code>panel_config.json</code>(대시보드 설정)이 생깁니다. <code>mobile_config.json</code>은 <code>모바일앱_실행.bat</code>을 처음 켤 때 생깁니다.</div>
     </div>
   </details>
 
   <!-- 4 -->
   <details class="acc" id="s4">
-    <summary><span>4. 스마트 모드 (저전력·최소 딜레이·균형·자동 전환)</span><span class="arrow">▼</span></summary>
+    <summary><span>4. 스마트 모드·서버 전원·백업 — 켜고 끄기와 되돌리기</span><span class="arrow">▼</span></summary>
     <div class="content">
-      <div class="acc-list acc-table" role="list">
+      <p>서버는 <b>켤 때보다 끌 때</b>가 더 중요합니다. 이 섹션의 버튼 이름만 익혀 두면 월드를 잃어버리지 않습니다.</p>
+<div class="acc-list" role="list">
       <details class="rowacc rowacc-plain">
-      <summary class="rowacc-sum"><span class="rowacc-title"><b>자동 전환 (AUTO)</b> <span style="color:var(--accent);">추천</span></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">주요 설정</span><span class="kv-v">10초마다 CPU·RAM·Ping을 측정해 자동 전환</span></div><div class="rowacc-kv"><span class="kv-k">추천 상황</span><span class="kv-v">기본값 (처음이면 그대로)</span></div></div>
+      <summary class="rowacc-sum"><span class="rowacc-title">[🏠 상태·전원] 탭에서 할 수 있는 일</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>대시보드 첫 화면입니다. 큰 버튼 세 개만 기억하세요.</p><div class="rowacc-kv"><span class="kv-k">[▶ 서버 시작]</span><span class="kv-v">서버를 켭니다. 콘솔에 <code>Done!</code>가 나오면 성공.</span></div><div class="rowacc-kv"><span class="kv-k">[↻ 안전 재시작]</span><span class="kv-v">월드를 저장하고 껐다가 다시 켭니다. 플러그인·설정을 바꾼 뒤 누르세요.</span></div><div class="rowacc-kv"><span class="kv-k">[■ 안전 종료]</span><span class="kv-v">월드를 저장하고 깔끔하게 끕니다. <b>창 X로 끄지 마세요.</b></span></div><div class="rowacc-kv"><span class="kv-k">[🛡 자동 복구 ON/OFF]</span><span class="kv-v">서버가 비정상 종료했을 때 자동으로 다시 켜는 Watchdog을 켜고 끕니다.</span></div><div class="rowacc-kv"><span class="kv-k">상태 카드</span><span class="kv-v">서버 상태, Watchdog, 내 PC 내부 IP, 최근 백업, CPU/RAM 사용률, 다음 할 일 안내를 보여 줍니다.</span></div><div class="rowacc-kv"><span class="kv-k">오른쪽 위 [🌙 테마]</span><span class="kv-v">어두운/밝은 화면을 바꿉니다. 휴대폰 화면 폭에서도 버튼이 크게 보이도록 반응형입니다.</span></div></div>
     </details>
       <details class="rowacc rowacc-plain">
-      <summary class="rowacc-sum"><span class="rowacc-title"><b>균형 (Balanced)</b></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">주요 설정</span><span class="kv-v">G1GC(Aikar's Flags), <code>view-distance=8</code>, <code>simulation-distance=5</code></span></div><div class="rowacc-kv"><span class="kv-k">추천 상황</span><span class="kv-v">평상시 여러 명이 함께 놀 때</span></div></div>
+      <summary class="rowacc-sum"><span class="rowacc-title">자동 복구(Watchdog) — “서버가 실수로 꺼지면 다시 켜 주는 안전요원”</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>서버가 갑자기 오류로 꺼졌을 때 Watchdog이 켜져 있으면 잠시 뒤 자동으로 다시 시작합니다. 단, 같은 오류로 <b>짧은 시간에 몇 번씩 반복</b>되면 무한 반복을 멈추고 <code>logs\error_reports\</code>에 리포트를 남깁니다.</p><p>원인을 모르겠을 때는 대시보드 <b>[🩺 진단·도움말]</b>의 <b>[🩺 전체 환경 자동 진단 실행]</b>을 누르세요.</p></div>
     </details>
       <details class="rowacc rowacc-plain">
-      <summary class="rowacc-sum"><span class="rowacc-title"><b>저전력 (Eco)</b></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">주요 설정</span><span class="kv-v"><code>view-distance=6</code>, <code>simulation-distance=4</code>, CPU 2스레드 제한</span></div><div class="rowacc-kv"><span class="kv-k">추천 상황</span><span class="kv-v">CPU 75%↑·RAM 82%↑, 노트북·야간</span></div></div>
+      <summary class="rowacc-sum"><span class="rowacc-title">스마트 모드 4가지 — PC 상황에 맞춰 서버 설정을 자동 조절</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>“서버가 무거우면 시야를 줄이고, 여유로우면 성능을 올리자”는 기능입니다. 모드를 바꾸면 <b>다음 서버 재시작 때</b> 적용됩니다. CPU/RAM 수치가 정확하려면 <code>pip install psutil</code>가 있으면 좋습니다.</p><div class="rowacc-kv"><span class="kv-k">🧠 자동 전환 (AUTO) <b>추천</b></span><span class="kv-v">10초마다 CPU·RAM·Ping을 보고 아래 모드 중 알맞은 것을 스스로 고릅니다. 처음이면 이대로 두세요.</span></div><div class="rowacc-kv"><span class="kv-k">⚖️ 균형 (Balanced)</span><span class="kv-v">G1GC(Aikar’s Flags), <code>view-distance=8</code>, <code>simulation-distance=5</code>. 평상시 여러 명이 놀 때 좋습니다.</span></div><div class="rowacc-kv"><span class="kv-k">🔋 저전력 (Eco)</span><span class="kv-v"><code>view-distance=6</code>, <code>simulation-distance=4</code>, CPU 2스레드 제한. 노트북·야간·발열이 걱정될 때. CPU 75%↑·RAM 82%↑일 때 자동 선택되기도 합니다.</span></div><div class="rowacc-kv"><span class="kv-k">⚡ 최소 딜레이 (Low-Latency)</span><span class="kv-v">ZGC, <code>network-compression-threshold=128</code>. Ping이 90ms 이상이거나 반응 속도가 우선일 때(RAM 8GB 이상 권장).</span></div></div>
     </details>
       <details class="rowacc rowacc-plain">
-      <summary class="rowacc-sum"><span class="rowacc-title"><b>최소 딜레이 (Low-Latency)</b></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">주요 설정</span><span class="kv-v">ZGC, <code>network-compression-threshold=128</code></span></div><div class="rowacc-kv"><span class="kv-k">추천 상황</span><span class="kv-v">Ping 90ms↑, 반응속도 우선 (RAM 8GB 이상)</span></div></div>
+      <summary class="rowacc-sum"><span class="rowacc-title">[💾 백업] — 월드(맵)를 zip으로 안전하게 보관</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>플러그인을 새로 넣거나 버전을 올리기 전에는 꼭 백업하세요.</p><ol><li>대시보드 <b>[💾 백업]</b> 탭 → <b>[💾 지금 즉시 백업 생성]</b>을 누릅니다.</li><li>서버가 켜져 있으면 자동으로 <code>save-off</code> → <code>save-all flush</code>로 저장을 잠시 멈춘 뒤 백업하고, 끝나면 <code>save-on</code>으로 되돌립니다.</li><li><code>backups\world_backup_날짜.zip</code>이 만들어집니다. <code>world_backup_</code> 백업은 최신 <b>7개</b>, <code>world_mobile_</code>·<code>world_bt_</code>는 각각 최신 <b>5개</b>만 남기고 정리합니다(직접 넣은 다른 zip은 건드리지 않음).</li></ol></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">백업 복원 — 서버를 끈 상태에서만!</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>대시보드 <b>[💾 백업]</b>에서 원하는 백업의 <b>[이 백업으로 복원]</b>을 누릅니다. 복원은 <b>서버가 안전 종료된 상태</b>에서만 됩니다. 복원 전의 현재 월드는 <code>server\world_before_restore\</code>에 자동 보관되고, 복원이 실패하면 원래 월드로 되돌려 줍니다.</p><div class="warn">월드가 이상해졌다면 먼저 <b>[■ 안전 종료]</b> → 그다음 복원하세요. 서버가 켜진 채로 복원하면 파일이 잠겨 실패합니다.</div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">Discord 알림(선택) — 서버 시작·백업·오류를 채팅으로 받기</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><b>[💾 백업]</b> 탭 아래 <b>Discord 웹훅 URL</b> 입력칸에 주소를 넣고 저장하면 서버 시작·종료·백업·크래시 알림을 Discord 채널로 받을 수 있습니다.</p><div class="rowacc-kv"><span class="kv-k">저장 위치</span><span class="kv-v"><code>panel_config.json</code>에만 저장됩니다.</span></div><div class="rowacc-kv"><span class="kv-k">가림 처리</span><span class="kv-v">화면·<code>/api/status</code>에는 끝 4자리만 표시되고, 로그·오류 리포트에는 <code>[REDACTED_DISCORD_WEBHOOK]</code>으로 자동 가려집니다.</span></div><div class="rowacc-kv"><span class="kv-k">지우기</span><span class="kv-v"><b>[웹훅 삭제]</b> 버튼으로 저장된 주소를 지울 수 있습니다.</span></div></div>
     </details>
     </div>
-      <p style="font-size:0.86rem;color:var(--muted);">* 실시간 CPU/RAM 측정은 <code>pip install psutil</code>가 있으면 활성화됩니다. 없어도 Ping 측정과 수동 모드 전환은 동작합니다. 모드 변경은 <b>다음 서버 재시작</b> 때 적용됩니다.</p>
     </div>
   </details>
 
   <!-- 5 -->
   <details class="acc" id="s5">
-    <summary><span>5. 플러그인·리소스팩·PC 모드(.jar) 호환</span><span class="arrow">▼</span></summary>
+    <summary><span>5. 플러그인·리소스팩·PC 모드 — 완전 처음이어도 이해되는 안내</span><span class="arrow">▼</span></summary>
     <div class="content">
-      <div class="acc-list" role="list">
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">Paper 플러그인 (<code>.jar</code>)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><code>server/plugins/</code>에 넣으면 서버에서 실행되므로 모바일 유저에게도 똑같이 적용됩니다.</p></div>
+      <div class="note"><b>이 섹션이 이 매뉴얼에서 가장 중요한 부분입니다.</b> “플러그인·모드·리소스팩이 뭐가 다른데?”“어느 폴더에 넣어야 하지?”가 헷갈릴 때 천천히 읽어 보세요. <b>비유 → 폴더 → 누르는 버튼 → 적용 방법 → Java/모바일 화면 → 자주 하는 실수</b> 순서로 설명합니다.</div>
+      <h3>5-1. 먼저 구분할 세 가지 — 플러그인 vs 모드 vs 리소스팩</h3>
+<div class="acc-list" role="list">
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">플러그인 — 서버에만 끼우는 추가 기능 앱</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><b>한 줄 뜻</b>: 서버 프로그램(PaperMC) 안에 끼워 넣는 <b>서버용 앱</b>입니다. 상점, 권한, 보호, 미니게임, 크로스플레이 통역(Geyser)처럼 <b>서버가 하는 일</b>을 늘려 줍니다.</p><p><b>비유</b>: 가게(서버)에 직원을 새로 뽑는 것. 손님이 PC든 모바일이든 <b>같은 가게 직원의 서비스를 똑같이</b> 받습니다.</p><div class="rowacc-kv"><span class="kv-k">파일 모양</span><span class="kv-v"><code>.jar</code> (예: <code>Geyser-Spigot.jar</code>)</span></div><div class="rowacc-kv"><span class="kv-k">정확한 폴더</span><span class="kv-v"><code>server\plugins\</code></span></div></div>
     </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">Java 리소스팩 (<code>.zip</code>)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><code>java_packs/</code>에 넣고 대시보드의 <b>[리소스팩 변환]</b> 또는 <code>리소스팩_자동변환.bat</code>을 실행하면 <code>bedrock_packs/*.mcpack</code>이 만들어집니다. <code>server/plugins/Geyser-Spigot/packs/</code>에 복사하면 모바일 접속 시 전송됩니다.</p></div>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">모드 — PC 게임 본체를 직접 개조하는 확장팩</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><b>한 줄 뜻</b>: 마크 Java <b>게임 자체</b>를 고쳐서 새 몹·가구·마법을 넣는 프로그램입니다. PC 게임과 서버 <b>양쪽에 같은 모드</b>가 설치돼 있어야 동작합니다.</p><p><b>비유</b>: 게임 규칙과 부품을 통째로 바꾸는 대형 확장팩. 그래서 <b>PC(Java) 전용</b>이고, 모바일(Bedrock)은 PC 모드의 코드를 읽지 못합니다.</p><div class="rowacc-kv"><span class="kv-k">파일 모양</span><span class="kv-v"><code>.jar</code> (Fabric / Quilt / Forge / NeoForge용)</span></div><div class="rowacc-kv"><span class="kv-k">이 패키지에서</span><span class="kv-v"><code>java_mods\</code>에 넣고 <b>분석기</b>로 “자산 초안”만 뽑습니다. 서버 <code>server\plugins\</code>에 넣으면 동작하지 않습니다.</span></div></div>
     </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">PC 모드 (<code>.jar</code>, Fabric / Forge / NeoForge)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>PaperMC는 <code>plugins/</code> 전용 서버라 모드가 그대로는 동작하지 않습니다. <code>PC모드_베드락변환_분석기.bat</code>으로 구조 분석·자산(텍스처·언어·사운드·모델 매핑·단순 레시피) <b>초안 추출</b>·대체 플러그인 안내만 받을 수 있습니다. 코드(<code>*.class</code>·Mixin·AI·GUI·월드젠·셰이더)는 자동 변환되지 않습니다.</p></div>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">리소스팩 — 세상 그림·글씨·소리를 꾸미는 스킨 꾸러미</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><b>한 줄 뜻</b>: 블록·아이템의 그림(텍스처), 글씨(언어), 효과음(사운드)을 바꾸는 꾸미기 꾸러미입니다. 게임 규칙은 바꾸지 않습니다.</p><p><b>비유</b>: 휴대폰 테마·배경화면. <b>Java용 리소스팩(.zip)</b>과 <b>Bedrock용 리소스팩(.mcpack)</b>은 그릇 모양이 달라서 그대로는 서로 못 씁니다. 이 패키지의 변환기가 Java용을 Bedrock용 <b>초안</b>으로 옮겨 줍니다.</p><div class="rowacc-kv"><span class="kv-k">Java 원본</span><span class="kv-v"><code>java_packs\</code>에 넣는 <code>.zip</code></span></div><div class="rowacc-kv"><span class="kv-k">Bedrock 결과</span><span class="kv-v"><code>bedrock_packs\&lt;이름&gt;.mcpack</code> (모바일용)</span></div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">셰이더 — 물·그림자·햇빛을 영화처럼 바꾸는 그래픽 마술</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><b>한 줄 뜻</b>: PC 그래픽카드로 빛·그림자·수면 반사를 예쁘게 그리는 프로그램입니다. PC 마크의 <b>클라이언트(내 게임 화면)</b>에만 적용됩니다.</p><p><b>중요</b>: Bedrock(모바일·콘솔)에는 그대로 옮길 수 없습니다. 모바일에서 비슷한 느낌을 원하면 Bedrock용 <b>클라이언트 애드온/UI 팩</b>을 따로 찾아야 합니다.</p></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">Geyser·Floodgate·ViaVersion — 이름은 어렵지만 역할은 간단</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">Geyser (가이저)</span><span class="kv-v"><b>통역사 플러그인</b>. Java 신호 ↔ Bedrock 신호를 실시간 번역. <code>Geyser-Spigot.jar</code> → <code>server\plugins\</code>.</span></div><div class="rowacc-kv"><span class="kv-k">Floodgate (플러드게이트)</span><span class="kv-v"><b>모바일 출입증</b>. Xbox 계정만으로 정품 서버에 들어오게 함. <code>Floodgate-Spigot.jar</code> → <code>server\plugins\</code>. Geyser와 한 쌍!</span></div><div class="rowacc-kv"><span class="kv-k">ViaVersion (비아버전)</span><span class="kv-v"><b>버전 어댑터(선택)</b>. 최신 클라이언트가 낮은 서버 버전에 들어오게 이어 줌. <code>server\plugins\</code>.</span></div></div>
     </details>
     </div>
-      <div class="note"><b>리소스팩 변환기가 만드는 것:</b> <code>manifest.json</code>(UUID 자동), <code>pack_icon.png</code>, 텍스처 + <code>item_texture.json</code>·<code>terrain_texture.json</code>, <code>lang/*.json</code> → <code>texts/*.lang</code>, <code>sounds/**</code> + <code>sound_definitions.json</code> 초안, <code>conversion_report.txt</code>. <code>--sync-geyser</code> 옵션(또는 bat에서 Y)으로 Geyser packs 폴더에 복사할 수 있습니다.</div>
-      <div class="note"><b>PC 모드 분석기의 선택 기능 — AI 재구현 초안:</b> 기본은 꺼짐(아무것도 외부로 보내지 않음)입니다. bat 질문에서 Y를 고르거나 <code>--ai-rebuild</code>를 주면 <b>gemini / deepseek / openai 호환 / ollama(로컬 LLM, 키 불필요)</b>로 <code>bedrock_addons_out/&lt;모드ID&gt;/ai_rebuild_draft/</code>에 <code>AI_REBUILD_PLAN.md</code>·<code>README_주의사항.txt</code>·플러그인 뼈대 파일을 만듭니다. 키는 저장·출력되지 않고, 로컬 LLM은 모델을 지정하지 않으면 <code>/api/ps</code> → <code>/api/tags</code> → <code>/v1/models</code> 순서로 자동 감지합니다. 결과물은 <b>미검증 초안</b>이므로 직접 컴파일·검토·테스트해야 합니다.</div>
+      <div class="acc-list acc-table" role="list">
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">한 표로 비교 — 이름 / 비유 / 어디에 넣나 / 누가 누리나</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body">
+        <table>
+          <tr><th>이름</th><th>한 줄 비유</th><th>넣는 폴더</th><th>누가 누리나</th></tr>
+          <tr><td><b>플러그인</b></td><td>서버에만 끼우는 추가 기능 앱</td><td><code>server\plugins\</code></td><td>Java·모바일 모두 같은 서버 기능</td></tr>
+          <tr><td><b>모드</b></td><td>PC 게임 본체를 고치는 확장팩</td><td><code>java_mods\</code>(분석용)</td><td>PC Java만(같은 모드 설치 시). 모바일은 불가</td></tr>
+          <tr><td><b>리소스팩</b></td><td>그림·글씨·소리 꾸미기</td><td>Java는 <code>java_packs\</code> → 변환 → <code>bedrock_packs\</code> / Geyser packs</td><td>변환한 <code>.mcpack</code>은 모바일. Java는 Java용 원본 필요</td></tr>
+          <tr><td><b>셰이더</b></td><td>빛·그림자 그래픽 마술</td><td>(PC 그래픽카드용, 변환 불가)</td><td>PC Java 클라이언트 전용</td></tr>
+        </table>
+      </div>
+    </details>
+    </div>
+      <h3>5-2. 내 파일이 어디로 가야 하나요? — 10초 판별표</h3>
+<div class="acc-list" role="list">
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">내 파일이 어디로 가야 하나요? — 10초 판별표</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>받은 파일의 <b>확장자</b>와 <b>무엇을 하는 물건인지</b>만 보면 폴더가 정해집니다.</p><div class="rowacc-kv"><span class="kv-k"><code>.jar</code> · 서버용 추가 기능</span><span class="kv-v">→ <code>server\plugins\</code>에 넣고 서버 재시작 (플러그인)</span></div><div class="rowacc-kv"><span class="kv-k"><code>.jar</code> · Fabric/Quilt/Forge/NeoForge 모드</span><span class="kv-v">→ <code>java_mods\</code>에 넣고 <code>PC모드_베드락변환_분석기.bat</code>으로 <b>분석</b> (그대로 서버에 넣지 않기!)</span></div><div class="rowacc-kv"><span class="kv-k"><code>.zip</code> · Java 리소스팩</span><span class="kv-v">→ <code>java_packs\</code>에 넣고 <code>리소스팩_자동변환.bat</code>으로 <b>변환</b></span></div><div class="rowacc-kv"><span class="kv-k"><code>.mcpack</code> · Bedrock 리소스팩</span><span class="kv-v">→ <code>server\plugins\Geyser-Spigot\packs\</code>에 복사(또는 모바일 기기에서 열기)</span></div><div class="rowacc-kv"><span class="kv-k"><code>.txt</code> 설명서</span><span class="kv-v">→ 메모장으로 읽기 (<code>설명서_바로열기.bat</code>)</span></div><div class="rowacc-kv"><span class="kv-k"><code>.bat</code> 배치파일</span><span class="kv-v">→ 더블클릭해서 실행</span></div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">모르는 파일은 일단 열지 말고 이름부터 확인</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><code>server.jar</code>는 서버 본체, 플러그인 <code>.jar</code>는 <code>server\plugins\</code>, 모드 <code>.jar</code>는 <code>java_mods\</code>입니다. <b>이름이 비슷해도 완전히 다른 물건</b>이니, 어디서 받은 파일인지 생각해 보고 넣으세요.</p><div class="warn">플러그인 <code>.jar</code>을 <code>server.jar</code>로 이름을 바꿔 덮어쓰면 서버가 아예 켜지지 않습니다. 이름을 바꾸지 말고 폴더만 맞추세요.</div></div>
+    </details>
+    </div>
+      <h3>5-3. Paper 플러그인(.jar) — 서버에만 끼우는 추가 기능</h3>
+<div class="acc-list" role="list">
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">플러그인 완전 처음 사용법 — 6단계</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><ol><li><b>서버를 안전하게 끕니다.</b> 대시보드 <b>[■ 안전 종료]</b>를 누르고 콘솔이 완전히 꺼질 때까지 기다립니다(설정 파일을 깔끔하게 저장하기 위해).</li><li><b>폴더를 엽니다.</b> 탐색기에서 <code>…\PaperMC_PC_AllInOne_v12.3\server\plugins\</code>로 들어갑니다. <code>server</code> 폴더 안의 <code>plugins</code>입니다. 루트 폴더에 <code>plugins</code>를 새로 만들지 마세요.</li><li><b>플러그인 <code>.jar</code>을 그대로 복사합니다.</b> 압축을 풀거나 zip으로 다시 싸지 말고, 받은 <code>.jar</code> 파일 그대로 넣습니다.</li><li><b>버전 확인.</b> 같은 플러그인의 옛 버전이 있으면 지웁니다. 지금 서버 버전(예: 1.21.1)에 맞는 플러그인인지 확인합니다.</li><li><b>서버를 켭니다/재시작합니다.</b> <code>start_all.bat</code> → <b>[1] 대시보드 시작</b> → <b>[▶ 서버 시작]</b>(이미 켜져 있으면 <b>[↻ 안전 재시작]</b>). <code>Done!</code>가 나올 때까지 기다립니다.</li><li><b>양쪽에서 확인합니다.</b> PC 마크와 모바일 마크로 각각 접속해 봅니다. 오류가 나면 <code>[💻 콘솔]</code>과 <code>logs\error_reports\</code>를 확인합니다.</li></ol></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">플러그인을 넣으면 Java 유저·모바일 유저에게 각각 어떻게 보이나요?</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">Java 유저(PC)</span><span class="kv-v">서버에 접속하면 플러그인 기능을 그대로 씁니다. 예: <code>/home</code> 명령, 상점 GUI, 보호 구역, 권한.</span></div><div class="rowacc-kv"><span class="kv-k">모바일 유저(Bedrock)</span><span class="kv-v">같은 서버에 Geyser로 들어오므로 <b>같은 플러그인 기능을 똑같이</b> 누립니다(채팅 명령, 경제, 보호, 초대 등). 단, <b>예쁜 커스텀 아이템 모양·복잡한 GUI</b>는 Geyser가 그대로 못 그릴 수 있어 <code>geyser_custom_mappings_draft.json</code> 같은 추가 매핑이 필요할 때가 있습니다.</span></div><div class="rowacc-kv"><span class="kv-k">서버 사양</span><span class="kv-v">플러그인은 서버 메모리·CPU를 씁니다. 무거운 플러그인을 여러 개 넣으면 렉이 생기니 하나씩 넣고 <b>[🏠 상태·전원]</b>의 CPU/RAM·TPS를 확인하세요.</span></div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">처음 넣으면 좋은 플러그인 (역할별)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">필수 — 크로스플레이</span><span class="kv-v"><b>Geyser-Spigot.jar + Floodgate-Spigot.jar</b> (PC·모바일 연결)</span></div><div class="rowacc-kv"><span class="kv-k">버전 호환(선택)</span><span class="kv-v"><b>ViaVersion</b> · <b>ViaBackwards</b> — 클라이언트/서버 버전 차이를 이어 줌</span></div><div class="rowacc-kv"><span class="kv-k">권한·보호·경제</span><span class="kv-v"><b>LuckPerms</b>(권한) · <b>CoreProtect</b>(블록 기록·복구) · <b>EssentialsX + Vault</b>(기본 명령·경제)</span></div><div class="rowacc-kv"><span class="kv-k">성능 측정</span><span class="kv-v"><b>Spark</b> — <code>/spark profiler</code>로 어디가 무거운지 확인. PaperMC 자체 최적화와 함께 사용.</span></div><div class="rowacc-kv"><span class="kv-k">가구·커스텀 아이템</span><span class="kv-v"><b>ItemsAdder / Oraxen / Nexo</b> — Geyser 커스텀 매핑·Bedrock 리소스팩과 함께 쓰면 모바일에서도 보임.</span></div><div class="rowacc-kv"><span class="kv-k">커스텀 몹·GUI</span><span class="kv-v"><b>MythicMobs (+ModelEngine)</b> · <b>DeluxeMenus + Geyser Form UI</b></span></div><div class="rowacc-kv"><span class="kv-k">월드 생성</span><span class="kv-v"><b>Terra / EpicWorldGenerator</b> 등 서버 플러그인·데이터팩</span></div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">플러그인 자주 하는 실수 8가지 (증상 → 원인 → 해결)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><ul><li><b>서버가 안 켜짐 / 플러그인 오류가 남</b> → <code>server.jar</code>를 플러그인으로 바꿔 끼웠거나, 플러그인 버전이 서버 버전과 안 맞음 → 원래 <code>server.jar</code>로 되돌리고, 서버 버전에 맞는 플러그인을 받습니다.</li><li><b>아무 변화가 없음</b> → 서버를 재시작하지 않았거나 다른 폴더(루트의 <code>plugins</code>, <code>java_mods</code>)에 넣음 → <code>server\plugins\</code>에 넣고 <b>[↻ 안전 재시작]</b>.</li><li><b>같은 플러그인인데 오류</b> → 구버전·신버전 <code>.jar</code>가 함께 있음 → 하나만 남깁니다.</li><li><b>zip 파일을 넣었는데 인식 안 됨</b> → 플러그인은 <code>.jar</code> 그대로 넣어야 함. <code>.zip</code>을 풀어서 넣지도, <code>.zip</code>인 채로 넣지도 마세요.</li><li><b>모드(.jar)를 넣었는데 서버가 무시</b> → PaperMC는 <b>플러그인 전용</b> 서버라 모드는 <code>server\plugins\</code>에서 동작하지 않습니다. 5-5의 분석기/대체 플러그인을 이용하세요.</li><li><b>모바일만 기능이 안 보임</b> → Geyser·Floodgate가 한 쌍으로 없거나 Geyser 설정(<code>auth-type</code>)이 틀림 → <code>config.yml</code>을 확인하고 서버 재시작.</li><li><b>파일이 잠겨 삭제·저장이 안 됨</b> → 서버가 켜진 상태에서 <code>server</code> 폴더를 OneDrive가 동기화 중 → 서버를 끄고 OneDrive 밖(<code>C:\mc_server</code>)으로 옮기세요.</li><li><b>느려짐</b> → 무거운 플러그인 중복·구버전 → 하나씩 빼 보거나 Spark로 원인 찾기, Eco 모드 시험.</li></ul></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">첫 실행 때 꼭 챙길 Geyser·Floodgate 설정 두 가지</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k"><code>auth-type</code></span><span class="kv-v"><code>server\plugins\Geyser-Spigot\config.yml</code>에서 <code>floodgate</code>여야 모바일이 정상 인증됩니다. 대시보드로 서버를 시작하면 <code>online</code>으로 되어 있을 때 자동으로 고쳐 줍니다.</span></div><div class="rowacc-kv"><span class="kv-k">Geyser 폴더</span><span class="kv-v">첫 실행 뒤 <code>server\plugins\Geyser-Spigot\</code> 폴더가 생기며, 안에 <code>packs\</code>(모바일로 보낼 리소스팩)와 <code>custom_mappings\</code>(커스텀 아이템 연결)가 필요할 때 만듭니다.</span></div></div>
+    </details>
+    </div>
+      <h3>5-4. Java 리소스팩(.zip) → 모바일용 .mcpack 변환 — <code>리소스팩_자동변환.bat</code></h3>
+<div class="acc-list" role="list">
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">리소스팩 변환기란? — “PC용 그림 꾸러미를 모바일용 꾸러미로 옮겨 주는 번역기”</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><code>리소스팩_자동변환.bat</code>은 <code>resource_pack_converter.py</code>를 실행합니다. PC Java용 리소스팩(<code>.zip</code>) 안의 그림·글씨·소리를 꺼내 모바일 Bedrock이 읽는 <code>.mcpack</code> 꾸러미로 <b>초안</b>을 만들어 줍니다.</p><div class="rowacc-kv"><span class="kv-k">원본을 넣는 곳</span><span class="kv-v"><code>java_packs\</code> (여기에 <code>.zip</code> 파일을 그대로 넣습니다)</span></div><div class="rowacc-kv"><span class="kv-k">결과가 생기는 곳</span><span class="kv-v"><code>bedrock_packs\&lt;원본이름&gt;.mcpack</code> + 루트의 <code>conversion_report.txt</code></span></div><div class="rowacc-kv"><span class="kv-k">서버로 보내는 곳</span><span class="kv-v"><code>server\plugins\Geyser-Spigot\packs\</code> (bat 질문에서 Y를 고르면 자동 복사)</span></div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">리소스팩 변환 — 이렇게 따라 하세요 (5단계)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><ol><li><b>원본 준비</b>: PC Java용 리소스팩 <code>.zip</code>을 준비합니다. <b>.jar(모드)는 리소스팩이 아닙니다.</b></li><li><b>폴더에 넣기</b>: <code>…\PaperMC_PC_AllInOne_v12.3\java_packs\</code> 폴더에 <code>.zip</code>을 그대로 복사합니다. (zip 안에 또 zip이 들어 있지 않도록 확인)</li><li><b>실행</b>: <code>리소스팩_자동변환.bat</code>을 더블클릭하거나, 대시보드 <b>[🧩 리소스팩·플러그인]</b> 탭에서 <b>[📦 java_packs 리소스팩 → .mcpack 일괄 변환]</b> 버튼을 누릅니다.</li><li><b>질문 답하기</b>: “Geyser packs 폴더(server\plugins\Geyser-Spigot\packs)로도 복사할까요?” → <b>Y</b>를 누르면 모바일로 보낼 준비까지 한 번에 됩니다(폴더가 없으면 자동 생성). Enter/N이면 복사는 안 합니다.</li><li><b>결과 확인</b>: <code>bedrock_packs</code>에 <code>.mcpack</code>이 생겼는지, 루트의 <code>conversion_report.txt</code>에 무엇이 변환됐고 빠졌는지 적혀 있는지 봅니다.</li></ol></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">변환한 리소스팩 — 넣은 뒤 뭘 눌러야 하나요? (적용 방법)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><ul><li>Y로 복사했다면 이미 <code>server\plugins\Geyser-Spigot\packs\</code>에 들어 있습니다. 복사를 안 했다면 <code>bedrock_packs\</code>의 <code>.mcpack</code>을 그 폴더에 직접 복사하세요.</li><li>서버를 <b>[↻ 안전 재시작]</b>하거나 Geyser를 리로드한 뒤, 모바일에서 서버에 다시 접속합니다(재접속 때 꾸러미가 전송됨).</li><li><code>server\plugins\Geyser-Spigot\config.yml</code>의 <code>gameplay.enable-integrated-pack</code>·<code>force-resource-packs</code>·<code>enable-custom-content</code> 키가 필요한 상태인지 <code>conversion_report.txt</code>의 점검 결과를 확인하세요. (이 도구는 <code>config.yml</code>을 자동으로 고치지 않습니다.)</li></ul></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">Java 유저와 모바일 유저에게 각각 어떻게 보이나요?</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">모바일(Bedrock) 유저</span><span class="kv-v">Geyser packs 폴더의 <code>.mcpack</code>이 접속 때 전송되어 <b>텍스처·언어·소리</b>가 바뀌어 보입니다. 단, 복잡한 커스텀 아이템 모델·UI·셰이더는 <b>일부만 또는 전혀</b> 안 옮겨질 수 있습니다(초안).</span></div><div class="rowacc-kv"><span class="kv-k">PC(Java) 유저</span><span class="kv-v">이 <code>.mcpack</code>은 Bedrock용이라 PC에는 <b>자동 적용되지 않습니다.</b> PC 유저에게도 같은 꾸밈을 보여 주려면 Java용 원본 <code>.zip</code>을 서버의 Java 리소스팩 배포 설정(<code>server.properties</code>의 리소스팩 URL 등)이나 클라이언트 설치로 따로 제공해야 합니다.</span></div><div class="rowacc-kv"><span class="kv-k">중요</span><span class="kv-v">이 변환기는 “꾸미기 초안” 도구입니다. 게임 규칙을 바꾸거나 모바일용 코드를 자동으로 재작성하지 않습니다.</span></div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">변환되는 것 vs 안 되는 것 (리소스팩)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">✅ 변환됨</span><span class="kv-v"><code>manifest.json</code>(UUID 자동), <code>pack_icon.png</code>(pack.png/아이콘), 모든 텍스처 + <code>item_texture.json</code>·<code>terrain_texture.json</code>, <code>lang\*.json</code> → <code>texts\*.lang</code>(ko_kr→ko_KR 등), <code>sounds\**</code> + <code>sounds.json</code> → <code>sounds\sound_definitions.json</code> 초안</span></div><div class="rowacc-kv"><span class="kv-k">⚠️ 일부만 / 한계</span><span class="kv-v">커스텀 아이템 모델·UI 화면·셰이더·애니메이션은 Bedrock 형식으로 완벽히 옮겨지지 않을 수 있음. <code>conversion_report.txt</code>에 빠진 항목이 적히니 꼭 읽어 보세요.</span></div><div class="rowacc-kv"><span class="kv-k">❌ 이 도구가 하지 않는 것</span><span class="kv-v"><code>Geyser config.yml</code> 자동 수정, <code>custom_mappings</code> 자동 배치, 서버 재시작. Behavior Pack(<code>*_BP</code>)은 서버용이 아니라 Geyser packs로 복사하지 않음.</span></div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">리소스팩 자주 하는 실수 (증상 → 해결)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><ul><li><b><code>java_packs</code>에 넣었는데 “리소스팩이 아님”</b> → <code>.jar</code>(모드)을 넣은 것. 리소스팩은 <code>.zip</code>이며, 모드는 5-5 분석기를 쓰세요.</li><li><b>서버에 넣었는데 모바일이 그대로</b> → 변환하지 않고 원본 Java <code>.zip</code>을 <code>server\plugins\</code>에 넣은 것. <code>java_packs</code> → 변환 → Geyser packs 순서를 지키세요.</li><li><b>.mcpack이 안 생김</b> → zip을 풀어서 폴더째 넣었거나, zip 안에 한 겹 더 감싸인 파일. <code>java_packs</code> 안에 <code>.zip</code> 파일만 있게 하세요.</li><li><b>변환은 됐는데 게임에서 안 보임</b> → 서버를 재시작하지 않았거나 Geyser config 키가 꺼져 있음 → <code>conversion_report.txt</code> 확인 후 <b>[↻ 안전 재시작]</b>.</li><li><b>모바일에서 이상한 아이템만 안 보임</b> → 커스텀 모델·UI는 초안이므로 한계. 원본 제작자의 Bedrock 버전을 찾는 것이 확실합니다.</li><li><b>PC 유저에게도 보이게 하고 싶음</b> → <code>.mcpack</code>은 Bedrock용이라 PC에는 별 영향이 없습니다. Java용 원본을 PC 유저에게 따로 배포하세요.</li></ul></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">고급(선택) — 명령어로 한 번에 변환</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><pre><code>python resource_pack_converter.py --sync-geyser --no-prompt</code></pre><p>Python을 PATH에 추가하지 않았으면 <code>py -3 resource_pack_converter.py --sync-geyser --no-prompt</code>처럼 <code>py -3</code>을 앞에 붙입니다.</p></div>
+    </details>
+    </div>
+      <h3>5-5. PC 모드(.jar) 분석·초안 — <code>PC모드_베드락변환_분석기.bat</code> (mod_converter v12.3)</h3>
+<div class="acc-list" role="list">
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">PC 모드(.jar)란? — 왜 PaperMC에 넣으면 안 되나요?</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><b>한 줄 뜻</b>: PC 마크 Java 게임의 <b>코드 자체를 고쳐</b> 새 몹·가구·마법·월드생성을 넣는 대형 확장팩입니다. 게임 클라이언트와 서버 <b>양쪽에 같은 모드</b>가 있어야 하고, 모바일 Bedrock은 Java 코드를 실행하지 못합니다.</p><p><b>비유</b>: 콘솔 게임의 칩을 뜯어 고치는 것. 서버에 끼우는 앱(플러그인)과는 전혀 다른 물건입니다.</p><div class="rowacc-kv"><span class="kv-k">PaperMC</span><span class="kv-v"><b>플러그인 전용</b> 서버입니다. <code>server\plugins\</code>만 읽고 <code>mods\</code> 폴더의 모드는 읽지 않습니다.</span></div><div class="rowacc-kv"><span class="kv-k">모드를 그대로 하고 싶다면</span><span class="kv-v">Fabric/NeoForge 서버를 따로 설치하고 Geyser-Fabric/NeoForge를 함께 구성해야 합니다. 이 패키지는 PaperMC용입니다.</span></div><div class="rowacc-kv"><span class="kv-k">이 패키지의 도구</span><span class="kv-v"><code>PC모드_베드락변환_분석기.bat</code>(<code>mod_converter.py v12.3</code>)은 <b>완전 변환기</b>가 아니라 <b>분석기</b>: 구조를 읽고, 자산만 초안으로 뽑고, 못 옮기는 코드는 정직하게 리포트합니다.</span></div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">PC 모드 분석기 — 이렇게 따라 하세요 (6단계)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><ol><li><b>모드 준비</b>: 분석할 PC 모드 <code>.jar</code>(Fabric / Quilt / Forge / NeoForge)을 구합니다. <b>압축을 풀지 마세요.</b></li><li><b>폴더에 넣기</b>: <code>…\java_mods\</code> 폴더에 <code>.jar</code>을 그대로 복사합니다. (루트나 <code>server\plugins\</code>가 아닙니다!)</li><li><b>실행</b>: <code>PC모드_베드락변환_분석기.bat</code>을 더블클릭하거나 <code>start_all.bat</code> → <b>[7] PC 모드(.jar) 분석기</b>.</li><li><b>질문 2개</b>: ① 생성된 리소스팩 초안(<code>*_RP_draft.mcpack</code>)을 Geyser packs 폴더로 복사할까요? (Y/N, 기본 N) ② AI로 재구현 초안도 만들까요? (Y/N, 기본 N — Y면 제공자 선택 [1]~[4])</li><li><b>결과 확인</b>: 루트의 <code>mod_conversion_report.txt</code> / <code>.json</code>과 <code>bedrock_addons_out\&lt;모드ID&gt;\report.txt</code>를 메모장으로 읽습니다. 무엇이 변환됐고 무엇이 안 됐는지 한국어로 적혀 있습니다.</li><li><b>적용은 검토 후 조심스럽게</b>: 리소스팩 초안은 Geyser packs에 들어갔다면 서버 <b>[↻ 안전 재시작]</b>. <code>geyser_custom_mappings_draft.json</code>은 자동 복사되지 않으므로 내용을 검토한 뒤 <code>server\plugins\Geyser-Spigot\custom_mappings\</code>에 직접 넣고, <code>config.yml</code>의 <code>gameplay.enable-custom-content: true</code>를 켠 뒤 재시작합니다.</li></ol></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">변환 가능한 것 vs 기술적으로 불가능한 것 (PC 모드)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">✅ 자동 추출 — 재료가 될 초안</span><span class="kv-v">텍스처 → <code>rp\textures\</code>, 언어 → <code>texts\*.lang</code>, 사운드 → <code>sound_definitions.json</code>, 모델 매핑 → <code>geyser_custom_mappings_draft.json</code>(Geyser v2 형식), 레시피 7종 → <code>bp\recipes\*.json</code> + <code>*_BP_draft.mcpack</code>(레시피가 변환된 경우만), <code>blockstates\*.json</code>은 참고용 요약만(<code>normalized_assets.json</code>)</span></div><div class="rowacc-kv"><span class="kv-k">📋 분석·안내만</span><span class="kv-v">모드 이름·버전·로더·설명, 클래스 수/패키지 통계/클래스 이름 일부, Mixin 목록, 변환 불가 코드 리포트, PaperMC에서의 대체 플러그인·접근법, 3단계 등급(자산 위주 / 혼합 / 코드 중심)</span></div><div class="rowacc-kv"><span class="kv-k">❌ 자동 변환 불가</span><span class="kv-v"><code>*.class</code> 바이트코드 로직, Mixin 패치, 커스텀 엔티티·AI, 블록 엔티티, 월드 생성, GUI·화면, 렌더러, 셰이더, 네트워킹·패킷, 커맨드, 모드 설정 화면, 클라이언트 전용 코드. Bedrock <code>items/*.json</code> 커스텀 아이템 정의·엔티티/블록 정의·UI 팩·애드온 등록은 만들지 않습니다.</span></div><div class="rowacc-kv"><span class="kv-k">한 줄 요약</span><span class="kv-v">“모드의 그림·소리·언어·레시피 재료를 뽑아서, 기능은 Paper 플러그인으로 다시 만들거나 Fabric/NeoForge 서버를 따로 쓰세요.”</span></div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">Java 유저와 모바일 유저에게 각각 어떻게 보이나요?</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">모바일(Bedrock)</span><span class="kv-v">추출한 <code>*_RP_draft.mcpack</code>을 Geyser packs에 넣으면 <b>그림·소리·언어</b>가 모바일에서 보일 수 있습니다. 매핑 JSON을 직접 넣고 <code>enable-custom-content</code>를 켜면 커스텀 아이템 모양 연결도 시도할 수 있습니다(검토·테스트 필요). <b>모드의 기능(새 몹 AI·마법·월드생성)은 자동으로 생기지 않습니다.</b></span></div><div class="rowacc-kv"><span class="kv-k">PC(Java) 유저</span><span class="kv-v">이 분석기는 PaperMC 서버에 아무것도 설치하지 않으므로, PC 유저 화면·기능은 <b>변하지 않습니다</b>. 모드를 실제로 하고 싶으면 Fabric/NeoForge 서버 + 같은 모드를 PC 클라이언트에 설치해야 합니다.</span></div><div class="rowacc-kv"><span class="kv-k">대안</span><span class="kv-v">Paper 서버를 유지하면서 기능을 비슷하게 만들려면 아래 “대체 플러그인”을 쓰거나, AI 재구현 초안을 개발자가 직접 컴파일·검토해 플러그인으로 만듭니다.</span></div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">대체 플러그인·접근법 — 리포트에 자동으로 표시되는 추천</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">최적화/성능 모드</span><span class="kv-v">PaperMC 자체 최적화 + <b>Spark</b>(<code>/spark profiler</code>)</span></div><div class="rowacc-kv"><span class="kv-k">가구·커스텀 아이템/블록</span><span class="kv-v"><b>ItemsAdder / Oraxen / Nexo</b> + Geyser 커스텀 매핑·Bedrock 리소스팩</span></div><div class="rowacc-kv"><span class="kv-k">커스텀 몹/AI</span><span class="kv-v"><b>MythicMobs (+ModelEngine)</b></span></div><div class="rowacc-kv"><span class="kv-k">커스텀 GUI</span><span class="kv-v"><b>DeluxeMenus</b> + Geyser Form UI</span></div><div class="rowacc-kv"><span class="kv-k">월드젠</span><span class="kv-v"><b>Terra / EpicWorldGenerator</b> 등 서버 플러그인·데이터팩</span></div><div class="rowacc-kv"><span class="kv-k">미니맵/HUD</span><span class="kv-v">Bedrock 클라이언트 애드온/UI 팩 또는 서버 보스바·액션바</span></div><div class="rowacc-kv"><span class="kv-k">권한/보호/백업/경제</span><span class="kv-v"><b>LuckPerms / CoreProtect / EssentialsX·Vault</b></span></div><div class="rowacc-kv"><span class="kv-k">셰이더·클라이언트 전용</span><span class="kv-v">Bedrock에서는 대체 불가 — 클라이언트 애드온을 별도로 제작</span></div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">v12.3 분석기가 좋아진 점 (초보자용 설명)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">안전성</span><span class="kv-v">악성 zip-bomb(압축을 풀면 엄청나게 커지는 파일)을 막습니다. 항목 15,000개·단일 64MB·누적 256MB 초과, 해제 1MB 이상에서 압축률 100배 초과 시 중단. <code>..</code>·절대경로·드라이브 문자·예약 이름·심볼릭 링크·중복 경로는 건너뛰고 리포트에 남깁니다.</span></div><div class="rowacc-kv"><span class="kv-k">더 많은 모드 형식</span><span class="kv-v">Quilt(<code>quilt.mod.json</code>), 멀티라인 TOML(Forge/NeoForge), 깨진 JSON/0바이트 이미지 같은 이상한 파일도 경고하며 계속 진행합니다.</span></div><div class="rowacc-kv"><span class="kv-k">자산 정리</span><span class="kv-v">텍스처·언어·사운드 경로를 정규화하고 충돌 시 <code>_2</code>를 붙입니다. <code>blockstates\*.json</code>은 참고용으로 파싱해 <code>normalized_assets.json</code>에 요약합니다(변환은 안 함).</span></div><div class="rowacc-kv"><span class="kv-k">레시피 7종</span><span class="kv-v"><code>crafting_shaped</code>·<code>crafting_shapeless</code>·<code>smelting</code>·<code>blasting</code>·<code>smoking</code>·<code>campfire_cooking</code>·<code>stonecutting</code>.</span></div><div class="rowacc-kv"><span class="kv-k">Geyser v2 매핑</span><span class="kv-v">식별자를 소문자·안전문자로 정규화하고 이름 충돌 시 <code>_2</code>를 붙이며 <code>custom_model_data</code>/<code>overrides</code>도 수집합니다.</span></div><div class="rowacc-kv"><span class="kv-k">AI·Ollama</span><span class="kv-v">모델을 지정하지 않으면 Ollama <code>/api/ps</code> → <code>/api/tags</code> → <code>/v1/models</code> 순으로 자동 감지하고 Qwen·코딩 모델을 우선합니다.</span></div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">선택 기능 — AI 재구현 초안 (<code>--ai-rebuild</code>) 사용법</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>기본 실행은 <b>완전 오프라인</b>입니다. AI에게 뼈대를 부탁하고 싶을 때만 bat 질문에서 Y를 고르거나 <code>--ai-rebuild</code>를 붙입니다.</p><div class="rowacc-kv"><span class="kv-k">대화형</span><span class="kv-v"><code>PC모드_베드락변환_분석기.bat</code> → “AI API로 재구현 초안도 생성할까요?” <b>Y</b> → 제공자 선택 <b>[1] gemini / [2] deepseek / [3] openai / [4] ollama(로컬 LLM, 키 불필요)</b>. 클라우드 키는 환경변수 <code>GEMINI_API_KEY</code>·<code>DEEPSEEK_API_KEY</code>·<code>OPENAI_API_KEY</code> 또는 실행 중 입력(화면에 표시 안 됨).</span></div><div class="rowacc-kv"><span class="kv-k">Ollama 준비</span><span class="kv-v">Ollama 설치 → <code>ollama serve</code> 실행 → <code>ollama pull qwen2.5-coder:7b</code>. 기본 주소 <code>http://localhost:11434/v1</code>, 기본 모델 <code>qwen2.5-coder:7b</code>. LM Studio는 <code>OLLAMA_BASE_URL=http://localhost:1234/v1</code>.</span></div><pre><code>set GEMINI_API_KEY=발급받은키
+python mod_converter.py --ai-rebuild --ai-provider gemini --no-prompt
+
+python mod_converter.py --ai-rebuild --ai-provider ollama --no-prompt
+python mod_converter.py --ai-rebuild --ai-provider ollama --ai-model qwen2.5-coder:14b --no-prompt
+set OLLAMA_BASE_URL=http://localhost:1234/v1</code></pre><div class="rowacc-kv"><span class="kv-k">결과 파일</span><span class="kv-v"><code>bedrock_addons_out\&lt;모드ID&gt;\ai_rebuild_draft\</code>에 <code>AI_REBUILD_PLAN.md</code>(Paper 플러그인 vs Bedrock 한계·체크리스트), <code>README_주의사항.txt</code>, <code>files\…</code>(플러그인 뼈대/Bedrock JSON 초안), 실패 시 <code>AI_ERROR.txt</code>.</span></div><div class="warn"><b>AI 초안은 미검증 코드입니다.</b> 컴파일·동작·원본과 100% 동일성을 보장하지 않으니 서버에 넣기 전 직접 검토·컴파일·테스트하세요. 키는 저장·출력하지 않고 오류 응답에 섞여도 <code>***REDACTED***</code>로 가립니다.</div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">AI로 무엇이 전송되나요? (개인정보·보안)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>AI 요청에는 약 <b>12,000자 제한</b>으로 모드 이름·버전·로더·설명, 클래스 수/패키지 통계/클래스 이름 목록(샘플), Mixin 목록, <code>*.class</code> 상수풀에서 뽑은 식별자 모양의 짧은 문자열 일부, 추출 자산 목록만 보냅니다. <b><code>*.class</code> 바이트코드 원본과 텍스처·사운드 파일 바이트는 보내지 않습니다.</b></p><p>그래도 모드에 민감한 문자열이 있을 수 있으니, 외부로 보내고 싶지 않으면 로컬 LLM(ollama)을 쓰거나 <code>--ai-rebuild</code>를 쓰지 마세요. AI 베이스 URL 환경변수에는 신뢰하는 <code>https</code> 주소만 넣으세요(SSRF 주의).</p></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">PC 모드 분석기 자주 하는 실수 (증상 → 해결)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><ul><li><b>“완전 변환 안 되나요?”</b> → 코드(<code>*.class</code>)는 자동으로 Bedrock으로 바꾸지 못합니다. 이 도구는 자산 초안·리포트·대체 플러그인 안내까지입니다.</li><li><b>모드를 <code>server\plugins\</code>에 넣었는데 오류</b> → 모드는 PaperMC 플러그인이 아닙니다. 빼고 <code>java_mods\</code>에서 분석하세요.</li><li><b><code>java_mods</code>에 <code>.zip</code>을 넣음</b> → 모드는 <code>.jar</code> 그대로 넣습니다. 압축을 풀지 마세요.</li><li><b>결과가 어디 있는지 모름</b> → <code>bedrock_addons_out\&lt;모드ID&gt;\</code>와 루트의 <code>mod_conversion_report.txt</code>. 대시보드 <b>[🧱 PC 모드 분석]</b> 탭에서도 목록을 봅니다.</li><li><b>모바일에서 커스텀 아이템 모양이 안 보임</b> → <code>geyser_custom_mappings_draft.json</code>을 검토 후 <code>server\plugins\Geyser-Spigot\custom_mappings\</code>에 직접 넣고 <code>gameplay.enable-custom-content: true</code> 설정＋서버 재시작이 필요합니다.</li><li><b>Ollama 오류</b> → <code>ollama serve</code>가 켜져 있는지, <code>ollama pull qwen2.5-coder:7b</code>로 모델을 받았는지 확인하세요. 기본 주소는 <code>http://localhost:11434/v1</code>.</li><li><b>AI 키 오류(401/429/503)</b> → 키·요금제·모델명 확인. 오류는 <code>AI_ERROR.txt</code>와 <code>ai_response_raw.txt</code>에 한국어 안내와 함께 남고, 기존 자산 추출 결과는 그대로 보존됩니다.</li><li><b>압축 폭탄·경로 탈출 차단 메시지</b> → 잘못된 파일이 아니라 <b>일부러 막은 안전장치</b>입니다. 신뢰하는 출처의 정상 모드인데 막혔다면 리포트의 사유를 확인하세요.</li></ul></div>
+    </details>
+    </div>
+      <h3>5-6. Geyser packs · custom_mappings · config.yml — 어디에 넣고 언제 재시작?</h3>
+<div class="acc-list" role="list">
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">Geyser 폴더 3곳 — packs · custom_mappings · config.yml</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k"><code>server\plugins\Geyser-Spigot\packs\</code></span><span class="kv-v">모바일로 보낼 <b>리소스팩 꾸러미(<code>.mcpack</code>)</b>를 넣는 곳. 리소스팩 변환기에서 Y를 고르면 여기로 복사됩니다.</span></div><div class="rowacc-kv"><span class="kv-k"><code>server\plugins\Geyser-Spigot\custom_mappings\</code></span><span class="kv-v">PC 모드/플러그인의 커스텀 아이템 모양을 Bedrock과 연결하는 <b>매핑 JSON</b>을 넣는 곳. 분석기가 만든 <code>geyser_custom_mappings_draft.json</code>은 <b>자동 복사되지 않으니</b> 검토 후 직접 넣습니다.</span></div><div class="rowacc-kv"><span class="kv-k"><code>server\plugins\Geyser-Spigot\config.yml</code></span><span class="kv-v">Geyser 설정 파일. <code>auth-type: floodgate</code>(대시보드가 자동 보정), 커스텀 매핑을 쓰려면 <code>gameplay.enable-custom-content: true</code>. 나머지 키는 <code>conversion_report.txt</code> 점검 결과를 참고하세요.</span></div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">바꾼 뒤 꼭 할 일: 재시작 → 재접속 → 양쪽 확인</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><ol><li>서버를 <b>[↻ 안전 재시작]</b>합니다(또는 Geyser 리로드).</li><li>모바일에서 서버 접속을 끊고 <b>다시 접속</b>합니다(리소스팩은 접속 때 전송됩니다).</li><li>PC(Java)에서도 접속해 보고, 콘솔 <b>[💻 콘솔]</b>에 Geyser 오류가 없는지 확인합니다.</li><li>안 되면 <code>server\plugins\Geyser-Spigot\config.yml</code>과 <code>conversion_report.txt</code>, <code>[🩺 진단·도움말]</code>을 차례로 봅니다.</li></ol></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">처음이면 이 순서만 기억하세요</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="note"><b>① 플러그인</b>은 <code>server\plugins\</code>에 <code>.jar</code> → 서버 재시작. <b>② Java 리소스팩</b>은 <code>java_packs\</code>에 <code>.zip</code> → <code>리소스팩_자동변환.bat</code> → <code>bedrock_packs\*.mcpack</code> → Geyser packs → 재시작. <b>③ PC 모드</b>는 <code>java_mods\</code>에 <code>.jar</code> → <code>PC모드_베드락변환_분석기.bat</code> → <code>bedrock_addons_out\</code> “초안” → 검토 후 적용. 이 세 줄이 전부입니다.</div><p>헷갈릴 때는 위의 <b>10초 판별표</b>로 돌아오세요. 파일을 넣는 폴더가 다르면 아무 일도 일어나지 않거나 오류가 납니다.</p></div>
+    </details>
+    </div>
     </div>
   </details>
 
   <!-- 6 -->
   <details class="acc" id="s6">
-    <summary><span>6. 방화벽·포트포워딩·외부 친구 접속</span><span class="arrow">▼</span></summary>
+    <summary><span>6. 방화벽·포트·외부 친구 초대 — 같은 Wi-Fi와 인터넷 친구 모두</span><span class="arrow">▼</span></summary>
     <div class="content">
-      <div class="acc-list" role="list">
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">Windows 방화벽</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><code>firewall.bat</code>을 관리자 권한으로 실행하면 <code>TCP 25565</code>(PC)와 <code>UDP 19132</code>(모바일) 인바운드 규칙을 추가합니다. 이미 있으면 중복 등록하지 않습니다.</p></div>
+      <p>“같은 집 친구”는 쉽고, “다른 집 친구”는 공유기 안내판(포트포워딩)이 한 번 필요합니다. 단계대로만 하면 됩니다.</p>
+<div class="acc-list" role="list">
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">포트와 포트포워딩이 뭐예요? — 초등학생도 이해하는 비유</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><b>포트</b>는 컴퓨터 안의 <b>문 번호</b>입니다. PC 대시보드는 8787번 문, Java 마크 서버는 25565번 문, 모바일 마크 서버는 19132번 문을 씁니다.</p><p><b>포트포워딩</b>은 공유기라는 <b>경비실</b>에서 “25565번 문으로 온 손님은 이 PC로 보내라”고 <b>안내판</b>을 세우는 일입니다. 인터넷에서 우리 집 공유기까지 와도, 안내판이 없으면 손님이 어느 PC로 가야 할지 몰라 헤맵니다.</p><div class="note">같은 집 Wi-Fi 안에서는 공유기 밖으로 나가지 않으므로 포트포워딩 없이도 PC 내부 IP(<code>192.168.x.x</code>)로 접속됩니다. “외부 친구”일 때만 필요합니다.</div></div>
     </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">공유기 포트포워딩</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>공유기 관리 페이지에서 PC 내부 IPv4 주소로 <code>TCP 25565</code>·<code>UDP 19132</code>를 연결합니다.</p></div>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">어떤 포트를 외부에 열어도 되나요? (꼭 지키기)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">✅ TCP 25565</span><span class="kv-v">PC(Java) 마크 서버 — 친구 초대 시 열어도 됨</span></div><div class="rowacc-kv"><span class="kv-k">✅ UDP 19132</span><span class="kv-v">모바일(Bedrock, Geyser) 마크 서버 — 친구 초대 시 열어도 됨</span></div><div class="rowacc-kv"><span class="kv-k">✅ TCP 19132 (선택)</span><span class="kv-v">오라클 가이드/일부 구성에서 Bedrock·Geyser용으로 함께 안내. 필요할 때만</span></div><div class="rowacc-kv"><span class="kv-k">❌ TCP 8787</span><span class="kv-v">PC 대시보드 — <b>내 PC(127.0.0.1) 전용.</b> 절대 열지 마세요</span></div><div class="rowacc-kv"><span class="kv-k">❌ TCP 8765 / UDP 8766</span><span class="kv-v">휴대폰 리모컨·PC 자동 찾기 — <b>같은 Wi-Fi 전용.</b> 공유기 포트포워딩으로 열지 마세요</span></div></div>
     </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">대안 — Playit.gg</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>공유기 설정이 어렵거나 이중 공유기 환경이면 무료 터널링으로 외부 주소를 받을 수 있습니다. (TCP 25565와 UDP 19132 각각 설정)</p></div>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">같은 Wi-Fi 친구 초대 — 가장 쉬운 방법 (3단계)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><ol><li>PC와 친구 기기가 <b>같은 공유기(Wi-Fi 이름)</b>에 연결돼 있는지 확인합니다.</li><li>대시보드 <b>[🔗 초대·접속]</b> 탭에서 서버 이름·IP·포트를 확인하고 <b>[카톡·디코용 초대장 복사]</b>를 누릅니다.</li><li>친구에게 붙여넣어 보냅니다. PC 친구는 <code>IP:25565</code>, 모바일 친구는 서버 주소 <code>IP</code> / 포트 <code>19132</code>로 들어옵니다. 모바일 QR도 같은 탭에서 보여 줄 수 있습니다.</li></ol></div>
     </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">브리지 포트는 열지 마세요</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><code>8765</code>(휴대폰 리모컨)·<code>8766</code>(자동 탐색)은 같은 Wi-Fi 또는 블루투스에서만 쓰고 공유기 포트포워딩으로 외부에 노출하지 않습니다.</p></div>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">외부 친구 초대 — 순서대로 체크리스트</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><ol><li><b>네트워크 확인</b>: Windows 설정 → 네트워크 → 지금 쓰는 Wi-Fi가 <b>개인 네트워크</b>인지 확인합니다(공용이면 접속이 막힐 수 있음).</li><li><b>방화벽 허용</b>: <code>firewall.bat</code>을 더블클릭하고 UAC 창에서 [예]. <code>Minecraft Java (TCP 25565)</code>와 <code>Minecraft Bedrock (UDP 19132)</code> 규칙이 자동 추가됩니다(이미 있으면 중복 등록 안 함).</li><li><b>공유기 관리 페이지 열기</b>: 브라우저에 보통 <code>192.168.0.1</code> 또는 <code>192.168.1.1</code>. 주소·비밀번호는 공유기 스티커에 있습니다.</li><li><b>포트포워딩 규칙 추가</b>: 외부 포트와 내부 포트를 같게, 내부 IP(PC의 <code>192.168.x.x</code>)로 <code>TCP 25565</code>와 <code>UDP 19132</code>를 보내도록 설정합니다(모바일이 안 되면 <code>TCP 19132</code>도 추가).</li><li><b>PC 내부 IP 고정 권장</b>: 공유기 고급 설정의 DHCP 고정(예약)으로 PC IP가 바뀌지 않게 해 두세요.</li><li><b>공인 IP 확인</b>: 공유기 상태 화면의 WAN IP 또는 “내 IP” 검색. 이 주소를 친구에게 <code>IP:25565</code> / 모바일 <code>IP</code>·<code>19132</code>로 알려 줍니다.</li><li><b>밖에서 시험</b>: 친구가 다른 Wi-Fi나 휴대폰 데이터(모바일)로 접속해 봅니다. 안 되면 아래 “안 될 때 점검 순서”를 보세요.</li></ol></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">공유기 설정이 어렵거나 이중 공유기라면 — Playit.gg (무료 터널)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>공유기 설정이 부담스럽거나 인터넷 사업자·공유기가 2겹(CGNAT)이면 <b>Playit.gg</b> 같은 터널 서비스를 쓰면 공유기 건드리지 않고 외부 주소를 받을 수 있습니다. PC에서 Java(25565)와 Bedrock(19132, UDP)을 각각 등록하고 받은 주소를 친구에게 주세요.</p><div class="warn">어떤 방법을 쓰든 <b>8787 대시보드·8765 리모컨·8766 자동 찾기</b>는 외부에 열지 마세요.</div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">친구가 못 들어올 때 — 안 될 때 점검 순서 (1분)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><ol><li>서버 콘솔에 <code>Done!</code>가 떴나요?</li><li>내 PC 마크에서 <code>127.0.0.1:25565</code>로 들어가지나요? (Java)</li><li>같은 Wi-Fi의 다른 기기에서 PC 내부 IP로 들어가 지나요?</li><li><code>firewall.bat</code>을 <b>관리자 권한</b>으로 실행했나요? (창이 바로 닫혔다면 cmd 기록을 확인)</li><li>공유기 포트포워딩의 <b>내부 IP</b>가 지금 PC IP와 같은가요? 프로토콜(TCP/UDP)과 포트 번호(25565/19132)가 맞나요?</li><li>외부 친구라면 공인 IP·Playit 주소를 정확히 줬나요? 네트워크가 CGNAT면 포트포워딩이 안 통하니 Playit을 쓰세요.</li><li>모바일은 Geyser·Floodgate가 <code>server\plugins\</code>에 <b>한 쌍</b>으로 있나요? (5-3 참고)</li></ol></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">보안 — 서버를 안전하게 지키는 기본 4가지</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">화이트리스트</span><span class="kv-v"><code>server\server.properties</code>에서 <code>white-list=true</code>. 아는 사람만 <code>/whitelist add 닉네임</code>으로 초대합니다.</span></div><div class="rowacc-kv"><span class="kv-k">정품 인증</span><span class="kv-v"><code>online-mode=true</code>를 유지하세요. <code>false</code>는 닉네임 사칭 위험.</span></div><div class="rowacc-kv"><span class="kv-k">공인 IP 관리</span><span class="kv-v">공인 IP·터널 주소를 공개 커뮤니티·방송에 그대로 노출하지 마세요.</span></div><div class="rowacc-kv"><span class="kv-k">비밀 파일</span><span class="kv-v"><code>panel_config.json</code>(Discord 웹훅), <code>mobile_config.json</code>(PIN), <code>oracle_config.bat</code>, SSH 개인 키(<code>.key/.pem</code>), Floodgate <code>key.pem</code>은 남에게 주지 마세요.</span></div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">방화벽 규칙 닫기 — <code>remove_firewall.bat</code> 또는 직접 명령</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><code>remove_firewall.bat</code>을 더블클릭하고 UAC [예]를 누르면 앞서 추가한 두 규칙을 삭제합니다. 수동으로 지우려면 <b>관리자 명령 프롬프트</b>에서 아래를 실행하거나 <b>Win+R → <code>wf.msc</code> → 인바운드 규칙</b>에서 해당 항목을 삭제·사용 안 함으로 바꿉니다.</p><pre><code>netsh advfirewall firewall delete rule name="Minecraft Java (TCP 25565)"
+netsh advfirewall firewall delete rule name="Minecraft Bedrock (UDP 19132)"</code></pre></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">브리지를 처음 켤 때 Windows Defender 방화벽 창이 뜨면?</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><b>개인 네트워크</b>만 체크하고 [액세스 허용]을 누르세요. 공용 네트워크는 열지 마세요. 실수로 닫아 버렸다면 Windows 설정 → 개인 정보 및 보안 → Windows 보안 → 방화벽 및 네트워크 보호에서 Python(또는 브리지)의 “개인 네트워크” 허용을 켭니다.</p></div>
     </details>
     </div>
       <div class="acc-list acc-table" role="list">
       <details class="rowacc rowacc-plain">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>TCP 25565</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">용도</span><span class="kv-v">PC(Java) 서버</span></div><div class="rowacc-kv"><span class="kv-k">외부에 열어도 되나요?</span><span class="kv-v">예 (친구 초대 시)</span></div></div>
-    </details>
-      <details class="rowacc rowacc-plain">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>UDP 19132</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">용도</span><span class="kv-v">모바일(Bedrock, Geyser)</span></div><div class="rowacc-kv"><span class="kv-k">외부에 열어도 되나요?</span><span class="kv-v">예 (친구 초대 시)</span></div></div>
-    </details>
-      <details class="rowacc rowacc-plain">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>TCP 8787</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">용도</span><span class="kv-v">PC 대시보드 (127.0.0.1 전용)</span></div><div class="rowacc-kv"><span class="kv-k">외부에 열어도 되나요?</span><span class="kv-v">아니요 (내 PC 안에서만)</span></div></div>
-    </details>
-      <details class="rowacc rowacc-plain">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>TCP 8765 / UDP 8766</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">용도</span><span class="kv-v">휴대폰 리모컨 브리지</span></div><div class="rowacc-kv"><span class="kv-k">외부에 열어도 되나요?</span><span class="kv-v">아니요 (같은 Wi-Fi 전용)</span></div></div>
+      <summary class="rowacc-sum"><span class="rowacc-title">포트별 용도·외부 개방 여부 한 표로 보기</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body">
+        <table>
+          <tr><th>포트</th><th>용도</th><th>외부에 열어도 되나요?</th></tr>
+          <tr><td><code>TCP 25565</code></td><td>PC(Java) 서버</td><td>예 (친구 초대 시)</td></tr>
+          <tr><td><code>UDP 19132</code></td><td>모바일(Bedrock, Geyser)</td><td>예 (친구 초대 시)</td></tr>
+          <tr><td><code>TCP 19132</code></td><td>Bedrock/Geyser 보조(오라클 안내)</td><td>필요한 구성에서만</td></tr>
+          <tr><td><code>TCP 8787</code></td><td>PC 대시보드</td><td><b>아니요</b> (127.0.0.1 전용)</td></tr>
+          <tr><td><code>TCP 8765 / UDP 8766</code></td><td>휴대폰 리모컨 브리지·PC 자동 찾기</td><td><b>아니요</b> (같은 Wi-Fi 전용)</td></tr>
+        </table>
+      </div>
     </details>
     </div>
     </div>
@@ -558,164 +850,294 @@
 
   <!-- 7 -->
   <details class="acc" id="s7">
-    <summary><span>7. 꼭 지킬 점·자주 생기는 문제 해결</span><span class="arrow">▼</span></summary>
+    <summary><span>7. 꼭 지킬 점·자주 생기는 문제 해결 — 증상별 1분 해결법</span><span class="arrow">▼</span></summary>
     <div class="content">
-      <div class="danger"><b>서버 종료 주의:</b> 서버 창을 <b>X</b>로 강제 종료하면 월드가 저장되지 않거나 손상될 수 있습니다. 반드시 대시보드의 <b>[■ 안전 종료]</b>를 누르거나 콘솔에 <code>stop</code>을 입력하세요.</div>
-      <div class="acc-list" role="list">
+      <p>아래에서 <b>증상과 비슷한 줄</b>을 찾아 펼쳐 보세요. 어지간한 문제는 여기서 해결됩니다.</p>
+<div class="acc-list" role="list">
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">모바일 닉네임 앞 점(<code>.</code>)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>Floodgate 기본 설정상 모바일 유저 닉네임 앞에 점이 붙습니다. 예: <code>op .Steve</code></p></div>
+      <summary class="rowacc-sum"><span class="rowacc-title">서버 끄기 — X 버튼은 금지, <b>[■ 안전 종료]</b>만</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="danger">서버 콘솔 창 오른쪽 위 <b>X</b>로 강제 종료하면 월드가 저장되지 않거나 손상될 수 있습니다. 대시보드의 <b>[■ 안전 종료]</b>를 누르거나 콘솔에 <code>stop</code>을 입력하고 완전히 꺼질 때까지 기다리세요.</div></div>
     </details>
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">버전 불일치 오류</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>모바일 마크가 자동 업데이트되어 서버보다 버전이 높아지면 <code>server/plugins/</code>에 <b>ViaVersion</b>을 넣으세요.</p></div>
+      <summary class="rowacc-sum"><span class="rowacc-title">모바일 닉네임 앞에 점(.)이 붙어요</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>Floodgate 기본 설정 때문입니다. 예: <code>op .Steve</code>. 오류가 아니니 그대로 <code>/op .Steve</code>처럼 점을 붙여 명령하면 됩니다.</p></div>
     </details>
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">Failed to bind to port</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>서버가 이미 켜져 있거나 다른 프로그램이 포트를 쓰는 중입니다. 중복 <code>java.exe</code>를 종료하세요.</p></div>
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>Outdated client / Outdated server</code> — 버전 불일치</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>모바일·PC 마크가 자동 업데이트되어 서버보다 버전이 높아졌을 때 생깁니다. <code>server\plugins\</code>에 <b>ViaVersion</b>을 넣고 서버를 재시작하거나, Geyser·Floodgate·server.jar를 최신 버전으로 맞추세요.</p></div>
     </details>
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">session.lock 오류</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>서버가 완전히 꺼진 상태에서 <code>server/world/session.lock</code>을 삭제하세요.</p></div>
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>Failed to bind to port (TCP 25565)</code> — 포트 충돌</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>서버가 이미 하나 켜져 있거나 다른 프로그램이 25565를 쓰는 중입니다. 중복 <code>java.exe</code>를 모두 종료하세요. 대시보드 <b>[🩺 진단·도움말]</b>의 전체 진단에서도 충돌을 잡아 줍니다.</p></div>
     </details>
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">UnsupportedClassVersionError</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>Java가 낮습니다. 64비트 Java 21을 설치하세요.</p></div>
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>session.lock</code> 잠김 오류</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>서버가 완전히 꺼진 상태에서 <code>server\world\session.lock</code> 파일을 삭제한 뒤 다시 시작하세요. 서버가 켜진 채로 지우면 안 됩니다.</p></div>
     </details>
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">Invalid or corrupt jarfile</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>PaperMC를 다시 내려받아 <code>server/server.jar</code>로 넣으세요.</p></div>
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>UnsupportedClassVersionError</code> — Java가 낮아요</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>64비트 <b>Java 21</b>을 설치하고 PC를 재부팅하거나 새 창에서 다시 실행하세요. cmd에서 <code>java -version</code>으로 확인합니다.</p></div>
     </details>
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">Python Store 창·코드 9009</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>python.org 설치 시 <b>Add python.exe to PATH</b> 체크, Windows 설정 → 앱 → 고급 앱 설정 → 앱 실행 별칭에서 python.exe/python3.exe 끄기.</p></div>
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>Invalid maximum heap size</code> / 32비트 Java</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>32비트 Java를 제거하고 64비트(x64) Java 21을 설치하세요. <code>java -version</code>에 “64-Bit”가 보여야 합니다.</p></div>
     </details>
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">원인을 모르겠을 때</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><code>자동진단_실행.bat</code>을 더블클릭하거나, 대시보드 <b>[🩺 진단·도움말]</b> 탭의 <b>[전체 환경 자동 진단 실행]</b> / <b>[오류 문구 직접 진단기]</b>를 쓰세요.</p></div>
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>Invalid or corrupt jarfile server.jar</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>PaperMC <code>server.jar</code>를 다시 내려받으세요(수십 MB 크기 확인). 플러그인 <code>.jar</code>을 <code>server.jar</code>로 이름 바꿔 넣은 경우가 아닌지 확인하세요.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">Python을 설치했는데 Store 창만 뜨고 코드 9009</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>python.org 설치 시 <b>[Add python.exe to PATH]</b> 체크, Windows 설정 → 앱 → 고급 앱 설정 → 앱 실행 별칭에서 <code>python.exe</code>/<code>python3.exe</code> 끄기. 이 패키지의 <code>.bat</code>은 python 실패 시 <code>py -3</code>로 자동 전환합니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">대시보드 주소 8787이 안 열려요 / 다른 번호가 떠요</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>8787을 다른 프로그램이 쓰면 대시보드가 <b>8788~8807</b> 중 빈 번호를 자동으로 찾아 “대신 8788 번 포트로 열었습니다”라고 알려 줍니다. 검은 창에 표시된 주소를 그대로 여세요. 직접 바꾸려면 cmd에서 <code>set PAPERMC_PANEL_PORT=8790</code> 후 실행하거나 <code>python viewer.py --port 8790</code>. 바로 전에 껐다 켜서 Windows가 포트를 정리하는 중(TIME_WAIT)이면 잠깐 8788로 열렸다가, 잠시 뒤 다시 8787로 돌아옵니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">8787·8765·8766이 헷갈려요</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>8787은 <b>PC 대시보드</b>(<code>viewer.py</code>), 8765는 <b>휴대폰 리모컨</b>(<code>mobile_bridge.py</code>), 8766은 휴대폰 앱이 PC를 <b>자동 찾기</b>할 때 쓰는 UDP 번호입니다. 하는 일이 달라 동시에 켜도 충돌하지 않습니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">휴대폰 앱에서 PC가 안 보여요</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>① PC와 휴대폰이 <b>같은 Wi-Fi(같은 공유기 이름)</b>인지 확인 → ② PC에서 <code>모바일앱_실행.bat</code> 검은 창이 열려 있고 “UDP 자동 탐색 : 8766 포트 응답 대기”가 보이는지 확인 → ③ 8766을 다른 프로그램이 쓰면 수동 입력(PC IP·포트 8765·PIN)으로 연결 → ④ 공유기의 “AP 격리(클라이언트 격리)”가 켜져 있으면 같은 Wi-Fi라도 서로 못 봅니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">PIN이 맞지 않아요</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>PC 검은 창의 현재 PIN과 앱에 입력한 PIN을 비교하세요. <code>--reset-pin</code>을 썼다면 새 PIN을 다시 입력해야 합니다. 실패해도 5회마다 1초 지연 후 다시 시도할 수 있습니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">새 APK로 덮어 설치했더니 “설치되지 않았습니다”</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>v12.3 APK는 이전과 <b>같은 서명</b>이라 보통 그대로 덮어 설치됩니다. 설치가 막히면 ① 기존 앱을 삭제한 뒤 새 APK 설치(이때 저장된 최근 PC·PIN은 지워지므로 다시 입력) ② “출처를 알 수 없는 앱 설치”에서 파일 관리자·브라우저 권한 허용 ③ 저장 공간 확인. 같은 Wi-Fi·포트 8765·PIN 규칙은 그대로라 서버 설정은 바꿀 필요 없습니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">한글이 깨져요 / 글자가 네모로 보여요</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>① zip을 <b>완전히 푼 폴더</b>에서 실행(압축 안에서 실행하지 않기) → ② <code>.bat</code>은 UTF-8 + <code>chcp 65001</code>, HTML은 UTF-8로 전송되니 브라우저에서 새로고침(F5) → ③ 설명서 <code>.txt</code>는 Windows 메모장으로 열기 → ④ 경로에 특수문자가 많으면 <code>C:\mc_server</code>로 옮기기.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">SmartScreen 경고가 떠요</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>직접 만든/내려받은 <code>.bat</code>·<code>.ps1</code>·<code>.exe</code> 파일이라 뜨는 안내입니다. 내용을 확인한 뒤 <b>[추가 정보] → [실행]</b>을 누릅니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">방화벽 허용을 실수로 거부했어요</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>Windows 설정 → 개인 정보 및 보안 → Windows 보안 → 방화벽 및 네트워크 보호에서 Python(또는 브리지)의 “개인 네트워크” 허용을 켜거나, <code>firewall.bat</code>을 다시 관리자로 실행하세요.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">월드가 이상해졌어요 / 되돌리고 싶어요</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>서버를 <b>[■ 안전 종료]</b>한 뒤 <b>[💾 백업]</b> 탭에서 원하는 백업의 <b>[이 백업으로 복원]</b>을 누릅니다. 복원 전 월드는 <code>server\world_before_restore</code>에 보관됩니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">서버가 켜져 있는데 시간이 지나며 렉이 생겨요</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><b>[🏠 상태·전원]</b>에서 저전력(Eco) 모드를 고르거나, <b>[💻 콘솔]</b>에 <code>tps</code>를 입력해 확인하세요. 무거운 플러그인이 없는지 <b>[🩺 전체 진단]</b>과 Spark로 확인합니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">서버 코어 자동 다운로드가 실패한다고 나와요</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>인터넷·방화벽·PaperMC 서버 상황에 따라 실패할 수 있습니다. papermc.io/downloads/paper에서 <b>1.21.1 최신 STABLE</b> <code>.jar</code>을 직접 받아 <code>server\server.jar</code>로 저장하세요(수십 MB 확인). <code>서버실행.bat</code>(<code>start_server.ps1</code>)은 Fill v3 API + SHA256 검증을 쓰며, 대시보드 <b>[▶ 서버 시작]</b>은 직접 받은 <code>server.jar</code>를 그대로 실행하므로 자동 다운로드와 무관합니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">모드 분석기가 “zip-bomb / 경로 탈출”로 멈췄어요</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>고장이 아니라 <b>안전장치</b>가 작동한 것입니다. 항목 15,000개·단일 64MB·누적 256MB·압축률 100배 초과 같은 비정상 파일을 차단하거나, <code>..</code>·절대경로·예약 이름 항목은 추출하지 않고 경고로 남깁니다. 리포트의 사유를 확인하고, 신뢰하는 정상 모드인데도 막히면 어떤 항목이 문제인지 리포트를 봐 주세요.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">Ollama·AI 재구현이 안 돼요</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>Ollama는 <code>ollama serve</code>가 실행 중이어야 하고 <code>ollama pull qwen2.5-coder:7b</code>로 모델을 받아야 합니다. 클라우드 AI는 해당 API 키 환경변수(예: <code>GEMINI_API_KEY</code>)와 요금제·모델명을 확인하세요. 오류는 <code>bedrock_addons_out\&lt;모드ID&gt;\ai_rebuild_draft\AI_ERROR.txt</code>에 한국어로 남고, 기존 자산 초안은 보존됩니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">원인을 모르겠을 때 — 1분 자동 진단</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><code>자동진단_실행.bat</code>을 더블클릭하거나, 대시보드 <b>[🩺 진단·도움말]</b> → <b>[🩺 전체 환경 자동 진단 실행]</b> / <b>[오류 문구 직접 진단기]</b>를 쓰세요. 결과는 <code>logs\error_reports\</code>에 <code>.txt</code>로 자동 저장됩니다.</p></div>
     </details>
     </div>
-      <p>더 많은 증상별 해결법은 <code>사용설명서.txt</code>의 <b>[12] 자주 묻는 질문(Q&amp;A)과 문제 해결</b>을 보세요.</p>
+      <p>더 많은 증상별 해결법은 <code>1순위 설명서.txt</code>의 <b>5. 자주 막히는 문제 &amp; 1분 해결법</b>을 보세요.</p>
     </div>
   </details>
 
   <!-- 8 -->
   <details class="acc" id="s8">
-    <summary><span>8. 로그 .txt 자동 저장 &amp; 오류 리포트</span><span class="arrow">▼</span></summary>
+    <summary><span>8. 로그 .txt 자동 저장 &amp; 오류 리포트 — 문제가 생겼을 때 어디를 보나요?</span><span class="arrow">▼</span></summary>
     <div class="content">
-      <p>앱 동작, 마크 서버 콘솔 출력, 각종 오류를 자동으로 <code>.txt</code> 파일로 기록합니다.</p>
-      <div class="acc-list acc-table" role="list">
-      <details class="rowacc rowacc-plain">
+      <p>앱 동작·서버 콘솔·각종 오류가 자동으로 <code>.txt</code> 파일에 기록됩니다. “어떤 파일을 언제 보내면 되는지”만 알아 두세요.</p>
+<div class="acc-list" role="list">
+      <details class="rowacc">
       <summary class="rowacc-sum"><span class="rowacc-title"><code>logs/app_activity_YYYY-MM-DD.txt</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">저장 내용</span><span class="kv-v">앱 시작/종료, 모드 전환, 백업/복원, HTTP 오류, 설정 변경</span></div><div class="rowacc-kv"><span class="kv-k">자동 관리</span><span class="kv-v">5MB 초과 시 <code>_part2.txt</code> 분할, 14일 보관</span></div></div>
+      <div class="rowacc-body"><p>앱 시작/종료, 모드 전환, 백업·복원, HTTP 오류, 설정 변경을 날짜별로 기록합니다. <b>5MB가 넘으면</b> <code>_part2.txt</code>로 나뉘고, 최근 14일만 남깁니다.</p></div>
     </details>
-      <details class="rowacc rowacc-plain">
+      <details class="rowacc">
       <summary class="rowacc-sum"><span class="rowacc-title"><code>logs/mc_server_YYYY-MM-DD.txt</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">저장 내용</span><span class="kv-v">PaperMC·Geyser·Floodgate 콘솔 전체 출력과 입력 명령</span></div><div class="rowacc-kv"><span class="kv-k">자동 관리</span><span class="kv-v">5MB 초과 시 자동 분할, 14일 보관</span></div></div>
+      <div class="rowacc-body"><p>PaperMC·Geyser·Floodgate 콘솔 출력 전체와 내가 입력한 명령을 날짜별로 저장합니다. 5MB마다 분할, 14일 보관.</p></div>
     </details>
-      <details class="rowacc rowacc-plain">
+      <details class="rowacc">
       <summary class="rowacc-sum"><span class="rowacc-title"><code>logs/error_reports/error_..._분류.txt</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">저장 내용</span><span class="kv-v">오류 요약 + 자동 진단·해결법 + 환경 스냅샷 + Traceback + 직전 로그 50줄</span></div><div class="rowacc-kv"><span class="kv-k">자동 관리</span><span class="kv-v">최신 50건 유지, 같은 오류 15초 중복 방지</span></div></div>
+      <div class="rowacc-body"><p>오류 요약 + 자동 진단·해결법 + 환경 스냅샷 + Traceback + 직전 로그 50줄을 담은 리포트. 최신 50건 유지, 같은 오류는 15초 안에 중복 저장하지 않습니다.</p></div>
     </details>
-      <details class="rowacc rowacc-plain">
+      <details class="rowacc">
       <summary class="rowacc-sum"><span class="rowacc-title"><code>logs/converter_YYYY-MM-DD.txt</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">저장 내용</span><span class="kv-v">리소스팩 변환 기록</span></div><div class="rowacc-kv"><span class="kv-k">자동 관리</span><span class="kv-v">실패 시 <code>error_reports/</code>에 자동 리포트</span></div></div>
+      <div class="rowacc-body"><p>리소스팩 변환 기록. 실패하면 <code>logs\error_reports\</code>에 자동 리포트가 생깁니다.</p></div>
     </details>
-      <details class="rowacc rowacc-plain">
+      <details class="rowacc">
       <summary class="rowacc-sum"><span class="rowacc-title"><code>logs/mod_converter_YYYY-MM-DD.txt</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">저장 내용</span><span class="kv-v">PC 모드 분석 기록</span></div><div class="rowacc-kv"><span class="kv-k">자동 관리</span><span class="kv-v">리포트: <code>mod_conversion_report.txt/.json</code></span></div></div>
+      <div class="rowacc-body"><p>PC 모드 분석 기록. 자세한 결과는 루트의 <code>mod_conversion_report.txt</code> / <code>.json</code>과 <code>bedrock_addons_out\&lt;모드ID&gt;\report.txt</code>에 있습니다.</p></div>
     </details>
-      <details class="rowacc rowacc-plain">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>logs/launcher_log.txt</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">저장 내용</span><span class="kv-v"><code>start_all.bat</code>·<code>firewall.bat</code> 실행·종료 코드</span></div><div class="rowacc-kv"><span class="kv-k">자동 관리</span><span class="kv-v">비정상 종료 시 <code>error_launcher_exit.txt</code></span></div></div>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>logs/launcher_log.txt</code> · <code>error_launcher_exit.txt</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><code>start_all.bat</code>·<code>firewall.bat</code> 등 배치파일 실행·종료 코드를 기록합니다. 배치파일이 비정상 종료하면 <code>logs\error_reports\error_launcher_exit.txt</code>가 남습니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">로그·오류 보기 — 대시보드 <b>[📄 로그·오류]</b> 탭</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>목록을 보고 미리보기·다운로드·재진단할 수 있습니다. 브라우저 화면의 자바스크립트 오류도 <code>/api/client-error</code>로 보내져 <code>logs\error_reports\</code>에 저장됩니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">비밀 정보는 자동으로 가려집니다</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>Discord 웹훅 URL은 로그·오류 리포트에서 <code>[REDACTED_DISCORD_WEBHOOK]</code>으로 가려지고, 대시보드 화면과 <code>/api/status</code>에는 끝 4자리만 표시됩니다. 그래도 로그 파일을 외부에 공유하기 전에는 한 번 훑어보세요(PIN·IP 등이 들어 있을 수 있음).</p></div>
     </details>
     </div>
-      <div class="acc-list" role="list">
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">보안 가림</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>로그·오류 리포트의 Discord 웹훅 URL은 <code>[REDACTED_DISCORD_WEBHOOK]</code>으로 자동 가려집니다.</p></div>
-    </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">브라우저 오류 자동 기록</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><code>dashboard.html</code>의 JS 오류도 <code>/api/client-error</code>로 보내져 <code>error_reports/</code>에 저장됩니다.</p></div>
-    </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">로그 보기</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>대시보드 <b>[📄 로그·오류]</b> 탭에서 목록을 보고, 미리보기·다운로드·재진단할 수 있습니다.</p></div>
-    </details>
-    </div>
+      <div class="note"><b>가장 자주 쓰는 두 파일</b>: 서버가 안 켜질 때 → <code>logs\error_reports\</code>의 최신 <code>error_...txt</code>, 플러그인/모드 변환이 이상할 때 → <code>logs\mod_converter_날짜.txt</code> 또는 <code>conversion_report.txt</code>.</div>
     </div>
   </details>
 
   <!-- 9 -->
   <details class="acc" id="s9">
-    <summary><span>9. 자동 오류 진단 &amp; 휴대폰 리모컨</span><span class="arrow">▼</span></summary>
+    <summary><span>9. 자동 오류 진단 &amp; 휴대폰 리모컨 — Wi-Fi·블루투스·앱 v1.2.0</span><span class="arrow">▼</span></summary>
     <div class="content">
-      <h3>자동 오류 진단</h3>
-      <div class="acc-list" role="list">
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">실시간 배너</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>서버 시작 실패·콘솔 ERROR·크래시·Java/jar 문제·Traceback·브라우저 오류가 생기면 대시보드 맨 위에 원인·단서·단계별 해결법과 빠른 수정 버튼(EULA 자동 동의, Geyser floodgate 수정, ECO 전환 등)이 뜹니다.</p></div>
+      <h3>자동 오류 진단 — 내가 뭘 잘못했는지 기계가 먼저 알려 줍니다</h3>
+<div class="acc-list" role="list">
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">실시간 자동 진단 배너 — 화면 맨 위에 뜨는 도우미</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>서버 시작 실패·콘솔 ERROR·크래시·Java/jar 문제·Traceback·브라우저 오류가 생기면 대시보드 맨 위에 <b>원인 · 단서 · 단계별 해결법</b>과 빠른 수정 버튼이 자동으로 뜹니다. 예: EULA 자동 동의, Geyser floodgate 수정, ECO 전환 등. [닫기]로 숨길 수 있습니다.</p></div>
     </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">전체 환경 자동 진단([🩺 진단·도움말] 탭)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>실행 폴더(Temp/OneDrive/Program Files/긴 경로/한글 경로), Python·선택 패키지, Java 버전·비트, <code>server.jar</code> 무결성·매니페스트(플러그인/모드 오배치 감지), EULA, <code>plugins/*.jar</code> 손상·중복·Geyser/Floodgate 짝, Geyser 인증·<code>remote.port</code>, <code>online-mode</code> 보안, <code>session.lock</code>, TCP 25565·UDP 19132·패널 8787·브리지 8765 포트, 디스크 여유, RAM 궁합, <code>panel_config.json</code>, 인터넷 연결, 최근 오류 리포트를 한 번에 검사합니다.</p></div>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">전체 환경 자동 진단 — <b>[🩺 진단·도움말]</b> → <b>[🩺 전체 환경 자동 진단 실행]</b></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>아래를 한 번에 검사합니다: 실행 위치(Temp/OneDrive/Program Files/긴 경로/한글 경로), Python·선택 패키지, Java 버전·비트, <code>server.jar</code> 무결성·매니페스트(플러그인/모드 오배치 감지), EULA, <code>plugins\*.jar</code> 손상·중복·Geyser/Floodgate 짝, Geyser 인증·<code>remote.port</code>, <code>online-mode</code> 보안, <code>session.lock</code>, TCP 25565·UDP 19132·패널 8787·브리지 8765 포트, 디스크 여유, RAM 궁합, <code>panel_config.json</code>, 인터넷 연결, 최근 오류 리포트.</p><p>대시보드가 안 켜질 때는 <code>자동진단_실행.bat</code>을 더블클릭하세요. 결과는 <code>logs\error_reports\</code>에도 저장됩니다.</p></div>
     </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">오류 문구 직접 진단기</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>콘솔 오류를 붙여넣으면 원인과 해결법을 한글로 찾아줍니다.</p></div>
-    </details>
-    </div>
-      <h3>휴대폰 리모컨 (Wi-Fi 브리지 · 같은 Wi-Fi)</h3>
-      <div class="acc-list" role="list">
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">1단계 · <code>모바일앱_실행.bat</code> 실행</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>모바일앱_실행.bat 창(휴대폰 리모컨 브리지)에 <b>6자리 PIN</b>, 원클릭 주소(<code>mcremote://connect?host=192.168.x.x&amp;port=8765&amp;pin=123456</code>), 웹 주소(<code>http://192.168.x.x:8765</code>)가 표시됩니다. (PIN은 <code>mobile_config.json</code>에 저장되어 재실행해도 유지)</p></div>
-    </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">2단계 · 휴대폰 앱에서 연결 ([PC 자동 찾기] · 링크/QR · 수동 입력)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>휴대폰 앱 <code>PaperMC_Remote_v12.2.apk</code>(앱 v1.1.0 · 기존 v11 APK와 같은 프로토콜)에서 <b>[PC 자동 찾기]</b>(UDP 8766) 또는 원클릭 주소·QR·수동 입력(PC IP, 포트 <code>8765</code>, PIN)으로 연결합니다.</p></div>
-    </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">3단계 · 휴대폰 브라우저에서도 리모컨 사용</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>휴대폰 브라우저에서도 리모컨을 쓸 수 있습니다: <code>http://PC IP:8765</code> → PIN 입력 → <b>홈 화면에 추가</b></p></div>
-    </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">4단계 · PIN 재발급 (<code>--reset-pin</code>)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>PIN을 새로 만들려면: 브리지 창을 끄고 <code>python mobile_bridge.py --reset-pin</code> (또는 <code>모바일앱_실행.bat --reset-pin</code>)</p></div>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">오류 문구 직접 진단기 — 콘솔 글자를 붙여넣으면 해결법이 나와요</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><b>[🩺 진단·도움말]</b> 탭의 입력칸에 콘솔에 뜬 오류 문구를 붙여넣고 <b>[🔍 원인 확인 &amp; 해결법 찾기]</b>를 누르면 원인과 해결 단계를 한국어로 보여 줍니다. <b>[지우기]</b>로 입력을 비웁니다.</p></div>
     </details>
     </div>
-      <p>자세한 내용과 문제 해결은 <code>사용설명서.txt</code>의 <b>[7] Wi-Fi 모바일 리모컨</b>·<b>[8] 블루투스</b>·<b>[9] 휴대폰 앱 연결</b>을 보세요.</p>
+      <h3>휴대폰 리모컨 (Wi-Fi 브리지 · 같은 Wi-Fi) — 처음 쓰는 순서</h3>
+      <div class="note"><b>휴대폰 앱 설치 파일은 이 zip에 들어 있지 않습니다.</b> 별도로 받은 <code>PaperMC_Remote_v12.3.apk</code>(v1.2.0)를 휴대폰으로 옮겨 설치하세요. 설치가 필요 없으면 아래 4단계의 <b>브라우저</b> 방법만 써도 됩니다.</div>
+<div class="acc-list" role="list">
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">1단계 — PC에서 <code>모바일앱_실행.bat</code> 실행</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><code>모바일앱_실행.bat</code>(또는 <code>start_all.bat</code> → <b>[3]</b>)을 더블클릭합니다. 검은 창에 <b>PC 이름/IP</b>, <b>6자리 PIN</b>, 앱 원클릭 주소 <code>mcremote://connect?host=192.168.x.x&amp;port=8765&amp;pin=123456</code>, 브라우저 주소 <code>http://192.168.x.x:8765</code>, <b>UDP 자동 탐색 8766 포트 응답 대기</b>가 표시됩니다. PIN은 <code>mobile_config.json</code>에 저장되어 다음 실행 때도 유지됩니다. <code>qrcode</code>+<code>pillow</code>가 있으면 QR도 함께 표시됩니다(휴대폰 카메라·QR 스캐너로 찍기, 앱 자체에는 카메라 스캐너 없음).</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">2단계 — 휴대폰 앱에서 연결 (4가지 방법 중 하나)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><code>PaperMC_Remote_v12.3.apk</code>(앱 v1.2.0 / versionCode 3, Android 8.0 이상, <b>기존 앱과 같은 서명이라 덮어 설치 가능</b>)을 설치합니다. 첫 화면은 <b>Wi-Fi (HTTP) | 블루투스 (SPP)</b> 탭입니다.</p><div class="rowacc-kv"><span class="kv-k">① PC 자동 찾기 [추천]</span><span class="kv-v">Wi-Fi 탭에서 [PC 자동 찾기] → UDP 8766 응답이 없으면 같은 Wi-Fi 대역의 8765 포트를 빠르게 검색 → 목록에서 PC를 탭하면 IP·포트가 자동 입력됩니다. PIN 6자리를 넣고 [연결].</span></div><div class="rowacc-kv"><span class="kv-k">② 링크·QR</span><span class="kv-v">PC 검은 창의 <code>mcremote://…</code> 주소를 탭하거나 QR을 찍으면 앱이 열리며 IP·포트·PIN이 자동 입력됩니다.</span></div><div class="rowacc-kv"><span class="kv-k">③ 링크 붙여넣기</span><span class="kv-v">앱의 <b>[링크 붙여넣기]</b>는 <code>mcremote://…</code>, <code>http://IP:8765</code>, PC 콘솔 안내문 같은 자유 텍스트에서도 IP·포트·PIN을 뽑아냅니다.</span></div><div class="rowacc-kv"><span class="kv-k">④ 수동 입력</span><span class="kv-v">PC 검은 창의 PC IP, 포트 <code>8765</code>, 6자리 PIN을 직접 입력합니다.</span></div></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">3단계 — 한 번 연결하면 다음부터 편리해요 (기억·자동 연결)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>마지막으로 성공한 PC IP·포트·PIN과 블루투스 기기 주소가 휴대폰에 저장됩니다. 앱을 다시 열면 <b>자동으로 재연결</b>을 시도하고, 성공하면 10초 자동 갱신이 켜집니다.</p><div class="rowacc-kv"><span class="kv-k">최근 연결 PC 3개</span><span class="kv-v">최근에 성공한 PC를 최대 3개 저장합니다. Wi-Fi 카드에서 한 번 탭하면 불러오기, 저장된 PIN이 있으면 바로 연결. 항목별 [삭제]도 가능합니다.</span></div><div class="rowacc-kv"><span class="kv-k">편집 중 입력과 실제 연결 분리</span><span class="kv-v">입력칸을 고치는 중이어도 실제 자동 갱신·백업은 이미 연결된 정보로 요청해서 끊기지 않습니다.</span></div><div class="rowacc-kv"><span class="kv-k">저장 정보 지우기</span><span class="kv-v"><b>[저장된 연결 정보 지우기]</b> 버튼은 호스트·포트·PIN·블루투스 주소·최근 PC 목록을 모두 지웁니다. PIN 평문은 <code>allowBackup=false</code>로 클라우드 백업에 올라가지 않습니다.</span></div></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">4단계 — 휴대폰 브라우저로도 리모컨 사용</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>앱을 설치하지 않아도 됩니다. 휴대폰 브라우저에서 <code>http://PC IP:8765</code> 접속 → PIN 입력 → 브라우저 메뉴의 <b>[홈 화면에 추가]</b>를 누르면 앱처럼 열 수 있습니다(<code>mobile_app.html</code> + 아이콘).</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">5단계 — 앱 화면에서 무엇을 할 수 있나요? (v1.2.0)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">상태 카드</span><span class="kv-v">자바 포트(25565) 열림 여부, 베드락 포트(19132) 열림 여부, PC RAM 사용률, 백업 파일 수, 마지막 갱신 시각(HH:mm:ss)</span></div><div class="rowacc-kv"><span class="kv-k">빠른 작업</span><span class="kv-v"><b>월드 백업</b>(<code>backups\world_mobile_날짜.zip</code>, 최근 5개 유지), <b>상태 갱신</b>, <b>주소 복사</b>(Java IP:25565 / Bedrock IP:19132)</span></div><div class="rowacc-kv"><span class="kv-k">로그 카드</span><span class="kv-v">최근 서버 로그(<code>server\logs\latest.log</code> 마지막 40줄) + <b>키워드 검색</b>(대소문자 무시, 예: error, warn, Done, 플레이어명) + <b>최대 200줄</b> 표시</span></div><div class="rowacc-kv"><span class="kv-k">연결 상태 배너</span><span class="kv-v"><code>ConnectionBanner</code>에 서버 열림/꺼짐/연결 안됨과 마지막 오류를 보여 주고 <b>[다시 시도]</b>로 즉시 재연결·갱신</span></div><div class="rowacc-kv"><span class="kv-k">10초 자동 갱신</span><span class="kv-v">기본 ON. 앱이 화면에 없을 때는 <b>자동 갱신을 멈춰 배터리를 아끼고</b>, 화면으로 돌아오면 바로 한 번 갱신합니다.</span></div></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">6단계 — PIN 재발급 (<code>--reset-pin</code>)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>PIN을 바꾸고 싶으면 브리지 창을 <b>Ctrl+C</b>로 끄고, <code>모바일앱_실행.bat --reset-pin</code>(또는 cmd에서 <code>python mobile_bridge.py --reset-pin</code>, PATH가 아니면 <code>py -3 mobile_bridge.py --reset-pin</code>)을 실행합니다. 새 6자리 PIN이 발급되어 <code>mobile_config.json</code>에 저장되고 브리지가 시작됩니다. 휴대폰 앱에도 새 PIN을 다시 입력하세요.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">7단계 — Wi-Fi 브리지가 제공하는 기능·포트 약속 (앱 호환)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">HTTP 8765</span><span class="kv-v"><code>GET /api/status</code>(<code>X-PIN</code> 헤더 필요, 틀리면 401), <code>POST /api/backup</code>(월드 백업 zip 생성). PIN을 5회 연속 틀리면 1초 지연 후 다시 응답합니다.</span></div><div class="rowacc-kv"><span class="kv-k">UDP 8766</span><span class="kv-v">휴대폰 앱의 “PC 자동 찾기”(<code>MCREMOTE_DISCOVER_V1</code>)에 <code>MCREMOTE_HERE|port=8765|name=PC이름</code>으로 응답</span></div><div class="rowacc-kv"><span class="kv-k">종료</span><span class="kv-v">검은 창에서 <b>Ctrl+C</b>. 창을 닫으면 브리지도 꺼집니다.</span></div></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">선택 — Python 없이 쓰는 Rust 브리지 (릴리스 파일)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>Python 설치가 부담스럽거나 가볍게 24시간 돌리고 싶다면 GitHub Release에 첨부된 <b>Rust 브리지</b>를 쓰세요.</p><div class="rowacc-kv"><span class="kv-k">Windows PC</span><span class="kv-v"><code>papermc-bridge-windows-x86_64.exe</code></span></div><div class="rowacc-kv"><span class="kv-k">Linux x86_64</span><span class="kv-v"><code>papermc-bridge-linux-x86_64</code></span></div><div class="rowacc-kv"><span class="kv-k">Linux ARM64 (오라클 무료 VM)</span><span class="kv-v"><code>papermc-bridge-linux-aarch64</code></span></div><p>Python 브리지와 <b>똑같은 HTTP 8765 / UDP 8766 / <code>X-PIN</code> / <code>mobile_config.json</code> PIN</b> 규칙이라 앱 v12.3과 그대로 호환됩니다. 실행 파일을 <code>server</code> 폴더와 <code>mobile_app.html</code>이 있는 PC 폴더(예: <code>PaperMC_PC_AllInOne_v12.3</code>)에 복사하고 더블클릭하세요. 옵션: <code>--port</code>, <code>--discovery-port</code>, <code>--reset-pin</code>, <code>--server-dir</code>, <code>--backup-dir</code>, <code>--no-udp</code>, <code>--no-qr</code>(호환용), <code>-h</code>, <code>-V</code>.</p><div class="warn">Python 브리지(<code>모바일앱_실행.bat</code>)와 Rust 브리지를 <b>동시에 켜지 마세요.</b> 같은 8765 포트를 쓰므로 충돌합니다.</div></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">블루투스 리모컨 (Wi-Fi 없이, RFCOMM 채널 4)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>PC와 휴대폰을 블루투스로 먼저 <b>페어링</b>한 뒤 <code>블루투스_실행.bat</code>(또는 <code>start_all.bat</code> → <b>[4]</b>)을 실행합니다. 검은 창에 6자리 PIN과 RFCOMM 채널 4가 표시됩니다. 휴대폰 앱의 <b>[블루투스 (SPP)]</b> 탭에서 PC를 선택하고 PIN을 인증하면 상태·로그·백업을 쓸 수 있습니다.</p><div class="rowacc-kv"><span class="kv-k">명령줄 앱</span><span class="kv-v"><code>Serial Bluetooth Terminal</code> 같은 앱으로도 가능: <code>PIN &lt;6자리번호&gt;</code>, <code>STATUS</code>, <code>LOG [줄수]</code>, <code>BACKUP</code>, <code>HELP</code>, <code>QUIT</code></span></div><div class="rowacc-kv"><span class="kv-k">백업</span><span class="kv-v"><code>backups\world_bt_날짜.zip</code>, 최근 5개 유지</span></div><div class="rowacc-kv"><span class="kv-k">Python 버전</span><span class="kv-v">Windows의 블루투스 RFCOMM 소켓은 <b>Python 3.9 이상</b>에서만 지원됩니다. 아래 안내가 나오면 Python을 올리거나, 블루투스 테더링 + <code>모바일앱_실행.bat</code>을 쓰세요.</span></div><div class="note"><b>블루투스 테더링 + 웹 브리지</b>: PC·휴대폰 블루투스 페어링 → 휴대폰 [설정] → [핫스팟 및 테더링] → [블루투스 테더링] 켜기 → PC에서 <code>모바일앱_실행.bat</code> 실행 → 검은 창의 주소(예: <code>http://192.168.44.x:8765</code>)와 PIN으로 휴대폰 브라우저 접속.</div></div>
+    </details>
+    </div>
+      <p>자세한 내용과 문제 해결은 <code>1순위 설명서.txt</code>의 <b>4-3. 휴대폰 리모컨 (Wi-Fi·블루투스)</b>와 <b>부록 A. 명령어·옵션 빠른 참조</b>를 보세요.</p>
     </div>
   </details>
 
   <!-- 10 -->
   <details class="acc" id="s10">
-    <summary><span>10. [선택] 오라클 클라우드 24시간 서버</span><span class="arrow">▼</span></summary>
+    <summary><span>10. [선택] 오라클 클라우드 24시간 서버 — PC를 꺼도 서버가 돌게</span><span class="arrow">▼</span></summary>
     <div class="content">
-      <p>PC를 꺼도 서버가 24시간 돌아가게 하고 싶을 때만 쓰는 선택 기능입니다. PC 대시보드·모바일 브리지·진단기는 오라클 없이도 그대로 동작합니다.</p>
-      <div class="acc-list" role="list">
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">준비</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>오라클 클라우드 계정(가입 시 해외 결제 가능한 카드 본인인증 필요), SSH 키 파일. VM 생성은 직접 해야 합니다. 권장: <code>VM.Standard.A1.Flex</code>(ARM) 2 OCPU / 12GB, Canonical Ubuntu 24.04(또는 22.04), 서울 리전.</p></div>
+      <p>PC 대시보드·모바일 브리지·진단기는 오라클 없이도 그대로 동작합니다. “24시간 서버”가 필요할 때만 따라 하세요.</p>
+<div class="acc-list" role="list">
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">오라클 클라우드가 뭐예요? — “남의 집 컴퓨터를 빌려 24시간 켜 두기”</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>내 PC를 꺼도 서버가 계속 돌아가게 하고 싶을 때, 오라클 클라우드의 <b>Always Free(평생 무료 한도)</b> 가상 컴퓨터(VM)를 빌려 서버를 올리는 방법입니다. <b>이 패키지의 PC 기능은 오라클 없이도 그대로 동작합니다.</b> 24시간 서버가 필요할 때만 보세요.</p></div>
     </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">순서</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>① <code>oracle_cloud\오라클_클라우드_24시간_가이드.txt</code>의 [2] 체크리스트로 VM 생성 → ② <code>oracle_cloud\oracle_connect.bat</code> → <b>[1] 연결 설정 저장</b> → ③ <b>[2] 업로드 + 설치</b> (<code>--accept-eula --open-ports --install-service</code>) → ④ OCI 콘솔 VCN Security List에 TCP 25565·UDP 19132·TCP 19132 추가 → ⑤ <b>[3] 월드 업로드</b> → ⑥ <code>sudo systemctl start papermc</code></p></div>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">준비물</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">Oracle Cloud 계정</span><span class="kv-v">가입 시 해외 결제 가능한 카드 본인인증이 필요합니다.</span></div><div class="rowacc-kv"><span class="kv-k">SSH 키 파일</span><span class="kv-v"><code>.key</code> 또는 <code>.pem</code> — 남에게 주지 마세요.</span></div><div class="rowacc-kv"><span class="kv-k">VM 생성</span><span class="kv-v">카드 인증이 필요해 자동으로 못 하며 직접 콘솔에서 만듭니다. 권장: <code>VM.Standard.A1.Flex</code>(ARM) 2 OCPU / 12GB, Canonical Ubuntu 24.04(또는 22.04), <b>서울 리전</b>(춘천 리전은 A1 생성 불가 안내).</span></div><div class="rowacc-kv"><span class="kv-k">무료 한도</span><span class="kv-v">A1 합계 2 OCPU / 12GB, 스토리지 200GB를 넘으면 과금될 수 있습니다.</span></div></div>
     </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">보안</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>8765 브리지 포트는 기본 닫힘이고 <code>oracle_connect.bat</code> <b>[5] SSH 터널</b>로 안전하게 연결합니다. Oracle Ubuntu의 UFW는 새로 켜지 마세요. 25565/19132는 인터넷에 공개되므로 <code>white-list=true</code>·<code>online-mode=true</code>를 권장합니다.</p></div>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">oracle_cloud\ 폴더의 파일 3개</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k"><code>setup_oracle_mc.sh</code></span><span class="kv-v">Ubuntu VM 자동 설치 스크립트. Java 21(+가능하면 25), PaperMC 최신 STABLE 다운로드, <code>eula.txt</code>, <code>start.sh</code>(Aikar 플래그), <code>start_bridge.sh</code>(<code>--no-qr</code>), <code>mc_stop.sh</code>, <code>--open-ports</code>(iptables), <code>--install-service</code>(systemd), <code>--dry-run</code> 지원.</span></div><div class="rowacc-kv"><span class="kv-k"><code>oracle_connect.bat</code></span><span class="kv-v">Windows 연결 메뉴: [1] 연결 설정 저장 / [2] 업로드+설치 / [3] 월드 업로드 / [4] 상태 확인·SSH / [5] 안전한 SSH 터널(8765) / [6] 가이드 열기</span></div><div class="rowacc-kv"><span class="kv-k"><code>오라클_클라우드_24시간_가이드.txt</code></span><span class="kv-v">VM 생성부터 방화벽·systemd·휴대폰 연결까지 단계별 안내.</span></div></div>
     </details>
-      <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-title">미검증</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>오라클 가입·카드 인증·VM 생성과 실제 VM에서의 실행은 이 패키지를 만든 환경에서 확인하지 못했습니다.</p></div>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">순서 요약 — 7단계</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><ol><li>가이드 [2] 체크리스트를 보며 OCI 콘솔에서 VM을 만듭니다.</li><li><code>oracle_cloud\oracle_connect.bat</code> → <b>[1] 연결 설정 저장</b> (공용 IP, <code>ubuntu</code>, 키 경로).</li><li><b>[2] 업로드+설치</b>: 먼저 <code>--dry-run</code>으로 계획을 확인한 뒤 <code>bash ~/papermc/setup_oracle_mc.sh --accept-eula --open-ports --install-service</code>를 실행합니다.</li><li>OCI 콘솔 → VCN Security List → Ingress Rules에 <code>TCP 25565</code>, <code>UDP 19132</code>, <code>TCP 19132</code>를 추가합니다. <b>8765는 열지 않습니다.</b></li><li><b>[3] 월드 업로드</b>: 이 PC의 <code>server\world</code>를 VM으로 올립니다(서버들은 먼저 안전 종료). <code>server\plugins\</code>의 Geyser·Floodgate는 VM의 <code>~/papermc/plugins</code>로 복사합니다.</li><li>VM에서 <code>sudo systemctl start papermc</code>. 부팅 시 자동 시작, <code>systemctl stop</code>으로 안전 종료.</li><li>휴대폰 브리지: VM에서 <code>~/papermc/start_bridge.sh</code> 실행 → <code>oracle_connect.bat</code> <b>[5] SSH 터널</b>로 연결(8765를 인터넷에 열지 않는 안전한 방법). [6] 가이드 열기로 전체 안내를 볼 수 있습니다.</li></ol></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">보안·주의</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">UFW</span><span class="kv-v">Oracle Ubuntu의 UFW를 새로 켜지 마세요(재부팅 실패 사례). 스크립트가 <code>/etc/iptables/rules.v4</code>의 REJECT 규칙 위에 ACCEPT를 넣고 iptables-restore 합니다.</span></div><div class="rowacc-kv"><span class="kv-k">8765 브리지</span><span class="kv-v">기본 닫힘. SSH 터널 권장. <code>--open-bridge-port</code>는 비권장.</span></div><div class="rowacc-kv"><span class="kv-k">25565/19132</span><span class="kv-v">인터넷에 공개되므로 <code>white-list=true</code>, <code>online-mode=true</code>를 권장합니다.</span></div><div class="rowacc-kv"><span class="kv-k">공유 금지</span><span class="kv-v">SSH 개인 키, <code>oracle_config.bat</code>, <code>mobile_config.json</code>(PIN), Floodgate <code>key.pem</code>.</span></div><div class="rowacc-kv"><span class="kv-k">유휴 회수</span><span class="kv-v">7일간 CPU·네트워크·메모리(20%)가 모두 낮으면 유휴 인스턴스로 회수될 수 있습니다.</span></div></div>
+    </details>
+      <details class="rowacc rowacc-plain">
+      <summary class="rowacc-sum"><span class="rowacc-title">확인하지 못한 것 (정직하게)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>오라클 가입·카드 인증·VM 생성은 본인이 직접 해야 합니다. 이 패키지는 설치 스크립트 문법 검사(<code>bash -n</code>), <code>--dry-run</code>, API 동작, 로컬 생성물 검증만 했고, <b>실제 오라클 VM·Windows 실기기에서의 ssh/scp 실행은 확인하지 못했습니다.</b></p></div>
     </details>
     </div>
     </div>
   </details>
 
-  <footer>PaperMC PC 올인원 통합 패키지 v12.2 · Offline HTML Manual · <code>사용설명서.txt</code>와 함께 보세요</footer>
+  <!-- 11 -->
+  <details class="acc" id="s11">
+    <summary><span>11. v12.3에서 바뀐 점 &amp; 확인하지 못한 것 — 모드 분석기·앱·길잡이</span><span class="arrow">▼</span></summary>
+    <div class="content">
+      <p><b>v12.3</b>의 핵심은 ① PC 모드 분석기(<code>mod_converter.py</code>) 대폭 업그레이드, ② 안드로이드 앱 <code>PaperMC_Remote_v12.3.apk</code>(v1.2.0) 안정화·최적화, ③ 길잡이 설명서 개편과 Rust 브리지 안내입니다.</p>
+<div class="acc-list" role="list">
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">mod_converter.py v12.3 — 안전성 (zip-bomb·경로 탈출·파서 폭주 차단)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>항목 수 <b>15,000개</b>, 단일 항목 <b>64MB</b>, 누적 해제 <b>256MB</b> 상한. 해제 <b>1MB 이상</b>이면서 압축률 <b>100배 초과</b>면 zip-bomb 의심으로 분석을 중단합니다. <code>..</code>·절대경로·드라이브 문자·널 바이트·Windows 예약 이름·중복/대소문자 경로 충돌·심볼릭 링크는 건너뛰고 경고로 기록합니다. JSON <b>4MB·깊이 100</b>, TOML <b>5만 줄</b> 상한.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">mod_converter.py v12.3 — 더 많은 모드 형식·자산 정리</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><code>quilt.mod.json</code> 메타데이터 추가, 멀티라인 TOML·이스케이프·따옴표 안 <code>#</code> 처리, <code>blockstates/*.json</code> 참고용 정규화 요약(<code>normalized_assets.json</code>), 텍스처·언어·사운드 경로 정규화와 충돌 시 <code>_2</code> 자동 부여, 깨진 JSON/0바이트 이미지/비UTF-8 파일 안전 처리.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">mod_converter.py v12.3 — 레시피 7종·Geyser v2 매핑</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>레시피는 <code>crafting_shaped</code>·<code>crafting_shapeless</code>·<code>smelting</code>·<code>blasting</code>·<code>smoking</code>·<code>campfire_cooking</code>·<code>stonecutting</code> 7종을 초안으로 변환합니다. Geyser 매핑 초안은 v2 식별자 정규화(<code>^[a-z0-9_.:-]+$</code>)·이름 충돌 <code>_2</code>·<code>custom_model_data</code>/<code>overrides</code> 수집을 추가했습니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">mod_converter.py v12.3 — AI·Ollama 자동 감지</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><code>--ai-rebuild</code>는 선택 실행이며 기본은 오프라인입니다. 모델을 지정하지 않으면 Ollama <code>/api/ps</code>(실행 중) → <code>/api/tags</code>(설치됨) → <code>/v1/models</code> 순으로 자동 감지하고 임베딩 모델을 제외한 Qwen·코딩 모델을 우선합니다. 선택된 모델과 근거는 콘솔·리포트에 출력합니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">PaperMC_Remote_v12.3.apk — v1.2.0 / versionCode 3</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>기존과 <b>같은 서명</b>이라 그대로 덮어 설치됩니다. <b>최근 연결 PC 3개</b> 저장·탭 선택·삭제, 로그 <b>키워드 검색</b>과 <b>최대 200줄</b> 표시, <code>ConnectionBanner</code>의 마지막 오류·<b>원클릭 다시 시도</b>, 앱이 화면에 없을 때 <b>10초 자동 갱신 중지(배터리 절약)</b>, HTTP 응답 <b>1MB 상한</b>, <b>IPv6 딥링크</b>, 중복 요청 방지(<code>InFlightGuard</code>), 블루투스 소켓 직렬화(<code>Mutex</code>), PIN 마스킹, <code>allowBackup=false</code>가 추가·강화되었습니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">선택 기능 — Rust 브리지 릴리스 파일 안내</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>Python 없이 가볍게 돌리거나 오라클 VM에서 쓸 수 있도록 Release에 <code>papermc-bridge-windows-x86_64.exe</code> · <code>papermc-bridge-linux-x86_64</code> · <code>papermc-bridge-linux-aarch64</code>를 올립니다. HTTP 8765 / UDP 8766 / <code>X-PIN</code> / <code>mobile_config.json</code> PIN 저장이 기존 Python 브리지와 같습니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">설명서 이름·역할 정리 — “길잡이 txt + 주제별 HTML”</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><code>1순위 설명서.txt</code>는 맨 먼저 읽는 총괄 길잡이, <code>주제별 정리.html</code>은 이 브라우저 매뉴얼입니다. 대시보드 상단 버튼([📚 주제별 정리]), <code>start_all.bat</code> 메뉴, <code>viewer.py</code>의 정적 파일 허용 목록(한글 파일명 퍼센트 인코딩 처리 포함)까지 새 이름으로 맞췄습니다.</p></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">포트 구분 한눈에</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">PC 대시보드</span><span class="kv-v"><code>8787</code> (127.0.0.1 전용)</span></div><div class="rowacc-kv"><span class="kv-k">휴대폰 브리지</span><span class="kv-v"><code>HTTP 8765</code> (같은 Wi-Fi 전용)</span></div><div class="rowacc-kv"><span class="kv-k">PC 자동 찾기</span><span class="kv-v"><code>UDP 8766</code></span></div><div class="rowacc-kv"><span class="kv-k">Java 서버</span><span class="kv-v"><code>TCP 25565</code></span></div><div class="rowacc-kv"><span class="kv-k">Bedrock 서버</span><span class="kv-v"><code>UDP 19132</code> (구성에 따라 <code>TCP 19132</code>도 안내)</span></div></div>
+    </details>
+      <details class="rowacc">
+      <summary class="rowacc-sum"><span class="rowacc-title">검증한 것과 확인하지 못한 것 (솔직 고지)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p>이 작업 환경에서 확인한 것: HTML 링크·아코디언·인라인 JS 문법, <code>py_compile</code>, <code>bash -n</code>, zip <code>testzip()</code>, mod_converter 합성 테스트(Quilt·레시피 7종·zip-bomb·경로 탈출 등). 확인하지 못한 것: Windows 실기기에서의 <code>.bat</code> 실행·EXE 빌드·UAC 방화벽, 실제 Geyser-Spigot 인게임 렌더링·커스텀 매핑 로드, 실제 Android APK의 Wi-Fi·블루투스 RFCOMM 연결, 실제 외부 AI API·Ollama/LM Studio 생성 품질, 실제 Oracle Cloud VM 설치·ssh/scp, 수십~수백 MB 상용 대형 모드 jar.</p></div>
+    </details>
+    </div>
+    </div>
+  </details>
+
+  <footer>PaperMC PC 올인원 통합 패키지 v12.3 · Offline HTML · 주제별 정리 · <code>1순위 설명서.txt</code>와 함께 보세요</footer>
 </main>
 
 <script>

@@ -1,4 +1,4 @@
-﻿# start_server.ps1 - 올인원 자동 세팅 & PC 사양 유기적 최적화 실행 스크립트 (v12.2: Fill v3 다운로드·G1 플래그 위치 수정·Java 버전 확인)
+﻿# start_server.ps1 - 올인원 자동 세팅 & PC 사양 유기적 최적화 실행 스크립트 (v12.3: Fill v3 다운로드·G1 플래그 위치 수정·Java 버전 확인)
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $ErrorActionPreference = "Continue"
 
@@ -67,7 +67,7 @@ if ($javaInfo -match 'version\s+"(\d+)(?:\.(\d+))?') {
 if (-Not (Test-Path $jarFile)) {
     Write-Host "[안내] '$serverDir\$jarFile' 파일이 없습니다. PaperMC $mcVersion 최신 STABLE 빌드를 자동으로 다운로드합니다..." -ForegroundColor Yellow
     $tmpJar = "$jarFile.download"
-    $headers = @{ "User-Agent" = "PaperMC-AutoServer-Script/12.2 (https://papermc.io/downloads/paper)" }
+    $headers = @{ "User-Agent" = "PaperMC-AutoServer-Script/12.3 (https://papermc.io/downloads/paper)" }
     try {
         # 2026-07-01 종료된 구 v2 API 대신 공식 Fill v3 API를 사용합니다. (목록은 최신 빌드가 먼저 옵니다)
         $buildsApi = "https://fill.papermc.io/v3/projects/paper/versions/$mcVersion/builds?channel=STABLE"

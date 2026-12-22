@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PaperMC &amp; 하이브리드 서버 올인원 자동화 가이드 v12.2</title>
+<title>PaperMC &amp; 하이브리드 서버 올인원 자동화 가이드 v12.3</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
   :root {
@@ -177,7 +177,7 @@
 <div class="scroll-progress-bar" id="scrollProgressBar" aria-hidden="true"></div>
 <div class="container">
   <header>
-    <h1>PaperMC &amp; 하이브리드 서버 올인원 가이드 <span class="ver">v12.2</span></h1>
+    <h1>PaperMC &amp; 하이브리드 서버 올인원 가이드 <span class="ver">v12.3</span></h1>
     <p>PaperMC가 무엇인지, <code>start_server.ps1</code> 자동 실행 스크립트가 무슨 일을 하는지 주제별로 펼쳐 보세요.</p>
   </header>
 
@@ -190,8 +190,8 @@
       <div class="rowacc-body"><p>cmd에서 <code>java -version</code>으로 확인</p></div>
     </details>
       <details class="rowacc">
-      <summary class="rowacc-sum"><span class="rowacc-idx" aria-hidden="true">2</span><span class="rowacc-title"><code>PaperMC_PC_AllInOne_v12.2.zip</code> 압축 풀기 (C:\mc_server 권장)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><code>PaperMC_PC_AllInOne_v12.2.zip</code>을 <code>C:\mc_server</code> 같은 일반 폴더에 <b>완전히 압축 해제</b></p></div>
+      <summary class="rowacc-sum"><span class="rowacc-idx" aria-hidden="true">2</span><span class="rowacc-title"><code>PaperMC_PC_AllInOne_v12.3.zip</code> 압축 풀기 (C:\mc_server 권장)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><p><code>PaperMC_PC_AllInOne_v12.3.zip</code>을 <code>C:\mc_server</code> 같은 일반 폴더에 <b>완전히 압축 해제</b></p></div>
     </details>
       <details class="rowacc">
       <summary class="rowacc-sum"><span class="rowacc-idx" aria-hidden="true">3</span><span class="rowacc-title"><code>서버실행.bat</code> 더블클릭 (코어 자동 다운로드)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
@@ -208,11 +208,11 @@
     </div>
   </div>
 
-  <!-- 제품 화면 미리보기 (브라우저 창 목업 + 실제 v12.2 렌더링 캡처) -->
+  <!-- 제품 화면 미리보기 (브라우저 창 목업 + 실제 렌더링 캡처) -->
   <section class="preview-section" id="productPreview" aria-labelledby="previewTitle">
     <div class="preview-heading">
       <h2 id="previewTitle">🖥️ 제품 화면 미리보기</h2>
-      <p>설치하기 전에 실제 v12.2 화면부터 구경해 보세요. 아래 탭을 눌러 <b>PC 대시보드(8787)</b>와 <b>휴대폰 리모컨(8765)</b>을 바꿔 볼 수 있고, 화면을 클릭하면 크게 확대됩니다.<br><span class="preview-hint">※ <b>휴대폰 리모컨(8765)</b> 탭의 <b>[실제 화면 열기 ↗]</b>는 <code>http://PC주소:8765/</code>로 열립니다. PC에서 <code>모바일앱_실행.bat</code>을 먼저 실행해야 열립니다.</span></p>
+      <p>설치하기 전에 실제 제품 화면부터 구경해 보세요. 아래 탭을 눌러 <b>PC 대시보드(8787)</b>와 <b>휴대폰 리모컨(8765)</b>을 바꿔 볼 수 있고, 화면을 클릭하면 크게 확대됩니다.<br><span class="preview-hint">※ <b>휴대폰 리모컨(8765)</b> 탭의 <b>[실제 화면 열기 ↗]</b>는 <code>http://PC주소:8765/</code>로 열립니다. PC에서 <code>모바일앱_실행.bat</code>을 먼저 실행해야 열립니다.</span></p>
     </div>
     <div class="browser-mock" role="group" aria-label="제품 화면 브라우저 창 목업">
       <div class="browser-chrome">
@@ -236,7 +236,7 @@
         </figure>
       </div>
     </div>
-    <p class="preview-caption">🖼 실제 v12.2 실행 화면을 헤드리스 Chromium으로 캡처했습니다 (2026-12-22, 1440×900 · 480×800) · 화면을 클릭하면 크게 보기</p>
+    <p class="preview-caption">🖼 실제 대시보드·휴대폰 리모컨 화면을 헤드리스 Chromium으로 캡처했습니다 (2026-12-22, 1440×900 · 480×800) · 화면을 클릭하면 크게 보기</p>
   </section>
 
   <!-- 제품 화면 확대 보기(라이트박스) -->
@@ -353,7 +353,7 @@
 <pre><code># 서버실행.bat - PowerShell 실행 정책 오류를 피해 start_server.ps1 을 실행합니다.
 @echo off
 chcp 65001 &gt;nul
-title PaperMC / Hybrid Auto-Server (v12.2)
+title PaperMC / Hybrid Auto-Server (v12.3)
 cd /d "%~dp0"
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0start_server.ps1"
 pause</code></pre>
@@ -380,7 +380,7 @@ pause</code></pre>
   <details class="acc">
     <summary><span><span class="badge">주제 4</span>ZIP 패키지 구성 및 실행·확인 방법</span><span class="arrow">▼</span></summary>
     <div class="content">
-      <h3>들어 있는 것 (<code>PaperMC_PC_AllInOne_v12.2.zip</code>)</h3>
+      <h3>들어 있는 것 (<code>PaperMC_PC_AllInOne_v12.3.zip</code>)</h3>
       <div class="acc-list acc-table" role="list">
       <details class="rowacc rowacc-plain">
       <summary class="rowacc-sum"><span class="rowacc-title"><code>start_all.bat</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
@@ -407,12 +407,12 @@ pause</code></pre>
       <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">역할</span><span class="kv-v">휴대폰 리모컨 브리지 (HTTP 8765 / UDP 8766, RFCOMM 채널 4)</span></div></div>
     </details>
       <details class="rowacc rowacc-plain">
-      <summary class="rowacc-sum"><span class="rowacc-title"><code>manual.html</code> · <code>사용설명서.txt</code> · <code>필수_준비물_및_유의점_가이드.txt</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">역할</span><span class="kv-v">상세 설명서 · 메인 텍스트 설명서 · 준비물/유의점 체크리스트</span></div></div>
+      <summary class="rowacc-sum"><span class="rowacc-title"><code>주제별 정리.html</code> · <code>1순위 설명서.txt</code> · <code>필수_준비물_및_유의점_가이드.txt</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">역할</span><span class="kv-v">브라우저용 주제별 정리 매뉴얼 · 맨 먼저 읽는 총괄 길잡이 · 준비물/유의점 체크리스트</span></div></div>
     </details>
       <details class="rowacc rowacc-plain">
       <summary class="rowacc-sum"><span class="rowacc-title"><code>build_exe.bat</code> · <code>.github/workflows/build-exe.yml</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">역할</span><span class="kv-v"><code>PaperMC_PC_Server_v12.2.exe</code> 빌드 (Windows 로컬 / GitHub Actions)</span></div></div>
+      <div class="rowacc-body"><div class="rowacc-kv"><span class="kv-k">역할</span><span class="kv-v"><code>PaperMC_PC_Server_v12.3.exe</code> 빌드 (Windows 로컬 / GitHub Actions)</span></div></div>
     </details>
       <details class="rowacc rowacc-plain">
       <summary class="rowacc-sum"><span class="rowacc-title"><code>oracle_cloud/</code></span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
@@ -432,7 +432,7 @@ pause</code></pre>
       <div class="acc-list" role="list">
       <details class="rowacc">
       <summary class="rowacc-sum"><span class="rowacc-title"><code>build_exe.bat</code> 실행 (PyInstaller 자동 설치 · 1~3분)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p><code>build_exe.bat</code>을 더블클릭하면 Python 3.8+ 확인 → PyInstaller 자동 설치(최초 1회) → <code>PaperMC_PC_Server_v12.2.exe</code> 빌드까지 진행합니다. (1~3분)</p></div>
+      <div class="rowacc-body"><p><code>build_exe.bat</code>을 더블클릭하면 Python 3.8+ 확인 → PyInstaller 자동 설치(최초 1회) → <code>PaperMC_PC_Server_v12.3.exe</code> 빌드까지 진행합니다. (1~3분)</p></div>
     </details>
       <details class="rowacc">
       <summary class="rowacc-sum"><span class="rowacc-title">빌드된 EXE는 반드시 이 폴더(HTML·server·logs 등)와 같은 위치에</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
@@ -444,14 +444,14 @@ pause</code></pre>
     </details>
       <details class="rowacc">
       <summary class="rowacc-sum"><span class="rowacc-title">GitHub Actions 자동 빌드 (Build Windows EXE)</span><span class="rowacc-chev" aria-hidden="true">▾</span></summary>
-      <div class="rowacc-body"><p>GitHub 저장소에 올리면 <code>Actions</code> 탭의 <b>Build Windows EXE</b> 워크플로가 <code>windows-latest</code>에서 같은 옵션으로 빌드하고 <code>PaperMC_PC_Server_v12.2_exe</code> 아티팩트를 만듭니다.</p></div>
+      <div class="rowacc-body"><p>GitHub 저장소에 올리면 <code>Actions</code> 탭의 <b>Build Windows EXE</b> 워크플로가 <code>windows-latest</code>에서 같은 옵션으로 빌드하고 <code>PaperMC_PC_Server_v12.3_exe</code> 아티팩트를 만듭니다.</p></div>
     </details>
     </div>
       <div class="note">선택 패키지: <code>psutil</code>(CPU/RAM 측정), <code>pillow</code>+<code>qrcode</code>(QR 코드), <code>pywebview</code>(브라우저 대신 독립 창). 없어도 기본 기능은 동작합니다.</div>
     </div>
   </details>
 
-  <footer>PaperMC &amp; Hybrid Server Auto-Setup Guide v12.2 · Offline HTML · <code>사용설명서.txt</code>와 함께 보세요</footer>
+  <footer>PaperMC &amp; Hybrid Server Auto-Setup Guide v12.3 · Offline HTML · <code>1순위 설명서.txt</code>와 함께 보세요</footer>
 </div>
 
 <script>

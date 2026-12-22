@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title PaperMC PC 올인원 통합 런처 v12.2
+title PaperMC PC 올인원 통합 런처 v12.3
 cd /d "%~dp0"
 
 if not exist "%~dp0logs" mkdir "%~dp0logs"
@@ -9,7 +9,7 @@ if not exist "%~dp0logs\error_reports" mkdir "%~dp0logs\error_reports"
 :MENU
 cls
 echo ============================================================
-echo   PaperMC PC 올인원 통합 런처 v12.2
+echo   PaperMC PC 올인원 통합 런처 v12.3
 echo   마크 크로스플레이 서버를 쉽고 편하게 켜고 관리하세요.
 echo ============================================================
 echo.
@@ -22,7 +22,7 @@ echo   [6] 리소스팩 자동 변환        (java_packs -^> bedrock_packs)
 echo   [7] PC 모드(.jar) 분석기      (자산 추출 / AI 재구현 초안)
 echo   [8] 방화벽 규칙 추가          (TCP 25565 / UDP 19132)
 echo   [9] 방화벽 규칙 삭제
-echo   [10] 설명서 열기              (사용설명서.txt / manual.html / PaperMC 가이드)
+echo   [10] 설명서 열기              (1순위 설명서.txt / 주제별 정리.html / PaperMC 가이드)
 echo   [0] 종료
 echo.
 echo   ※ 대시보드(8787)와 휴대폰 리모컨(8765)은 포트가 달라 동시에 켜도 됩니다.
@@ -52,7 +52,7 @@ call :FIND_PY
 if not defined PY_CMD goto :NO_PY_DASH
 echo [%date% %time%] start_all.bat -> 대시보드 시작 (%PY_CMD%)>> "%~dp0logs\launcher_log.txt"
 echo.
-echo [v12.2] Python(%PY_CMD%) 제어 패널 + 자동 로그 저장 + 자동 오류 진단을 시작합니다...
+echo [v12.3] Python(%PY_CMD%) 제어 패널 + 자동 로그 저장 + 자동 오류 진단을 시작합니다...
 echo       브라우저가 열리면 그대로 사용하세요. 이 창을 닫으면 대시보드가 꺼집니다.
 echo.
 %PY_CMD% "%~dp0viewer.py"
@@ -68,9 +68,9 @@ echo.
 echo [주의] 실제 Python 3.8 이상을 찾지 못해 자동 서버 제어·로그 저장이 제한됩니다.
 echo [해결법] https://www.python.org/downloads/ 에서 설치할 때 'Add python.exe to PATH'를 체크하세요.
 echo          Windows 설정 - 앱 - 고급 앱 설정 - 앱 실행 별칭에서 python.exe/python3.exe 를 끄면 도움이 됩니다.
-echo [안내] 지금은 dashboard.html(미리보기)과 사용설명서를 엽니다.
+echo [안내] 지금은 dashboard.html(미리보기)과 1순위 설명서를 엽니다.
 start "" "%~dp0dashboard.html"
-if exist "%~dp0사용설명서.txt" start "" "%~dp0사용설명서.txt"
+if exist "%~dp01순위 설명서.txt" start "" "%~dp01순위 설명서.txt"
 pause
 goto :MENU
 
@@ -126,16 +126,16 @@ cls
 echo ============================================================
 echo   설명서 열기
 echo ============================================================
-echo   [1] [추천] 사용설명서.txt          (메모장, 처음이면 여기부터)
-echo   [2] manual.html                    (상세 HTML 설명서)
+echo   [1] [추천] 1순위 설명서.txt          (메모장, 처음이면 여기부터)
+echo   [2] 주제별 정리.html              (브라우저용 상세 매뉴얼)
 echo   [3] PaperMC_AutoServer_Guide.html  (PaperMC 개념·스크립트 안내)
 echo   [4] 필수_준비물_및_유의점_가이드.txt
 echo   [0] 메뉴로 돌아가기
 echo.
 set "DOC="
 set /p "DOC=번호를 선택하세요: "
-if "%DOC%"=="1" if exist "%~dp0사용설명서.txt" start "" "%~dp0사용설명서.txt"
-if "%DOC%"=="2" if exist "%~dp0manual.html" start "" "%~dp0manual.html"
+if "%DOC%"=="1" if exist "%~dp01순위 설명서.txt" start "" "%~dp01순위 설명서.txt"
+if "%DOC%"=="2" if exist "%~dp0주제별 정리.html" start "" "%~dp0주제별 정리.html"
 if "%DOC%"=="3" if exist "%~dp0PaperMC_AutoServer_Guide.html" start "" "%~dp0PaperMC_AutoServer_Guide.html"
 if "%DOC%"=="4" if exist "%~dp0필수_준비물_및_유의점_가이드.txt" start "" "%~dp0필수_준비물_및_유의점_가이드.txt"
 if "%DOC%"=="0" goto :MENU

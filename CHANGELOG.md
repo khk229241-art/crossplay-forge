@@ -11,11 +11,37 @@ CrossPlay Forge / PaperMC Crossplay 패키지의 주요 변경 사항을 버전�
 ## [v12.3] — 2026-12-22
 
 Release: `PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)`
-자산: `PaperMC_PC_AllInOne_v12.3.zip` (1,014,377 B, SHA-256 `8af07cbf…3be8105`) ·
+자산(2026-12-22 갱신): `PaperMC_PC_AllInOne_v12.3.zip` (1,043,844 B, SHA-256 `615664ce…f8af391`) ·
 `PaperMC_Remote_v12.3.apk` (9,172,504 B, SHA-256 `18831cf1…0ad7afdfd`) ·
-`pc_manual_ko.txt` (61,689 B) · `mobile_manual_ko.txt` (8,958 B)
+`ModConverterPlugin-1.0.0.jar` (130,850 B, SHA-256 `770aee96…80792fe9`) ·
+`modconverter_guide_ko.txt` (24,540 B, `ModConverterPlugin_설치및사용법.txt`) ·
+`ModConverterPlugin-1.0.0-source.zip` (2,439,065 B, SHA-256 `51bc1497…7c0b795`) ·
+`guide_1st_ko.txt` (69,007 B, `1순위 설명서.txt`, SHA-256 `65535da8…3e8a3ed`) ·
+`guide_by_topic_ko.html` (700,400 B, `주제별 정리.html`, SHA-256 `e36f3940…1d9de52`) ·
+`mobile_manual_ko.txt` (8,958 B, `휴대폰용_사용설명서.txt`)
 자동 첨부(Actions): `papermc-bridge-windows-x86_64.exe` (396,288 B) · `papermc-bridge-linux-x86_64` (572,128 B) ·
-`papermc-bridge-linux-aarch64` (594,912 B) · `crossplay-server-pack.zip` (1,014,999 B)
+`papermc-bridge-linux-aarch64` (594,912 B) · `crossplay-server-pack.zip` (1,046,447 B, 갱신본, SHA-256 `dedecc59…9cca55e5`)
+(옛 `pc_manual_ko.txt` = `컴퓨터용_사용설명서.txt` 자산은 삭제)
+
+### Added — 🧩 `ModConverterPlugin-1.0.0.jar` (단독 Paper 모드 변환 플러그인 v1.0.0)
+
+- `mod_converter.py` v12.3의 핵심 기능을 **순수 Java 17(Paper API)** 로 옮긴 단독 플러그인 — `plugins/` 폴더에 jar 하나만 넣고 서버 재시작, Python·외부 라이브러리 0개
+- 명령어: `/modconvert` (별칭 `/mc`, 권한 `modconverter.admin` 기본 `op`) — `help` · `list` · `analyze <파일.jar>` · `convert <파일.jar>` · `install <모드ID>` · `ai-rebuild <파일.jar> [provider] [model]` · `status`
+- 출력: `plugins/ModConverter/output/<modId>/` — 한국어 `호환성_리포트.txt` · `<mod>_rp.zip` · `<mod>_bp.zip`(레시피 7종) · `geyser_mappings/`(Geyser v2) · `normalized_assets.json`
+- 안전: zip-bomb 상한(엔트리 15,000 · 단일 64 MB · 누적 256 MB · 압축률 100x) · 경로 탈출·예약명 차단 · `install` 시 `.bak` 백업 + Geyser `config.yml` 무변경
+- AI: `gemini` · `deepseek` · `openai` · `ollama` · `lmstudio` · `auto`, API 키는 환경 변수에서만 읽고 로그·리포트·초안에 평문 출력 안 함
+- 정직한 한계: Java 바이트코드(`*.class`) · Mixin · 커스텀 AI/GUI/월드젠/셰이더는 Bedrock으로 자동 실행·완벽 변환하지 않음(자산 추출·초안·호환성 리포트까지만)
+- 소스: 저장소 `modconverter-plugin/` (`build/` · `libs/` 제외, `.gitignore` 로 차단). 컴파일용 `libs/*.jar` 와 완성 jar 은 Release `ModConverterPlugin-1.0.0-source.zip` · `ModConverterPlugin-1.0.0.jar` 에만 배포
+- 자체 테스트: 핵심 E2E **188 / 188** · AI mock 통합 **134 / 134** 통과
+
+### Added — 📄 PC 패키지 v12.3 갱신본 (`1순위 설명서.txt` · `주제별 정리.html`)
+
+- 옛 `사용설명서.txt` · `manual.html` 제거 → **`1순위 설명서.txt`**(69,007 B, 총괄 길잡이) · **`주제별 정리.html`**(700,400 B, 브라우저용 주제별 매뉴얼 v12.3) 추가
+- `viewer.py` 정적 허용 목록 `/주제별 정리.html` + 한글 퍼센트 인코딩 경로를 `urllib.parse.unquote` 로 맞춤, `dashboard.html` · `start_all.bat` [10] · `설명서_바로열기.bat` · `필수_준비물_및_유의점_가이드.txt` · `PaperMC_AutoServer_Guide.html` 새 파일명 반영
+- 버전 표기 v12.3 통일: `viewer.py` · `error_advisor.py` · `dashboard.html` · `mobile_app.html` · `bluetooth_bridge.py` · `mobile_bridge.py` · `resource_pack_converter.py` · 실행 `.bat` · `start_server.ps1` · `oracle_cloud/*` · `build_exe.bat`(EXE 이름 `PaperMC_PC_Server_v12.3.exe`)
+- `server-pack/` 을 새 zip 40개 파일과 바이트 단위 동기화, `crossplay-server-pack.zip` 자산도 새 40개 파일로 교체
+- `src/utils/releaseInfo.ts` · `src/components/ReleaseDownload.tsx` · `PaperMC_v12.2_QuickStart.html` — 자산 8개·SHA-256·파일명 갱신, `ModConverterPlugin-1.0.0.jar` 안내 추가
+- README 맨 위 "딱 2개만 받으세요" 아래에 새 단독 플러그인(`ModConverterPlugin-1.0.0.jar`) 1줄 안내 + 자산 용도 표 14개로 확장
 
 ### Changed — 🧩 `mod_converter.py` v12.3
 
@@ -41,12 +67,12 @@ Release: `PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)
 
 ### Changed — 🌐 웹 앱 · README · 빠른 시작 페이지
 
-- `README.md` 전면 갱신 — 제목 `CrossPlay Forge — PaperMC Crossplay v12.3`, 맨 위 `📥 뭘 받아야 할지 헷갈리면 딱 2개만 받으세요!` 안내 + 자산 10개 용도 표(필수/선택/무시/서버용), 모든 Release 링크·크기·SHA-256을 `v12.3`으로 갱신, GitHub Pages 라이브 URL 반영
-- `src/utils/releaseInfo.ts` · `src/components/ReleaseDownload.tsx` — Release `v12.3` 자산 4개 링크·크기·SHA-256 반영, "딱 2개" 안내 문구 추가
+- `README.md` 전면 갱신 — 제목 `CrossPlay Forge — PaperMC Crossplay v12.3`, 맨 위 `📥 뭘 받아야 할지 헷갈리면 딱 2개만 받으세요!` 안내 + 자산 용도 표(같은 날 갱신으로 14개 파일로 확장), 모든 Release 링크·크기·SHA-256을 `v12.3`으로 갱신, GitHub Pages 라이브 URL 반영
+- `src/utils/releaseInfo.ts` · `src/components/ReleaseDownload.tsx` — Release `v12.3` 자산 링크·크기·SHA-256 반영(같은 날 갱신으로 4개 → 8개), "딱 2개" 안내 문구 추가
 - `index.html` · `metadata.json` · `package.json`(`crossplay-forge@12.3.0`) · `package-lock.json` → `v12.3`
 - `ProductPreview.tsx` — 캡처 이미지는 v12.2 화면 그대로 사용하고(대시보드 UI 변경 없음) 화면에 캡처 출처 v12.2를 명시, 휴대폰 캡션 APK 이름을 `PaperMC_Remote_v12.3.apk`(v1.2.0)로 갱신
 - `PaperMC_v12.2_QuickStart.html` — 파일명은 `pages.yml` 호환을 위해 유지하고 내용을 v12.3 기준으로 갱신
-- 설명서 2종(`pc_manual_ko.txt` · `mobile_manual_ko.txt`)은 v12.2 릴리스와 바이트 단위로 같은 파일을 다시 첨부
+- 설명서 2종(`pc_manual_ko.txt` · `mobile_manual_ko.txt`)은 v12.2 릴리스와 바이트 단위로 같은 파일을 다시 첨부(이후 같은 날 갱신에서 `pc_manual_ko.txt` 는 `guide_1st_ko.txt` · `guide_by_topic_ko.html` 로 교체)
 
 ### Tests
 
@@ -54,7 +80,7 @@ Release: `PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)
 - APK 단위 테스트 **96 / 96** (Kotlin/Gradle)
 - 보안 점검 로컬/OSV **0건**, Rust 3종 · Desktop Setup EXE Actions 빌드 성공
 - 웹 앱 `tsc --noEmit` 0건, `vite build` 성공
-- Release `v12.3` 자산 8개 URL 비로그인 GET HTTP 200 (직접 첨부 4개 크기·SHA-256 일치)
+- Release `v12.3` 자산 12개 URL 비로그인 GET HTTP 200 (직접 첨부 8개 크기·SHA-256 일치 — 같은 날 갱신 후 재검증)
 - GitHub Pages <https://khk229241-art.github.io/crossplay-forge/> HTTP 200
 - PC 패키지 회귀(v12.2 기준, 변경 없는 39개 파일): `v12_test.py` 247 / 247 · `v122_extra.py` 45 / 45 · `converters_e2e.py` 292 / 292 · Chromium 124 / 124
 

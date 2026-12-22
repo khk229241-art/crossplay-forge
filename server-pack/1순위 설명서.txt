@@ -1,0 +1,932 @@
+================================================================
+   ★ 1순위 설명서 ★
+   PaperMC PC 올인원 통합 패키지 v12.3
+   맨 먼저 이것만 읽으면 됩니다!
+================================================================
+
+이 파일은 이 패키지의 총괄 길잡이입니다.
+"zip을 받았는데 뭐부터 해야 하지?" 싶으면 이 파일의
+[2] 처음 시작하기 — 딱 5단계 체크리스트만 그대로 따라 하세요.
+
+  ┌──────────────────────────────────────────────────────────┐
+  │  3줄 요약                                                │
+  │  1. zip 하나에 PC 대시보드, 자동 오류 진단, 리소스팩      │
+  │     변환, PC 모드 분석, 휴대폰 리모컨(앱·브라우저)이      │
+  │     모두 들어 있습니다.                                   │
+  │  2. Java 21 + PaperMC server.jar + Geyser·Floodgate만     │
+  │     준비해 넣으면 PC(Java)·모바일(Bedrock) 크로스플레이   │
+  │     서버가 열립니다.                                      │
+  │  3. 막히면 이 파일의 [5] FAQ 또는 대시보드의 [🩺 진단]을  │
+  │     보세요. 더 자세한 설명은 주제별 정리.html에 있습니다. │
+  └──────────────────────────────────────────────────────────┘
+
+  · PC 대시보드(내 PC 브라우저 전용) : http://127.0.0.1:8787
+  · 휴대폰 리모컨 브리지(같은 Wi-Fi)  : HTTP 8765 / PC 자동 찾기 UDP 8766
+  · 마크 서버 접속                   : PC(Java) TCP 25565 / 모바일(Bedrock) UDP 19132
+  ※ 대시보드(8787)와 휴대폰 리모컨(8765)은 번호가 달라 동시에 켜도 충돌하지 않습니다.
+
+  ※ 이 zip에는 서버 코어(server.jar)와 Geyser·Floodgate 플러그인,
+     휴대폰 앱(APK), Rust 브리지 실행 파일은 들어 있지 않습니다.
+     아래 [1]의 "따로 받아야 하는 것"을 참고해 직접 넣으세요.
+
+
+================================================================
+[1] 이 파일부터 보세요 — 무엇을 먼저 열면 되나요?
+================================================================
+
+1. 먼저 받아야 하는 것 (zip에 없는 것)
+   [ ] Java 21 (64비트) — Adoptium Temurin 권장
+       https://adoptium.net/temurin/releases/?version=21
+   [ ] PaperMC 서버 코어 → 이름을 server.jar 로 바꿔 server\ 폴더에 넣기
+       https://papermc.io/downloads/paper   (1.21.1 최신 STABLE, 수십 MB 확인)
+   [ ] 크로스플레이 플러그인 2개 → server\plugins\ 폴더에 한 쌍으로 넣기
+       https://geysermc.org/download
+       · Geyser-Spigot.jar      (Java ↔ Bedrock 통역사)
+       · Floodgate-Spigot.jar   (모바일 Xbox 계정 출입증)
+   [ ] (휴대폰 앱으로 조작할 때) PaperMC_Remote_v12.3.apk (앱 v1.2.0, 별도 배포)
+       ※ 앱을 설치하기 싫으면 휴대폰 브라우저(http://PC IP:8765)로도 됩니다.
+   [ ] (선택) Python 3.8 이상(권장 3.10+) — 대시보드·진단·변환기 구동
+       https://www.python.org/downloads/  → 설치 첫 화면 [Add python.exe to PATH] 체크
+   [ ] (선택) Rust 브리지 — Python 없이 가볍게 쓸 때 GitHub Release의
+       papermc-bridge-windows-x86_64.exe (Linux용은 -linux-x86_64 / -linux-aarch64)
+
+2. "이럴 땐 이 파일 여세요" — 한눈에 보는 길잡이
+   ┌────────────────────────────┬───────────────────────────────────────┐
+   │ 지금 하려는 일              │ 여세요 / 누르세요                     │
+   ├────────────────────────────┼───────────────────────────────────────┤
+   │ 처음이라 뭐가 뭔지 모르겠다 │ 1순위 설명서.txt (지금 이 파일)       │
+   │ 검색하며 자세히 알고 싶다   │ 주제별 정리.html (브라우저에서 열기)   │
+   │ 준비물·포트·보안 체크리스트 │ 필수_준비물_및_유의점_가이드.txt       │
+   │ PaperMC 개념·스크립트 안내  │ PaperMC_AutoServer_Guide.html         │
+   │ 서버 켜고 끄고 관리하고 싶다│ start_all.bat → [1] 대시보드 시작     │
+   │ 대시보드가 안 열린다        │ 자동진단_실행.bat                     │
+   │ 대시보드 없이 서버만 켠다   │ 서버실행.bat                          │
+   │ 외부 친구를 초대하고 싶다   │ firewall.bat + 대시보드 [🔗 초대·접속] │
+   │ 휴대폰으로 PC 서버를 조작   │ 모바일앱_실행.bat + v12.3 앱          │
+   │ Wi-Fi 없이 블루투스로 조작 │ 블루투스_실행.bat                     │
+   │ Java 리소스팩을 모바일용으로│ 리소스팩_자동변환.bat                 │
+   │ PC 모드(.jar)를 분석·변환   │ PC모드_베드락변환_분석기.bat           │
+   │ 24시간 서버(오라클)         │ oracle_cloud\ + oracle_connect.bat    │
+   │ EXE 실행 파일을 만들고 싶다 │ build_exe.bat                         │
+   │ 방화벽 규칙을 닫고 싶다     │ remove_firewall.bat                   │
+   │ 이 설명서를 바로 열고 싶다  │ 설명서_바로열기.bat                   │
+   └────────────────────────────┴───────────────────────────────────────┘
+
+3. 문서 연결 지도 (서로 어떤 관계인가요?)
+   · 1순위 설명서.txt ............ 지금 이 파일. 전체 길잡이＋상황별 따라 하기＋FAQ.
+   · 주제별 정리.html ............ 브라우저용 상세 매뉴얼(목차·검색·접기/펼치기·화면 미리보기).
+   · 필수_준비물_및_유의점_가이드.txt ... 준비물 체크리스트·포트·보안·오류 요약표.
+   · PaperMC_AutoServer_Guide.html ... PaperMC가 뭔지, start_server.ps1이 뭘 하는지.
+   · oracle_cloud\오라클_클라우드_24시간_가이드.txt ... 오라클 24시간 서버 전용 안내.
+
+
+================================================================
+[2] 처음 시작하기 — 딱 5단계 체크리스트
+================================================================
+  하나씩 끝낼 때마다 [ ] 안에 V 표시를 해 보세요.
+
+  [ ] 1단계. 압축 풀기
+      zip 파일을 우클릭 → "압축 풀기"(또는 "모두 압축 풀기")로
+      C:\mc_server 같은 일반 폴더에 "완전히" 풉니다.
+      · zip 안에서 바로 더블클릭하지 마세요! (설정·월드가 사라질 수 있음)
+      · 추천: C:\mc_server\PaperMC_PC_AllInOne_v12.3\
+      · 피할 곳: OneDrive 동기화 폴더, C:\Program Files\, Temp,
+                 너무 길거나 한글·공백이 많은 경로
+
+  [ ] 2단계. 준비물 확인 → 정확한 폴더에 넣기
+      (a) Java 21 (64비트) 설치 → cmd에서 java -version 확인 (21.x · 64-Bit)
+      (b) PaperMC 코어를 받아 이름을 server.jar 로 바꿔
+          → ...\server\server.jar 에 넣기
+      (c) Geyser-Spigot.jar 와 Floodgate-Spigot.jar 를
+          → ...\server\plugins\ 에 "한 쌍으로" 넣기
+      (d) Python 3.10+ 설치(권장) – [Add python.exe to PATH] 체크
+          ※ Python이 없어도 되지만, 대시보드 실제 제어·진단·변환은 Python이 필요합니다.
+      자세한 설치 설명: 이 [2] 섹션의 아래 내용 / 필수_준비물_및_유의점_가이드.txt
+
+  [ ] 3단계. 서버 켜기
+      start_all.bat 더블클릭 → [1] 대시보드 시작 [추천·기본] (Enter만 쳐도 됨)
+      → 브라우저에 http://127.0.0.1:8787/dashboard.html 이 열림
+      → [🏠 상태·전원] 탭의 [▶ 서버 시작] 클릭
+      → 콘솔에 "Done (X.XXXs)! For help, type help" 가 나오면 성공!
+      ※ 끌 때는 꼭 [■ 안전 종료] 버튼. 콘솔 창의 X 로 끄지 마세요.
+
+  [ ] 4단계. 대시보드 둘러보기
+      · [🏠 상태·전원] 서버 시작/안전 종료/재시작, 자동 복구(Watchdog), 스마트 모드
+      · [💻 콘솔]      실시간 로그(전체/앱/서버/오류), 명령어 입력, 빠른 명령
+      · [🔗 초대·접속] 서버 주소, 모바일 QR, [카톡·디코용 초대장 복사]
+      · [💾 백업]      [💾 지금 즉시 백업 생성], 백업 목록·복원, Discord 웹훅
+      · [🧩 리소스팩·플러그인]  설치된 플러그인, [📦 java_packs 리소스팩 → .mcpack 일괄 변환] 버튼
+      · [🧱 PC 모드 분석]      java_mods 목록·결과 목록, 분석기/AI 안내
+      · [📄 로그·오류]  로그 미리보기·다운로드·재진단
+      · [🩺 진단·도움말] 전체 환경 자동 진단, 오류 문구 직접 진단기, 가이드 링크
+      · 상단 버튼: [🌙 테마] [📚 주제별 정리] [📗 PaperMC 가이드] [📋 준비물 .txt]
+
+  [ ] 5단계. 친구 초대 & 휴대폰 접속
+      · 같은 Wi-Fi 친구: 대시보드 [🔗 초대·접속] → [카톡·디코용 초대장 복사]
+          PC(Java) : 내부 IP:25565
+          모바일(Bedrock) : 주소 = 내부 IP / 포트 = 19132
+      · 외부 친구: firewall.bat 관리자 실행 + 공유기 포트포워딩
+          (TCP 25565 / UDP 19132, 필요 시 TCP 19132도) → 4-2 참고
+      · 휴대폰 리모컨: 모바일앱_실행.bat 실행 → 검은 창의 PIN·주소를
+          PaperMC_Remote_v12.3.apk 또는 브라우저(http://PC IP:8765)에 입력
+      · 내 PC 접속 시험: PC 마크에서 127.0.0.1:25565 접속해 보기
+
+
+================================================================
+[3] 폴더 안 전체 파일 한눈에 정리
+================================================================
+  zip을 풀면 40개 항목(실제 파일 32개＋빈 폴더 유지용 .keep 8개)이 보입니다.
+  "언제 쓰는 파일인지"만 알면 됩니다. 나머지는 프로그램이 알아서 씁니다.
+
+■ A. 맨 먼저 여는 설명서·메뉴
+  · 1순위 설명서.txt              지금 이 파일. 총괄 길잡이(메모장으로 열기).
+                                  설명서_바로열기.bat 으로도 열 수 있음.
+  · 주제별 정리.html              브라우저용 주제별 상세 매뉴얼.
+                                  왼쪽 목차·검색·접기/펼치기·제품 화면 미리보기.
+                                  대시보드 상단 [📚 주제별 정리] 버튼으로 열기.
+  · 필수_준비물_및_유의점_가이드.txt  준비물 체크리스트·포트·보안·오류 요약표.
+                                  대시보드 상단 [📋 준비물 .txt] 버튼.
+  · PaperMC_AutoServer_Guide.html  PaperMC·하이브리드 코어·start_server.ps1 안내.
+                                  가이드열기.bat 또는 대시보드 [📗 PaperMC 가이드].
+  · start_all.bat                 통합 메뉴 런처. 처음이면 이것만 더블클릭!
+        [1] 대시보드 시작 (추천·기본)     [2] 서버만 바로 실행
+        [3] 휴대폰 리모컨 브리지 (Wi-Fi)  [4] 블루투스 리모컨 브리지
+        [5] 자동 오류·환경 진단           [6] 리소스팩 자동 변환
+        [7] PC 모드(.jar) 분석기          [8] 방화벽 규칙 추가
+        [9] 방화벽 규칙 삭제              [10] 설명서 열기
+        [0] 종료
+  · 설명서_바로열기.bat          1순위 설명서.txt 열기
+  · 가이드열기.bat               PaperMC_AutoServer_Guide.html 열기
+
+■ B. 필요할 때만 누르는 배치파일(.bat)
+  · 서버실행.bat                 대시보드 없이 start_server.ps1 로 서버만 콘솔 실행.
+                                 Python 불필요, Java 21 필요.
+                                 server.jar 가 없으면 PaperMC Fill v3 API로
+                                 1.21.1 최신 STABLE 자동 다운로드 + SHA256 검증.
+  · build_exe.bat                PaperMC_PC_Server_v12.3.exe 빌드(최초 1회, 1~3분, 인터넷 필요).
+                                 PyInstaller 자동 설치. EXE는 반드시 이 폴더 안에 둘 것.
+  · firewall.bat                 방화벽 인바운드 규칙 추가(관리자 자동 요청):
+                                 "Minecraft Java (TCP 25565)" / "Minecraft Bedrock (UDP 19132)"
+  · remove_firewall.bat          위 두 방화벽 규칙 삭제
+  · 자동진단_실행.bat            error_advisor.py 단독 실행. 패널이 안 켜질 때.
+  · 리소스팩_자동변환.bat        java_packs\*.zip → bedrock_packs\*.mcpack 변환.
+                                 Y를 누르면 server\plugins\Geyser-Spigot\packs\ 로도 복사.
+  · PC모드_베드락변환_분석기.bat  java_mods\*.jar 분석 → bedrock_addons_out\ 초안 + 리포트.
+                                 질문에서 Geyser 복사(Y/N), AI 초안(Y/N) 선택.
+  · 모바일앱_실행.bat            휴대폰 Wi-Fi 리모컨 브리지 실행(HTTP 8765 / UDP 8766).
+                                 --reset-pin 옵션 전달 가능.
+  · 블루투스_실행.bat            블루투스(SPP, RFCOMM 채널 4) 브리지 실행.
+                                 Windows RFCOMM은 Python 3.9 이상 필요.
+
+■ C. 화면·아이콘·프로그램 엔진 — 직접 열지 않아도 됨
+  · dashboard.html + viewer.py   PC 제어 대시보드(127.0.0.1:8787).
+                                 dashboard.html만 두 번 클릭하면 "미리보기 모드"로만 열림.
+                                 실제 제어는 start_all.bat → [1] 로 여세요.
+  · mobile_app.html              휴대폰 브라우저 리모컨 화면(http://PC IP:8765)
+  · manifest.json, icon-192.png, icon-512.png   홈 화면에 추가(PWA)용 아이콘
+  · error_advisor.py             자동 오류 진단 엔진
+  · resource_pack_converter.py   리소스팩 변환기 (--sync-geyser / --no-prompt)
+  · mod_converter.py (v12.3)     PC 모드 분석기·자산 초안·AI 초안
+  · mobile_bridge.py             Wi-Fi 리모컨 브리지 (--reset-pin, --port, --discovery-port, --no-qr)
+  · bluetooth_bridge.py          블루투스 브리지
+  · start_server.ps1             PC 사양 자동 감지·Aikar 플래그·자동 다운로드·재시작
+  · .github\workflows\build-exe.yml  GitHub Actions EXE 빌드 설정(평소 열 필요 없음)
+
+■ D. 데이터·작업 폴더
+  · server\                      서버 본체 폴더(server.jar, eula.txt, server.properties, world\, logs\)
+  · server\plugins\              Geyser-Spigot.jar·Floodgate-Spigot.jar 등 플러그인을 넣는 곳
+                                 (첫 실행 뒤 Geyser-Spigot\ 설정 폴더가 생김)
+  · backups\                     월드 백업 zip.
+                                 world_backup_* (최신 7개), world_mobile_* (5개), world_bt_* (5개)
+  · logs\                        앱·서버·변환·런처 로그(.txt)
+  · logs\error_reports\          오류 리포트(최신 50건)
+  · java_packs\                  Java 리소스팩 원본(.zip)을 넣는 곳
+  · bedrock_packs\               변환된 모바일 리소스팩(.mcpack)이 생기는 곳
+  · java_mods\                   PC 모드(.jar) 원본을 넣는 곳
+  · bedrock_addons_out\          모드별 자산 초안 폴더·*_RP_draft.mcpack·리포트가 생기는 곳
+  · oracle_cloud\                [선택] 오라클 클라우드 24시간 서버 도우미
+      setup_oracle_mc.sh            Ubuntu VM 자동 설치 스크립트
+      oracle_connect.bat            Windows 연결 메뉴 [1]~[6]
+      오라클_클라우드_24시간_가이드.txt  VM 생성부터 휴대폰 연결까지
+
+■ E. 자동으로 생기는 파일 (남에게 주지 마세요!)
+  · panel_config.json            대시보드 설정·Discord 웹훅(화면·로그에선 가려짐)
+  · mobile_config.json           휴대폰 리모컨 6자리 PIN (--reset-pin 으로 재발급)
+  · server\eula.txt              eula=true (처음 서버 시작 때 자동)
+  · server\server.properties     서버 기본 설정(처음 시작 때 자동 생성)
+  · server\world\                월드 데이터
+  · server\world_before_restore\ 백업 복원 직전 월드 자동 보관
+  · oracle_cloud\oracle_config.bat, SSH 키(.key/.pem), Floodgate key.pem
+
+■ F. 건드리지 않아도 되는 것
+  · 위 C의 .py / .ps1 파일은 프로그램 엔진입니다. 이름을 바꾸거나
+    메모장으로 고치지 말고, 배치파일이 부르도록 그대로 두세요.
+  · 파일을 zip에서 꺼내 다른 폴더로 옮기지 마세요. 폴더 구조가 곧 설정입니다.
+
+
+================================================================
+[4] 상황별 따라 하기
+================================================================
+
+────────────────────────────────────────────────────────────────
+4-1. 내 PC에서만 서버 켜기 (혼자/같은 PC 테스트)
+────────────────────────────────────────────────────────────────
+  1) start_all.bat → [1] 대시보드 시작 [추천]
+     · Python 3.8+ 이 감지되면 viewer.py가 실행되고
+       브라우저에 http://127.0.0.1:8787/dashboard.html 이 열립니다.
+     · 8787이 다른 프로그램에 쓰이면 8788~8807 중 빈 번호를 자동으로
+       찾아 "대신 8788 번 포트로 열었습니다" 라고 안내합니다.
+     · 명령 프롬프트에서 바꾸기:  set PAPERMC_PANEL_PORT=8790  후 실행
+       또는  python viewer.py --port 8790
+  2) [🏠 상태·전원] → [▶ 서버 시작]
+     · 처음 한 번은 server\eula.txt 가 eula=true 로 자동 설정됩니다
+       (Mojang EULA 동의로 간주). server.properties·world도 자동 생성.
+     · 콘솔에 Done (X.XXXs)! For help, type help → 성공!
+  3) 같은 PC 마크(Java)에서 127.0.0.1:25565 로 접속 시험.
+  4) [💻 콘솔]에서 명령어 입력 가능(예: op 닉네임, whitelist add 닉네임, tps).
+  5) 끌 때: [■ 안전 종료] 또는 콘솔에 stop 입력 → 완전히 꺼질 때까지 기다리기.
+     ※ 콘솔 창 X 로 강제 종료하지 마세요. 월드가 저장되지 않거나 손상됩니다.
+
+────────────────────────────────────────────────────────────────
+4-2. 공유기·외부 친구 초대하기
+────────────────────────────────────────────────────────────────
+  [A] 같은 Wi-Fi(같은 집) 친구
+   1) PC와 친구 기기가 같은 공유기(Wi-Fi 이름)에 연결돼 있는지 확인
+   2) 대시보드 [🔗 초대·접속] → [카톡·디코용 초대장 복사] → 친구에게 보내기
+      · PC(Java): 내부 IP(192.168.x.x) + 포트 25565
+      · 모바일(Bedrock): 주소 = 내부 IP, 포트 = 19132
+      · 모바일 원클릭 링크·QR 코드도 같은 탭에서 확인
+
+  [B] 외부(다른 집) 친구
+   1) Windows 네트워크가 "개인 네트워크"인지 확인
+      (설정 → 네트워크 및 인터넷 → 지금 쓰는 Wi-Fi → 개인 네트워크)
+   2) firewall.bat 더블클릭 → UAC 창 [예]
+      → "Minecraft Java (TCP 25565)" + "Minecraft Bedrock (UDP 19132)" 규칙 추가
+   3) 공유기 관리 페이지(보통 192.168.0.1 / 192.168.1.1) → 포트포워딩
+      · 외부 25565 → 내부 PC IP:25565 (TCP)
+      · 외부 19132 → 내부 PC IP:19132 (UDP)
+      · 모바일이 안 되면 TCP 19132 도 함께 추가(구성에 따라 필요)
+      · PC 내부 IP가 바뀌지 않게 DHCP 고정(예약) 권장
+   4) 공유기 WAN IP(또는 "내 IP" 검색) = 공인 IP 확인
+   5) 친구에게 공인 IP:25565 (Java) / 공인 IP · 포트 19132 (모바일) 전달
+   6) 공유기 설정이 어렵거나 이중 공유기(CGNAT)면 Playit.gg 같은 무료 터널 사용
+      (TCP 25565 / UDP 19132 각각 등록)
+
+  [C] 안 될 때 점검 순서
+   □ 서버 콘솔에 Done! 이 떴나요?
+   □ 내 PC에서 127.0.0.1:25565 접속이 되나요?
+   □ 같은 Wi-Fi 기기에서 내부 IP로 접속이 되나요?
+   □ firewall.bat을 관리자 권한으로 실행했나요?
+   □ 공유기 포트포워딩의 내부 IP·프로토콜(TCP/UDP)·포트가 정확한가요?
+   □ 모바일: server\plugins\에 Geyser·Floodgate가 한 쌍으로 있나요?
+   □ 외부 친구라면 공인 IP·터널 주소를 정확히 전달했나요?
+
+  [D] 보안 기본
+   · server.properties 에서 white-list=true (아는 사람만 /whitelist add)
+   · online-mode=true 유지 (false는 닉네임 사칭 위험)
+   · 8787(대시보드)·8765/8766(리모컨)은 절대 외부에 열지 마세요!
+   · 공인 IP를 공개 커뮤니티·방송에 그대로 노출하지 마세요.
+
+────────────────────────────────────────────────────────────────
+4-3. 휴대폰 리모컨 (Wi-Fi·블루투스)
+────────────────────────────────────────────────────────────────
+[Wi-Fi 리모컨 — 같은 Wi-Fi에서]
+  1) 모바일앱_실행.bat 더블클릭 (또는 start_all.bat → [3])
+     검은 창에 표시되는 것:
+     · PC 이름 / IP
+     · 휴대폰 앱 원클릭 주소: mcremote://connect?host=192.168.x.x&port=8765&pin=123456
+     · 웹 브라우저 주소: http://192.168.x.x:8765
+     · 보안 PIN 번호: 6자리 (mobile_config.json 에 저장되어 다음에도 유지)
+     · UDP 자동 탐색: 8766 포트 응답 대기
+     · qrcode+pillow 가 있으면 원클릭 주소 QR 코드도 표시
+       (휴대폰 카메라·QR 스캐너로 찍기. 앱 자체에는 카메라 스캐너 없음)
+  2) 휴대폰 앱(PaperMC_Remote_v12.3.apk, 앱 v1.2.0 / versionCode 3)
+     · Android 8.0(minSdk 26) 이상. 이전 앱과 같은 서명이라 그대로 덮어 설치 가능.
+     · Wi-Fi (HTTP) 탭에서 연결 방법 4가지 중 하나:
+        ① [PC 자동 찾기] — UDP 8766 응답, 없으면 같은 대역 8765 포트 검색
+        ② mcremote:// 링크 · QR 촬영 — IP·포트·PIN 자동 입력
+        ③ [링크 붙여넣기] — mcremote://, http://IP:8765, 콘솔 안내문 텍스트에서 추출
+        ④ PC IP · 포트 8765 · PIN 6자리 수동 입력
+     · 한 번 성공하면 저장 → 앱을 다시 열면 자동 재연결.
+     · 최근 연결 PC 최대 3개 저장·탭 선택·삭제.
+     · v1.2.0 편의 기능:
+        - 로그 키워드 검색(대소문자 무시) + 최대 200줄 표시
+        - 연결 상태 배너(ConnectionBanner)에 마지막 오류 + [다시 시도] 원클릭 재시도
+        - 앱이 화면에 없을 때 10초 자동 갱신 중지(배터리 절약), 돌아오면 즉시 갱신
+        - HTTP 응답 1MB 상한, 중복 요청 방지, 블루투스 소켓 직렬화, PIN 마스킹
+        - IPv6 딥링크 지원(http://[fe80::1]:8765 등)
+     · PIN 보기/숨기기, [저장된 연결 정보 지우기] 버튼(최근 PC 목록 포함 삭제)
+  3) 휴대폰 브라우저로도 가능:
+     http://PC주소:8765 접속 → PIN 입력 → 메뉴 → "홈 화면에 추가"
+  4) PIN 재발급:
+     브리지 창을 Ctrl+C 로 끄고 → 모바일앱_실행.bat --reset-pin
+     (또는 python mobile_bridge.py --reset-pin , PATH 아님 → py -3 ...)
+     → 새 PIN이 mobile_config.json에 저장. 휴대폰 앱에도 새 PIN 입력.
+  5) Wi-Fi 브리지 규칙(앱 호환)
+     · HTTP 8765: GET /api/status (X-PIN 헤더), POST /api/backup
+       → 백업 파일 backups\world_mobile_날짜.zip (최신 5개 유지)
+     · UDP 8766: MCREMOTE_DISCOVER_V1 요청 → MCREMOTE_HERE|port=8765|name=PC이름 응답
+     · PIN 5회 연속 실패마다 1초 지연
+  6) 종료: 검은 창에서 Ctrl+C. 창을 닫으면 브리지도 꺼집니다.
+
+[선택 — Python 없이 쓰는 Rust 브리지]
+  · GitHub Release의 papermc-bridge-windows-x86_64.exe (Windows 10/11 64비트)
+    (Linux x86_64: papermc-bridge-linux-x86_64, Linux ARM64: papermc-bridge-linux-aarch64)
+  · Python 브리지와 똑같은 HTTP 8765 / UDP 8766 / X-PIN / mobile_config.json PIN 규칙.
+  · server 폴더와 mobile_app.html 이 있는 PC 폴더에 복사하고 더블클릭.
+  · 옵션: --port, --discovery-port, --reset-pin, --server-dir, --backup-dir,
+          --no-udp, --no-qr(호환용), -h, -V
+  ※ Python 브리지(모바일앱_실행.bat)와 Rust 브리지를 동시에 켜지 마세요.
+     같은 8765 포트를 쓰므로 하나만 켭니다.
+
+[블루투스 리모컨 — Wi-Fi 없이, RFCOMM 채널 4]
+  1) PC와 휴대폰을 블루투스로 먼저 페어링
+  2) 블루투스_실행.bat 더블클릭 (또는 start_all.bat → [4])
+     → 검은 창에 6자리 PIN과 RFCOMM 채널 4 표시
+  3) 휴대폰 앱의 [블루투스 (SPP)] 탭에서 PC 선택 → PIN 인증
+     · 명령줄 앱(Serial Bluetooth Terminal 등) 명령:
+       PIN <6자리번호>, STATUS, LOG [줄수], BACKUP, HELP, QUIT
+     · 백업: backups\world_bt_날짜.zip (최근 5개 유지)
+  4) Windows의 RFCOMM 소켓은 Python 3.9 이상에서만 지원됩니다.
+     "[안내] 현재 Python 환경에서 네이티브 블루투스 소켓을 지원하지 않습니다"가
+     나오면 Python을 3.9+로 올리거나, 아래 블루투스 테더링 + 웹 브리지 사용.
+  5) 블루투스 테더링 + 웹 브리지:
+     PC·휴대폰 블루투스 페어링 → 휴대폰 [설정] > [핫스팟 및 테더링] >
+     [블루투스 테더링] 켜기 → PC에서 모바일앱_실행.bat 실행 →
+     검은 창에 뜨는 주소(예: http://192.168.44.x:8765)와 PIN으로 휴대폰 브라우저 접속.
+
+────────────────────────────────────────────────────────────────
+4-4. 리소스팩 변환 · PC 모드(.jar) 분석 · AI/Ollama 초안
+────────────────────────────────────────────────────────────────
+[A] Java 리소스팩 변환 — 리소스팩_자동변환.bat
+   1) 변환할 Java 리소스팩 .zip 을 ...\java_packs\ 폴더에 넣습니다.
+      ※ .jar(모드)는 리소스팩이 아닙니다. .zip 만!
+      ※ zip을 풀지 말고 .zip 파일 그대로 넣습니다.
+   2) 리소스팩_자동변환.bat 더블클릭 (또는 대시보드 [🧩 리소스팩·플러그인]
+      → [📦 java_packs 리소스팩 → .mcpack 일괄 변환], start_all.bat → [6])
+   3) "Geyser packs 폴더(server\plugins\Geyser-Spigot\packs)로도 복사할까요?
+      (Y/N, 기본 N)" → Y=복사(폴더 없으면 생성), Enter/N=복사 안 함
+   4) 결과:
+      · bedrock_packs\<이름>.mcpack   모바일(Bedrock)용 리소스팩 초안
+      · conversion_report.txt        변환 리포트 (Geyser config.yml 점검 결과 포함)
+      · 변환 내용: manifest.json(UUID 자동), pack_icon.png,
+        모든 텍스처 + item_texture.json · terrain_texture.json,
+        lang\*.json → texts\*.lang (ko_kr→ko_KR 등),
+        sounds\** + sounds.json → sounds\sound_definitions.json 초안
+      · 일부만 옮겨지는 것: 커스텀 아이템 모델·UI·셰이더·애니메이션(초안 한계)
+   5) 적용: Geyser packs에 들어갔으면 서버 [↻ 안전 재시작] → 모바일 재접속.
+      Geyser config.yml은 자동 수정하지 않으니 conversion_report.txt의
+      gameplay.enable-integrated-pack / force-resource-packs /
+      enable-custom-content 점검 결과를 확인하세요.
+   6) Java 유저 vs 모바일 유저:
+      · 변환된 .mcpack 은 모바일(Bedrock)용입니다. Java 유저 화면은 바뀌지 않음.
+      · PC(Java) 유저도 바꾸려면 Java용 원본 .zip을 Java 리소스팩 배포 설정으로
+        따로 적용해야 합니다(이 변환기가 자동으로 하지 않음).
+   7) 자주 하는 실수:
+      · java_packs에 .jar를 넣음 → "모드"입니다. 4-4[B] 분석기를 쓰세요.
+      · server\plugins에 원본 .zip을 넣음 → 변환기가 읽지 않음.
+      · .mcpack을 만들었는데 안 보임 → 재시작/Geyser config 확인.
+   8) 명령줄(선택): python resource_pack_converter.py --sync-geyser --no-prompt
+
+[B] PC 모드(.jar) 분석기 — PC모드_베드락변환_분석기.bat (mod_converter.py v12.3)
+   ※ 먼저 꼭 읽어주세요 (한계)
+   · PC 모드의 코드(*.class, Mixin, 커스텀 AI·GUI·월드젠·셰이더·네트워킹)를
+     Bedrock으로 완전 자동 변환하는 것은 불가능합니다.
+     이 도구는 "완전 변환기"가 아니라 "분석기"입니다.
+       - 모드 구조 분석 + 변환 불가 코드 리포트
+       - 텍스처·언어·사운드·모델 매핑·레시피 초안 추출
+       - PaperMC에서의 대체 플러그인/접근법 안내
+   · PaperMC는 plugins\ 전용 서버입니다. 모드를 그대로 쓰려면
+     Fabric/NeoForge 서버 + Geyser-Fabric/NeoForge 조합이 따로 필요합니다.
+
+   1) 분석할 PC 모드 .jar (Fabric / Quilt / Forge / NeoForge)을
+      ...\java_mods\ 폴더에 넣습니다. (압축 풀지 말고 .jar 그대로!)
+   2) PC모드_베드락변환_분석기.bat 더블클릭 (또는 start_all.bat → [7])
+   3) 질문:
+      · 생성된 리소스팩 초안(*_RP_draft.mcpack)을 Geyser packs 폴더로
+        복사할까요? (Y/N, 기본 N)
+      · AI API로 재구현 초안도 생성할까요? (Y/N, 기본 N)
+        Y → 제공자 선택 [1] gemini / [2] deepseek / [3] openai / [4] ollama(로컬 LLM, 키 불필요)
+   4) 결과 (bedrock_addons_out\)
+      · 루트: mod_conversion_report.txt / .json  (전체 분석·호환 리포트)
+      · bedrock_addons_out\<모드ID>\rp\          Bedrock 리소스팩 초안
+      · bedrock_addons_out\<모드ID>\bp\recipes\  변환된 레시피 JSON 초안
+      · bedrock_addons_out\<모드ID>\normalized_assets.json
+                                                텍스처·모델·블록상태·사운드·언어 정규화 요약
+      · bedrock_addons_out\<모드ID>\geyser_custom_mappings_draft.json + _README.txt
+      · bedrock_addons_out\<모드ID>\report.txt    모드별 상세 리포트
+      · bedrock_addons_out\<모드ID>_RP_draft.mcpack   리소스팩 초안(Geyser packs 복사 가능)
+      · bedrock_addons_out\<모드ID>_BP_draft.mcpack   레시피 변환 시에만 생성(서버용 아님)
+      · (AI 선택 시) ...\ai_rebuild_draft\AI_REBUILD_PLAN.md, README_주의사항.txt,
+                     files\..., 실패 시 AI_ERROR.txt
+   5) 콘솔 기본 실행(선택):
+        python mod_converter.py --sync-geyser --no-prompt
+
+   [v12.3 분석기에서 좋아진 점]
+   · 안전성: 항목 수 15,000개·단일 64MB·누적 256MB 상한,
+     해제 1MB 이상에서 압축률 100배 초과면 zip-bomb 의심으로 중단.
+     .. · 절대경로 · 드라이브 문자 · 널 바이트 · Windows 예약 이름 ·
+     중복/대소문자 경로 충돌 · 심볼릭 링크는 건너뛰고 경고 기록.
+     JSON 4MB·깊이 100, TOML 5만 줄 상한.
+   · 메타데이터: quilt.mod.json 추가, 멀티라인 TOML·이스케이프·따옴표 안 # 처리.
+   · 자산: blockstates\*.json 참고용 정규화 요약(변환 안 함), 경로 정규화·충돌 _2,
+     깨진 JSON/0바이트 이미지/비UTF-8 안전 처리.
+   · 레시피 7종: crafting_shaped / crafting_shapeless / smelting / blasting /
+     smoking / campfire_cooking / stonecutting
+   · Geyser v2 매핑: 식별자 정규화(^[a-z0-9_.:-]+$), 이름 충돌 시 _2,
+     custom_model_data / overrides 수집.
+   · AI·Ollama: 모델 미지정 시 GET /api/ps → /api/tags → /v1/models 순 자동 감지.
+     임베딩 모델 제외, Qwen·코딩 모델 우선. 선택 모델·근거를 콘솔·리포트에 출력.
+
+   [자동 추출 - 초안]
+   · assets\<ns>\textures\**  → rp\textures\, item_texture.json / terrain_texture.json 초안
+   · assets\<ns>\lang\*.json  → texts\ko_KR.lang, texts\en_US.lang
+   · assets\<ns>\sounds\** + sounds.json → rp\sounds\, sound_definitions.json 초안
+   · models\item|block\*.json, items\*.json, blockstates\*.json(참고)
+       → geyser_custom_mappings_draft.json (Geyser v2 형식), normalized_assets.json
+   · recipes 7종 → bp\recipes\*.json 초안 + <모드ID>_BP_draft.mcpack
+   [자동 변환 불가 - 리포트에 정직하게 기록]
+   · *.class 바이트코드 로직, Mixin 패치, 커스텀 엔티티/AI, 블록 엔티티,
+     월드젠, GUI/화면, 렌더러, 셰이더, 네트워킹/패킷, 커맨드, 모드 설정 화면,
+     클라이언트 전용. Bedrock items/*.json 커스텀 아이템 정의·엔티티/블록 정의·
+     UI 팩·애드온 등록은 만들지 않습니다.
+
+   [적용 규칙 — Geyser 연동]
+   · Geyser packs 경로: server\plugins\Geyser-Spigot\packs\
+     (Y를 누르면 *_RP_draft.mcpack 만 자동 복사. BP 초안은 복사 안 함)
+   · geyser_custom_mappings_draft.json 은 자동 복사하지 않습니다.
+     내용을 검토한 뒤 server\plugins\Geyser-Spigot\custom_mappings\ 에 직접 넣고,
+     config.yml 의 gameplay.enable-custom-content: true 가 필요합니다.
+   · 서버를 [↻ 안전 재시작](또는 Geyser 리로드)해야 모바일 접속 시 새 팩이 전송됩니다.
+
+   [선택 — AI/Ollama 재구현 초안 (--ai-rebuild)]
+   · 기본 실행은 오프라인이며 키 없이도 모든 분석·자산 추출이 동작합니다.
+   · 제공자: gemini (GEMINI_API_KEY, 기본 gemini-3.8-flash, 404/429/503 자동 폴백),
+     deepseek (DEEPSEEK_API_KEY), openai 호환 (OPENAI_API_KEY + OPENAI_BASE_URL/MODEL 선택),
+     ollama (로컬 LLM, 키 불필요; 기본 http://localhost:11434/v1, 기본 모델 qwen2.5-coder:7b)
+   · Ollama 준비: ollama serve 실행 → ollama pull qwen2.5-coder:7b
+     LM Studio는 OLLAMA_BASE_URL=http://localhost:1234/v1 로 설정.
+   · 예시:
+       set GEMINI_API_KEY=발급받은키
+       python mod_converter.py --ai-rebuild --ai-provider gemini --no-prompt
+       python mod_converter.py --ai-rebuild --ai-provider ollama --no-prompt
+       python mod_converter.py --ai-rebuild --ai-provider ollama --ai-model qwen2.5-coder:14b --no-prompt
+       (모델 지정: --ai-model, 시간 제한: --ai-timeout 120)
+   · 로컬 LLM 서버가 꺼져 있으면 "로컬 LLM 서버(예: Ollama)가 실행 중인지
+     확인하세요" 안내가 나옵니다.
+   · 키 보안: 키는 환경변수 또는 실행 중 입력으로만 받으며 코드·리포트·로그·
+     압축파일에 저장·출력하지 않습니다(오류에 섞여도 ***REDACTED***).
+     AI 베이스 URL 환경변수에는 신뢰하는 https 주소만 쓰세요(SSRF 주의).
+   · AI로 보내는 것(약 12,000자 제한): 모드 이름·버전·로더·설명, 클래스 수/패키지
+     통계/클래스 이름 샘플, Mixin 목록, 상수풀에서 뽑은 짧은 식별자 일부,
+     추출 자산 목록. *.class 바이트코드 원본과 텍스처·사운드 파일 바이트는
+     보내지 않습니다. 민감한 모드면 --ai-rebuild를 쓰지 마세요.
+   · 결과는 미검증 초안입니다. 서버에 넣기 전 직접 컴파일·검토·테스트하세요.
+
+[C] 대체 플러그인·접근법 (리포트에 자동 표시)
+   · 최적화/성능 모드        → PaperMC 자체 최적화 + Spark (/spark profiler)
+   · 가구·커스텀 아이템/블록 → ItemsAdder / Oraxen / Nexo + Geyser 커스텀 매핑
+   · 커스텀 몹/AI           → MythicMobs (+ModelEngine)
+   · 커스텀 GUI             → DeluxeMenus + Geyser Form UI
+   · 월드젠                 → Terra / EpicWorldGenerator 등 서버 플러그인·데이터팩
+   · 미니맵/HUD             → Bedrock 클라이언트 애드온/UI 팩 또는 보스바·액션바
+   · 권한/보호/백업/경제    → LuckPerms / CoreProtect / EssentialsX·Vault
+   · 셰이더·클라이언트 전용 → Bedrock에서는 대체 불가(클라이언트 애드온 별도 제작)
+
+────────────────────────────────────────────────────────────────
+4-5. 서버 백업·복구
+────────────────────────────────────────────────────────────────
+  1) 백업: 대시보드 [💾 백업] → [💾 지금 즉시 백업 생성]
+     · 서버가 켜져 있으면 자동으로 save-off → save-all flush 후 백업,
+       끝나면 save-on 으로 되돌립니다.
+     · 파일: backups\world_backup_날짜.zip (최신 7개 유지)
+     · 휴대폰 백업 world_mobile_ (5개), 블루투스 world_bt_ (5개) 각각 관리
+     · 직접 backups 폴더에 넣은 다른 zip은 자동 삭제하지 않습니다.
+  2) 복원: 서버를 [■ 안전 종료] 한 상태에서만!
+     [💾 백업] 탭 → 원하는 백업의 [이 백업으로 복원]
+     · 복원 전 현재 월드는 server\world_before_restore 에 자동 보관
+     · 복원 실패 시 원래 월드로 되돌림
+  3) 플러그인을 새로 넣거나 버전을 올리기 전에는 꼭 백업하세요.
+  4) Discord 알림(선택): [💾 백업] 탭 아래 Discord 웹훅 URL 입력·저장.
+     서버 시작·종료·백업·크래시 알림을 받을 수 있습니다.
+     주소는 panel_config.json에만 저장되고, 화면·/api/status에는 끝 4자리,
+     로그·오류 리포트에는 [REDACTED_DISCORD_WEBHOOK]로 가려집니다.
+     [웹훅 삭제] 버튼으로 지울 수 있습니다.
+
+────────────────────────────────────────────────────────────────
+4-6. 안전 종료 · 방화벽 닫기
+────────────────────────────────────────────────────────────────
+  · 서버 끄기: 대시보드 [■ 안전 종료] 또는 콘솔에 stop 입력
+    → "Stopping server" / 창이 완전히 꺼질 때까지 기다리기.
+    ※ 콘솔 창 X(강제 종료) 금지! 월드가 저장되지 않거나 손상될 수 있습니다.
+  · 대시보드 끄기: 검은 창을 닫거나 Ctrl+C
+  · 휴대폰 브리지 끄기: 모바일앱_실행.bat 창에서 Ctrl+C
+  · 방화벽 규칙 닫기: remove_firewall.bat 더블클릭 → UAC [예]
+    수동(관리자 명령 프롬프트):
+      netsh advfirewall firewall delete rule name="Minecraft Java (TCP 25565)"
+      netsh advfirewall firewall delete rule name="Minecraft Bedrock (UDP 19132)"
+    또는 Win+R → wf.msc → 인바운드 규칙에서 해당 항목 삭제·사용 안 함
+  · 브리지 첫 실행 때 Windows Defender 방화벽 창이 뜨면
+    "개인 네트워크"만 허용하세요.
+
+────────────────────────────────────────────────────────────────
+4-7. [선택] 오라클 클라우드 24시간 서버
+────────────────────────────────────────────────────────────────
+  이 패키지의 PC 기능은 오라클 없이도 그대로 동작합니다.
+  PC를 꺼도 24시간 돌리고 싶을 때만 oracle_cloud\오라클_클라우드_24시간_가이드.txt
+  를 함께 보며 따라 하세요.
+
+  1) 준비
+     · Oracle Cloud 계정(가입 시 해외결제 가능한 카드 본인인증 필요), SSH 키(.key/.pem)
+     · VM 생성은 직접: 권장 VM.Standard.A1.Flex(ARM) 2 OCPU / 12GB,
+       Canonical Ubuntu 24.04(또는 22.04), 서울 리전.
+       (춘천 리전은 A1 생성 불가 안내. Always Free 한도: A1 합계 2 OCPU/12GB, 스토리지 200GB)
+  2) oracle_cloud\ 파일
+     · setup_oracle_mc.sh : VM 자동 설치 스크립트
+         Java 21(+가능하면 25), PaperMC 최신 STABLE 다운로드, eula.txt,
+         start.sh(Aikar 플래그), start_bridge.sh(--no-qr), mc_stop.sh,
+         --open-ports(iptables), --install-service(systemd), --dry-run 지원
+     · oracle_connect.bat : Windows 연결 메뉴
+         [1] 연결 설정 저장  [2] 업로드+설치  [3] 월드 업로드
+         [4] 상태 확인/SSH   [5] 안전한 SSH 터널(8765)  [6] 가이드 열기
+     · 오라클_클라우드_24시간_가이드.txt : VM 생성부터 휴대폰 연결까지
+  3) 순서
+     (a) 가이드 [2] 체크리스트로 OCI 콘솔에서 VM 생성
+     (b) oracle_cloud\oracle_connect.bat → [1] 연결 설정 저장 (공용 IP·ubuntu·키 경로)
+     (c) [2] 업로드+설치: 먼저 --dry-run 확인 후
+         bash ~/papermc/setup_oracle_mc.sh --accept-eula --open-ports --install-service
+     (d) OCI 콘솔 VCN Security List Ingress Rules에 추가:
+         TCP 25565 / UDP 19132 / TCP 19132   ※ 8765는 열지 않음
+     (e) [3] 월드 업로드 (서버들 안전 종료 후)
+         Geyser/Floodgate는 server\plugins\ → VM ~/papermc/plugins 로 복사
+     (f) sudo systemctl start papermc → 부팅 시 자동 시작, stop 시 안전 종료
+     (g) 휴대폰 브리지: VM에서 ~/papermc/start_bridge.sh 실행 후
+         oracle_connect.bat [5] SSH 터널로 연결 (8765를 인터넷에 열지 않는 방법)
+  4) 보안·주의
+     · Oracle Ubuntu의 UFW를 새로 켜지 마세요(재부팅 실패 사례).
+       스크립트가 /etc/iptables/rules.v4 의 REJECT 규칙 위에 ACCEPT를 넣고 restore.
+     · 8765 브리지 포트는 기본 닫힘. --open-bridge-port는 비권장.
+     · 25565/19132는 인터넷 공개 → white-list=true, online-mode=true 권장.
+     · SSH 개인 키, oracle_config.bat, mobile_config.json(PIN), Floodgate key.pem 공유 금지.
+     · 7일간 CPU·네트워크·메모리(20%)가 모두 낮으면 유휴 인스턴스로 회수될 수 있음.
+  5) 미확인 안내
+     · 오라클 가입·카드 인증·VM 생성은 본인이 직접 해야 합니다.
+     · 이 패키지는 설치 스크립트 문법 검사(bash -n), --dry-run, API 동작,
+       로컬 생성물 검증만 했고 실제 오라클 VM·Windows 실기 ssh/scp 실행은 미확인입니다.
+
+────────────────────────────────────────────────────────────────
+4-8. [선택] EXE 만들기 · 서버만 실행하기
+────────────────────────────────────────────────────────────────
+  [EXE 만들기 — build_exe.bat (최초 1회, 선택)]
+   · build_exe.bat 더블클릭 → Python 3.8+ 확인 → PyInstaller 자동 설치
+     → 1~3분 뒤 같은 폴더에 PaperMC_PC_Server_v12.3.exe 가 만들어집니다.
+     (psutil·pillow·qrcode 설치를 시도하며 실패해도 빌드는 계속 진행)
+   · PaperMC_PC_Server_v12.3.exe 더블클릭 → 대시보드가 열립니다.
+     (pywebview가 있으면 독립 창, 없으면 기본 브라우저)
+   · EXE는 반드시 HTML·가이드·server·logs 폴더들과 같은 위치에 두세요.
+     밖으로 옮기면 데이터를 못 찾습니다.
+   · EXE 하나에 대시보드·자동 진단·리소스팩 변환·PC 모드 분석이 들어 있습니다.
+     (PC 모드 분석은 자동 실행되지 않으니 PC모드_베드락변환_분석기.bat 로 실행)
+   · GitHub Actions(.github\workflows\build-exe.yml)로도 같은 EXE를 빌드할 수 있습니다.
+
+  [서버만 실행 — 서버실행.bat]
+   · start_server.ps1 을 PowerShell로 실행합니다. Python 불필요, Java 21 필요.
+   · PC의 전체 RAM·가용 RAM·CPU 코어 수를 자동 감지해 Aikar's Flags(G1GC)를 조정.
+   · server\server.jar 가 없으면 PaperMC 공식 Fill v3 API
+     (1.21.1 최신 STABLE)에서 자동 다운로드하고 SHA256 무결성을 검증합니다.
+     값이 다르면 손상 파일로 보고 임시 파일을 삭제합니다.
+   · EULA 질문에 Y, 콘솔에 Done! 확인. 끌 때는 stop 입력.
+   · 자세한 설명은 PaperMC_AutoServer_Guide.html 을 보세요.
+
+────────────────────────────────────────────────────────────────
+4-9. 서버 상태·스마트 모드·자동 복구(Watchdog)
+────────────────────────────────────────────────────────────────
+  · [🏠 상태·전원]
+      [▶ 서버 시작] / [↻ 안전 재시작] / [■ 안전 종료] / [🛡 자동 복구 ON/OFF]
+      상태 카드: 서버 상태, Watchdog, 내 PC 내부 IP, 최근 백업, CPU/RAM/Ping,
+      "다음 할 일" 안내.
+  · 자동 복구(Watchdog): 비정상 종료 시 잠시 뒤 다시 시작.
+    짧은 시간에 반복 크래시하면 무한 반복을 멈추고 오류 리포트를 남깁니다.
+  · 스마트 모드 (변경은 다음 서버 재시작 때 적용):
+      🧠 자동 전환 (AUTO) [추천]  10초마다 CPU·RAM·Ping 보고 자동 선택
+      ⚖️ 균형 (Balanced)         G1GC(Aikar), 시야 8, 연산 5 — 평상시 여럿이 놀 때
+      🔋 저전력 (Eco)            시야 6, 연산 4, CPU 2스레드 제한 — 노트북·발열·야간
+      ⚡ 최소 딜레이 (Low-Latency) ZGC, 압축 128 — 반응 속도 우선(RAM 8GB 이상 권장)
+    ※ CPU/RAM 실시간 수치는 pip install psutil 이 있으면 정확해집니다.
+  · 대시보드 탭 역할 요약
+      🏠 상태·전원 | 💻 콘솔 | 🔗 초대·접속 | 💾 백업
+      🧩 리소스팩·플러그인 | 🧱 PC 모드 분석 | 📄 로그·오류 | 🩺 진단·도움말
+  · 상단 버튼: [🌙 테마] [📚 주제별 정리] [📗 PaperMC 가이드] [📋 준비물 .txt]
+
+
+================================================================
+[5] 자주 막히는 문제 & 1분 해결법 (FAQ)
+================================================================
+Q1. 서버가 안 켜지고 원인을 모르겠어요.
+  → 자동진단_실행.bat 을 더블클릭하거나, 대시보드 [🩺 진단·도움말] →
+    [🩺 전체 환경 자동 진단 실행]. 콘솔 오류 문구를 [오류 문구 직접 진단기]에
+    붙여넣어도 해결법을 찾아 줍니다. 결과는 logs\error_reports\ 에 .txt로 저장.
+
+Q2. 대시보드 주소 8787이 안 열려요 / 다른 번호가 나와요.
+  → 8787이 다른 프로그램에 쓰이면 대시보드가 8788~8807 중 빈 번호를 자동으로 찾아
+    "대신 8788 번 포트로 열었습니다"라고 알려 줍니다. 검은 창의 주소를 여세요.
+    바꾸기: set PAPERMC_PANEL_PORT=8790  또는  python viewer.py --port 8790
+    방금 전 껐다 켜서 Windows가 포트를 정리 중(TIME_WAIT)이면 잠깐 8788로 열렸다가
+    잠시 뒤 다시 8787로 돌아옵니다.
+
+Q3. 8787·8765·8766이 헷갈려요.
+  → 8787=PC 대시보드(viewer.py, 내 PC 전용)
+    8765=휴대폰 리모컨(mobile_bridge.py, HTTP, 같은 Wi-Fi)
+    8766=휴대폰 앱의 PC 자동 찾기(UDP)
+    25565=PC(Java) 서버 / 19132=모바일(Bedrock) 서버
+    하는 일과 번호가 달라 동시에 켜도 충돌하지 않습니다.
+
+Q4. 대시보드를 두 번 실행했더니 창이 두 개 떠요.
+  → 같은 포트에서 실행 중인 대시보드를 찾으면 새로 띄우지 않고 브라우저만 열어 줍니다.
+    기존 검은 창을 먼저 닫았는지 확인하세요.
+
+Q5. "Java가 설치되어 있지 않습니다" / UnsupportedClassVersionError
+  → 64비트 Java 21을 설치하고 PC를 재부팅하거나 새 창에서 다시 실행하세요.
+    cmd에서 java -version 으로 21.x·64-Bit 확인.
+
+Q6. Invalid maximum heap size / 32비트 Java
+  → 32비트 Java를 제거하고 64비트(x64) Java 21을 설치하세요.
+
+Q7. Invalid or corrupt jarfile server.jar
+  → PaperMC server.jar를 다시 내려받으세요(수십 MB 확인).
+    플러그인(.jar)을 server.jar 이름으로 넣은 경우가 아닌지 확인.
+
+Q8. Python을 설치했는데 Store 창만 뜨고 코드 9009
+  → python.org 설치 시 [Add python.exe to PATH] 체크,
+    Windows 설정 → 앱 → 고급 앱 설정 → 앱 실행 별칭에서 python.exe/python3.exe 끄기.
+    이 패키지의 .bat 들은 python이 실패하면 py -3 로 자동 전환합니다.
+
+Q9. Failed to bind to port (TCP 25565)
+  → 이미 켜진 서버(java.exe)나 중복 실행을 모두 종료하세요.
+    대시보드 [🩺 진단·도움말] 전체 진단에서도 포트 충돌을 잡아 줍니다.
+
+Q10. 서버가 켜져 있는데 시간이 지나며 렉이 생겨요.
+  → 대시보드 [🏠 상태·전원]에서 저전력(Eco) 모드를 고르거나,
+    [💻 콘솔]에서 tps 를 확인하세요. 무거운 플러그인은 Spark(/spark profiler)로 점검.
+
+Q11. 월드가 이상해졌어요 / 되돌리고 싶어요.
+  → 서버를 [■ 안전 종료]한 뒤 [💾 백업] 탭 → 원하는 백업의 [이 백업으로 복원].
+    복원 전 월드는 server\world_before_restore 에 보관됩니다.
+    session.lock 오류가 나면 서버를 완전히 끈 뒤 server\world\session.lock 삭제.
+
+Q12. 휴대폰 앱에서 PC가 안 보여요.
+  → □ PC·휴대폰이 같은 Wi-Fi(같은 공유기 이름)인가요?
+     □ PC에서 모바일앱_실행.bat 창이 열려 있고
+       "UDP 자동 탐색 : 8766 포트 응답 대기"가 보이나요? (창을 닫으면 브리지도 꺼짐)
+     □ 8766을 다른 프로그램이 쓰면 수동 입력(PC IP·포트 8765·PIN)으로 연결
+     □ 공유기의 "AP 격리(클라이언트 격리)"가 켜져 있으면 같은 Wi-Fi라도 서로 못 봅니다.
+     □ Windows 방화벽 창에서 "개인 네트워크"만 허용했나요?
+
+Q13. PIN이 맞지 않을 때
+  → PC 검은 창의 현재 PIN과 앱에 입력한 PIN을 비교하세요.
+    --reset-pin 을 썼다면 새 PIN을 다시 입력해야 합니다.
+    PIN을 5회 연속 틀리면 1초 지연 후 다시 시도할 수 있습니다.
+
+Q14. 새 APK(PaperMC_Remote_v12.3.apk)가 덮어 설치가 안 돼요.
+  → v12.3 APK는 이전과 같은 서명이라 보통 그대로 덮어 설치됩니다.
+    안 되면 ① 기존 앱을 삭제 후 새 APK 설치(저장된 최근 PC·PIN은 지워짐 → 다시 입력)
+    ② "출처를 알 수 없는 앱 설치"에서 파일 관리자·브라우저 허용 ③ 저장 공간 확인.
+    서버 쪽 브리지·포트 8765·PIN 규칙은 그대로라 바꿀 필요 없습니다.
+
+Q15. Windows 방화벽 허용을 거부했을 때
+  → Windows 설정 > 개인 정보 및 보안 > Windows 보안 > 방화벽 및 네트워크 보호에서
+    Python(또는 브리지)의 "개인 네트워크" 허용을 켜거나 firewall.bat을 다시 관리자 실행.
+
+Q16. SmartScreen 경고가 떠요.
+  → 직접 만든 .bat/.ps1/.exe 파일이라 뜨는 안내입니다. [추가 정보] → [실행].
+
+Q17. 친구가 접속하지 못할 때 점검 순서
+  → 1) 콘솔에 Done! 이 떴나요?
+    2) PC 본인 마크에서 127.0.0.1:25565 접속되나요?
+    3) 같은 Wi-Fi의 폰/PC에서 내부 IP로 접속되나요?
+    4) firewall.bat 관리자 실행이 정상인가요?
+    5) 외부 친구라면 공유기 포트포워딩(TCP 25565 / UDP 19132, 필요 시 TCP 19132)과
+       공인 IP 또는 Playit.gg 주소를 정확히 전달했나요?
+
+Q18. 한글·글자가 깨져요 / 글자가 네모로 보여요.
+  → zip을 완전히 푼 폴더에서 실행했는지 확인 → .bat은 UTF-8 + chcp 65001,
+    HTML은 UTF-8로 전송되니 브라우저 새로고침(F5) → 설명서 .txt는 메모장으로 열기
+    → 경로가 복잡하면 C:\mc_server로 옮기기.
+
+Q19. 로그는 어디에 쌓이나요?
+  → logs\app_activity_날짜.txt (앱 동작), logs\mc_server_날짜.txt (서버 콘솔),
+    logs\launcher_log.txt (.bat 실행), logs\converter_날짜.txt (리소스팩 변환),
+    logs\mod_converter_날짜.txt (PC 모드 분석),
+    루트 mod_conversion_report.txt/.json (모드 리포트),
+    logs\error_reports\ (오류 리포트, 최신 50건 유지)
+    Discord 웹훅 URL은 로그·리포트에 [REDACTED_DISCORD_WEBHOOK]으로 자동 가려집니다.
+
+Q20. 서버 코어(PaperMC) 자동 다운로드가 실패한다고 나와요.
+  → papermc.io/downloads/paper 에서 PaperMC 1.21.1 최신 STABLE .jar 를 직접 받아
+    이름을 server.jar 로 바꿔 server\server.jar 로 저장하세요. (수십 MB 확인)
+    · 서버실행.bat(start_server.ps1)은 PaperMC 공식 Fill v3 API + SHA256 검증을 씁니다.
+    · 구 API(api.papermc.io/v2)는 2026-07-01 종료(HTTP 410)되어 Fill v3를 씁니다.
+    · 대시보드 [▶ 서버 시작]은 직접 받은 server.jar를 그대로 실행하므로 자동 다운로드와 무관.
+
+Q21. 리소스팩 변환 결과가 이상해요 / 모바일에서 안 보여요.
+  → java_packs에는 .zip만 넣었나요? (.jar=모드 아님)
+    결과 bedrock_packs\*.mcpack 이 만들어졌나요?
+    Y를 눌러 Geyser packs(server\plugins\Geyser-Spigot\packs)에 복사했나요?
+    서버를 [↻ 안전 재시작]했나요? conversion_report.txt의 Geyser config 점검 결과를 보세요.
+    커스텀 모델·UI·셰이더는 일부만 옮겨지는 초안 한계입니다.
+
+Q22. PC 모드(.jar)가 변환되지 않아요.
+  → 완전 자동 변환은 기술적으로 불가능합니다. * .class 코드·Mixin·AI·GUI·월드젠·셰이더·
+    네트워킹은 옮기지 못합니다. 이 도구는 텍스처·언어·사운드·모델 매핑·레시피 7종을
+    "초안"으로 뽑고 대체 플러그인을 안내합니다.
+    · java_mods에 .jar를 넣었나요? (server\plugins에 넣으면 동작 안 함)
+    · 결과: bedrock_addons_out\<모드ID>\ 와 mod_conversion_report.txt 확인
+    · 커스텀 매핑은 geyser_custom_mappings_draft.json을 검토 후
+      server\plugins\Geyser-Spigot\custom_mappings\ 로 직접 복사하고
+      config.yml gameplay.enable-custom-content: true + 서버 재시작 필요.
+    · 실제 모드 기능이 필요하면 Fabric/NeoForge 서버 + Geyser-Fabric/NeoForge를
+      따로 구성하거나, Paper 대체 플러그인을 쓰세요.
+
+Q23. 모드 분석기가 "zip-bomb / 경로 탈출"이라며 멈췄어요.
+  → 고장이 아니라 안전장치입니다. 항목 15,000개·단일 64MB·누적 256MB·
+    압축률 100배 초과를 차단하고, 위험한 경로(.., 절대경로, 예약 이름 등)는
+    건너뛰고 경고로 기록합니다. 리포트의 사유와 어떤 항목이 문제인지 확인하세요.
+
+Q24. AI 재구현(Ollama)이 안 돼요.
+  → Ollama 설치 → ollama serve 실행 → ollama pull qwen2.5-coder:7b 확인.
+    클라우드 AI는 GEMINI_API_KEY / DEEPSEEK_API_KEY / OPENAI_API_KEY 환경변수와
+    요금제·모델명 확인. 오류는 ai_rebuild_draft\AI_ERROR.txt에 한국어로 남고
+    기존 자산 추출 결과는 보존됩니다. AI 결과는 미검증 초안이므로 꼭 검토·테스트하세요.
+
+Q25. 오라클 VM 연결·SSH가 안 돼요.
+  → oracle_connect.bat [1] 연결 설정 저장에서 공용 IP·ubuntu·키 경로를 확인하고,
+    키 파일 권한이 너무 열려 있으면 icacls로 본인만 읽기로 바꾸세요.
+    이 패키지의 실제 오라클 VM ssh/scp 실행은 확인하지 못했습니다(미검증).
+
+
+================================================================
+[6] 브라우저로 보기 편한 주제별 정리.html 안내
+================================================================
+  ● 주제별 정리.html 은 지금 이 txt보다 더 길고 그림(아이콘)이 많은
+    "브라우저용 주제별 상세 매뉴얼"입니다.
+    · 여는 방법 4가지
+      1. 폴더에서 주제별 정리.html 을 두 번 클릭 (기본 브라우저로 열림)
+      2. 대시보드 상단 [📚 주제별 정리] 버튼 클릭
+      3. start_all.bat → [10] 설명서 열기 → [2] 주제별 정리.html
+      4. dashboard.html 을 직접 열었다면 링크 버튼 [주제별 정리 열기]
+    · 쓰는 법
+      - 왼쪽 목차 버튼을 누르면 해당 주제로 부드럽게 이동
+      - 검색창에 "플러그인", "8787", "백업", "모드" 등을 입력하면
+        관련 없는 주제는 숨겨지고 해당 줄이 펼쳐짐
+      - [모두 펼치기] / [모두 접기] 버튼
+      - 한 줄 아코디언 목록(▾)을 클릭하면 자세한 설명이 펼쳐짐
+      - 맨 위 3px 스크롤 진행 바가 읽은 위치를 보여 줌
+      - "제품 화면 미리보기"에서 PC 대시보드(8787)·휴대폰 리모컨(8765) 탭을
+        전환하고, 화면을 클릭하면 크게 확대(라이트박스, ESC 닫기)
+
+  ● 상황별로 어떤 문서를 보면 좋나요?
+      · 처음 시작·길잡이 .............. 1순위 설명서.txt (지금 이 파일)
+      · 플러그인·리소스팩·PC 모드 기초 ... 주제별 정리.html → 5번 섹션
+      · 자주 막히는 문제 .............. 1순위 설명서.txt [5] FAQ
+                                        ＋ 주제별 정리.html → 7번 섹션
+      · PaperMC·start_server.ps1 원리 ... PaperMC_AutoServer_Guide.html
+      · 준비물·포트·보안 체크리스트 .... 필수_준비물_및_유의점_가이드.txt
+      · 오라클 24시간 서버 ............ oracle_cloud\오라클_클라우드_24시간_가이드.txt
+      · v12.3 변경 사항 ............... 주제별 정리.html → 11번 섹션 / 이 파일 [7]
+
+  ● 가이드 연결 지도
+      대시보드 상단 버튼 ── [📚 주제별 정리] → 주제별 정리.html
+                         ├─ [📗 PaperMC 가이드] → PaperMC_AutoServer_Guide.html
+                         └─ [📋 준비물 .txt] → 필수_준비물_및_유의점_가이드.txt
+      설명서_바로열기.bat ── 1순위 설명서.txt
+      가이드열기.bat ─────── PaperMC_AutoServer_Guide.html
+
+
+================================================================
+[7] v12.3 바뀐 점 및 미확인 사항 (정직 안내)
+================================================================
+■ v12.3에서 바뀐 것
+  1) PC 모드 분석기 mod_converter.py v12.3
+     · 안전성: 항목 수 15,000개·단일 64MB·누적 해제 256MB 상한,
+       해제 1MB 이상에서 압축률 100배 초과 차단. ..·절대경로·드라이브 문자·
+       널 바이트·Windows 예약 이름·중복/대소문자 충돌·심볼릭 링크는
+       건너뛰고 경고. JSON 4MB·깊이 100, TOML 5만 줄 상한.
+     · quilt.mod.json, 멀티라인 TOML, blockstates\*.json 참고 파싱,
+       normalized_assets.json 정규화 요약.
+     · 레시피 7종(crafting_shaped, crafting_shapeless, smelting, blasting,
+       smoking, campfire_cooking, stonecutting).
+     · Geyser v2 매핑: 식별자 정규화, 이름 충돌 _2, custom_model_data/overrides 수집.
+     · --ai-rebuild + Ollama 자동 감지: /api/ps → /api/tags → /v1/models,
+       Qwen·코딩 모델 우선, 선택 모델·근거 출력.
+     · 깨진 JSON/0바이트 이미지/비UTF-8/빈 아카이브 안전 처리.
+  2) 휴대폰 앱 PaperMC_Remote_v12.3.apk (앱 v1.2.0 / versionCode 3)
+     · 기존과 동일 서명 → 그대로 덮어 설치 가능.
+     · 최근 연결 PC 최대 3개 저장·탭 불러오기·삭제.
+     · 로그 키워드 검색 + 최대 200줄 표시.
+     · ConnectionBanner 마지막 오류 + [다시 시도] 원클릭 재시도.
+     · 백그라운드 배터리 절약(화면 밖 10초 자동 갱신 중지, 복귀 시 즉시 갱신).
+     · HTTP 응답 1MB 상한, 중복 요청 방지, 블루투스 Mutex 직렬화,
+       PIN 마스킹, IPv6 딥링크, allowBackup=false.
+  3) 선택 안내: Rust 브리지 (Release 제공)
+     · papermc-bridge-windows-x86_64.exe / papermc-bridge-linux-x86_64 /
+       papermc-bridge-linux-aarch64. Python 없이 같은 HTTP 8765·UDP 8766·X-PIN·
+       mobile_config.json PIN 규칙으로 동작.
+  4) 설명서 개편
+     · 이 파일의 이름을 1순위 설명서.txt 로 하고, 맨 먼저 읽는 총괄 길잡이로 확장.
+     · 브라우저 HTML 매뉴얼을 주제별 정리.html 로 바꾸고 제목·머리글·파일 안내·
+       대시보드 버튼·start_all.bat 메뉴·viewer.py 정적 파일 허용 경로까지 일치시킴.
+     · 주제별 정리.html 5번(플러그인·리소스팩·PC 모드)과 모든 섹션을 초보자 눈높이로
+       비유·폴더·버튼·적용·Java/모바일 시점·자주 하는 실수까지 세세히 보강.
+
+■ 확인한 것 (이 작업 환경)
+  · zipfile.testzip() 무결성, 남은 옛 파일명/링크 0건 grep
+  · 내부 모든 .py py_compile, oracle_cloud\setup_oracle_mc.sh bash -n
+  · .bat/.txt 인코딩(UTF-8 BOM 없음)+CRLF, .ps1 BOM+CRLF, .sh LF, .html/.py LF
+  · HTML 인라인 JS 문법(node --check), 아코디언 한 줄 리스트 구조
+  · viewer.py를 실제로 띄워 한글 파일명(주제별 정리.html) 인코딩 경로 200 응답 확인
+
+■ 확인하지 못한 것 (이 환경에는 실제 기기가 없습니다)
+  · Windows 실기기에서의 .bat 실행, EXE 빌드, 관리자 권한(UAC) 방화벽 동작
+  · 실제 Geyser-Spigot 서버 인게임 렌더링·커스텀 매핑 로드
+  · 실제 Android APK·Wi-Fi·블루투스 RFCOMM 실기기 연결
+  · 실제 외부 AI API 키로 제공자 서버 호출, 실제 Ollama·LM Studio 생성 품질
+  · 실제 Oracle Cloud VM(ARM/AMD)에서의 전체 설치, 카드 인증·VM 생성,
+    Windows 실기기에서의 oracle_connect.bat / ssh / scp / SSH 터널 실행
+  · 수십~수백 MB 상용 대형 모드 .jar의 성능·호환성(합성 jar로만 검증)
+  실행 중 문제가 생기면 창에 뜨는 오류 메시지를 그대로 확인하거나
+  자동진단_실행.bat 을 실행해 주세요.
+
+
+================================================================
+[부록 A] 명령어·옵션 빠른 참조
+================================================================
+  ● 대시보드 포트 바꾸기
+      set PAPERMC_PANEL_PORT=8790
+      python viewer.py --port 8790
+      python viewer.py --no-browser      (브라우저 자동 안 열기)
+      python viewer.py --no-window       (pywebview 대신 기본 브라우저)
+  ● 휴대폰 PIN 재발급
+      모바일앱_실행.bat --reset-pin
+      python mobile_bridge.py --reset-pin
+      py -3 mobile_bridge.py --reset-pin
+  ● 휴대폰 브리지 옵션
+      python mobile_bridge.py --port 8765 --discovery-port 8766 --no-qr
+  ● 리소스팩 변환(명령줄)
+      python resource_pack_converter.py --sync-geyser --no-prompt
+  ● PC 모드 분석(명령줄)
+      python mod_converter.py --sync-geyser --no-prompt
+      python mod_converter.py --ai-rebuild --ai-provider gemini --no-prompt
+      python mod_converter.py --ai-rebuild --ai-provider ollama --no-prompt
+      python mod_converter.py --ai-rebuild --ai-provider ollama --ai-model qwen2.5-coder:14b --no-prompt
+      set OLLAMA_BASE_URL=http://localhost:1234/v1    (LM Studio)
+      --ai-timeout 120   (AI 시간 제한 초)
+  ● Ollama 준비
+      ollama serve
+      ollama pull qwen2.5-coder:7b
+  ● 방화벽 규칙 삭제(관리자 cmd)
+      netsh advfirewall firewall delete rule name="Minecraft Java (TCP 25565)"
+      netsh advfirewall firewall delete rule name="Minecraft Bedrock (UDP 19132)"
+  ● 오라클 VM 설치(VM 안에서)
+      bash ~/papermc/setup_oracle_mc.sh --dry-run
+      bash ~/papermc/setup_oracle_mc.sh --accept-eula --open-ports --install-service
+      sudo systemctl start papermc
+      sudo systemctl stop papermc
+  ● Python 선택 패키지
+      pip install psutil pillow qrcode pywebview
+  ● 결과물 확인 위치
+      conversion_report.txt / mod_conversion_report.txt / mod_conversion_report.json
+      bedrock_packs\*.mcpack / bedrock_addons_out\<모드ID>_RP_draft.mcpack
+      logs\error_reports\*.txt
+
+
+================================================================
+[부록 B] 처음 보는 용어 한 줄 풀이
+================================================================
+  · Java / Java 21 : 마크 서버를 돌리는 엔진. 최신 PaperMC는 Java 21(64비트) 필요.
+  · PaperMC : Java 마크 서버를 빠르고 안정적으로 돌리는 서버 프로그램(운영체제 같은 것).
+  · server.jar : 서버의 두뇌 파일. server\server.jar 자리에 둠.
+  · 플러그인 : 서버에만 끼우는 추가 기능 앱(.jar → server\plugins\). Java·모바일 모두 누림.
+  · 모드 : PC 게임 본체를 개조하는 확장팩(.jar). PC 양쪽에 같은 모드 필요, 모바일은 못 읽음.
+  · 리소스팩 : 그림·글씨·소리 꾸미기. Java(.zip)와 Bedrock(.mcpack)은 형식이 다름.
+  · 셰이더 : 빛·그림자를 예쁘게 하는 PC 그래픽 마술. 모바일로 그대로 못 옮김.
+  · Geyser : Java↔Bedrock 말을 통역하는 플러그인(Geyser-Spigot.jar).
+  · Floodgate : 모바일 Xbox 계정으로 들어오게 하는 출입증 플러그인(Floodgate-Spigot.jar).
+  · ViaVersion : 클라이언트/서버 버전 차이를 이어 주는 어댑터 플러그인(선택).
+  · JVM : Java 프로그램을 실행해 주는 가상 기계.
+  · TPS : 서버가 1초에 게임을 몇 번 처리하는지. 20이 최고로 부드러움.
+  · 포트(port) : 컴퓨터 안의 문 번호. 역할마다 다르게 씀.
+  · 포트포워딩 : 공유기에서 "이 번호 손님은 이 PC로" 안내판을 세우는 일.
+  · RFCOMM / SPP : 블루투스로 글자를 주고받는 시리얼 통신 방식. 채널 4 사용.
+  · 바이트코드(*.class) : Java 프로그램의 중간 코드. Bedrock으로 자동 변환 불가.
+  · Bedrock : 모바일·콘솔·Windows 10 에디션. 접속 포트 UDP 19132.
+  · Java Edition : PC 정식 자바 에디션. 접속 포트 TCP 25565.
+  · PIN : 휴대폰 리모컨 6자리 비밀번호.
+  · UAC : Windows 관리자 권한 확인 창. [예]를 누름.
+  · PyInstaller : Python 프로그램을 EXE 실행 파일로 묶어 주는 도구.
+  · Ollama : 내 PC에서 인터넷 없이 돌아가는 로컬 AI 실행기.
+  · API 키 : 외부 AI 서비스에 요청할 때 쓰는 비밀 열쇠(저장·출력되지 않음).
+
+================================================================
+  1순위 설명서 끝 — 이제 [2]의 5단계부터 시작하세요!
+  더 자세한 주제는 주제별 정리.html 을 브라우저로 열어 찾아보세요.
+================================================================

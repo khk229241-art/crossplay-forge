@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title PC 모드(.jar) 분석·자산 추출·호환 리포트 v12.2
+title PC 모드(.jar) 분석·자산 추출·호환 리포트 v12.3
 cd /d "%~dp0"
 if not exist "%~dp0logs" mkdir "%~dp0logs"
 if not exist "%~dp0java_mods" mkdir "%~dp0java_mods"
@@ -18,13 +18,13 @@ goto :NO_PY
 
 :RUN_MOD
 echo ============================================================
-echo   PC 모드(.jar) 분석·자산 추출·호환 리포트 v12.2
-echo   - 입력: java_mods\*.jar  (Fabric / Forge / NeoForge)
+echo   PC 모드(.jar) 분석·자산 추출·호환 리포트 v12.3
+echo   - 입력: java_mods\*.jar  (Fabric / Quilt / Forge / NeoForge)
 echo   - 출력: bedrock_addons_out\  (모드별 초안 + *_RP_draft.mcpack / *_BP_draft.mcpack)
 echo   - 리포트: mod_conversion_report.txt / mod_conversion_report.json
 echo.
 echo   [중요] Java 코드(*.class, Mixin, AI/GUI/월드젠/셰이더)는 자동 변환되지 않습니다.
-echo          텍스처·언어·사운드·모델 매핑·단순 레시피만 "초안"으로 추출합니다.
+echo          텍스처·언어·사운드·모델 매핑·레시피 7종 초안만 추출합니다. (blockstates는 참고용 파싱)
 echo ============================================================
 echo.
 set "SYNC_ANS="

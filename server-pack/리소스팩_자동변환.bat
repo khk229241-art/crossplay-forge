@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title 리소스팩 자동 변환 v12.2 (Geyser 연동)
+title 리소스팩 자동 변환 v12.3 (Geyser 연동)
 cd /d "%~dp0"
 if not exist "%~dp0logs" mkdir "%~dp0logs"
 if not exist "%~dp0java_packs" mkdir "%~dp0java_packs"
@@ -18,7 +18,7 @@ goto :NO_PY
 
 :RUN_CONV
 echo ============================================================
-echo   Java 리소스팩(.zip) -^> Bedrock(.mcpack) 자동 변환 v12.2
+echo   Java 리소스팩(.zip) -^> Bedrock(.mcpack) 자동 변환 v12.3
 echo   - 원본: java_packs\*.zip   /   결과: bedrock_packs\*.mcpack
 echo   - 텍스처 / 언어(texts) / 사운드(sound_definitions) 초안 포함
 echo   - 생성된 .mcpack 을 Geyser packs 폴더로 자동 복사할 수 있습니다.

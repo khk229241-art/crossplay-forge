@@ -1,0 +1,19 @@
+name: ModConverter
+version: 1.0.0
+main: com.geonhu.modconverter.ModConverterPlugin
+api-version: '1.20'
+author: GeonHu
+description: Java mod (.jar) analyzer and Bedrock draft converter (resource pack, recipes, Geyser v2 mappings, Korean compatibility report) for PaperMC + Geyser.
+
+commands:
+  modconvert:
+    description: Java 모드(.jar) 분석 및 Bedrock 초안 변환
+    usage: /modconvert help
+    aliases: [mc]
+    permission: modconverter.admin
+    permission-message: '권한이 없습니다 (modconverter.admin)'
+
+permissions:
+  modconverter.admin:
+    description: ModConverter 명령어(/modconvert) 사용
+    default: op

@@ -1,0 +1,46 @@
+# ============================================================
+#  ModConverter v1.0.0 설정
+#  (mod_converter v12.3 의 안전 상한 기본값과 동일)
+# ============================================================
+
+# 변환(convert) 직후 *_rp.zip 을 plugins/Geyser-Spigot/packs/ 로 자동 복사할지 여부
+# 기본값 false: 안전 모드 (직접 /modconvert install <모드ID> 로 복사)
+# true 로 켜도 기존 파일은 덮어쓰기 전에 .bak 으로 백업되며, Geyser config.yml 은 수정하지 않습니다.
+auto-copy-to-geyser: false
+
+# ---- zip-bomb / 자원 보호 안전 상한 ----
+# jar 안 항목(파일) 최대 개수
+max-entries: 15000
+# 항목 하나의 최대 해제 크기 (bytes) - 64MB
+max-single-bytes: 67108864
+# 모드 1개당 자산 추출 누적 최대 크기 (bytes) - 256MB
+max-total-bytes: 268435456
+# 최대 압축률(해제 크기 / 압축 크기 배수). 1MB 이상 항목에만 적용
+max-compression-ratio: 100
+
+# ============================================================
+#  AI 재구현 초안 (/modconvert ai-rebuild)
+#  !! API 키는 여기에 쓰지 마세요. 환경 변수에서만 읽습니다 !!
+#   GEMINI_API_KEY / DEEPSEEK_API_KEY / OPENAI_API_KEY
+# ============================================================
+ai:
+  # 기본 provider: auto | gemini | deepseek | openai | ollama | lmstudio
+  # auto: 실행 중인 로컬 ollama → lmstudio → 환경 변수 키가 있는 클라우드 provider 순으로 시도
+  provider: auto
+  gemini-model: gemini-2.5-flash
+  deepseek-model: deepseek-chat
+  openai-model: gpt-4o-mini
+  # 로컬 LLM 주소 (모델명 생략 시 /api/ps → /api/tags → /v1/models 순으로 자동 감지)
+  ollama-url: http://127.0.0.1:11434
+  lmstudio-url: http://127.0.0.1:1234
+  # 연결/응답/로컬 감지 타임아웃(초)
+  connect-timeout-seconds: 15
+  request-timeout-seconds: 90
+  detect-timeout-seconds: 3
+  # AI 응답 본문 크기 상한(bytes) - 2MB
+  max-response-bytes: 2097152
+  # 생성 초안 제한
+  max-files: 40
+  max-file-chars: 200000
+  max-total-chars: 1000000
+  max-path-depth: 8

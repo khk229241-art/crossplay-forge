@@ -17,7 +17,7 @@
 #   6) --install-service: systemd papermc.service 생성 + 활성화
 #      (부팅 시 자동 시작, stop 시 서버 콘솔에 stop 을 보내 안전 종료)
 #   7) start_bridge.sh 생성: mobile_bridge.py --no-qr
-#      (휴대폰 PaperMC_Remote_v12.2.apk 와 HTTP 8765 / X-PIN 프로토콜 그대로 호환)
+#      (휴대폰 PaperMC_Remote_v12.3.apk 와 HTTP 8765 / X-PIN 프로토콜 그대로 호환)
 #   8) --dry-run: 아무것도 설치/변경하지 않고 실행 계획만 출력
 #
 # 참고한 공식 문서/공개 관례 (2026-12-21 직접 확인):
@@ -640,7 +640,7 @@ echo "  - ${MC_DIR}/mc_stop.sh"
 
 cat > "$MC_DIR/start_bridge.sh" <<EOF
 #!/usr/bin/env bash
-# 휴대폰 PaperMC_Remote_v12.2.apk 용 브리지 실행 스크립트 (setup_oracle_mc.sh v${SCRIPT_VERSION} 자동 생성)
+# 휴대폰 PaperMC_Remote_v12.3.apk 용 브리지 실행 스크립트 (setup_oracle_mc.sh v${SCRIPT_VERSION} 자동 생성)
 # - mobile_bridge.py 의 HTTP ${BRIDGE_PORT} / X-PIN / /api/status / /api/backup 프로토콜을 그대로 사용합니다.
 # - 헤드리스 Linux 이므로 --no-qr 옵션으로 QR 출력을 끕니다.
 # - 사용법: ./start_bridge.sh            (처음 실행 시 6자리 PIN 발급, ~/papermc/mobile_config.json 저장)
@@ -662,7 +662,7 @@ if [ -f "$MC_DIR/mobile_bridge.py" ]; then
   if grep -q -- "--no-qr" "$MC_DIR/mobile_bridge.py" && grep -q -- "--port" "$MC_DIR/mobile_bridge.py"; then
     echo "  - mobile_bridge.py 확인: --no-qr / --port 옵션 존재"
   else
-    echo "  [경고] mobile_bridge.py 에서 --no-qr 또는 --port 옵션을 찾지 못했습니다. 최신 v12.2 파일을 올렸는지 확인하세요."
+    echo "  [경고] mobile_bridge.py 에서 --no-qr 또는 --port 옵션을 찾지 못했습니다. 최신 v12.3 파일을 올렸는지 확인하세요."
   fi
 else
   echo "  [안내] ${MC_DIR}/mobile_bridge.py 가 아직 없습니다. oracle_connect.bat [2] 로 업로드한 뒤 ./start_bridge.sh 를 실행하세요."

@@ -1,4 +1,4 @@
-import { Download, ExternalLink, FileText, Package, Smartphone } from 'lucide-react';
+import { Download, ExternalLink, FileText, Package, Puzzle, Smartphone } from 'lucide-react';
 import {
   RELEASE_ASSETS,
   RELEASE_HIGHLIGHTS,
@@ -10,7 +10,9 @@ import {
 
 function AssetIcon({ kind }: { kind: ReleaseAssetKind }) {
   if (kind === 'pc-zip') return <Package className="h-5 w-5" aria-hidden="true" />;
+  if (kind === 'source-zip') return <Package className="h-5 w-5" aria-hidden="true" />;
   if (kind === 'android-apk') return <Smartphone className="h-5 w-5" aria-hidden="true" />;
+  if (kind === 'plugin-jar') return <Puzzle className="h-5 w-5" aria-hidden="true" />;
   return <FileText className="h-5 w-5" aria-hidden="true" />;
 }
 
@@ -38,8 +40,10 @@ export function ReleaseDownload() {
           </h2>
           <p className="text-sm leading-relaxed text-slate-600">
             뭘 받아야 할지 헷갈리면 딱 2개만 — 컴퓨터는 PaperMC_PC_AllInOne_v12.3.zip, 휴대폰은
-            PaperMC_Remote_v12.3.apk 입니다. 나머지 설명서·브리지는 선택이며, ZIP · APK 실행 파일은
-            저장소에 커밋하지 않고 GitHub Release {RELEASE_TAG} 자산으로만 배포합니다.
+            PaperMC_Remote_v12.3.apk 입니다. 서버에 단독으로 넣을 모드 변환 플러그인이 필요하면
+            새로 추가된 ModConverterPlugin-1.0.0.jar(128 KB)를 받아 plugins/ 폴더에 넣으세요. 나머지
+            설명서·브리지는 선택이며, ZIP · APK · JAR 실행 파일은 저장소에 커밋하지 않고 GitHub
+            Release {RELEASE_TAG} 자산으로만 배포합니다.
           </p>
         </div>
         <a

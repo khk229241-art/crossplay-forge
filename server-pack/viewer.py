@@ -48,12 +48,12 @@ EULA_FILE = os.path.join(SERVER_DIR, "eula.txt")
 GEYSER_CONFIG_FILE = os.path.join(PLUGINS_DIR, "Geyser-Spigot", "config.yml")
 
 APP_NAME = "PaperMC PC 올인원 제어 패널"
-APP_VERSION = "v12.2"
+APP_VERSION = "v12.3"
 
 # 포트 안내:
 # - PC 대시보드(viewer.py): 기본 8787. 환경변수 PAPERMC_PANEL_PORT 또는 --port 로 변경 가능.
 #   이미 사용 중이면 기존 패널인지 확인해 브라우저만 열거나, 다음 빈 포트를 자동으로 찾습니다.
-# - 휴대폰 리모컨 브리지(mobile_bridge.py): 8765 고정 (PaperMC_Remote_v12.2.apk v1.1.0 / 기존 v11 APK 프로토콜 호환).
+# - 휴대폰 리모컨 브리지(mobile_bridge.py): 8765 고정 (PaperMC_Remote_v12.3.apk v1.2.0 / 기존 v11 APK 프로토콜 호환).
 #   두 포트가 분리되어 있어 대시보드와 모바일 브리지를 동시에 켜도 충돌하지 않습니다.
 DEFAULT_PANEL_PORT = 8787
 PANEL_PORT_ENV = "PAPERMC_PANEL_PORT"
@@ -160,7 +160,7 @@ PROFILES = {
 
 DEFAULT_PROPS = {
     "server-port": "25565",
-    "motd": "My Crossplay Server v12.2",
+    "motd": "My Crossplay Server v12.3",
     "online-mode": "true",
     "enable-command-block": "true",
     "max-tick-time": "60000",
@@ -1452,7 +1452,7 @@ class ThreadingHTTPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
 
 ALLOWED_STATIC_FILES = {
     "/dashboard.html",
-    "/manual.html",
+    "/주제별 정리.html",
     "/PaperMC_AutoServer_Guide.html",
     "/favicon.ico",
     "/icon-192.png",
@@ -1619,8 +1619,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if p.path == "/":
                 self.path = "/dashboard.html"
                 p = urllib.parse.urlparse(self.path)
+            # 한글 파일명(예: /주제별 정리.html)은 브라우저가 퍼센트 인코딩해서 보내므로
+            # 정적 파일 허용 목록과 비교할 때는 디코딩한 경로를 사용합니다.
+            decoded_path = urllib.parse.unquote(p.path)
             # 보안: panel_config.json, .py, .bat 등 민감 파일의 직접 HTTP 열람 차단
-            if p.path not in ALLOWED_STATIC_FILES:
+            if decoded_path not in ALLOWED_STATIC_FILES:
                 return self.send_json({"ok": False, "message": "허용되지 않은 경로입니다."}, 403)
             return super().do_GET()
         except Exception as e:

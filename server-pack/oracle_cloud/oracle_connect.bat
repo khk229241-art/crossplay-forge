@@ -1,11 +1,11 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title PaperMC 오라클 클라우드 24시간 서버 연결 도우미 (v12.2)
+title PaperMC 오라클 클라우드 24시간 서버 연결 도우미 (v12.3)
 cd /d "%~dp0"
 
 rem ============================================================
-rem  oracle_connect.bat - PaperMC PC 올인원 v12.2 [선택] 오라클 클라우드 연결 도우미
+rem  oracle_connect.bat - PaperMC PC 올인원 v12.3 [선택] 오라클 클라우드 연결 도우미
 rem  - Windows 기본 내장 ssh / scp 만 사용합니다. (추가 프로그램 설치 불필요)
 rem  - 연결 설정(IP, 사용자명, 키 경로)은 이 폴더의 oracle_config.bat 에만 저장되며
 rem    zip 파일에는 포함되지 않습니다. 비밀키/공인 IP 를 남에게 공유하지 마세요.
@@ -44,7 +44,7 @@ exit /b 1
 :MENU
 cls
 echo ============================================================
-echo   PaperMC 오라클 클라우드 24시간 서버 연결 도우미 (v12.2)
+echo   PaperMC 오라클 클라우드 24시간 서버 연결 도우미 (v12.3)
 echo ============================================================
 echo   호스트 IP   : %ORACLE_IP%
 if not defined ORACLE_IP echo   호스트 IP   : (아직 설정 안 됨 - [1] 을 먼저 실행하세요)
@@ -330,7 +330,7 @@ echo         PIN 은 [4] 상태 확인 또는 VM 의 ~/papermc/mobile_config.jso
 echo.
 echo  [A] 이 PC에서만 접속 (127.0.0.1:8765)      - PC 브라우저에서 사용
 echo  [B] 같은 Wi-Fi 휴대폰도 접속 (이 PC의 LAN IP:8765 로 바인딩)
-echo      - 휴대폰 PaperMC_Remote_v12.2.apk 에서 PC의 IPv4, 포트 8765, PIN 입력
+echo      - 휴대폰 PaperMC_Remote_v12.3.apk 에서 PC의 IPv4, 포트 8765, PIN 입력
 echo      - 신뢰할 수 있는 집 Wi-Fi 에서만 사용하세요. (HTTP 평문 + PIN)
 echo  [0] 메뉴로 돌아가기
 echo.
