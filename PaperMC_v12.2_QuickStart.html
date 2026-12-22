@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>빠른 시작 — PaperMC PC 통합 패키지 v12.2</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --surface: #121a2e;
+    --surface-2: #18223c;
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #eef2ff;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #34d399;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --bar-bg: linear-gradient(90deg, #38bdf8, #34d399, #fbbf24);
+    --code-bg: rgba(15, 23, 42, 0.78);
+  }
+  [data-theme="light"] {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: rgba(15, 23, 42, 0.12);
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0369a1;
+    --accent-2: #047857;
+    --warn: #b45309;
+    --danger: #b91c1c;
+    --bar-bg: linear-gradient(90deg, #0369a1, #047857, #b45309);
+    --code-bg: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* 차오르는 스크롤 진행 바 */
+  .scroll-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 3px;
+    background: var(--bar-bg);
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+
+  .wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 20px 16px 64px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 0 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: clamp(22px, 4vw, 28px);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:hover { background: var(--surface-2); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: transparent;
+  }
+  .btn-primary:hover { filter: brightness(1.06); background: var(--accent); }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0 8px;
+  }
+  .search-input {
+    flex: 1 1 220px;
+    min-height: 42px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+  .search-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  .empty-search {
+    display: none;
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-top: 12px;
+  }
+
+  section {
+    margin-top: 26px;
+  }
+  h2 {
+    font-size: 17px;
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sec-note {
+    margin: -4px 0 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* 한 줄씩 보이는 아코디언 리스트 뷰 */
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  details.row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  details.row > summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 50px;
+    padding: 10px 14px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.14s ease;
+  }
+  details.row > summary::-webkit-details-marker { display: none; }
+  details.row > summary:hover { background: var(--surface-2); }
+  details.row > summary:active { transform: scale(0.996); }
+
+  .num {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .num.ok {
+    background: color-mix(in srgb, var(--accent-2) 16%, transparent);
+    color: var(--accent-2);
+  }
+  .num.warn {
+    background: color-mix(in srgb, var(--warn) 16%, transparent);
+    color: var(--warn);
+  }
+  .num.red {
+    background: color-mix(in srgb, var(--danger) 16%, transparent);
+    color: var(--danger);
+  }
+
+  .row-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  details.row[open] .row-title {
+    white-space: normal;
+  }
+  .row-hint {
+    flex: 0 0 auto;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .chev {
+    flex: 0 0 auto;
+    font-size: 13px;
+    color: var(--muted);
+    display: inline-block;
+    transition: transform 0.2s ease;
+  }
+  details.row[open] .chev {
+    transform: rotate(180deg);
+  }
+
+  .row-body {
+    padding: 4px 16px 14px 48px;
+    font-size: 14px;
+    color: var(--text);
+    border-top: 1px solid var(--border);
+  }
+  .row-body p {
+    margin: 8px 0 0;
+  }
+  .row-body a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .row-body a:hover { text-decoration: underline; }
+  code {
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    word-break: break-all;
+  }
+  .kv {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .mini-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .mini-btn:hover { border-color: var(--accent); }
+  .mini-btn.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .callout {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .callout strong { color: var(--text); }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(16px);
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 9998;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  footer {
+    margin-top: 34px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 560px) {
+    .row-body { padding-left: 16px; }
+    .row-hint { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .chev, .btn, .toast { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="scroll-progress-bar" id="scrollProgressBar" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header>
+    <div>
+      <span class="badge">CrossPlay Forge · v12.2</span>
+      <h1>빠른 시작 — PC 통합 패키지 v12.2</h1>
+      <p class="subtitle">한 줄씩 눌러서 아래로 설명이 펼쳐지는 초보자용 가이드예요. (오프라인 단일 HTML)</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-primary" href="https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.2" target="_blank" rel="noopener">Release v12.2 ↗</a>
+      <button class="btn" id="themeBtn" type="button" aria-label="테마 전환">테마</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <input class="search-input" id="searchInput" type="search" placeholder="키워드 검색 (예: Java, 8787, Geyser, APK, 오류, Fill v3)">
+    <button class="btn" id="expandAllBtn" type="button">모두 펼치기</button>
+    <button class="btn" id="collapseAllBtn" type="button">모두 접기</button>
+  </div>
+  <div class="empty-search" id="emptySearch">일치하는 항목이 없어요. 다른 키워드로 검색해 보세요.</div>
+
+  <section data-section>
+    <h2>🚀 빠른 시작 (6단계)</h2>
+    <p class="sec-note">순서대로 한 줄씩 눌러 따라 하면 PC + 모바일 크로스플레이 서버가 열립니다.</p>
+    <div class="list">
+      <details class="row" open>
+        <summary><span class="num">1</span><span class="row-title">Release에서 PC 통합 패키지 ZIP 내려받아 압축 해제</span><span class="row-hint">필수</span><span class="chev">▾</span></summary>
+        <div class="row-body">
+          <p><code>PaperMC_PC_AllInOne_v12.2.zip</code>을 받아서 <code>C:\mc_server</code> 같은 일반 폴더에 <strong>완전히 압축 해제</strong>하세요. 압축 창 안에서 바로 실행하면 안 됩니다.</p>
+          <div class="kv">
+            <a class="mini-btn primary" href="https://github.com/khk229241-art/crossplay-forge/releases/download/v12.2/PaperMC_PC_AllInOne_v12.2.zip" target="_blank" rel="noopener">ZIP 다운로드 ↗</a>
+            <button class="mini-btn" type="button" data-copy="C:\mc_server">경로 복사</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="row">
+        <summary><span class="num">2</span><span class="row-title">필수 준비물 3가지 설치 · 배치</span><span class="row-hint">Java · Paper · Geyser</span><span class="chev">▾</span></summary>
+        <div class="row-body">
+          <p>① <strong>Java 21 (64비트)</strong> 설치 — <a href="https://adoptium.net/temurin/releases/?version=21" target="_blank" rel="noopener">Adoptium Temurin 21 다운로드 ↗</a></p>
+          <p>② <strong>PaperMC 코어</strong> — <code>start_server.ps1</code>가 공식 <strong>Fill v3 API + SHA-256 검증</strong>으로 자동 다운로드합니다. 실패하면 <a href="https://papermc.io/downloads/paper" target="_blank" rel="noopener">PaperMC 공식 다운로드 ↗</a>에서 받아 <code>server/server.jar</code>로 넣어 주세요.</p>
+          <p>③ <strong>크로스플레이 플러그인 한 쌍</strong> — <a href="https://geysermc.org/download" target="_blank" rel="noopener">GeyserMC 공식 다운로드 ↗</a>에서 <code>Geyser-Spigot.jar</code>와 <code>Floodgate-Spigot.jar</code>를 <code>server/plugins/</code>에 함께 넣으세요.</p>
+        </div>
+      </details>
+
+      <details class="row">
+        <summary><span class="num">3</span><span class="row-title">start_all.bat 실행 → [1] 대시보드 시작</span><span class="row-hint">추천</span><span class="chev">▾</span></summary>
+        <div class="row-body">
+          <p><code>start_all.bat</code>을 더블클릭하고 <strong>Enter</strong>(기본값 <code>[1] 대시보드 시작</code>)를 누르세요. 또는 최초 1회 <code>build_exe.bat</code>으로 만든 <code>PaperMC_PC_Server_v12.2.exe</code>를 실행해도 됩니다.</p>
+        </div>
+      </details>
+
+      <details class="row">
+        <summary><span class="num">4</span><span class="row-title">브라우저 대시보드(8787)에서 ▶ 서버 시작</span><span class="row-hint">8787</span><span class="chev">▾</span></summary>
+        <div class="row-body">
+          <p>브라우저에 <code>http://127.0.0.1:8787/dashboard.html</code>이 열리면 <strong>▶ 서버 시작</strong>을 누르세요. 콘솔에 <code>Done (X.XXXs)! For help, type help</code>가 뜨면 준비 완료입니다.</p>
+          <div class="kv">
+            <a class="mini-btn" href="http://127.0.0.1:8787/dashboard.html" target="_blank" rel="noopener">대시보드 열기 ↗</a>
+            <button class="mini-btn" type="button" data-copy="http://127.0.0.1:8787/dashboard.html">주소 복사</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="row">
+        <summary><span class="num">5</span><span class="row-title">서버를 끌 때는 반드시 ■ 안전 종료</span><span class="row-hint">월드 보호</span><span class="chev">▾</span></summary>
+        <div class="row-body">
+          <p>검은 창을 X 버튼으로 바로 닫으면 월드가 깨질 수 있습니다. 꼭 대시보드의 <strong>■ 안전 종료</strong>(또는 콘솔에 <code>stop</code>)로 끄세요.</p>
+        </div>
+      </details>
+
+      <details class="row">
+        <summary><span class="num">6</span><span class="row-title">휴대폰 리모컨 연결 (APK 또는 브라우저)</span><span class="row-hint">8765</span><span class="chev">▾</span></summary>
+        <div class="row-body">
+          <p><code>모바일앱_실행.bat</code>을 켜고 검은 창에 뜬 <strong>PIN(6자리) / 주소</strong>를 <code>PaperMC_Remote_v12.2.apk</code>(v1.1.0)나 휴대폰 브라우저(<code>http://내PC아이피:8765</code>)에 입력하세요.</p>
+          <p>Python 없이 쓰고 싶으면 Rust <code>papermc-bridge</code> 단일 바이너리를 같은 옵션으로 돌려도 100% 동일 프로토콜로 동작합니다.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section data-section>
+    <h2>📦 GitHub Release v12.2 다운로드</h2>
+    <p class="sec-note">ZIP과 APK는 Git 저장소가 아니라 GitHub Release 자산으로만 배포됩니다.</p>
+    <div class="list">
+      <details class="row">
+        <summary><span class="num ok">Z</span><span class="row-title">PaperMC_PC_AllInOne_v12.2.zip</span><span class="row-hint">약 981 KB</span><span class="chev">▾</span></summary>
+        <div class="row-body">
+          <p>PC 통합 패키지 전체 (대시보드 · 리모컨 브리지 · PC 모드 변환기 · 리소스팩 변환기 · 오라클 클라우드 연동 · 쉬운 설명서).</p>
+          <p>SHA-256: <code>d1687dc88d0da253b22b1c99c1e739400620db251c844a8d3f83e457f0cf5f59</code></p>
+          <div class="kv">
+            <a class="mini-btn primary" href="https://github.com/khk229241-art/crossplay-forge/releases/download/v12.2/PaperMC_PC_AllInOne_v12.2.zip" target="_blank" rel="noopener">다운로드 ↗</a>
+            <button class="mini-btn" type="button" data-copy="d1687dc88d0da253b22b1c99c1e739400620db251c844a8d3f83e457f0cf5f59">SHA-256 복사</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="row">
+        <summary><span class="num ok">A</span><span class="row-title">PaperMC_Remote_v12.2.apk (앱 v1.1.0)</span><span class="row-hint">약 8.7 MB</span><span class="chev">▾</span></summary>
+        <div class="row-body">
+          <p>안드로이드 리모컨 앱 (기존 v11과 동일 서명 키라 덮어 설치 가능 · Wi-Fi HTTP 8765 · UDP 8766 자동 탐색 · Bluetooth RFCOMM 4).</p>
+          <p>SHA-256: <code>4422e443d47b2342a0518412b7a50d3789c0b4d3ddc0dec514a5bd779c5b6476</code></p>
+          <div class="kv">
+            <a class="mini-btn primary" href="https://github.com/khk229241-art/crossplay-forge/releases/download/v12.2/PaperMC_Remote_v12.2.apk" target="_blank" rel="noopener">다운로드 ↗</a>
+            <button class="mini-btn" type="button" data-copy="4422e443d47b2342a0518412b7a50d3789c0b4d3ddc0dec514a5bd779c5b6476">SHA-256 복사</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="row">
+        <summary><span class="num">T</span><span class="row-title">컴퓨터용_사용설명서.txt (pc_manual_ko.txt)</span><span class="row-hint">약 60 KB</span><span class="chev">▾</span></summary>
+        <div class="row-body">
+          <p>GitHub 파일명 제한 때문에 영문 파일명(<code>pc_manual_ko.txt</code>)으로 올라갔고 표시 이름은 <code>컴퓨터용_사용설명서.txt</code>입니다.</p>
+          <p>SHA-256: <code>9ee16900e2e6427b859cc34548293d8f2ef5b1bfcd0faa13f72bfd32fb4c7f1f</code></p>
+          <div class="kv">
+            <a class="mini-btn" href="https://github.com/khk229241-art/crossplay-forge/releases/download/v12.2/pc_manual_ko.txt" target="_blank" rel="noopener">다운로드 ↗</a>
+            <button class="mini-btn" type="button" data-copy="9ee16900e2e6427b859cc34548293d8f2ef5b1bfcd0faa13f72bfd32fb4c7f1f">SHA-256 복사</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="row">
+        <summary><span class="num">T</span><span class="row-title">휴대폰용_사용설명서.txt (mobile_manual_ko.txt)</span><span class="row-hint">약 8.7 KB</span><span class="chev">▾</span></summary>
+        <div class="row-body">
+          <p>APK v1.1.0 및 포트 8787/8765 안내가 반영된 휴대폰용 텍스트 설명서입니다.</p>
+          <p>SHA-256: <code>bb966c23349fd111a402192a6f3016ca42e1e5b306b1a08c070df7d46150f998</code></p>
+          <div class="kv">
+            <a class="mini-btn" href="https://github.com/khk229241-art/crossplay-forge/releases/download/v12.2/mobile_manual_ko.txt" target="_blank" rel="noopener">다운로드 ↗</a>
+            <button class="mini-btn" type="button" data-copy="bb966c23349fd111a402192a6f3016ca42e1e5b306b1a08c070df7d46150f998">SHA-256 복사</button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section data-section>
+    <h2>🔌 포트 안내</h2>
+    <p class="sec-note">PC 대시보드(8787)와 휴대폰 리모컨(8765)은 포트가 달라 동시에 켜도 충돌하지 않습니다.</p>
+    <div class="list">
+      <details class="row">
+        <summary><span class="num">P</span><span class="row-title">PC 대시보드</span><span class="row-hint">8787 · HTTP</span><span class="chev">▾</span></summary>
+        <div class="row-body"><p>프로토콜: <code>HTTP (127.0.0.1)</code> · 실행: <code>viewer.py</code> (<code>start_all.bat</code> [1]). 이미 사용 중이면 8788~8807 빈 포트를 자동 탐색합니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="num">P</span><span class="row-title">휴대폰 리모컨 브리지</span><span class="row-hint">8765 · HTTP</span><span class="chev">▾</span></summary>
+        <div class="row-body"><p>프로토콜: <code>HTTP (같은 Wi-Fi)</code> · 실행: <code>mobile_bridge.py</code> 또는 Rust <code>papermc-bridge</code> (<code>모바일앱_실행.bat</code>).</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="num">P</span><span class="row-title">휴대폰 리모컨 자동 검색</span><span class="row-hint">8766 · UDP</span><span class="chev">▾</span></summary>
+        <div class="row-body"><p>프로토콜: <code>UDP 브로드캐스트</code> · 앱의 PC 자동 찾기 요청에 응답합니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="num">P</span><span class="row-title">마인크래프트 PC (Java) 접속</span><span class="row-hint">25565 · TCP</span><span class="chev">▾</span></summary>
+        <div class="row-body"><p>프로토콜: <code>TCP</code> · PaperMC 기본 접속 포트입니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="num">P</span><span class="row-title">마인크래프트 모바일 (Bedrock) 접속</span><span class="row-hint">19132 · UDP</span><span class="chev">▾</span></summary>
+        <div class="row-body"><p>프로토콜: <code>UDP</code> · GeyserMC + Floodgate 기본 접속 포트입니다. (오라클/방화벽은 TCP+UDP 19132 안내)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="num">B</span><span class="row-title">블루투스 리모컨</span><span class="row-hint">RFCOMM 채널 4</span><span class="chev">▾</span></summary>
+        <div class="row-body"><p>프로토콜: <code>Bluetooth SPP</code> · 실행: <code>bluetooth_bridge.py</code>. Windows에서는 <strong>Python 3.9 이상</strong>이 필요합니다.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <section data-section>
+    <h2>🛠️ v12.2 핵심 수정 · 변경 사항</h2>
+    <div class="list">
+      <details class="row">
+        <summary><span class="num red">!</span><span class="row-title">PaperMC Fill v3 API 교체 + SHA-256 검증</span><span class="row-hint">start_server.ps1</span><span class="chev">▾</span></summary>
+        <div class="row-body"><p>종료된 <code>api.papermc.io/v2</code>(HTTP 410) 대신 공식 Fill v3 API를 호출하고, 내려받은 <code>server.jar</code>의 SHA-256을 검증합니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="num red">!</span><span class="row-title">로컬 CSRF · DNS 리바인딩 방어 + 웹훅 마스킹</span><span class="row-hint">viewer.py</span><span class="chev">▾</span></summary>
+        <div class="row-body"><p>POST에 <code>Host</code> / <code>Origin</code> / <code>Sec-Fetch-Site</code> / <code>Content-Type: application/json</code> / <code>Content-Length</code> 검사를 추가했고, <code>/api/status</code>에서는 웹훅 끝 4자리만 마스킹해 돌려줍니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="num red">!</span><span class="row-title">G1 자동 튜닝 플래그 위치 수정</span><span class="row-hint">start_server.ps1</span><span class="chev">▾</span></summary>
+        <div class="row-body"><p><code>$g1Flags</code>를 <code>-jar server.jar nogui</code> <strong>앞</strong>으로 옮겨 JVM 5개 튜닝 옵션이 실제 적용되도록 고쳤습니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="num warn">+</span><span class="row-title">PC 보완 (미리보기 403 · 백업 원자화 · LAN IP 폴백)</span><span class="row-hint">v12.2</span><span class="chev">▾</span></summary>
+        <div class="row-body"><p>미리보기 모바일 탭 링크를 <code>8765</code>로 수정, 접두어별 백업 정리 + <code>.part</code> 원자적 백업/롤백, 오프라인 LAN <code>get_local_ip()</code> 폴백, PIN 5회 실패 지연, <code>oracle_connect.bat</code> ASCII 리다이렉트를 반영했습니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="num ok">✓</span><span class="row-title">APK v1.1.0 · Rust 브리지 · JAR 변환기 미니앱</span><span class="row-hint">생태계</span><span class="chev">▾</span></summary>
+        <div class="row-body"><p><code>PaperMC_Remote_v12.2.apk</code>(활성 접속값 분리 · <code>.imePadding()</code> · <code>allowBackup=false</code>), <code>papermc-bridge-rs</code>(692KB 정적 Linux 빌드 · 57/57 테스트), 폰 안에서 바로 도는 <code>JAR 모드 변환기</code> 미니앱까지 함께 구성되어 있습니다.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <section data-section>
+    <h2>🧪 검증 결과 &amp; 미확인 사항</h2>
+    <div class="list">
+      <details class="row">
+        <summary><span class="num ok">✓</span><span class="row-title">자동 검증 통과 현황</span><span class="row-hint">2026-12-22</span><span class="chev">▾</span></summary>
+        <div class="row-body">
+          <p>PC <code>v12_test.py</code> <strong>247/247</strong> · 추가 보안/백업 <code>v122_extra.py</code> <strong>45/45</strong> · 변환기/LLM <strong>292/292</strong> · Chromium <strong>124/124</strong></p>
+          <p>APK 단위 테스트 <strong>63/63</strong> · Rust <code>cargo test</code> <strong>57/57</strong> + 실제 바이너리 E2E <strong>61/61</strong> · 웹 앱 <code>tsc</code> 0건 / <code>vite build</code> 성공</p>
+        </div>
+      </details>
+      <details class="row">
+        <summary><span class="num warn">?</span><span class="row-title">이 환경에서 미확인된 항목</span><span class="row-hint">솔직 고지</span><span class="chev">▾</span></summary>
+        <div class="row-body">
+          <p>Windows 실기기(<code>.bat</code> · PowerShell 5.1 · <code>.exe</code> · UAC), 실기기 Android 16/HyperOS 3 화면·키보드 inset·실제 Wi-Fi/BT 연결, 실제 Geyser 인게임·외부 AI/Ollama·Oracle VM, Rust Windows <code>.exe</code> 링크/ARM64 실행은 아직 실기기 검증 전입니다.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <div class="callout">
+    <strong>한 줄 팁:</strong> 상단 검색창에 궁금한 단어(예: <code>8765</code>, <code>Geyser</code>, <code>Fill v3</code>)를 치면 일치하는 줄만 자동으로 펼쳐집니다.
+  </div>
+
+  <footer>
+    <span>CrossPlay Forge · PaperMC Crossplay v12.2</span>
+    <span><a href="https://github.com/khk229241-art/crossplay-forge" target="_blank" rel="noopener">GitHub 저장소 ↗</a></span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const bar = document.getElementById('scrollProgressBar');
+  let raf = false;
+  function updateProgress() {
+    raf = false;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (max <= 0) {
+      bar.style.width = '0%';
+      bar.style.opacity = '0';
+      return;
+    }
+    const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
+    bar.style.width = pct.toFixed(2) + '%';
+    bar.style.opacity = '1';
+  }
+  function onScroll() {
+    if (!raf) {
+      raf = true;
+      requestAnimationFrame(updateProgress);
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  updateProgress();
+
+  // 테마 토글 (OS 기본값 반영)
+  const themeBtn = document.getElementById('themeBtn');
+  const savedTheme = (() => {
+    try { return localStorage.getItem('qsg_theme'); } catch { return null; }
+  })();
+  const initialTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', initialTheme);
+  themeBtn.textContent = initialTheme === 'light' ? '다크' : '라이트';
+  themeBtn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    themeBtn.textContent = next === 'light' ? '다크' : '라이트';
+    try { localStorage.setItem('qsg_theme', next); } catch {}
+  });
+
+  // 모두 펼치기 / 접기
+  const rows = Array.from(document.querySelectorAll('details.row'));
+  document.getElementById('expandAllBtn').addEventListener('click', () => {
+    rows.forEach((r) => { if (r.style.display !== 'none') r.open = true; });
+  });
+  document.getElementById('collapseAllBtn').addEventListener('click', () => {
+    rows.forEach((r) => { r.open = false; });
+  });
+
+  // 실시간 검색 (일치하는 줄만 표시 + 자동 펼침)
+  const searchInput = document.getElementById('searchInput');
+  const emptySearch = document.getElementById('emptySearch');
+  const sections = Array.from(document.querySelectorAll('section[data-section]'));
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    let totalShown = 0;
+    sections.forEach((sec) => {
+      const secRows = Array.from(sec.querySelectorAll('details.row'));
+      let secShown = 0;
+      secRows.forEach((r) => {
+        const hit = !q || r.textContent.toLowerCase().includes(q);
+        r.style.display = hit ? '' : 'none';
+        if (hit) {
+          secShown++;
+          totalShown++;
+          if (q) r.open = true;
+        }
+      });
+      sec.style.display = secShown > 0 ? '' : 'none';
+    });
+    emptySearch.style.display = (q && totalShown === 0) ? 'block' : 'none';
+    onScroll();
+  });
+
+  // 복사 버튼 + 토스트
+  const toast = document.getElementById('toast');
+  let toastTimer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const val = btn.getAttribute('data-copy');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val)
+          .then(() => showToast('복사했어요!'))
+          .catch(() => showToast('복사에 실패했어요. 직접 선택해 복사해 주세요.'));
+      } else {
+        showToast('이 브라우저에서는 자동 복사가 안 돼요.');
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
