@@ -18,10 +18,10 @@ export const PC_ALLINONE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne
  */
 export const PC_EXTRAS_ZIP_FILE = 'CrossPlay_Extras_v12.3.zip';
 export const PC_EXTRAS_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/${PC_EXTRAS_ZIP_FILE}`;
-export const PC_EXTRAS_ZIP_SIZE_BYTES = 11010576;
+export const PC_EXTRAS_ZIP_SIZE_BYTES = 11010641;
 export const PC_EXTRAS_ZIP_SIZE_LABEL = '10.5 MB';
 export const PC_EXTRAS_ZIP_SHA256 =
-  '24c3a5a9d2ad2dd457f4b9dae77021ec4d771296dfe2327ba523f433403bf101';
+  'ced7f6e9631d2c63984eb5bbada159f020ffb753f35cbc4f033b457b78a031ad';
 export const PC_EXTRAS_ZIP_ROLE =
   '대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 5단계 AI 파이프라인·Geyser Extension 스캐폴드 · 로컬 샌드박스 빌더(sandbox_builder) · 오라클 연동 · ☰ 28주제 도움말 메뉴 설명서까지 모은 34개 파일';
 
@@ -77,8 +77,8 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     displayName: 'PaperMC_PC_AllInOne_v12.3.zip',
     fileName: 'PaperMC_PC_AllInOne_v12.3.zip',
     sizeLabel: '1,803 KB',
-    sizeBytes: 1845761,
-    sha256: 'b011d25246ba5d8584b35664f68551bb483461f5b97c6f8f39c4152bd4e603ce',
+    sizeBytes: 1845826,
+    sha256: '254f5ec5c9b6818e291fc0844f691ff9a81bee54eda671d27784967972d513b7',
     description:
       'PC 통합 패키지 v12.3 (2026-12-23 ☰ 도움말 메뉴 갱신) — mod_converter.py v12.3 5단계 AI 파이프라인(청크 A~E · Geyser Extension 스캐폴드 · 출력 모드 5종 · BedrockBundler 안내) · ☰ 28개 미세 주제 실시간 검색 설명서 주입 · 왕초보 개편 설명서(필수/선택 체크리스트 · 비교 예시 도식 인라인 · 복사 버튼) · 비속어/패드립 차단 필터 · 스마트 앱 컨트롤 안내 · Fill v3 자동 다운로드(SHA-256 검증)',
     url: `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne_v12.3.zip`,
@@ -161,8 +161,8 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     displayName: '주제별 정리.html',
     fileName: 'guide_by_topic_ko.html',
     sizeLabel: '1.2 MB',
-    sizeBytes: 1252654,
-    sha256: 'c489688c770cfdb6c7ef148f2daf3bebe6a8eec65f15a9433aa73e70d6130c41',
+    sizeBytes: 1252712,
+    sha256: 'a55fee3e3a2e9de1d16f996ba092586985657d64a9807e3be0bf6189a66232df',
     description:
       '브라우저용 왕초보 상세 매뉴얼 v12.3 — ☰ 전체 도움말·문제 해결 메뉴(28개 미세 주제 실시간 검색 · 동의어 · 1클릭 복사 · 오프라인 동작) · 2026-12-23 최종 통합 섹션(필수/선택 체크리스트 · 비교 예시 도식 인라인 · 5단계 AI 파이프라인/복합 라우팅/토큰 예산/90% 기준선 · 복사 버튼) · 주제별 아코디언 · 검색 (zip 안의 주제별 정리.html 과 같은 파일)',
     url: `${RELEASE_DOWNLOAD_BASE}/guide_by_topic_ko.html`,

@@ -229,7 +229,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     steps: [
       "서버를 끄고 `server\\plugins\\Geyser-Spigot\\config.yml`을 메모장으로 엽니다.",
       "`enable-custom-content: false` 줄을 찾아 **`enable-custom-content: true`**로 바꾸고 저장합니다 (들여쓰기·대소문자 그대로!).",
-      "서버를 다시 켭니다. 1.21.4+ 서버는 콘솔 안내에 따라 `is-defined-custom-items`류 줄을 false로 두라는 권장을 확인하세요.",
+      "서버를 다시 켭니다. 콘솔에 커스텀 콘텐츠 관련 안내 문구가 나오면 그 안내를 그대로 따라 주세요.",
       "모바일에 보이려면 리소스팩·커스텀 매핑도 함께 적용해야 합니다 (`plugins\\Geyser-Spigot\\packs\\`, `custom_mappings\\`).",
     ],
     commands: [
@@ -433,7 +433,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     cat: "ai",
     title: "로컬 LLM이 API 키 없이 도는 이유 & .io/폰 앱에서 직접 안 되는 이유",
     summary: "Ollama·LM Studio는 내 PC 안에서 돌아서 키가 필요 없지만, 웹사이트·폰 앱은 내 PC의 로컬 AI에 직접 닿을 수 없어요.",
-    cause: "원인·구조: 로컬 LLM은 프로그램과 모델이 **내 PC 안**에서 계산되므로 요금(API 키) 대신 내 PC의 **RAM/VRAM**을 씁니다. 반면 공개 `.io` 웹사이트(브라우저)와 폰 앱은 내 PC 밖의 `localhost:11434`/`localhost:1234`에 접근할 수 없고, 브라우저에서 Python `mod_converter.py`를 실행할 수도 없습니다. 웹 AI 탭은 명령어·안내·문서를 만들어 주는 정적 도우미입니다.",
+    cause: "원인·구조: 로컬 LLM은 프로그램과 모델이 **내 PC 안**에서 계산되므로 요금(API 키) 대신 내 PC의 **RAM/VRAM**을 씁니다. 반면 공개 `.io` 웹사이트(브라우저)와 폰 앱은 **내 PC 안**의 `localhost:11434`/`localhost:1234`에 접근할 수 없고, 브라우저에서 Python `mod_converter.py`를 실행할 수도 없습니다. 웹 AI 탭은 명령어·안내·문서를 만들어 주는 정적 도우미입니다.",
     steps: [
       "로컬 AI 자동 수정은 **PC에서** `mod_converter.py`·`sandbox_builder.py`·`ModConverterPlugin`(같은 PC)으로 실행합니다.",
       "`.io` 웹 AI 탭은 실행 명령어를 만들어 복사하고, 실제 변환은 PC 콘솔에서 실행합니다.",
@@ -567,7 +567,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     summary: "서버가 무겁거나 메모리가 모자라 `OutOfMemoryError`가 뜨는 상태예요 — 시야 거리와 램 설정을 함께 낮추고 조정합니다.",
     cause: "원인·경로: `start_server.ps1`은 PC의 전체 RAM·가용 RAM·CPU 코어를 감지해 **Aikar's Flags(G1GC)**와 `-Xms/-Xmx`를 자동으로 맞춥니다. 램이 부족하면 `java.lang.OutOfMemoryError: Java heap space` 또는 `GC overhead limit exceeded`가 나고, 모드·플러그인이 많거나 시야 거리가 크면 더 심해집니다.",
     steps: [
-      "대시보드 **최적화·절전**에서 '가벼움(절전)' 프리셋을 적용하거나, 웹 앱 **서버 빌더**에서 시야 거리(8~10)·시뮬레이션 거리를 줄여 ZIP을 다시 만듭니다.",
+      "웹 앱 **최적화 · 절전** 탭에서 '24시간 저전력 · 홈서버 모드' 또는 '저사양 노트북 · 튕김 방지 모드' 프리셋을 적용하거나, **서버 빌더**에서 시야 거리(8~10)·시뮬레이션 거리를 줄여 ZIP을 다시 만듭니다.",
       "PC 전체 램의 50% 이상은 OS·브라우저용으로 남기고 `-Xmx`를 조정합니다. `start_server.ps1`의 자동 조정을 쓰면 보통 이 범위로 맞춰 줍니다.",
       "서버를 끄고 `server\\logs\\latest.log`에서 `Can't keep up`·`OutOfMemoryError` 시점을 확인한 뒤, 무거운 플러그인/모드를 하나씩 빼서 원인을 찾습니다.",
       "32비트 Java를 쓰면 2GB 넘게 못 줍니다 — **64비트 Java 21**인지 꼭 확인하세요.",
