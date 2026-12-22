@@ -47,7 +47,7 @@
   details.acc summary::-webkit-details-marker { display: none; }
   details.acc summary:hover { background: var(--card-2); }
   .badge { display: inline-block; font-size: 0.72rem; font-weight: 800; color: var(--accent); background: rgba(56,189,248,0.14); padding: 3px 9px; border-radius: 999px; margin-right: 9px; }
-  .arrow { color: var(--muted); font-size: 0.85rem; transition: transform 0.2s; }
+  .arrow { display: inline-block; color: var(--muted); font-size: 0.85rem; transition: transform 0.22s ease, color 0.2s ease; }
   details.acc[open] .arrow { transform: rotate(180deg); color: var(--accent); }
   .content { padding: 4px 22px 22px; border-top: 1px solid var(--border); }
   h3 { color: var(--accent); font-size: 1rem; margin: 18px 0 8px; }
@@ -72,6 +72,32 @@
   .no-result.show { display: block; }
   footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 28px; }
   @media (max-width: 640px) { body { padding: 14px 10px 60px; } header h1 { font-size: 1.3rem; } details.acc summary { padding: 15px 15px; font-size: 0.98rem; } .content { padding: 4px 15px 18px; } }
+
+
+  /* ── 한 줄씩 보는 리스트 뷰 (아코디언 행) ── */
+  .list-acc { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 14px; }
+  details.row { background: var(--card-2); border: 1px solid var(--border); border-radius: 11px; overflow: hidden; transition: border-color 0.2s ease, background-color 0.2s ease; }
+  details.row[open] { border-color: var(--accent); background: var(--card); }
+  details.row > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 11px 14px; font-size: 0.94rem; font-weight: 700; color: var(--text); user-select: none; transition: background-color 0.2s ease; }
+  details.row > summary::-webkit-details-marker { display: none; }
+  details.row > summary:hover { background: rgba(56, 189, 248, 0.08); }
+  details.row > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  details.row > summary > .row-title { flex: 1 1 auto; min-width: 0; font-weight: 800; color: var(--text); line-height: 1.45; overflow-wrap: anywhere; }
+  details.row > summary > .row-title code { font-weight: 700; }
+  details.row > summary > .row-hint { flex: 0 1 auto; min-width: 0; max-width: 40%; color: var(--muted); font-size: 0.8rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+  details.row > summary > .row-chev { flex-shrink: 0; display: inline-block; color: var(--muted); font-size: 0.82rem; line-height: 1; margin-left: auto; transition: transform 0.25s ease, color 0.2s ease; }
+  details.row[open] > summary > .row-chev { transform: rotate(180deg); color: var(--accent); }
+  details.row > summary > .row-idx { flex-shrink: 0; width: 24px; height: 24px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.76rem; font-weight: 800; background: rgba(52, 211, 153, 0.16); border: 1px solid var(--green); color: var(--green); font-family: Consolas, monospace; }
+  .row-body { padding: 11px 14px 13px 14px; border-top: 1px dashed var(--border); color: var(--text-2); font-size: 0.9rem; line-height: 1.7; overflow: hidden; }
+  .row-body p { margin: 5px 0; }
+  .row-body p:first-child { margin-top: 0; }
+  .row-body p:last-child { margin-bottom: 0; }
+  .hidden-by-search { display: none; }
+  @media (max-width: 640px) {
+    .row-hint { max-width: 34%; }
+    details.row > summary { padding: 10px 12px; font-size: 0.9rem; }
+    .row-body { padding: 10px 12px 12px; }
+  }
 
   /* ── 차오르는 스크롤 진행 바 ── */
   .scroll-progress-bar {
@@ -143,13 +169,28 @@
   <div class="quick">
     <h2>★ 3분 빠른 시작 (서버만 간단히 켜기)</h2>
     <p class="sub">대시보드 없이 서버 콘솔만 보고 싶을 때</p>
-    <ol>
-      <li><b>Java 21(64비트)</b> 설치 — cmd에서 <code>java -version</code>으로 확인</li>
-      <li><code>PaperMC_PC_AllInOne_v12.zip</code>을 <code>C:\mc_server</code> 같은 일반 폴더에 <b>완전히 압축 해제</b></li>
-      <li><code>서버실행.bat</code>을 더블클릭 → <code>server.jar</code>가 없으면 최신 PaperMC를 자동으로 내려받습니다.</li>
-      <li>EULA 동의 질문에 <b>Y</b> → 콘솔 마지막에 <code>Done (X.XXXs)! For help, type "help"</code>가 나오면 성공</li>
-      <li>끌 때는 콘솔에 <code>stop</code> 입력 (창을 X로 닫지 마세요)</li>
-    </ol>
+    <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-idx">1</span><span class="row-title">Java 21(64비트) 설치</span><span class="row-hint">java -version 확인</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>Java 21(64비트)</b> 설치 — cmd에서 <code>java -version</code>으로 확인</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-idx">2</span><span class="row-title">압축 해제 (<code>PaperMC_PC_AllInOne_v12.zip</code>)</span><span class="row-hint">일반 폴더에 완전히</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>PaperMC_PC_AllInOne_v12.zip</code>을 <code>C:\mc_server</code> 같은 일반 폴더에 <b>완전히 압축 해제</b></p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-idx">3</span><span class="row-title"><code>서버실행.bat</code> 실행</span><span class="row-hint">코어 자동 다운로드</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>서버실행.bat</code>을 더블클릭 → <code>server.jar</code>가 없으면 최신 PaperMC를 자동으로 내려받습니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-idx">4</span><span class="row-title">EULA 동의 → <code>Done!</code> 확인</span><span class="row-hint">성공 신호</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>EULA 동의 질문에 <b>Y</b> → 콘솔 마지막에 <code>Done (X.XXXs)! For help, type "help"</code>가 나오면 성공</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-idx">5</span><span class="row-title">종료는 콘솔에 <code>stop</code></span><span class="row-hint">X로 닫지 않기</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>끌 때는 콘솔에 <code>stop</code> 입력 (창을 X로 닫지 마세요)</p></div>
+      </details>
+    </div>
   </div>
 
   <!-- 제품 화면 미리보기 (브라우저 창 목업 + 실제 v12.1 렌더링 캡처) -->
@@ -200,53 +241,98 @@
 
   <!-- 주제 1 -->
   <details class="acc" open>
-    <summary><span><span class="badge">주제 1</span>PaperMC란 무엇인가?</span><span class="arrow">▼</span></summary>
+    <summary><span><span class="badge">주제 1</span>PaperMC란 무엇인가?</span><span class="arrow" aria-hidden="true">▾</span></summary>
     <div class="content">
       <p><b>PaperMC(페이퍼MC)</b>는 마인크래프트(Java Edition) 멀티플레이 서버를 돌리는 <b>고성능 오픈소스 서버 소프트웨어</b>입니다. 공식(Vanilla) 서버와 Spigot 서버를 개선해 훨씬 빠르고 안정적으로 만들었습니다.</p>
       <h3>주요 장점</h3>
-      <ul>
-        <li><b>성능 최적화:</b> 청크 로딩·엔티티 연산 구조를 개선해 렉을 줄이고 TPS(서버 처리 속도)를 안정적으로 유지합니다.</li>
-        <li><b>플러그인 호환성:</b> Bukkit·Spigot용 플러그인을 거의 그대로 쓸 수 있습니다.</li>
-        <li><b>버그·악용 방지:</b> 복사 버그, TNT 복사 같은 바닐라 글리치를 기본으로 막아 줍니다.</li>
-        <li><b>세부 설정:</b> 몹 스폰, 청크 범위, 레드스톤, Anti-Xray 등을 설정 파일로 조절할 수 있습니다.</li>
-      </ul>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title">성능 최적화</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>청크 로딩·엔티티 연산 구조를 개선해 렉을 줄이고 TPS(서버 처리 속도)를 안정적으로 유지합니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">플러그인 호환성</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>Bukkit·Spigot용 플러그인을 거의 그대로 쓸 수 있습니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">버그·악용 방지</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>복사 버그, TNT 복사 같은 바닐라 글리치를 기본으로 막아 줍니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">세부 설정</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>몹 스폰, 청크 범위, 레드스톤, Anti-Xray 등을 설정 파일로 조절할 수 있습니다.</p></div>
+      </details>
+    </div>
       <h3>다른 서버 소프트웨어와의 관계</h3>
       <div class="flow">Vanilla (공식) → CraftBukkit → Spigot → Paper → Purpur</div>
-      <ul>
-        <li><b>모드(Mod) 서버</b>는 Forge/Fabric/NeoForge를 쓰고, <b>플러그인(Plugin) 기반</b> 야생·미니게임 서버는 PaperMC가 사실상 표준입니다.</li>
-        <li>재미용 설정이 더 필요하면 Paper에서 파생된 <b>Purpur</b>를 쓰기도 합니다.</li>
-      </ul>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title">모드(Mod) 서버 vs 플러그인 서버</span><span class="row-hint">Forge/Fabric · Paper</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>모드(Mod) 서버</b>는 Forge/Fabric/NeoForge를 쓰고, <b>플러그인(Plugin) 기반</b> 야생·미니게임 서버는 PaperMC가 사실상 표준입니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">재미용 설정이 더 필요하면 Purpur</span><span class="row-hint">Paper 파생</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>재미용 설정이 더 필요하면 Paper에서 파생된 <b>Purpur</b>를 쓰기도 합니다.</p></div>
+      </details>
+    </div>
     </div>
   </details>
 
   <!-- 주제 2 -->
   <details class="acc">
-    <summary><span><span class="badge">주제 2</span>모드 + 플러그인 복합 사용 (하이브리드 코어)</span><span class="arrow">▼</span></summary>
+    <summary><span><span class="badge">주제 2</span>모드 + 플러그인 복합 사용 (하이브리드 코어)</span><span class="arrow" aria-hidden="true">▾</span></summary>
     <div class="content">
       <p><b>모드(Forge/Fabric)</b>와 <b>플러그인(Paper/Purpur)</b>은 원래 별개 생태계라 한 서버에 같이 넣으면 충돌합니다. 둘을 이어 주는 <b>하이브리드 서버 코어</b>를 쓰면 함께 쓸 수 있습니다.</p>
-      <ul>
-        <li><b>Arclight (아크라이트) — 가장 추천:</b> Forge/NeoForge·Fabric 모드 위에 Bukkit/Spigot/Paper 플러그인 API를 얹은 코어입니다.</li>
-        <li><b>Mohist / Banner / Youer — 대체제:</b> 비슷한 역할을 하며, Youer는 NeoForge 기반으로 Paper 계열 최적화를 적극적으로 가져옵니다.</li>
-        <li><b>주의:</b> 하이브리드 코어는 모드와 플러그인이 내부 코드를 건드리다 충돌할 수 있으니 <b>핵심 버전(예: 1.20.1, 1.21.1)</b>으로 통일하는 것이 안정적입니다.</li>
-        <li><b>Purpur식 재미 설정:</b> 하이브리드 코어에는 <code>purpur.yml</code>이 없을 수 있으니, 몹 타기·커스텀 인챈트 같은 기능은 플러그인(예: RideableMobs)이나 가벼운 모드로 추가하세요.</li>
-      </ul>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title">Arclight (아크라이트) — 가장 추천</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>Forge/NeoForge·Fabric 모드 위에 Bukkit/Spigot/Paper 플러그인 API를 얹은 코어입니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">Mohist / Banner / Youer — 대체제</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>비슷한 역할을 하며, Youer는 NeoForge 기반으로 Paper 계열 최적화를 적극적으로 가져옵니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">주의</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>하이브리드 코어는 모드와 플러그인이 내부 코드를 건드리다 충돌할 수 있으니 <b>핵심 버전(예: 1.20.1, 1.21.1)</b>으로 통일하는 것이 안정적입니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">Purpur식 재미 설정</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>하이브리드 코어에는 <code>purpur.yml</code>이 없을 수 있으니, 몹 타기·커스텀 인챈트 같은 기능은 플러그인(예: RideableMobs)이나 가벼운 모드로 추가하세요.</p></div>
+      </details>
+    </div>
       <div class="warn"><b>이 패키지와의 관계:</b> 대시보드(<code>viewer.py</code>)는 PaperMC(또는 <code>server/server.jar</code>로 이름을 바꾼 다른 코어)를 그대로 실행합니다. <code>서버실행.bat</code>(<code>start_server.ps1</code>)도 같은 <code>server/server.jar</code>를 사용하므로, 원하는 코어 파일을 <code>server.jar</code>로 덮어쓰면 됩니다.</div>
     </div>
   </details>
 
   <!-- 주제 3 -->
   <details class="acc">
-    <summary><span><span class="badge">주제 3</span>자동 실행 스크립트 (start_server.ps1)가 하는 일</span><span class="arrow">▼</span></summary>
+    <summary><span><span class="badge">주제 3</span>자동 실행 스크립트 (start_server.ps1)가 하는 일</span><span class="arrow" aria-hidden="true">▾</span></summary>
     <div class="content">
       <p><code>서버실행.bat</code> → <code>start_server.ps1</code>은 PC의 <b>전체 RAM·가용 RAM·CPU 논리 코어 수</b>를 매 실행마다 자동으로 감지해, OS가 멈추지 않게 여유분을 남기고 <b>Aikar's Flags(G1GC)</b>를 메모리 구간별로 조정합니다.</p>
       <h3>자동화 기능</h3>
-      <ul>
-        <li><b>코어 자동 다운로드:</b> <code>server/server.jar</code>가 없으면 PaperMC 공개 API에서 기본 버전(<code>1.21.1</code>) 최신 빌드를 내려받습니다. 다른 코어를 직접 받아 <code>server.jar</code>로 넣으면 그 파일을 실행합니다.</li>
-        <li><b>초기 설정 자동 생성:</b> <code>server.properties</code>가 없을 때 기본 최적화(시야 8, 연산 6 등)를 만들고, <code>plugins</code>·<code>mods</code> 폴더를 준비합니다.</li>
-        <li><b>EULA 확인:</b> <code>eula.txt</code>가 없으면 Mojang EULA 동의 여부를 물어보고 <code>eula=true</code>로 저장합니다.</li>
-        <li><b>크래시 자동 재시작(Watchdog):</b> 비정상 종료(코드≠0) 시 10초 뒤 다시 시작하며, 30초 안에 3번 연속 크래시하면 무한 반복을 멈춥니다.</li>
-        <li><b>종료 후 자동 백업:</b> 60초 이상 정상 작동한 뒤 종료되면 <code>backups/world_날짜.zip</code>을 만들고 최신 5개만 남깁니다.</li>
-      </ul>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title">코어 자동 다운로드</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>server/server.jar</code>가 없으면 PaperMC 공개 API에서 기본 버전(<code>1.21.1</code>) 최신 빌드를 내려받습니다. 다른 코어를 직접 받아 <code>server.jar</code>로 넣으면 그 파일을 실행합니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">초기 설정 자동 생성</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>server.properties</code>가 없을 때 기본 최적화(시야 8, 연산 6 등)를 만들고, <code>plugins</code>·<code>mods</code> 폴더를 준비합니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">EULA 확인</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>eula.txt</code>가 없으면 Mojang EULA 동의 여부를 물어보고 <code>eula=true</code>로 저장합니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">크래시 자동 재시작(Watchdog)</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>비정상 종료(코드≠0) 시 10초 뒤 다시 시작하며, 30초 안에 3번 연속 크래시하면 무한 반복을 멈춥니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">종료 후 자동 백업</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>60초 이상 정상 작동한 뒤 종료되면 <code>backups/world_날짜.zip</code>을 만들고 최신 5개만 남깁니다.</p></div>
+      </details>
+    </div>
       <div class="code-wrap">
         <button class="copy-btn" onclick="copyCode(this)">복사</button>
 <pre><code># 서버실행.bat - PowerShell 실행 정책 오류를 피해 start_server.ps1 을 실행합니다.
@@ -277,23 +363,47 @@ pause</code></pre>
 
   <!-- 주제 4 -->
   <details class="acc">
-    <summary><span><span class="badge">주제 4</span>ZIP 패키지 구성 및 실행·확인 방법</span><span class="arrow">▼</span></summary>
+    <summary><span><span class="badge">주제 4</span>ZIP 패키지 구성 및 실행·확인 방법</span><span class="arrow" aria-hidden="true">▾</span></summary>
     <div class="content">
       <h3>들어 있는 것 (<code>PaperMC_PC_AllInOne_v12.zip</code>)</h3>
-      <table>
-        <thead><tr><th>파일</th><th>역할</th></tr></thead>
-        <tbody>
-          <tr><td><code>start_all.bat</code></td><td>통합 메뉴 런처 — 대시보드([추천]) · 서버 실행 · 모바일 브리지 · 진단 · 변환 · 방화벽 · 설명서</td></tr>
-          <tr><td><code>start_server.ps1</code> · <code>서버실행.bat</code></td><td>PC 사양 자동 감지, Aikar's Flags, 자동 다운로드, 크래시 재시작 루프 (UTF-8 BOM 적용)</td></tr>
-          <tr><td><code>viewer.py</code> · <code>dashboard.html</code></td><td>PC 대시보드 (<code>127.0.0.1:8787</code>), 로그 저장, 백업, 자동 진단, 스마트 모드</td></tr>
-          <tr><td><code>error_advisor.py</code> · <code>자동진단_실행.bat</code></td><td>30종 이상 오류 진단 엔진, 전체 환경 진단</td></tr>
-          <tr><td><code>resource_pack_converter.py</code> · <code>mod_converter.py</code></td><td>리소스팩(.zip→.mcpack) 변환 · PC 모드(.jar) 분석·AI 재구현 초안</td></tr>
-          <tr><td><code>mobile_bridge.py</code> · <code>bluetooth_bridge.py</code></td><td>휴대폰 리모컨 브리지 (HTTP 8765 / UDP 8766, RFCOMM 채널 4)</td></tr>
-          <tr><td><code>manual.html</code> · <code>사용설명서.txt</code> · <code>필수_준비물_및_유의점_가이드.txt</code></td><td>상세 설명서 · 메인 텍스트 설명서 · 준비물/유의점 체크리스트</td></tr>
-          <tr><td><code>build_exe.bat</code> · <code>.github/workflows/build-exe.yml</code></td><td><code>PaperMC_PC_Server_v12.exe</code> 빌드 (Windows 로컬 / GitHub Actions)</td></tr>
-          <tr><td><code>oracle_cloud/</code></td><td>[선택] 오라클 클라우드 24시간 서버 도우미</td></tr>
-        </tbody>
-      </table>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title"><code>start_all.bat</code></span><span class="row-hint">통합 메뉴 런처</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>통합 메뉴 런처 — 대시보드([추천]) · 서버 실행 · 모바일 브리지 · 진단 · 변환 · 방화벽 · 설명서</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>start_server.ps1</code> · <code>서버실행.bat</code></span><span class="row-hint">PC 사양 자동 감지, Aikar's Flags, 자동…</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>PC 사양 자동 감지, Aikar's Flags, 자동 다운로드, 크래시 재시작 루프 (UTF-8 BOM 적용)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>viewer.py</code> · <code>dashboard.html</code></span><span class="row-hint">PC 대시보드 ( 127.0.0.1:8787 ), 로그…</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>PC 대시보드 (<code>127.0.0.1:8787</code>), 로그 저장, 백업, 자동 진단, 스마트 모드</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>error_advisor.py</code> · <code>자동진단_실행.bat</code></span><span class="row-hint">30종 이상 오류 진단 엔진, 전체 환경 진단</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>30종 이상 오류 진단 엔진, 전체 환경 진단</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>resource_pack_converter.py</code> · <code>mod_converter.py</code></span><span class="row-hint">리소스팩(.zip→.mcpack) 변환</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>리소스팩(.zip→.mcpack) 변환 · PC 모드(.jar) 분석·AI 재구현 초안</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>mobile_bridge.py</code> · <code>bluetooth_bridge.py</code></span><span class="row-hint">휴대폰 리모컨 브리지 (HTTP 8765 / UDP 8…</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>휴대폰 리모컨 브리지 (HTTP 8765 / UDP 8766, RFCOMM 채널 4)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>manual.html</code> · <code>사용설명서.txt</code> · <code>필수_준비물_및_유의점_가이드.txt</code></span><span class="row-hint">상세 설명서</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>상세 설명서 · 메인 텍스트 설명서 · 준비물/유의점 체크리스트</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>build_exe.bat</code> · <code>.github/workflows/build-exe.yml</code></span><span class="row-hint">PaperMC_PC_Server_v12.exe 빌드 (…</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>PaperMC_PC_Server_v12.exe</code> 빌드 (Windows 로컬 / GitHub Actions)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>oracle_cloud/</code></span><span class="row-hint">[선택] 오라클 클라우드 24시간 서버 도우미</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>[선택] 오라클 클라우드 24시간 서버 도우미</p></div>
+      </details>
+    </div>
       <div class="note">
         <b>코어 교체 팁:</b> Purpur·Arclight 같은 <code>.jar</code>을 내려받아 이름만 <code>server.jar</code>로 바꿔 <code>server</code> 폴더에 넣으면 스크립트를 고치지 않고 그대로 실행됩니다. 끌 때는 콘솔에 <code>stop</code>을 입력하세요.
       </div>
@@ -302,14 +412,26 @@ pause</code></pre>
 
   <!-- 주제 5 -->
   <details class="acc">
-    <summary><span><span class="badge">주제 5</span>EXE 빌드 (build_exe.bat / GitHub Actions)</span><span class="arrow">▼</span></summary>
+    <summary><span><span class="badge">주제 5</span>EXE 빌드 (build_exe.bat / GitHub Actions)</span><span class="arrow" aria-hidden="true">▾</span></summary>
     <div class="content">
-      <ul>
-        <li><code>build_exe.bat</code>을 더블클릭하면 Python 3.8+ 확인 → PyInstaller 자동 설치(최초 1회) → <code>PaperMC_PC_Server_v12.exe</code> 빌드까지 진행합니다. (1~3분)</li>
-        <li>빌드된 EXE는 <b>반드시 이 폴더(HTML·<code>server</code>·<code>logs</code> 등)와 같은 위치</b>에 두세요. 실행 중 데이터는 EXE 옆 폴더에 저장됩니다.</li>
-        <li>EXE 하나에 대시보드, 자동 진단, 리소스팩 변환, PC 모드 분석이 포함됩니다. (PC 모드 분석은 자동 실행되지 않으니 <code>PC모드_베드락변환_분석기.bat</code>로 실행)</li>
-        <li>GitHub 저장소에 올리면 <code>Actions</code> 탭의 <b>Build Windows EXE</b> 워크플로가 <code>windows-latest</code>에서 같은 옵션으로 빌드하고 <code>PaperMC_PC_Server_v12_exe</code> 아티팩트를 만듭니다.</li>
-      </ul>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title"><code>build_exe.bat</code> 실행</span><span class="row-hint">PyInstaller 자동 설치</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>build_exe.bat</code>을 더블클릭하면 Python 3.8+ 확인 → PyInstaller 자동 설치(최초 1회) → <code>PaperMC_PC_Server_v12.exe</code> 빌드까지 진행합니다. (1~3분)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">빌드된 EXE는 반드시 이 폴더와 같은 위치에</span><span class="row-hint">데이터 저장 위치</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>빌드된 EXE는 <b>반드시 이 폴더(HTML·<code>server</code>·<code>logs</code> 등)와 같은 위치</b>에 두세요. 실행 중 데이터는 EXE 옆 폴더에 저장됩니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">EXE 하나에 담긴 기능</span><span class="row-hint">대시보드·진단·변환·분석</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>EXE 하나에 대시보드, 자동 진단, 리소스팩 변환, PC 모드 분석이 포함됩니다. (PC 모드 분석은 자동 실행되지 않으니 <code>PC모드_베드락변환_분석기.bat</code>로 실행)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">GitHub Actions (<b>Build Windows EXE</b>)</span><span class="row-hint">자동 빌드 아티팩트</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>GitHub 저장소에 올리면 <code>Actions</code> 탭의 <b>Build Windows EXE</b> 워크플로가 <code>windows-latest</code>에서 같은 옵션으로 빌드하고 <code>PaperMC_PC_Server_v12_exe</code> 아티팩트를 만듭니다.</p></div>
+      </details>
+    </div>
       <div class="note">선택 패키지: <code>psutil</code>(CPU/RAM 측정), <code>pillow</code>+<code>qrcode</code>(QR 코드), <code>pywebview</code>(브라우저 대신 독립 창). 없어도 기본 기능은 동작합니다.</div>
     </div>
   </details>
@@ -335,21 +457,38 @@ pause</code></pre>
     ta.remove();
   }
   const sections = Array.from(document.querySelectorAll('details.acc'));
+  const rows = Array.from(document.querySelectorAll('details.row'));
   const search = document.getElementById('guideSearch');
   const noResult = document.getElementById('noResult');
   search.addEventListener('input', () => {
     const q = (search.value || '').trim().toLowerCase();
-    if (!q) { sections.forEach(s => s.classList.remove('hidden-by-search')); noResult.classList.remove('show'); return; }
+    if (!q) {
+      sections.forEach(s => s.classList.remove('hidden-by-search'));
+      rows.forEach(r => r.classList.remove('hidden-by-search'));
+      noResult.classList.remove('show');
+      return;
+    }
     let hits = 0;
     sections.forEach(s => {
       const hit = s.textContent.toLowerCase().includes(q);
       s.classList.toggle('hidden-by-search', !hit);
       if (hit) { hits++; s.open = true; }
     });
+    rows.forEach(r => {
+      const hit = r.textContent.toLowerCase().includes(q);
+      r.classList.toggle('hidden-by-search', !hit);
+      if (hit) r.open = true;
+    });
     noResult.classList.toggle('show', hits === 0);
   });
-  document.getElementById('btnExpandAll').addEventListener('click', () => sections.forEach(s => { if (!s.classList.contains('hidden-by-search')) s.open = true; }));
-  document.getElementById('btnCollapseAll').addEventListener('click', () => sections.forEach(s => s.open = false));
+  document.getElementById('btnExpandAll').addEventListener('click', () => {
+    sections.forEach(s => { if (!s.classList.contains('hidden-by-search')) s.open = true; });
+    rows.forEach(r => { if (!r.classList.contains('hidden-by-search')) r.open = true; });
+  });
+  document.getElementById('btnCollapseAll').addEventListener('click', () => {
+    sections.forEach(s => s.open = false);
+    rows.forEach(r => r.open = false);
+  });
 
   // 차오르는 스크롤 진행 바 (requestAnimationFrame 기반 가벼운 업데이트)
   (function initScrollProgressBar() {
@@ -457,6 +596,28 @@ pause</code></pre>
           if (shot) showInLightbox(shot);
         }
       }
+    });
+  })();
+
+  // 한 줄씩 보는 아코디언: 펼칠 때 부드럽게 높이가 늘어나며 열립니다 (prefers-reduced-motion 존중)
+  (function initSmoothDetails() {
+    if (!window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (typeof Element.prototype.animate !== 'function') return;
+    document.querySelectorAll('details.acc, details.row').forEach(function (d) {
+      const body = d.querySelector(':scope > .content, :scope > .row-body');
+      if (!body) return;
+      d.addEventListener('toggle', function () {
+        if (!d.open) return;
+        const h = body.scrollHeight;
+        if (h <= 0) return;
+        body.style.overflow = 'hidden';
+        const anim = body.animate(
+          [{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }],
+          { duration: 240, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' }
+        );
+        anim.onfinish = function () { body.style.overflow = ''; };
+        anim.oncancel = function () { body.style.overflow = ''; };
+      });
     });
   })();
 </script>

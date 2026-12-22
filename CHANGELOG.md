@@ -127,6 +127,32 @@ Release: `PaperMC Crossplay v12.1 (PC + Mobile APK)`
 
 ---
 
+## [저장소 UI] — 2026-12-22 (v12.1 반영 후속)
+
+### Changed — 설명서 한 줄씩 보는 아코디언 리스트 뷰
+
+- `server-pack/manual.html`
+  - 포트 카드 **그리드**(`.ports`, 3열)와 표 4개(크로스플레이 비교 · 스마트 모드 4종 · 포트 4종 · 로그 파일 6종),
+    모든 `<ul>/<ol>` 목록(3분 빠른 시작 5단계 · 파일 역할 19개 · 설치 순서 6단계 · 문제 해결 Q&A 8개 · 휴대폰 리모컨 순서 · 오라클 등)
+    → **한 줄씩 보이는 세로 리스트 뷰**로 통일 (총 81줄)
+  - 각 줄은 `<details class="row">` 아코디언(기본 접힘). 클릭/탭/Enter로 바로 아래에 상세 설명이 **부드럽게 펼쳐짐**
+    (Web Animations `Element.animate`, 240ms, `prefers-reduced-motion` 존중) + 우측 `▾` 셰브론 180° 회전
+  - 상단 주제(`details.acc`) 요약줄도 `▾` 셰브론 회전으로 통일, 검색 시 일치하는 주제·줄만 남기고 자동 펼침,
+    `모두 펼치기 / 모두 접기`는 주제와 모든 줄에 함께 적용
+  - 그리드·표 CSS(`.ports`, `.port-card`, `.qsteps`) 제거 — `<table>` 0개, `grid-template-columns` 0개
+- `server-pack/PaperMC_AutoServer_Guide.html` — 같은 방식으로 주제 5개 + `<ul>/<ol>` 6묶음(빠른 시작 5단계, 포함 파일 역할 표 9줄 등 33줄)을 아코디언 리스트로 전환
+- 웹 앱 `src/components/ReleaseDownload.tsx` — 다운로드 자산 4개 카드 그리드(4열)를 **단일 열 리스트 행**(파일명 · Release 파일명 · 설명 · 크기 · 다운로드)으로 전환
+
+### Tests
+
+- `v12_test.py` (저장소 `server-pack/` 대상) **238 / 238**, `verify_preview.py` **82 / 82** (미리보기·라이트박스·스크롤 바 회귀 없음)
+- 아코디언 리스트 전담 Chromium 검증 **94 / 94** — 단일 열 배치 · 기본 접힘 · 클릭 펼침/접힘 · 애니메이션 실행 · 셰브론 회전 ·
+  모두 펼치기/접기 · 검색 필터·자동 펼침 · 1280/390px 가로 넘침 0 · 콘솔 오류 0
+- 웹 앱: `tsc --noEmit` 0건, `vite build` 성공, 헤드리스 Chromium **43 / 43**
+- 인라인 JS `quickjs` + `node --check` 통과, UTF-8(BOM 없음) + LF, 내장 캡처 이미지 2장 동일 유지
+
+---
+
 ## [저장소] — 2026-12-22
 
 ### Changed

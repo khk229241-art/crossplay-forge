@@ -114,7 +114,9 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
 ### `server-pack/` 와 `legacy/`
 
 - `server-pack/` 은 `/workspace`에서 만든 v12.1 정본과 **바이트 단위로 동일한** 40개 파일입니다
-  (`.zip`·`.apk` 아카이브는 넣지 않았습니다).
+  (`.zip`·`.apk` 아카이브는 넣지 않았습니다). 단, `manual.html` · `PaperMC_AutoServer_Guide.html` 두 설명서는
+  추가 UI 요청에 따라 **한 줄씩 보이는 아코디언 리스트 뷰**로 개선했습니다(표·그리드·목록 → 기본 접힘 `<details class="row">` 행,
+  클릭·탭으로 부드럽게 펼침, 우측 `▾` 셰브론 회전, 검색·모두 펼치기 연동).
 - v12.1 이전에 `server-pack/` 에 있던 CrossPlay Forge 웹 빌더/데스크톱용 템플릿 10개 파일
   (`server.properties`, `eula.txt`, `spigot.yml`, `config/paper-world-defaults.yml`, `plugins/.../config.yml`,
   `start-server.bat`, `start-server.sh`, 안내 문서 2종)은 잃어버리지 않도록

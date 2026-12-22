@@ -49,15 +49,6 @@
   .quick { background: var(--card); border: 2px solid var(--accent); border-radius: 18px; padding: 22px 24px; margin-bottom: 20px; }
   .quick h2 { border: none; padding: 0; margin: 0 0 4px; font-size: 1.25rem; color: var(--accent); }
   .quick .sub { color: var(--muted); font-size: 0.86rem; margin-bottom: 14px; }
-  .qsteps { list-style: none; counter-reset: q; }
-  .qsteps li { position: relative; padding: 10px 0 10px 46px; border-bottom: 1px dashed var(--border); font-size: 0.96rem; color: var(--text-2); counter-increment: q; }
-  .qsteps li:last-child { border-bottom: none; }
-  .qsteps li::before { content: counter(q); position: absolute; left: 0; top: 9px; width: 32px; height: 32px; border-radius: 50%; background: rgba(52,211,153,0.16); border: 1px solid var(--accent); color: var(--accent); font-weight: 800; display: flex; align-items: center; justify-content: center; }
-  .qsteps b { color: var(--text); }
-  .ports { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 14px; }
-  .port-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 0.86rem; color: var(--text-2); }
-  .port-card b { display: block; color: var(--blue); margin-bottom: 2px; }
-  .port-card code { font-size: 0.9em; }
 
   details.acc { background: var(--card); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 14px; overflow: hidden; }
   details.acc[open] { border-color: var(--blue); }
@@ -67,7 +58,7 @@
   }
   details.acc summary::-webkit-details-marker { display: none; }
   details.acc summary:hover { background: var(--card-2); }
-  details.acc summary .arrow { color: var(--muted); transition: transform 0.2s; font-size: 0.85rem; flex-shrink: 0; }
+  details.acc summary .arrow { display: inline-block; color: var(--muted); transition: transform 0.22s ease, color 0.2s ease; font-size: 0.85rem; flex-shrink: 0; }
   details.acc[open] summary .arrow { transform: rotate(180deg); color: var(--blue); }
   details.acc .content { padding: 4px 24px 22px; border-top: 1px solid var(--border); }
   h3 { font-size: 1.02rem; color: var(--blue); margin: 18px 0 8px; }
@@ -95,6 +86,32 @@
     main { padding: 18px 14px 70px; }
     details.acc summary { padding: 15px 16px; font-size: 1.02rem; }
     details.acc .content { padding: 4px 16px 18px; }
+  }
+
+
+  /* ── 한 줄씩 보는 리스트 뷰 (아코디언 행) ── */
+  .list-acc { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 14px; }
+  details.row { background: var(--card-2); border: 1px solid var(--border); border-radius: 11px; overflow: hidden; transition: border-color 0.2s ease, background-color 0.2s ease; }
+  details.row[open] { border-color: var(--blue); background: var(--card); }
+  details.row > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 11px 14px; font-size: 0.94rem; font-weight: 700; color: var(--text); user-select: none; transition: background-color 0.2s ease; }
+  details.row > summary::-webkit-details-marker { display: none; }
+  details.row > summary:hover { background: rgba(56, 189, 248, 0.08); }
+  details.row > summary:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+  details.row > summary > .row-title { flex: 1 1 auto; min-width: 0; font-weight: 800; color: var(--text); line-height: 1.45; overflow-wrap: anywhere; }
+  details.row > summary > .row-title code { font-weight: 700; }
+  details.row > summary > .row-hint { flex: 0 1 auto; min-width: 0; max-width: 40%; color: var(--muted); font-size: 0.8rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+  details.row > summary > .row-chev { flex-shrink: 0; display: inline-block; color: var(--muted); font-size: 0.82rem; line-height: 1; margin-left: auto; transition: transform 0.25s ease, color 0.2s ease; }
+  details.row[open] > summary > .row-chev { transform: rotate(180deg); color: var(--blue); }
+  details.row > summary > .row-idx { flex-shrink: 0; width: 24px; height: 24px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.76rem; font-weight: 800; background: rgba(52, 211, 153, 0.16); border: 1px solid var(--accent); color: var(--accent); font-family: Consolas, monospace; }
+  .row-body { padding: 11px 14px 13px 14px; border-top: 1px dashed var(--border); color: var(--text-2); font-size: 0.9rem; line-height: 1.7; overflow: hidden; }
+  .row-body p { margin: 5px 0; }
+  .row-body p:first-child { margin-top: 0; }
+  .row-body p:last-child { margin-bottom: 0; }
+  .hidden-by-search { display: none; }
+  @media (max-width: 640px) {
+    .row-hint { max-width: 34%; }
+    details.row > summary { padding: 10px 12px; font-size: 0.9rem; }
+    .row-body { padding: 10px 12px 12px; }
   }
 
   /* ── 차오르는 스크롤 진행 바 ── */
@@ -193,17 +210,41 @@
   <div class="quick" id="s0">
     <h2>★ 3분 빠른 시작</h2>
     <div class="sub">처음 한 번만 이 순서대로 하면 서버가 열립니다.</div>
-    <ol class="qsteps">
-      <li><b>압축 풀기</b> — zip 파일을 우클릭 → <b>압축 풀기</b>로 <code>C:\mc_server</code> 같은 일반 폴더에 완전히 풉니다. (zip 안에서 바로 실행하지 마세요)</li>
-      <li><b>준비물 3가지 넣기</b> — <b>Java 21(64비트)</b> 설치 · PaperMC 코어를 <code>server/server.jar</code>로 저장 · <code>Geyser-Spigot.jar</code>와 <code>Floodgate-Spigot.jar</code>를 <code>server/plugins/</code>에 넣기</li>
-      <li><b>대시보드 켜기</b> — <code>start_all.bat</code>을 더블클릭하고 메뉴에서 <b>[1] 대시보드 시작 [추천]</b>을 고릅니다. 브라우저에 <code>http://127.0.0.1:8787/dashboard.html</code>이 열립니다. (최초 1회는 <code>build_exe.bat</code>으로 <code>PaperMC_PC_Server_v12.exe</code>를 만들어 그걸 켜도 됩니다)</li>
-      <li><b>서버 켜기</b> — 대시보드의 <b>[▶ 서버 시작]</b>을 누릅니다. 콘솔에 <code>Done!</code>이 나오면 성공입니다. 끌 때는 꼭 <b>[■ 안전 종료]</b>를 누르세요.</li>
-      <li><b>친구 부르기·휴대폰 조작</b> — <b>[🔗 초대·접속]</b> 탭에서 주소를 복사해 보내고, 외부 친구가 있다면 <code>firewall.bat</code>을 관리자 권한으로 실행하세요. 휴대폰 리모컨은 <code>모바일앱_실행.bat</code>을 켜고 앱(<code>PaperMC_Remote_v11.apk</code>)이나 브라우저로 연결합니다.</li>
-    </ol>
-    <div class="ports">
-      <div class="port-card"><b>PC 대시보드 (내 PC 브라우저)</b><code>http://127.0.0.1:8787</code> · viewer.py 기본 포트</div>
-      <div class="port-card"><b>휴대폰 리모컨 브리지 (같은 Wi-Fi)</b><code>HTTP 8765 / UDP 8766</code> · mobile_bridge.py (APK 호환 고정)</div>
-      <div class="port-card"><b>마크 서버 접속 포트</b><code>PC(Java) TCP 25565 · 모바일(Bedrock) UDP 19132</code></div>
+    <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-idx">1</span><span class="row-title">압축 풀기</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>zip 파일을 우클릭 → <b>압축 풀기</b>로 <code>C:\mc_server</code> 같은 일반 폴더에 완전히 풉니다. (zip 안에서 바로 실행하지 마세요)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-idx">2</span><span class="row-title">준비물 3가지 넣기</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>Java 21(64비트)</b> 설치 · PaperMC 코어를 <code>server/server.jar</code>로 저장 · <code>Geyser-Spigot.jar</code>와 <code>Floodgate-Spigot.jar</code>를 <code>server/plugins/</code>에 넣기</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-idx">3</span><span class="row-title">대시보드 켜기</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>start_all.bat</code>을 더블클릭하고 메뉴에서 <b>[1] 대시보드 시작 [추천]</b>을 고릅니다. 브라우저에 <code>http://127.0.0.1:8787/dashboard.html</code>이 열립니다. (최초 1회는 <code>build_exe.bat</code>으로 <code>PaperMC_PC_Server_v12.exe</code>를 만들어 그걸 켜도 됩니다)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-idx">4</span><span class="row-title">서버 켜기</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>대시보드의 <b>[▶ 서버 시작]</b>을 누릅니다. 콘솔에 <code>Done!</code>이 나오면 성공입니다. 끌 때는 꼭 <b>[■ 안전 종료]</b>를 누르세요.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-idx">5</span><span class="row-title">친구 부르기·휴대폰 조작</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>[🔗 초대·접속]</b> 탭에서 주소를 복사해 보내고, 외부 친구가 있다면 <code>firewall.bat</code>을 관리자 권한으로 실행하세요. 휴대폰 리모컨은 <code>모바일앱_실행.bat</code>을 켜고 앱(<code>PaperMC_Remote_v11.apk</code>)이나 브라우저로 연결합니다.</p></div>
+      </details>
+    </div>
+<div class="list-acc" aria-label="주요 포트">
+      <details class="row">
+        <summary><span class="row-title">PC 대시보드 (내 PC 브라우저)</span><span class="row-hint">8787</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>http://127.0.0.1:8787</code> · viewer.py 기본 포트</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">휴대폰 리모컨 브리지 (같은 Wi-Fi)</span><span class="row-hint">8765 / 8766</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>HTTP 8765 / UDP 8766</code> · mobile_bridge.py (APK 호환 고정)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">마크 서버 접속 포트</span><span class="row-hint">25565 / 19132</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>PC(Java) TCP 25565 · 모바일(Bedrock) UDP 19132</code></p></div>
+      </details>
     </div>
     <div class="note" style="margin-bottom:0;">대시보드(<code>8787</code>)와 휴대폰 리모컨(<code>8765</code>)은 <b>포트가 다르므로 동시에 켜도 충돌하지 않습니다.</b> 8787이 이미 쓰이면 대시보드가 다음 빈 포트(8788~)를 자동으로 찾아 안내합니다.</div>
   </div>
@@ -250,102 +291,207 @@
 
   <!-- 1 -->
   <details class="acc" id="s1" open>
-    <summary><span>1. 크로스플레이 원리: 왜 그냥 열면 모바일이 못 들어오나요?</span><span class="arrow">▼</span></summary>
+    <summary><span>1. 크로스플레이 원리: 왜 그냥 열면 모바일이 못 들어오나요?</span><span class="arrow" aria-hidden="true">▾</span></summary>
     <div class="content">
       <p>PC(Java Edition)와 모바일(Bedrock Edition)은 이름만 같고 통신 방식과 데이터 구조가 다른 게임입니다.</p>
-      <table>
-        <thead><tr><th>구분</th><th>PC (Java Edition)</th><th>모바일·콘솔 (Bedrock Edition)</th></tr></thead>
-        <tbody>
-          <tr><td>통신 포트</td><td><code>TCP 25565</code></td><td><code>UDP 19132</code></td></tr>
-          <tr><td>계정 인증</td><td>Java 정품 계정</td><td>Xbox Live 계정</td></tr>
-          <tr><td>데이터 구조</td><td>Java 패킷·블록 ID</td><td>Bedrock 패킷·블록 ID</td></tr>
-        </tbody>
-      </table>
-      <ul>
-        <li><b>GeyserMC (가이저)</b> — 모바일이 보내는 UDP 패킷을 PC가 알아듣는 TCP 패킷으로 실시간 번역해 주는 <b>통역기 플러그인</b>입니다.</li>
-        <li><b>Floodgate (플러드게이트)</b> — 모바일 유저가 PC 계정을 따로 사지 않아도 <b>Xbox 계정만으로</b> 접속할 수 있게 인증을 통과시켜 주는 짝꿍 플러그인입니다. (두 개는 항상 한 쌍)</li>
-      </ul>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title">통신 포트</span><span class="row-hint">TCP 25565</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>PC (Java Edition):</b> <code>TCP 25565</code></p><p><b>모바일·콘솔 (Bedrock Edition):</b> <code>UDP 19132</code></p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">계정 인증</span><span class="row-hint">Java 정품 계정</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>PC (Java Edition):</b> Java 정품 계정</p><p><b>모바일·콘솔 (Bedrock Edition):</b> Xbox Live 계정</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">데이터 구조</span><span class="row-hint">Java 패킷·블록 ID</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>PC (Java Edition):</b> Java 패킷·블록 ID</p><p><b>모바일·콘솔 (Bedrock Edition):</b> Bedrock 패킷·블록 ID</p></div>
+      </details>
+    </div>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title">GeyserMC (가이저)</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>모바일이 보내는 UDP 패킷을 PC가 알아듣는 TCP 패킷으로 실시간 번역해 주는 <b>통역기 플러그인</b>입니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">Floodgate (플러드게이트)</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>모바일 유저가 PC 계정을 따로 사지 않아도 <b>Xbox 계정만으로</b> 접속할 수 있게 인증을 통과시켜 주는 짝꿍 플러그인입니다. (두 개는 항상 한 쌍)</p></div>
+      </details>
+    </div>
       <div class="note"><b>쉬운 말로:</b> 서버(<b>문</b>, 포트)는 PC용 <code>25565</code>와 모바일용 <code>19132</code> 두 개가 있고, Geyser가 그 사이 통역사 역할을 합니다.</div>
     </div>
   </details>
 
   <!-- 2 -->
   <details class="acc" id="s2">
-    <summary><span>2. 폴더·파일별 설명 (이 파일은 언제 누르나요?)</span><span class="arrow">▼</span></summary>
+    <summary><span>2. 폴더·파일별 설명 (이 파일은 언제 누르나요?)</span><span class="arrow" aria-hidden="true">▾</span></summary>
     <div class="content">
       <h3>꼭 필요한 것</h3>
-      <ul>
-        <li><code>start_all.bat</code> — 통합 메뉴 런처. <b>[1] 대시보드 시작</b>(추천)으로 제어 패널(<code>viewer.py</code>)을 켭니다. 서버 실행·진단·변환·방화벽 메뉴도 여기서 고를 수 있습니다.</li>
-        <li><code>dashboard.html</code> + <code>viewer.py</code> — <code>127.0.0.1:8787</code> 로컬 제어 패널. 서버 시작/종료/재시작, 콘솔, 초대·QR, 백업, 리소스팩 변환, PC 모드 안내, 로그·오류 리포트, 자동 진단, 스마트 모드, Watchdog(크래시 자동 복구)를 제공합니다.</li>
-        <li><code>server/</code> — PaperMC <code>server.jar</code>, <code>server.properties</code>, <code>plugins/</code>(Geyser·Floodgate)가 들어가는 서버 본체입니다.</li>
-        <li><code>사용설명서.txt</code> — 처음부터 문제 해결까지 한 번에 담은 메인 텍스트 설명서. (<code>설명서_바로열기.bat</code> 또는 메모장)</li>
-        <li><code>필수_준비물_및_유의점_가이드.txt</code> — 준비물 체크리스트, 포트, 보안, 오류 요약표. 대시보드 상단 <b>[📋 준비물 .txt]</b> 버튼으로도 봅니다.</li>
-      </ul>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title"><code>start_all.bat</code></span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>통합 메뉴 런처. <b>[1] 대시보드 시작</b>(추천)으로 제어 패널(<code>viewer.py</code>)을 켭니다. 서버 실행·진단·변환·방화벽 메뉴도 여기서 고를 수 있습니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>dashboard.html</code> + <code>viewer.py</code></span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>127.0.0.1:8787</code> 로컬 제어 패널. 서버 시작/종료/재시작, 콘솔, 초대·QR, 백업, 리소스팩 변환, PC 모드 안내, 로그·오류 리포트, 자동 진단, 스마트 모드, Watchdog(크래시 자동 복구)를 제공합니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>server/</code></span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>PaperMC <code>server.jar</code>, <code>server.properties</code>, <code>plugins/</code>(Geyser·Floodgate)가 들어가는 서버 본체입니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>사용설명서.txt</code></span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>처음부터 문제 해결까지 한 번에 담은 메인 텍스트 설명서. (<code>설명서_바로열기.bat</code> 또는 메모장)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>필수_준비물_및_유의점_가이드.txt</code></span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>준비물 체크리스트, 포트, 보안, 오류 요약표. 대시보드 상단 <b>[📋 준비물 .txt]</b> 버튼으로도 봅니다.</p></div>
+      </details>
+    </div>
       <h3>필요할 때만 누르는 것</h3>
-      <ul>
-        <li><code>서버실행.bat</code> + <code>start_server.ps1</code> — 대시보드 없이 <code>server.jar</code>만 간단히 실행. (PC 사양 자동 감지, Aikar's Flags, 코어 자동 다운로드, 크래시 재시작)</li>
-        <li><code>build_exe.bat</code> — <code>PaperMC_PC_Server_v12.exe</code>(대시보드·진단·리소스팩·PC 모드 분석 포함)를 만듭니다. 최초 1회, 인터넷 필요.</li>
-        <li><code>자동진단_실행.bat</code> — 패널이 안 켜질 때 단독으로 환경·오류 진단 (<code>error_advisor.py</code>).</li>
-        <li><code>firewall.bat</code> / <code>remove_firewall.bat</code> — Windows 방화벽에 TCP 25565·UDP 19132 허용 규칙 추가/삭제 (관리자 권한).</li>
-        <li><code>리소스팩_자동변환.bat</code> + <code>resource_pack_converter.py</code> — <code>java_packs/*.zip</code>을 모바일용 <code>bedrock_packs/*.mcpack</code>으로 변환(텍스처·언어·사운드 초안). Geyser packs 폴더로 자동 복사 선택 가능.</li>
-        <li><code>PC모드_베드락변환_분석기.bat</code> + <code>mod_converter.py</code> — PC 모드(<code>.jar</code>) 분석·자산 초안 추출·호환 리포트. 선택으로 AI API 또는 로컬 LLM 재구현 초안(<code>--ai-rebuild</code>).</li>
-        <li><code>모바일앱_실행.bat</code> + <code>mobile_bridge.py</code> — 같은 Wi-Fi에서 휴대폰 앱·브라우저로 상태·로그·월드 백업을 조작하는 브리지 (<b>HTTP 8765 / UDP 자동 탐색 8766</b>).</li>
-        <li><code>mobile_app.html</code> / <code>manifest.json</code> / <code>icon-192.png</code> / <code>icon-512.png</code> — 휴대폰 브라우저 접속(<code>http://PC IP:8765</code>) 시 뜨는 리모컨 화면과 홈 화면 추가용 아이콘.</li>
-        <li><code>블루투스_실행.bat</code> + <code>bluetooth_bridge.py</code> — Wi-Fi 없이 블루투스(SPP, RFCOMM 채널 4)로 조작. Windows 기본 Python이 블루투스 소켓을 지원하지 않으면 블루투스 테더링 + <code>모바일앱_실행.bat</code>을 씁니다.</li>
-        <li><code>oracle_cloud/</code> (선택) — 오라클 클라우드 Always Free VM에 24시간 서버를 돌릴 때 쓰는 폴더입니다. VM 자동 설치 <code>setup_oracle_mc.sh</code>, Windows 연결 메뉴 <code>oracle_connect.bat</code>(업로드·월드 전송·리모컨 브리지 8765 SSH 터널), 가이드 <code>오라클_클라우드_24시간_가이드.txt</code>.</li>
-      </ul>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title"><code>서버실행.bat</code> + <code>start_server.ps1</code></span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>대시보드 없이 <code>server.jar</code>만 간단히 실행. (PC 사양 자동 감지, Aikar's Flags, 코어 자동 다운로드, 크래시 재시작)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>build_exe.bat</code></span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>PaperMC_PC_Server_v12.exe</code>(대시보드·진단·리소스팩·PC 모드 분석 포함)를 만듭니다. 최초 1회, 인터넷 필요.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>자동진단_실행.bat</code></span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>패널이 안 켜질 때 단독으로 환경·오류 진단 (<code>error_advisor.py</code>).</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>firewall.bat</code> / <code>remove_firewall.bat</code></span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>Windows 방화벽에 TCP 25565·UDP 19132 허용 규칙 추가/삭제 (관리자 권한).</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>리소스팩_자동변환.bat</code> + <code>resource_pack_converter.py</code></span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>java_packs/*.zip</code>을 모바일용 <code>bedrock_packs/*.mcpack</code>으로 변환(텍스처·언어·사운드 초안). Geyser packs 폴더로 자동 복사 선택 가능.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>PC모드_베드락변환_분석기.bat</code> + <code>mod_converter.py</code></span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>PC 모드(<code>.jar</code>) 분석·자산 초안 추출·호환 리포트. 선택으로 AI API 또는 로컬 LLM 재구현 초안(<code>--ai-rebuild</code>).</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>모바일앱_실행.bat</code> + <code>mobile_bridge.py</code></span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>같은 Wi-Fi에서 휴대폰 앱·브라우저로 상태·로그·월드 백업을 조작하는 브리지 (<b>HTTP 8765 / UDP 자동 탐색 8766</b>).</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>mobile_app.html</code> / <code>manifest.json</code> / <code>icon-192.png</code> / <code>icon-512.png</code></span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>휴대폰 브라우저 접속(<code>http://PC IP:8765</code>) 시 뜨는 리모컨 화면과 홈 화면 추가용 아이콘.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>블루투스_실행.bat</code> + <code>bluetooth_bridge.py</code></span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>Wi-Fi 없이 블루투스(SPP, RFCOMM 채널 4)로 조작. Windows 기본 Python이 블루투스 소켓을 지원하지 않으면 블루투스 테더링 + <code>모바일앱_실행.bat</code>을 씁니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>oracle_cloud/</code> (선택)</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>오라클 클라우드 Always Free VM에 24시간 서버를 돌릴 때 쓰는 폴더입니다. VM 자동 설치 <code>setup_oracle_mc.sh</code>, Windows 연결 메뉴 <code>oracle_connect.bat</code>(업로드·월드 전송·리모컨 브리지 8765 SSH 터널), 가이드 <code>오라클_클라우드_24시간_가이드.txt</code>.</p></div>
+      </details>
+    </div>
       <h3>설명서·보조 파일</h3>
-      <ul>
-        <li><code>manual.html</code> — 지금 보고 있는 상세 HTML 설명서 · <code>PaperMC_AutoServer_Guide.html</code> — PaperMC 개념과 <code>start_server.ps1</code> 안내 (<code>가이드열기.bat</code>)</li>
-        <li><code>error_advisor.py</code> — 오류 자동 진단 엔진 · <code>panel_config.json</code> — 패널 설정(모드·웹훅) · <code>mobile_config.json</code> — 브리지 PIN 저장(자동 생성)</li>
-        <li><code>backups/</code> 월드 백업 · <code>logs/</code> 앱·서버 로그 · <code>logs/error_reports/</code> 오류 리포트 · <code>java_packs/</code>·<code>bedrock_packs/</code> 리소스팩 원본/결과 · <code>java_mods/</code>·<code>bedrock_addons_out/</code> PC 모드 원본/결과</li>
-        <li><code>.github/workflows/build-exe.yml</code> — GitHub Actions에서 <code>PaperMC_PC_Server_v12.exe</code>를 자동 빌드하는 설정</li>
-      </ul>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title"><code>manual.html</code></span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>지금 보고 있는 상세 HTML 설명서 · <code>PaperMC_AutoServer_Guide.html</code> — PaperMC 개념과 <code>start_server.ps1</code> 안내 (<code>가이드열기.bat</code>)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>error_advisor.py</code></span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>오류 자동 진단 엔진 · <code>panel_config.json</code> — 패널 설정(모드·웹훅) · <code>mobile_config.json</code> — 브리지 PIN 저장(자동 생성)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">저장 폴더 (<code>backups/</code> · <code>logs/</code> · 변환/모드 폴더)</span><span class="row-hint">자동 생성 폴더</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>backups/</code> 월드 백업 · <code>logs/</code> 앱·서버 로그 · <code>logs/error_reports/</code> 오류 리포트 · <code>java_packs/</code>·<code>bedrock_packs/</code> 리소스팩 원본/결과 · <code>java_mods/</code>·<code>bedrock_addons_out/</code> PC 모드 원본/결과</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>.github/workflows/build-exe.yml</code></span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>GitHub Actions에서 <code>PaperMC_PC_Server_v12.exe</code>를 자동 빌드하는 설정</p></div>
+      </details>
+    </div>
     </div>
   </details>
 
   <!-- 3 -->
   <details class="acc" id="s3">
-    <summary><span>3. 처음 설치·실행 순서</span><span class="arrow">▼</span></summary>
+    <summary><span>3. 처음 설치·실행 순서</span><span class="arrow" aria-hidden="true">▾</span></summary>
     <div class="content">
-      <ol>
-        <li><b>Java 21 설치(최초 1회)</b> — Adoptium Temurin 등에서 Windows x64 <code>.msi</code>를 설치합니다. cmd에서 <code>java -version</code>에 21 이상·64-Bit가 보이면 정상입니다.</li>
-        <li><b>서버 코어 준비</b> — PaperMC 공식 사이트에서 받은 <code>.jar</code>을 <code>server/server.jar</code> 이름으로 저장합니다. (수십 MB 크기 확인)</li>
-        <li><b>크로스플레이 플러그인</b> — <code>Geyser-Spigot.jar</code>와 <code>Floodgate-Spigot.jar</code>를 <code>server/plugins/</code>에 넣습니다.</li>
-        <li><b>실행</b> — <code>start_all.bat</code> → <b>[1] 대시보드 시작</b>, 또는 <code>build_exe.bat</code>으로 만든 <code>PaperMC_PC_Server_v12.exe</code>를 실행합니다.</li>
-        <li><b>EULA 자동 처리</b> — 서버를 시작하면 <code>server/eula.txt</code>가 없거나 <code>eula=false</code>일 때 <code>eula=true</code>로 자동 변경됩니다. (Minecraft 이용약관 동의로 간주)</li>
-        <li><b>방화벽</b> — 외부 친구가 접속하려면 <code>firewall.bat</code>을 관리자 권한으로 실행합니다.</li>
-      </ol>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-idx">1</span><span class="row-title">Java 21 설치(최초 1회)</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>Adoptium Temurin 등에서 Windows x64 <code>.msi</code>를 설치합니다. cmd에서 <code>java -version</code>에 21 이상·64-Bit가 보이면 정상입니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-idx">2</span><span class="row-title">서버 코어 준비</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>PaperMC 공식 사이트에서 받은 <code>.jar</code>을 <code>server/server.jar</code> 이름으로 저장합니다. (수십 MB 크기 확인)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-idx">3</span><span class="row-title">크로스플레이 플러그인</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>Geyser-Spigot.jar</code>와 <code>Floodgate-Spigot.jar</code>를 <code>server/plugins/</code>에 넣습니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-idx">4</span><span class="row-title">실행</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>start_all.bat</code> → <b>[1] 대시보드 시작</b>, 또는 <code>build_exe.bat</code>으로 만든 <code>PaperMC_PC_Server_v12.exe</code>를 실행합니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-idx">5</span><span class="row-title">EULA 자동 처리</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>서버를 시작하면 <code>server/eula.txt</code>가 없거나 <code>eula=false</code>일 때 <code>eula=true</code>로 자동 변경됩니다. (Minecraft 이용약관 동의로 간주)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-idx">6</span><span class="row-title">방화벽</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>외부 친구가 접속하려면 <code>firewall.bat</code>을 관리자 권한으로 실행합니다.</p></div>
+      </details>
+    </div>
       <div class="warn"><b>서버 끄는 방법(중요):</b> 콘솔 창 오른쪽 위 <b>X</b>로 강제 종료하지 마세요. 대시보드의 <b>[■ 안전 종료]</b> 버튼을 누르거나 콘솔에 <code>stop</code>을 입력합니다.</div>
     </div>
   </details>
 
   <!-- 4 -->
   <details class="acc" id="s4">
-    <summary><span>4. 스마트 모드 (저전력·최소 딜레이·균형·자동 전환)</span><span class="arrow">▼</span></summary>
+    <summary><span>4. 스마트 모드 (저전력·최소 딜레이·균형·자동 전환)</span><span class="arrow" aria-hidden="true">▾</span></summary>
     <div class="content">
-      <table>
-        <thead><tr><th>모드</th><th>주요 설정</th><th>추천 상황</th></tr></thead>
-        <tbody>
-          <tr><td><b>자동 전환 (AUTO)</b> <span style="color:var(--accent);">추천</span></td><td>10초마다 CPU·RAM·Ping을 측정해 자동 전환</td><td>기본값 (처음이면 그대로)</td></tr>
-          <tr><td><b>균형 (Balanced)</b></td><td>G1GC(Aikar's Flags), <code>view-distance=8</code>, <code>simulation-distance=5</code></td><td>평상시 여러 명이 함께 놀 때</td></tr>
-          <tr><td><b>저전력 (Eco)</b></td><td><code>view-distance=6</code>, <code>simulation-distance=4</code>, CPU 2스레드 제한</td><td>CPU 75%↑·RAM 82%↑, 노트북·야간</td></tr>
-          <tr><td><b>최소 딜레이 (Low-Latency)</b></td><td>ZGC, <code>network-compression-threshold=128</code></td><td>Ping 90ms↑, 반응속도 우선 (RAM 8GB 이상)</td></tr>
-        </tbody>
-      </table>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title"><b>자동 전환 (AUTO)</b> <span style="color:var(--accent);">추천</span></span><span class="row-hint">10초마다 CPU·RAM·Ping을 측정해 자동 전…</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>주요 설정:</b> 10초마다 CPU·RAM·Ping을 측정해 자동 전환</p><p><b>추천 상황:</b> 기본값 (처음이면 그대로)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><b>균형 (Balanced)</b></span><span class="row-hint">G1GC(Aikar's Flags), view-di…</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>주요 설정:</b> G1GC(Aikar's Flags), <code>view-distance=8</code>, <code>simulation-distance=5</code></p><p><b>추천 상황:</b> 평상시 여러 명이 함께 놀 때</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><b>저전력 (Eco)</b></span><span class="row-hint">view-distance=6 , simulation…</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>주요 설정:</b> <code>view-distance=6</code>, <code>simulation-distance=4</code>, CPU 2스레드 제한</p><p><b>추천 상황:</b> CPU 75%↑·RAM 82%↑, 노트북·야간</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><b>최소 딜레이 (Low-Latency)</b></span><span class="row-hint">ZGC, network-compression-thr…</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>주요 설정:</b> ZGC, <code>network-compression-threshold=128</code></p><p><b>추천 상황:</b> Ping 90ms↑, 반응속도 우선 (RAM 8GB 이상)</p></div>
+      </details>
+    </div>
       <p style="font-size:0.86rem;color:var(--muted);">* 실시간 CPU/RAM 측정은 <code>pip install psutil</code>가 있으면 활성화됩니다. 없어도 Ping 측정과 수동 모드 전환은 동작합니다. 모드 변경은 <b>다음 서버 재시작</b> 때 적용됩니다.</p>
     </div>
   </details>
 
   <!-- 5 -->
   <details class="acc" id="s5">
-    <summary><span>5. 플러그인·리소스팩·PC 모드(.jar) 호환</span><span class="arrow">▼</span></summary>
+    <summary><span>5. 플러그인·리소스팩·PC 모드(.jar) 호환</span><span class="arrow" aria-hidden="true">▾</span></summary>
     <div class="content">
-      <ul>
-        <li><b>Paper 플러그인 (<code>.jar</code>)</b> — <code>server/plugins/</code>에 넣으면 서버에서 실행되므로 모바일 유저에게도 똑같이 적용됩니다.</li>
-        <li><b>Java 리소스팩 (<code>.zip</code>)</b> — <code>java_packs/</code>에 넣고 대시보드의 <b>[리소스팩 변환]</b> 또는 <code>리소스팩_자동변환.bat</code>을 실행하면 <code>bedrock_packs/*.mcpack</code>이 만들어집니다. <code>server/plugins/Geyser-Spigot/packs/</code>에 복사하면 모바일 접속 시 전송됩니다.</li>
-        <li><b>PC 모드 (<code>.jar</code>, Fabric / Forge / NeoForge)</b> — PaperMC는 <code>plugins/</code> 전용 서버라 모드가 그대로는 동작하지 않습니다. <code>PC모드_베드락변환_분석기.bat</code>으로 구조 분석·자산(텍스처·언어·사운드·모델 매핑·단순 레시피) <b>초안 추출</b>·대체 플러그인 안내만 받을 수 있습니다. 코드(<code>*.class</code>·Mixin·AI·GUI·월드젠·셰이더)는 자동 변환되지 않습니다.</li>
-      </ul>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title">Paper 플러그인 (<code>.jar</code>)</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>server/plugins/</code>에 넣으면 서버에서 실행되므로 모바일 유저에게도 똑같이 적용됩니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">Java 리소스팩 (<code>.zip</code>)</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>java_packs/</code>에 넣고 대시보드의 <b>[리소스팩 변환]</b> 또는 <code>리소스팩_자동변환.bat</code>을 실행하면 <code>bedrock_packs/*.mcpack</code>이 만들어집니다. <code>server/plugins/Geyser-Spigot/packs/</code>에 복사하면 모바일 접속 시 전송됩니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">PC 모드 (<code>.jar</code>, Fabric / Forge / NeoForge)</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>PaperMC는 <code>plugins/</code> 전용 서버라 모드가 그대로는 동작하지 않습니다. <code>PC모드_베드락변환_분석기.bat</code>으로 구조 분석·자산(텍스처·언어·사운드·모델 매핑·단순 레시피) <b>초안 추출</b>·대체 플러그인 안내만 받을 수 있습니다. 코드(<code>*.class</code>·Mixin·AI·GUI·월드젠·셰이더)는 자동 변환되지 않습니다.</p></div>
+      </details>
+    </div>
       <div class="note"><b>리소스팩 변환기가 만드는 것:</b> <code>manifest.json</code>(UUID 자동), <code>pack_icon.png</code>, 텍스처 + <code>item_texture.json</code>·<code>terrain_texture.json</code>, <code>lang/*.json</code> → <code>texts/*.lang</code>, <code>sounds/**</code> + <code>sound_definitions.json</code> 초안, <code>conversion_report.txt</code>. <code>--sync-geyser</code> 옵션(또는 bat에서 Y)으로 Geyser packs 폴더에 복사할 수 있습니다.</div>
       <div class="note"><b>PC 모드 분석기의 선택 기능 — AI 재구현 초안:</b> 기본은 꺼짐(아무것도 외부로 보내지 않음)입니다. bat 질문에서 Y를 고르거나 <code>--ai-rebuild</code>를 주면 <b>gemini / deepseek / openai 호환 / ollama(로컬 LLM, 키 불필요)</b>로 <code>bedrock_addons_out/&lt;모드ID&gt;/ai_rebuild_draft/</code>에 <code>AI_REBUILD_PLAN.md</code>·<code>README_주의사항.txt</code>·플러그인 뼈대 파일을 만듭니다. 키는 저장·출력되지 않고, 로컬 LLM은 모델을 지정하지 않으면 <code>/api/ps</code> → <code>/api/tags</code> → <code>/v1/models</code> 순서로 자동 감지합니다. 결과물은 <b>미검증 초안</b>이므로 직접 컴파일·검토·테스트해야 합니다.</div>
     </div>
@@ -353,101 +499,203 @@
 
   <!-- 6 -->
   <details class="acc" id="s6">
-    <summary><span>6. 방화벽·포트포워딩·외부 친구 접속</span><span class="arrow">▼</span></summary>
+    <summary><span>6. 방화벽·포트포워딩·외부 친구 접속</span><span class="arrow" aria-hidden="true">▾</span></summary>
     <div class="content">
-      <ul>
-        <li><b>Windows 방화벽:</b> <code>firewall.bat</code>을 관리자 권한으로 실행하면 <code>TCP 25565</code>(PC)와 <code>UDP 19132</code>(모바일) 인바운드 규칙을 추가합니다. 이미 있으면 중복 등록하지 않습니다.</li>
-        <li><b>공유기 포트포워딩:</b> 공유기 관리 페이지에서 PC 내부 IPv4 주소로 <code>TCP 25565</code>·<code>UDP 19132</code>를 연결합니다.</li>
-        <li><b>대안 — Playit.gg:</b> 공유기 설정이 어렵거나 이중 공유기 환경이면 무료 터널링으로 외부 주소를 받을 수 있습니다. (TCP 25565와 UDP 19132 각각 설정)</li>
-        <li><b>브리지 포트는 열지 마세요:</b> <code>8765</code>(휴대폰 리모컨)·<code>8766</code>(자동 탐색)은 같은 Wi-Fi 또는 블루투스에서만 쓰고 공유기 포트포워딩으로 외부에 노출하지 않습니다.</li>
-      </ul>
-      <table>
-        <thead><tr><th>포트</th><th>용도</th><th>외부에 열어도 되나요?</th></tr></thead>
-        <tbody>
-          <tr><td><code>TCP 25565</code></td><td>PC(Java) 서버</td><td>예 (친구 초대 시)</td></tr>
-          <tr><td><code>UDP 19132</code></td><td>모바일(Bedrock, Geyser)</td><td>예 (친구 초대 시)</td></tr>
-          <tr><td><code>TCP 8787</code></td><td>PC 대시보드 (127.0.0.1 전용)</td><td>아니요 (내 PC 안에서만)</td></tr>
-          <tr><td><code>TCP 8765 / UDP 8766</code></td><td>휴대폰 리모컨 브리지</td><td>아니요 (같은 Wi-Fi 전용)</td></tr>
-        </tbody>
-      </table>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title">Windows 방화벽</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>firewall.bat</code>을 관리자 권한으로 실행하면 <code>TCP 25565</code>(PC)와 <code>UDP 19132</code>(모바일) 인바운드 규칙을 추가합니다. 이미 있으면 중복 등록하지 않습니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">공유기 포트포워딩</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>공유기 관리 페이지에서 PC 내부 IPv4 주소로 <code>TCP 25565</code>·<code>UDP 19132</code>를 연결합니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">대안 — Playit.gg</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>공유기 설정이 어렵거나 이중 공유기 환경이면 무료 터널링으로 외부 주소를 받을 수 있습니다. (TCP 25565와 UDP 19132 각각 설정)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">브리지 포트는 열지 마세요</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>8765</code>(휴대폰 리모컨)·<code>8766</code>(자동 탐색)은 같은 Wi-Fi 또는 블루투스에서만 쓰고 공유기 포트포워딩으로 외부에 노출하지 않습니다.</p></div>
+      </details>
+    </div>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title"><code>TCP 25565</code></span><span class="row-hint">PC(Java) 서버</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>용도:</b> PC(Java) 서버</p><p><b>외부에 열어도 되나요?:</b> 예 (친구 초대 시)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>UDP 19132</code></span><span class="row-hint">모바일(Bedrock, Geyser)</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>용도:</b> 모바일(Bedrock, Geyser)</p><p><b>외부에 열어도 되나요?:</b> 예 (친구 초대 시)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>TCP 8787</code></span><span class="row-hint">PC 대시보드 (127.0.0.1 전용)</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>용도:</b> PC 대시보드 (127.0.0.1 전용)</p><p><b>외부에 열어도 되나요?:</b> 아니요 (내 PC 안에서만)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>TCP 8765 / UDP 8766</code></span><span class="row-hint">휴대폰 리모컨 브리지</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>용도:</b> 휴대폰 리모컨 브리지</p><p><b>외부에 열어도 되나요?:</b> 아니요 (같은 Wi-Fi 전용)</p></div>
+      </details>
+    </div>
     </div>
   </details>
 
   <!-- 7 -->
   <details class="acc" id="s7">
-    <summary><span>7. 꼭 지킬 점·자주 생기는 문제 해결</span><span class="arrow">▼</span></summary>
+    <summary><span>7. 꼭 지킬 점·자주 생기는 문제 해결</span><span class="arrow" aria-hidden="true">▾</span></summary>
     <div class="content">
       <div class="danger"><b>서버 종료 주의:</b> 서버 창을 <b>X</b>로 강제 종료하면 월드가 저장되지 않거나 손상될 수 있습니다. 반드시 대시보드의 <b>[■ 안전 종료]</b>를 누르거나 콘솔에 <code>stop</code>을 입력하세요.</div>
-      <ul>
-        <li><b>모바일 닉네임 앞 점(<code>.</code>):</b> Floodgate 기본 설정상 모바일 유저 닉네임 앞에 점이 붙습니다. 예: <code>op .Steve</code></li>
-        <li><b>버전 불일치 오류:</b> 모바일 마크가 자동 업데이트되어 서버보다 버전이 높아지면 <code>server/plugins/</code>에 <b>ViaVersion</b>을 넣으세요.</li>
-        <li><b>Failed to bind to port:</b> 서버가 이미 켜져 있거나 다른 프로그램이 포트를 쓰는 중입니다. 중복 <code>java.exe</code>를 종료하세요.</li>
-        <li><b>session.lock 오류:</b> 서버가 완전히 꺼진 상태에서 <code>server/world/session.lock</code>을 삭제하세요.</li>
-        <li><b>UnsupportedClassVersionError:</b> Java가 낮습니다. 64비트 Java 21을 설치하세요.</li>
-        <li><b>Invalid or corrupt jarfile:</b> PaperMC를 다시 내려받아 <code>server/server.jar</code>로 넣으세요.</li>
-        <li><b>Python Store 창·코드 9009:</b> python.org 설치 시 <b>Add python.exe to PATH</b> 체크, Windows 설정 → 앱 → 고급 앱 설정 → 앱 실행 별칭에서 python.exe/python3.exe 끄기.</li>
-        <li><b>원인을 모르겠을 때:</b> <code>자동진단_실행.bat</code>을 더블클릭하거나, 대시보드 <b>[🩺 진단·도움말]</b> 탭의 <b>[전체 환경 자동 진단 실행]</b> / <b>[오류 문구 직접 진단기]</b>를 쓰세요.</li>
-      </ul>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title">모바일 닉네임 앞 점(<code>.</code>)</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>Floodgate 기본 설정상 모바일 유저 닉네임 앞에 점이 붙습니다. 예: <code>op .Steve</code></p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">버전 불일치 오류</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>모바일 마크가 자동 업데이트되어 서버보다 버전이 높아지면 <code>server/plugins/</code>에 <b>ViaVersion</b>을 넣으세요.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">Failed to bind to port</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>서버가 이미 켜져 있거나 다른 프로그램이 포트를 쓰는 중입니다. 중복 <code>java.exe</code>를 종료하세요.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">session.lock 오류</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>서버가 완전히 꺼진 상태에서 <code>server/world/session.lock</code>을 삭제하세요.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">UnsupportedClassVersionError</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>Java가 낮습니다. 64비트 Java 21을 설치하세요.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">Invalid or corrupt jarfile</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>PaperMC를 다시 내려받아 <code>server/server.jar</code>로 넣으세요.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">Python Store 창·코드 9009</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>python.org 설치 시 <b>Add python.exe to PATH</b> 체크, Windows 설정 → 앱 → 고급 앱 설정 → 앱 실행 별칭에서 python.exe/python3.exe 끄기.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">원인을 모르겠을 때</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>자동진단_실행.bat</code>을 더블클릭하거나, 대시보드 <b>[🩺 진단·도움말]</b> 탭의 <b>[전체 환경 자동 진단 실행]</b> / <b>[오류 문구 직접 진단기]</b>를 쓰세요.</p></div>
+      </details>
+    </div>
       <p>더 많은 증상별 해결법은 <code>사용설명서.txt</code>의 <b>[12] 자주 묻는 질문(Q&amp;A)과 문제 해결</b>을 보세요.</p>
     </div>
   </details>
 
   <!-- 8 -->
   <details class="acc" id="s8">
-    <summary><span>8. 로그 .txt 자동 저장 &amp; 오류 리포트</span><span class="arrow">▼</span></summary>
+    <summary><span>8. 로그 .txt 자동 저장 &amp; 오류 리포트</span><span class="arrow" aria-hidden="true">▾</span></summary>
     <div class="content">
       <p>앱 동작, 마크 서버 콘솔 출력, 각종 오류를 자동으로 <code>.txt</code> 파일로 기록합니다.</p>
-      <table>
-        <thead><tr><th>파일 경로</th><th>저장 내용</th><th>자동 관리</th></tr></thead>
-        <tbody>
-          <tr><td><code>logs/app_activity_YYYY-MM-DD.txt</code></td><td>앱 시작/종료, 모드 전환, 백업/복원, HTTP 오류, 설정 변경</td><td>5MB 초과 시 <code>_part2.txt</code> 분할, 14일 보관</td></tr>
-          <tr><td><code>logs/mc_server_YYYY-MM-DD.txt</code></td><td>PaperMC·Geyser·Floodgate 콘솔 전체 출력과 입력 명령</td><td>5MB 초과 시 자동 분할, 14일 보관</td></tr>
-          <tr><td><code>logs/error_reports/error_..._분류.txt</code></td><td>오류 요약 + 자동 진단·해결법 + 환경 스냅샷 + Traceback + 직전 로그 50줄</td><td>최신 50건 유지, 같은 오류 15초 중복 방지</td></tr>
-          <tr><td><code>logs/converter_YYYY-MM-DD.txt</code></td><td>리소스팩 변환 기록</td><td>실패 시 <code>error_reports/</code>에 자동 리포트</td></tr>
-          <tr><td><code>logs/mod_converter_YYYY-MM-DD.txt</code></td><td>PC 모드 분석 기록</td><td>리포트: <code>mod_conversion_report.txt/.json</code></td></tr>
-          <tr><td><code>logs/launcher_log.txt</code></td><td><code>start_all.bat</code>·<code>firewall.bat</code> 실행·종료 코드</td><td>비정상 종료 시 <code>error_launcher_exit.txt</code></td></tr>
-        </tbody>
-      </table>
-      <ul>
-        <li><b>보안 가림:</b> 로그·오류 리포트의 Discord 웹훅 URL은 <code>[REDACTED_DISCORD_WEBHOOK]</code>으로 자동 가려집니다.</li>
-        <li><b>브라우저 오류 자동 기록:</b> <code>dashboard.html</code>의 JS 오류도 <code>/api/client-error</code>로 보내져 <code>error_reports/</code>에 저장됩니다.</li>
-        <li><b>로그 보기:</b> 대시보드 <b>[📄 로그·오류]</b> 탭에서 목록을 보고, 미리보기·다운로드·재진단할 수 있습니다.</li>
-      </ul>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title"><code>logs/app_activity_YYYY-MM-DD.txt</code></span><span class="row-hint">앱 시작/종료, 모드 전환, 백업/복원, HTTP…</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>저장 내용:</b> 앱 시작/종료, 모드 전환, 백업/복원, HTTP 오류, 설정 변경</p><p><b>자동 관리:</b> 5MB 초과 시 <code>_part2.txt</code> 분할, 14일 보관</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>logs/mc_server_YYYY-MM-DD.txt</code></span><span class="row-hint">PaperMC·Geyser·Floodgate 콘솔…</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>저장 내용:</b> PaperMC·Geyser·Floodgate 콘솔 전체 출력과 입력 명령</p><p><b>자동 관리:</b> 5MB 초과 시 자동 분할, 14일 보관</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>logs/error_reports/error_..._분류.txt</code></span><span class="row-hint">오류 요약 + 자동 진단·해결법 + 환경 스냅샷 +…</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>저장 내용:</b> 오류 요약 + 자동 진단·해결법 + 환경 스냅샷 + Traceback + 직전 로그 50줄</p><p><b>자동 관리:</b> 최신 50건 유지, 같은 오류 15초 중복 방지</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>logs/converter_YYYY-MM-DD.txt</code></span><span class="row-hint">리소스팩 변환 기록</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>저장 내용:</b> 리소스팩 변환 기록</p><p><b>자동 관리:</b> 실패 시 <code>error_reports/</code>에 자동 리포트</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>logs/mod_converter_YYYY-MM-DD.txt</code></span><span class="row-hint">PC 모드 분석 기록</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>저장 내용:</b> PC 모드 분석 기록</p><p><b>자동 관리:</b> 리포트: <code>mod_conversion_report.txt/.json</code></p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title"><code>logs/launcher_log.txt</code></span><span class="row-hint">start_all.bat</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><b>저장 내용:</b> <code>start_all.bat</code>·<code>firewall.bat</code> 실행·종료 코드</p><p><b>자동 관리:</b> 비정상 종료 시 <code>error_launcher_exit.txt</code></p></div>
+      </details>
+    </div>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title">보안 가림</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>로그·오류 리포트의 Discord 웹훅 URL은 <code>[REDACTED_DISCORD_WEBHOOK]</code>으로 자동 가려집니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">브라우저 오류 자동 기록</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p><code>dashboard.html</code>의 JS 오류도 <code>/api/client-error</code>로 보내져 <code>error_reports/</code>에 저장됩니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">로그 보기</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>대시보드 <b>[📄 로그·오류]</b> 탭에서 목록을 보고, 미리보기·다운로드·재진단할 수 있습니다.</p></div>
+      </details>
+    </div>
     </div>
   </details>
 
   <!-- 9 -->
   <details class="acc" id="s9">
-    <summary><span>9. 자동 오류 진단 &amp; 휴대폰 리모컨</span><span class="arrow">▼</span></summary>
+    <summary><span>9. 자동 오류 진단 &amp; 휴대폰 리모컨</span><span class="arrow" aria-hidden="true">▾</span></summary>
     <div class="content">
       <h3>자동 오류 진단</h3>
-      <ul>
-        <li><b>실시간 배너:</b> 서버 시작 실패·콘솔 ERROR·크래시·Java/jar 문제·Traceback·브라우저 오류가 생기면 대시보드 맨 위에 원인·단서·단계별 해결법과 빠른 수정 버튼(EULA 자동 동의, Geyser floodgate 수정, ECO 전환 등)이 뜹니다.</li>
-        <li><b>전체 환경 자동 진단([🩺 진단·도움말] 탭):</b> 실행 폴더(Temp/OneDrive/Program Files/긴 경로/한글 경로), Python·선택 패키지, Java 버전·비트, <code>server.jar</code> 무결성·매니페스트(플러그인/모드 오배치 감지), EULA, <code>plugins/*.jar</code> 손상·중복·Geyser/Floodgate 짝, Geyser 인증·<code>remote.port</code>, <code>online-mode</code> 보안, <code>session.lock</code>, TCP 25565·UDP 19132·패널 8787·브리지 8765 포트, 디스크 여유, RAM 궁합, <code>panel_config.json</code>, 인터넷 연결, 최근 오류 리포트를 한 번에 검사합니다.</li>
-        <li><b>오류 문구 직접 진단기:</b> 콘솔 오류를 붙여넣으면 원인과 해결법을 한글로 찾아줍니다.</li>
-      </ul>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title">실시간 배너</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>서버 시작 실패·콘솔 ERROR·크래시·Java/jar 문제·Traceback·브라우저 오류가 생기면 대시보드 맨 위에 원인·단서·단계별 해결법과 빠른 수정 버튼(EULA 자동 동의, Geyser floodgate 수정, ECO 전환 등)이 뜹니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">전체 환경 자동 진단([🩺 진단·도움말] 탭)</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>실행 폴더(Temp/OneDrive/Program Files/긴 경로/한글 경로), Python·선택 패키지, Java 버전·비트, <code>server.jar</code> 무결성·매니페스트(플러그인/모드 오배치 감지), EULA, <code>plugins/*.jar</code> 손상·중복·Geyser/Floodgate 짝, Geyser 인증·<code>remote.port</code>, <code>online-mode</code> 보안, <code>session.lock</code>, TCP 25565·UDP 19132·패널 8787·브리지 8765 포트, 디스크 여유, RAM 궁합, <code>panel_config.json</code>, 인터넷 연결, 최근 오류 리포트를 한 번에 검사합니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">오류 문구 직접 진단기</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>콘솔 오류를 붙여넣으면 원인과 해결법을 한글로 찾아줍니다.</p></div>
+      </details>
+    </div>
       <h3>휴대폰 리모컨 (Wi-Fi 브리지 · 같은 Wi-Fi)</h3>
-      <ol>
-        <li>PC에서 <code>모바일앱_실행.bat</code>을 더블클릭합니다. 검은 창에 <b>6자리 PIN</b>, 원클릭 주소(<code>mcremote://connect?host=192.168.x.x&amp;port=8765&amp;pin=123456</code>), 웹 주소(<code>http://192.168.x.x:8765</code>)가 표시됩니다. (PIN은 <code>mobile_config.json</code>에 저장되어 재실행해도 유지)</li>
-        <li>휴대폰 앱 <code>PaperMC_Remote_v11.apk</code>에서 <b>[PC 자동 찾기]</b>(UDP 8766) 또는 원클릭 주소·QR·수동 입력(PC IP, 포트 <code>8765</code>, PIN)으로 연결합니다.</li>
-        <li>휴대폰 브라우저에서도 리모컨을 쓸 수 있습니다: <code>http://PC IP:8765</code> → PIN 입력 → <b>홈 화면에 추가</b></li>
-        <li>PIN을 새로 만들려면: 브리지 창을 끄고 <code>python mobile_bridge.py --reset-pin</code> (또는 <code>모바일앱_실행.bat --reset-pin</code>)</li>
-      </ol>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-idx">1</span><span class="row-title">PC에서 브리지 실행 (<code>모바일앱_실행.bat</code>)</span><span class="row-hint">PIN · 주소 표시</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>PC에서 <code>모바일앱_실행.bat</code>을 더블클릭합니다. 검은 창에 <b>6자리 PIN</b>, 원클릭 주소(<code>mcremote://connect?host=192.168.x.x&amp;port=8765&amp;pin=123456</code>), 웹 주소(<code>http://192.168.x.x:8765</code>)가 표시됩니다. (PIN은 <code>mobile_config.json</code>에 저장되어 재실행해도 유지)</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-idx">2</span><span class="row-title">휴대폰 앱으로 연결 (<code>PaperMC_Remote_v11.apk</code>)</span><span class="row-hint">자동 찾기 · QR</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>휴대폰 앱 <code>PaperMC_Remote_v11.apk</code>에서 <b>[PC 자동 찾기]</b>(UDP 8766) 또는 원클릭 주소·QR·수동 입력(PC IP, 포트 <code>8765</code>, PIN)으로 연결합니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-idx">3</span><span class="row-title">휴대폰 브라우저 리모컨 (<code>http://PC IP:8765</code>)</span><span class="row-hint">PIN 입력</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>휴대폰 브라우저에서도 리모컨을 쓸 수 있습니다: <code>http://PC IP:8765</code> → PIN 입력 → <b>홈 화면에 추가</b></p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-idx">4</span><span class="row-title">PIN 새로 만들기</span><span class="row-hint">--reset-pin</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>PIN을 새로 만들려면: 브리지 창을 끄고 <code>python mobile_bridge.py --reset-pin</code> (또는 <code>모바일앱_실행.bat --reset-pin</code>)</p></div>
+      </details>
+    </div>
       <p>자세한 내용과 문제 해결은 <code>사용설명서.txt</code>의 <b>[7] Wi-Fi 모바일 리모컨</b>·<b>[8] 블루투스</b>·<b>[9] 휴대폰 앱 연결</b>을 보세요.</p>
     </div>
   </details>
 
   <!-- 10 -->
   <details class="acc" id="s10">
-    <summary><span>10. [선택] 오라클 클라우드 24시간 서버</span><span class="arrow">▼</span></summary>
+    <summary><span>10. [선택] 오라클 클라우드 24시간 서버</span><span class="arrow" aria-hidden="true">▾</span></summary>
     <div class="content">
       <p>PC를 꺼도 서버가 24시간 돌아가게 하고 싶을 때만 쓰는 선택 기능입니다. PC 대시보드·모바일 브리지·진단기는 오라클 없이도 그대로 동작합니다.</p>
-      <ul>
-        <li><b>준비:</b> 오라클 클라우드 계정(가입 시 해외 결제 가능한 카드 본인인증 필요), SSH 키 파일. VM 생성은 직접 해야 합니다. 권장: <code>VM.Standard.A1.Flex</code>(ARM) 2 OCPU / 12GB, Canonical Ubuntu 24.04(또는 22.04), 서울 리전.</li>
-        <li><b>순서:</b> ① <code>oracle_cloud\오라클_클라우드_24시간_가이드.txt</code>의 [2] 체크리스트로 VM 생성 → ② <code>oracle_cloud\oracle_connect.bat</code> → <b>[1] 연결 설정 저장</b> → ③ <b>[2] 업로드 + 설치</b> (<code>--accept-eula --open-ports --install-service</code>) → ④ OCI 콘솔 VCN Security List에 TCP 25565·UDP 19132·TCP 19132 추가 → ⑤ <b>[3] 월드 업로드</b> → ⑥ <code>sudo systemctl start papermc</code></li>
-        <li><b>보안:</b> 8765 브리지 포트는 기본 닫힘이고 <code>oracle_connect.bat</code> <b>[5] SSH 터널</b>로 안전하게 연결합니다. Oracle Ubuntu의 UFW는 새로 켜지 마세요. 25565/19132는 인터넷에 공개되므로 <code>white-list=true</code>·<code>online-mode=true</code>를 권장합니다.</li>
-        <li><b>미검증:</b> 오라클 가입·카드 인증·VM 생성과 실제 VM에서의 실행은 이 패키지를 만든 환경에서 확인하지 못했습니다.</li>
-      </ul>
+      <div class="list-acc">
+      <details class="row">
+        <summary><span class="row-title">준비</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>오라클 클라우드 계정(가입 시 해외 결제 가능한 카드 본인인증 필요), SSH 키 파일. VM 생성은 직접 해야 합니다. 권장: <code>VM.Standard.A1.Flex</code>(ARM) 2 OCPU / 12GB, Canonical Ubuntu 24.04(또는 22.04), 서울 리전.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">순서</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>① <code>oracle_cloud\오라클_클라우드_24시간_가이드.txt</code>의 [2] 체크리스트로 VM 생성 → ② <code>oracle_cloud\oracle_connect.bat</code> → <b>[1] 연결 설정 저장</b> → ③ <b>[2] 업로드 + 설치</b> (<code>--accept-eula --open-ports --install-service</code>) → ④ OCI 콘솔 VCN Security List에 TCP 25565·UDP 19132·TCP 19132 추가 → ⑤ <b>[3] 월드 업로드</b> → ⑥ <code>sudo systemctl start papermc</code></p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">보안</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>8765 브리지 포트는 기본 닫힘이고 <code>oracle_connect.bat</code> <b>[5] SSH 터널</b>로 안전하게 연결합니다. Oracle Ubuntu의 UFW는 새로 켜지 마세요. 25565/19132는 인터넷에 공개되므로 <code>white-list=true</code>·<code>online-mode=true</code>를 권장합니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="row-title">미검증</span><span class="row-chev" aria-hidden="true">▾</span></summary>
+        <div class="row-body"><p>오라클 가입·카드 인증·VM 생성과 실제 VM에서의 실행은 이 패키지를 만든 환경에서 확인하지 못했습니다.</p></div>
+      </details>
+    </div>
     </div>
   </details>
 
@@ -457,30 +705,44 @@
 <script>
   const searchInput = document.getElementById('tocSearch');
   const sections = Array.from(document.querySelectorAll('details.acc'));
+  const rows = Array.from(document.querySelectorAll('details.row'));
+  const sectionRows = rows.filter(r => r.closest('details.acc'));
+  const quickBox = document.getElementById('s0');
   const noResult = document.getElementById('noResult');
+  const hideBySearch = (el, on) => el.classList.toggle('hidden-by-search', on);
+  const matchesQuery = (el, q) => (el.textContent || '').toLowerCase().includes(q);
 
   function runSearch() {
     const q = (searchInput.value || '').trim().toLowerCase();
     if (!q) {
-      sections.forEach(s => s.classList.remove('hidden-by-search'));
+      sections.forEach(s => hideBySearch(s, false));
+      sectionRows.forEach(r => hideBySearch(r, false));
       noResult.classList.remove('show');
       return;
     }
     let hits = 0;
     sections.forEach(s => {
-      const hit = s.textContent.toLowerCase().includes(q);
-      s.classList.toggle('hidden-by-search', !hit);
+      const hit = matchesQuery(s, q);
+      hideBySearch(s, !hit);
       if (hit) { hits++; s.open = true; }
     });
+    sectionRows.forEach(r => {
+      const hit = matchesQuery(r, q);
+      hideBySearch(r, !hit);
+      if (hit) r.open = true;
+    });
+    if (quickBox && matchesQuery(quickBox, q)) hits++;
     noResult.classList.toggle('show', hits === 0);
   }
   searchInput.addEventListener('input', runSearch);
 
   document.getElementById('btnExpandAll').addEventListener('click', () => {
     sections.forEach(s => { if (!s.classList.contains('hidden-by-search')) s.open = true; });
+    rows.forEach(r => { if (!r.classList.contains('hidden-by-search')) r.open = true; });
   });
   document.getElementById('btnCollapseAll').addEventListener('click', () => {
     sections.forEach(s => s.open = false);
+    rows.forEach(r => r.open = false);
   });
   document.querySelectorAll('.toc .nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -597,6 +859,28 @@
           if (shot) showInLightbox(shot);
         }
       }
+    });
+  })();
+
+  // 한 줄씩 보는 아코디언: 펼칠 때 부드럽게 높이가 늘어나며 열립니다 (prefers-reduced-motion 존중)
+  (function initSmoothDetails() {
+    if (!window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (typeof Element.prototype.animate !== 'function') return;
+    document.querySelectorAll('details.acc, details.row').forEach(function (d) {
+      const body = d.querySelector(':scope > .content, :scope > .row-body');
+      if (!body) return;
+      d.addEventListener('toggle', function () {
+        if (!d.open) return;
+        const h = body.scrollHeight;
+        if (h <= 0) return;
+        body.style.overflow = 'hidden';
+        const anim = body.animate(
+          [{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }],
+          { duration: 240, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' }
+        );
+        anim.onfinish = function () { body.style.overflow = ''; };
+        anim.oncancel = function () { body.style.overflow = ''; };
+      });
     });
   })();
 </script>

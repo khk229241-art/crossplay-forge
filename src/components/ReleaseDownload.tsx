@@ -52,37 +52,41 @@ export function ReleaseDownload() {
         </a>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white">
         {RELEASE_ASSETS.map((asset) => (
           <a
             key={asset.id}
             href={asset.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex flex-col justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4 transition-colors hover:border-emerald-500 hover:bg-emerald-50/40"
+            className="group flex flex-col gap-2 px-4 py-3 transition-colors hover:bg-emerald-50/50 sm:flex-row sm:items-center sm:gap-4"
           >
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
-                  <AssetIcon kind={asset.kind} />
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+              <AssetIcon kind={asset.kind} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <span className="break-all font-mono text-xs font-semibold text-slate-900">
+                  {asset.displayName}
                 </span>
-                <span className="font-mono text-xs tabular-nums text-slate-500">
-                  {asset.sizeLabel}
-                </span>
-              </div>
-              <p className="break-all font-mono text-xs font-semibold text-slate-900">
-                {asset.displayName}
-              </p>
-              {asset.displayName !== asset.fileName && (
-                <p className="break-all font-mono text-[11px] text-slate-400">
-                  Release 파일명: {asset.fileName}
-                </p>
-              )}
-              <p className="text-xs leading-relaxed text-slate-600">{asset.description}</p>
-            </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 group-hover:underline">
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              다운로드
+                {asset.displayName !== asset.fileName && (
+                  <span className="break-all font-mono text-[11px] text-slate-400">
+                    Release 파일명: {asset.fileName}
+                  </span>
+                )}
+              </span>
+              <span className="mt-0.5 block text-xs leading-relaxed text-slate-600">
+                {asset.description}
+              </span>
+            </span>
+            <span className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
+              <span className="font-mono text-xs tabular-nums text-slate-500">
+                {asset.sizeLabel}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 group-hover:underline">
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                다운로드
+              </span>
             </span>
           </a>
         ))}
