@@ -49,7 +49,7 @@ export function ProductPreview() {
   const [activeKey, setActiveKey] = useState<PreviewKey>('pc');
   const [lightboxKey, setLightboxKey] = useState<PreviewKey | null>(null);
   const tabRefs = useRef<Record<PreviewKey, HTMLButtonElement | null>>({ pc: null, mobile: null });
-  const imgRefs = useRef<Record<PreviewKey, HTMLImageElement | null>>({ pc: null, mobile: null });
+  const imgRefs = useRef<Record<PreviewKey, HTMLButtonElement | null>>({ pc: null, mobile: null });
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const activePane = PREVIEW_PANES.find((p) => p.key === activeKey) ?? PREVIEW_PANES[0];
@@ -216,32 +216,29 @@ export function ProductPreview() {
                 hidden={!isActive}
                 className={`m-0 w-full justify-center ${isActive ? 'flex' : 'hidden'}`}
               >
-                <img
+                <button
                   ref={(el) => {
                     imgRefs.current[pane.key] = el;
                   }}
-                  id={`previewShot-${pane.key}`}
-                  src={pane.img}
-                  alt={pane.alt}
-                  width={pane.width}
-                  height={pane.height}
-                  decoding="async"
-                  tabIndex={0}
-                  role="button"
+                  type="button"
                   aria-label={`${pane.alt} — Enter를 누르면 크게 보기`}
                   onClick={() => setLightboxKey(pane.key)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault();
-                      setLightboxKey(pane.key);
-                    }
-                  }}
-                  className={`block cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
-                    pane.key === 'mobile'
-                      ? 'h-[600px] max-h-[70vh] w-auto max-w-full object-contain'
-                      : 'h-auto w-full'
-                  }`}
-                />
+                  className="block w-full cursor-zoom-in border-0 bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                >
+                  <img
+                    id={`previewShot-${pane.key}`}
+                    src={pane.img}
+                    alt={pane.alt}
+                    width={pane.width}
+                    height={pane.height}
+                    decoding="async"
+                    className={`mx-auto block ${
+                      pane.key === 'mobile'
+                        ? 'h-[600px] max-h-[70vh] w-auto max-w-full object-contain'
+                        : 'h-auto w-full'
+                    }`}
+                  />
+                </button>
               </figure>
             );
           })}

@@ -2,6 +2,7 @@ import { Download, ExternalLink, FileArchive, FileText, Package, Puzzle, Smartph
 import {
   AUTO_SERVER_GUIDE_HTML_URL,
   PC_EXTRAS_ZIP_SIZE_LABEL,
+  QUICKSTART_HTML_URL,
   RELEASE_ASSETS,
   RELEASE_AUX_ASSETS,
   RELEASE_HIGHLIGHTS,
@@ -66,7 +67,7 @@ export function ReleaseDownload() {
             Release 페이지 열기
           </a>
           <a
-            href={`${import.meta.env.BASE_URL}PaperMC_v12.2_QuickStart.html`}
+            href={QUICKSTART_HTML_URL}
             target="_blank"
             rel="noopener noreferrer"
             id="quickStartLink"

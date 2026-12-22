@@ -118,6 +118,15 @@ function CodeBlock({ text, label, testId, copyTestId }: { text: string; label?: 
   );
 }
 
+function quoteShellArg(raw: string): string {
+  if (!/[\s"'`$\\;|&<>(){}]/.test(raw)) return raw;
+  return `"${raw.replace(/([\\"`$])/g, '\\$1')}"`;
+}
+
+function escapePsDoubleQuoted(raw: string): string {
+  return raw.replace(/`/g, '``').replace(/\$/g, '`$').replace(/"/g, '`"');
+}
+
 function CheckItem({ children }: { children: ReactNode }) {
   return (
     <li className="flex items-start gap-2 text-[13px] leading-relaxed text-slate-700">
@@ -139,6 +148,7 @@ export function AiModConverterView() {
   const [strongProvider, setStrongProvider] = useState<ProviderId>('claude');
   const [strongModel, setStrongModel] = useState('');
   const [jarName, setJarName] = useState('my-mod-1.0.0.jar');
+  const [includeNoCap, setIncludeNoCap] = useState(false);
   const genRef = useRef<HTMLElement | null>(null);
 
   const applyRetryPreset = (b: BudgetId) => {
@@ -159,27 +169,30 @@ export function AiModConverterView() {
     if (provider !== 'auto') {
       parts.push('--ai-provider', provider);
       const m = model.trim() || providerInfo.defaultModel;
-      if (m) parts.push('--ai-model', m);
+      if (m) parts.push('--ai-model', quoteShellArg(m));
     }
     parts.push('--ai-budget', budget, '--ai-output-mode', mode);
+    if (includeNoCap) {
+      parts.push('--ai-prompt-limit', '0', '--ai-max-retries', '0', '--ai-max-tokens', '0');
+    }
     if (routing) {
       if (lightProvider !== 'auto') {
         parts.push('--ai-light-provider', lightProvider);
         const lm = lightModel.trim() || DEFAULT_MODEL_BY_PROVIDER[lightProvider];
-        if (lm) parts.push('--ai-light-model', lm);
+        if (lm) parts.push('--ai-light-model', quoteShellArg(lm));
       }
       if (strongProvider !== 'auto') {
         parts.push('--ai-strong-provider', strongProvider);
         const sm = strongModel.trim() || DEFAULT_MODEL_BY_PROVIDER[strongProvider];
-        if (sm) parts.push('--ai-strong-model', sm);
+        if (sm) parts.push('--ai-strong-model', quoteShellArg(sm));
       }
     }
     return parts.join(' ');
-  }, [provider, providerInfo.defaultModel, model, budget, mode, routing, lightProvider, lightModel, strongProvider, strongModel]);
+  }, [provider, providerInfo.defaultModel, model, budget, mode, includeNoCap, routing, lightProvider, lightModel, strongProvider, strongModel]);
 
   const pluginCommand = useMemo(() => {
-    const safeJar = jarName.trim() || 'my-mod-1.0.0.jar';
-    const m = model.trim() || '-';
+    const safeJar = (jarName.trim() || 'my-mod-1.0.0.jar').replace(/\s+/g, '_');
+    const m = model.trim() ? model.trim().replace(/\s+/g, '_') : '-';
     return `/mc ai-rebuild ${safeJar} ${provider} ${m} ${budget} ${mode}`;
   }, [jarName, provider, model, budget, mode]);
 
@@ -189,12 +202,12 @@ export function AiModConverterView() {
     if (lightProvider !== 'auto') {
       lines.push(`$env:AI_LIGHT_PROVIDER="${lightProvider}"`);
       const lm = lightModel.trim() || DEFAULT_MODEL_BY_PROVIDER[lightProvider];
-      if (lm) lines.push(`$env:AI_LIGHT_MODEL="${lm}"`);
+      if (lm) lines.push(`$env:AI_LIGHT_MODEL="${escapePsDoubleQuoted(lm)}"`);
     }
     if (strongProvider !== 'auto') {
       lines.push(`$env:AI_STRONG_PROVIDER="${strongProvider}"`);
       const sm = strongModel.trim() || DEFAULT_MODEL_BY_PROVIDER[strongProvider];
-      if (sm) lines.push(`$env:AI_STRONG_MODEL="${sm}"`);
+      if (sm) lines.push(`$env:AI_STRONG_MODEL="${escapePsDoubleQuoted(sm)}"`);
     }
     return lines.join('\n');
   }, [routing, lightProvider, lightModel, strongProvider, strongModel]);
@@ -468,6 +481,21 @@ export function AiModConverterView() {
             무제한 재시도는 <code className="font-mono text-[11px]">--ai-max-retries 0</code>(같은 오류 3회 연속이면{' '}
             <code className="font-mono text-[11px]">STALLED_IDENTICAL_ERROR</code> 안전 중단) · 프롬프트 <code className="font-mono text-[11px]">--ai-prompt-limit 0</code> · 상한 생략 <code className="font-mono text-[11px]">--ai-max-tokens 0</code>.
           </p>
+          {env === 'pc' && (
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-emerald-200/80 bg-emerald-50/50 px-3.5 py-2.5">
+              <input
+                data-testid="ai-nocap-toggle"
+                type="checkbox"
+                checked={includeNoCap}
+                onChange={(e) => setIncludeNoCap(e.target.checked)}
+                className="mt-0.5 h-4 w-4 cursor-pointer accent-emerald-700"
+              />
+              <span className="min-w-0 text-[12px] leading-relaxed text-slate-700">
+                <strong className="font-semibold text-emerald-900">로컬 LLM no-cap 옵션 자동 포함</strong> —{' '}
+                <code className="font-mono text-[11px]">--ai-prompt-limit 0 --ai-max-retries 0 --ai-max-tokens 0</code> 을 PC 명령어에 바로 붙입니다.
+              </span>
+            </label>
+          )}
 
           {env === 'plugin' && (
             <label className="block min-w-0">
