@@ -29,7 +29,7 @@ jobs:
         shell: pwsh
         run: |
           pyinstaller --noconfirm --clean --onefile --console `
-            --name PaperMC_PC_Server_v12 `
+            --name PaperMC_PC_Server_v12.2 `
             --hidden-import error_advisor `
             --hidden-import resource_pack_converter `
             --hidden-import mod_converter `
@@ -39,7 +39,7 @@ jobs:
       - name: Verify PE header and checksum
         shell: pwsh
         run: |
-          $f = "dist/PaperMC_PC_Server_v12.exe"
+          $f = "dist/PaperMC_PC_Server_v12.2.exe"
           if (-not (Test-Path $f)) { throw "EXE not found: $f" }
           $bytes = [System.IO.File]::ReadAllBytes($f)
           if ($bytes[0] -ne 0x4D -or $bytes[1] -ne 0x5A) { throw "Not an MZ executable" }
@@ -54,6 +54,6 @@ jobs:
       - name: Upload EXE artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PaperMC_PC_Server_v12_exe
-          path: dist/PaperMC_PC_Server_v12.exe
+          name: PaperMC_PC_Server_v12.2_exe
+          path: dist/PaperMC_PC_Server_v12.2.exe
           if-no-files-found: error
