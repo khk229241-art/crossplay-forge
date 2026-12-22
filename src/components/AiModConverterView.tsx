@@ -118,9 +118,26 @@ function CodeBlock({ text, label, testId, copyTestId }: { text: string; label?: 
   );
 }
 
-function quoteShellArg(raw: string): string {
-  if (!/[\s"'`$\\;|&<>(){}]/.test(raw)) return raw;
-  return `"${raw.replace(/([\\"`$])/g, '\\$1')}"`;
+const PAID_PROVIDERS: ReadonlySet<ProviderId> = new Set(['claude', 'gemini', 'deepseek', 'openai']);
+const isPaidProvider = (id: ProviderId) => PAID_PROVIDERS.has(id);
+
+/**
+ * 모델 이름 정리 — bash · PowerShell · cmd 어느 셸에 붙여넣어도 안전하도록
+ * 셸 메타문자(" ' ` $ % ! \ ; | & < > ( ) { } 등)와 제어문자를 제거한다.
+ * 모델 ID 에 실제로 쓰는 문자(영문·숫자 · . _ : / @ + - · 공백)만 남긴다.
+ * (큰따옴표 안에서도 PowerShell 은 $(...) 를 실행하고 cmd 는 %VAR% 를 확장하므로,
+ *  백슬래시 이스케이프(bash 전용)로는 Windows 셸을 막을 수 없어 화이트리스트로 정리한다.)
+ */
+const SHELL_UNSAFE_MODEL_CHARS_RE = /[^A-Za-z0-9._:/@+\- ]/g;
+function sanitizeModelName(raw: string): { value: string; changed: boolean } {
+  const normalized = raw.trim().replace(/\s+/g, ' ');
+  const value = normalized.replace(SHELL_UNSAFE_MODEL_CHARS_RE, '').trim();
+  return { value, changed: value !== normalized };
+}
+
+/** sanitizeModelName 을 거친 값 전용 — 공백이 있을 때만 큰따옴표로 감싼다(따옴표·$·백틱·% 등은 이미 제거됨). */
+function quoteModelArg(safe: string): string {
+  return /\s/.test(safe) ? `"${safe}"` : safe;
 }
 
 function escapePsDoubleQuoted(raw: string): string {
@@ -164,35 +181,46 @@ export function AiModConverterView() {
   const providerInfo = PROVIDERS.find((p) => p.id === provider) ?? PROVIDERS[0];
   const modeInfo = MODES.find((m) => m.id === mode) ?? MODES[0];
 
+  // no-cap 플래그(--ai-max-tokens 0 · --ai-max-retries 0)는 유료 API 에서도 상한을 풀어 요금이 커질 수 있다.
+  // → 유료 provider 가 하나라도 명시 선택되면 토글을 비활성화하고 명령어에서도 뺀다(로컬 LLM 전용).
+  const nocapHasPaidRole =
+    isPaidProvider(provider) ||
+    (routing && (isPaidProvider(lightProvider) || isPaidProvider(strongProvider)));
+  const nocapActive = includeNoCap && !nocapHasPaidRole;
+  const modelSanitizedNote =
+    (provider !== 'auto' && model.trim() !== '' && sanitizeModelName(model).changed) ||
+    (routing && lightProvider !== 'auto' && lightModel.trim() !== '' && sanitizeModelName(lightModel).changed) ||
+    (routing && strongProvider !== 'auto' && strongModel.trim() !== '' && sanitizeModelName(strongModel).changed);
+
   const pcCommand = useMemo(() => {
     const parts = ['python', 'mod_converter.py', '--ai-rebuild', '--no-prompt'];
     if (provider !== 'auto') {
       parts.push('--ai-provider', provider);
-      const m = model.trim() || providerInfo.defaultModel;
-      if (m) parts.push('--ai-model', quoteShellArg(m));
+      const m = sanitizeModelName(model.trim() || providerInfo.defaultModel).value;
+      if (m) parts.push('--ai-model', quoteModelArg(m));
     }
     parts.push('--ai-budget', budget, '--ai-output-mode', mode);
-    if (includeNoCap) {
+    if (includeNoCap && !nocapHasPaidRole) {
       parts.push('--ai-prompt-limit', '0', '--ai-max-retries', '0', '--ai-max-tokens', '0');
     }
     if (routing) {
       if (lightProvider !== 'auto') {
         parts.push('--ai-light-provider', lightProvider);
-        const lm = lightModel.trim() || DEFAULT_MODEL_BY_PROVIDER[lightProvider];
-        if (lm) parts.push('--ai-light-model', quoteShellArg(lm));
+        const lm = sanitizeModelName(lightModel.trim() || DEFAULT_MODEL_BY_PROVIDER[lightProvider]).value;
+        if (lm) parts.push('--ai-light-model', quoteModelArg(lm));
       }
       if (strongProvider !== 'auto') {
         parts.push('--ai-strong-provider', strongProvider);
-        const sm = strongModel.trim() || DEFAULT_MODEL_BY_PROVIDER[strongProvider];
-        if (sm) parts.push('--ai-strong-model', quoteShellArg(sm));
+        const sm = sanitizeModelName(strongModel.trim() || DEFAULT_MODEL_BY_PROVIDER[strongProvider]).value;
+        if (sm) parts.push('--ai-strong-model', quoteModelArg(sm));
       }
     }
     return parts.join(' ');
-  }, [provider, providerInfo.defaultModel, model, budget, mode, includeNoCap, routing, lightProvider, lightModel, strongProvider, strongModel]);
+  }, [provider, providerInfo.defaultModel, model, budget, mode, includeNoCap, nocapHasPaidRole, routing, lightProvider, lightModel, strongProvider, strongModel]);
 
   const pluginCommand = useMemo(() => {
     const safeJar = (jarName.trim() || 'my-mod-1.0.0.jar').replace(/\s+/g, '_');
-    const m = model.trim() ? model.trim().replace(/\s+/g, '_') : '-';
+    const m = sanitizeModelName(model).value.replace(/\s+/g, '_') || '-';
     return `/mc ai-rebuild ${safeJar} ${provider} ${m} ${budget} ${mode}`;
   }, [jarName, provider, model, budget, mode]);
 
@@ -201,12 +229,12 @@ export function AiModConverterView() {
     const lines: string[] = [];
     if (lightProvider !== 'auto') {
       lines.push(`$env:AI_LIGHT_PROVIDER="${lightProvider}"`);
-      const lm = lightModel.trim() || DEFAULT_MODEL_BY_PROVIDER[lightProvider];
+      const lm = sanitizeModelName(lightModel.trim() || DEFAULT_MODEL_BY_PROVIDER[lightProvider]).value;
       if (lm) lines.push(`$env:AI_LIGHT_MODEL="${escapePsDoubleQuoted(lm)}"`);
     }
     if (strongProvider !== 'auto') {
       lines.push(`$env:AI_STRONG_PROVIDER="${strongProvider}"`);
-      const sm = strongModel.trim() || DEFAULT_MODEL_BY_PROVIDER[strongProvider];
+      const sm = sanitizeModelName(strongModel.trim() || DEFAULT_MODEL_BY_PROVIDER[strongProvider]).value;
       if (sm) lines.push(`$env:AI_STRONG_MODEL="${escapePsDoubleQuoted(sm)}"`);
     }
     return lines.join('\n');
@@ -482,19 +510,50 @@ export function AiModConverterView() {
             <code className="font-mono text-[11px]">STALLED_IDENTICAL_ERROR</code> 안전 중단) · 프롬프트 <code className="font-mono text-[11px]">--ai-prompt-limit 0</code> · 상한 생략 <code className="font-mono text-[11px]">--ai-max-tokens 0</code>.
           </p>
           {env === 'pc' && (
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-emerald-200/80 bg-emerald-50/50 px-3.5 py-2.5">
-              <input
-                data-testid="ai-nocap-toggle"
-                type="checkbox"
-                checked={includeNoCap}
-                onChange={(e) => setIncludeNoCap(e.target.checked)}
-                className="mt-0.5 h-4 w-4 cursor-pointer accent-emerald-700"
-              />
-              <span className="min-w-0 text-[12px] leading-relaxed text-slate-700">
-                <strong className="font-semibold text-emerald-900">로컬 LLM no-cap 옵션 자동 포함</strong> —{' '}
-                <code className="font-mono text-[11px]">--ai-prompt-limit 0 --ai-max-retries 0 --ai-max-tokens 0</code> 을 PC 명령어에 바로 붙입니다.
-              </span>
-            </label>
+            <div className="min-w-0 space-y-1.5">
+              <label
+                className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 ${
+                  nocapHasPaidRole
+                    ? 'border-hairline bg-slate-50/70'
+                    : 'cursor-pointer border-emerald-200/80 bg-emerald-50/50'
+                }`}
+              >
+                <input
+                  data-testid="ai-nocap-toggle"
+                  type="checkbox"
+                  checked={nocapActive}
+                  disabled={nocapHasPaidRole}
+                  onChange={(e) => setIncludeNoCap(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 cursor-pointer accent-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                />
+                <span className="min-w-0 text-[12px] leading-relaxed text-slate-700">
+                  <strong className={`font-semibold ${nocapHasPaidRole ? 'text-slate-600' : 'text-emerald-900'}`}>
+                    로컬 LLM no-cap 옵션 자동 포함
+                  </strong>{' '}
+                  — <code className="font-mono text-[11px]">--ai-prompt-limit 0 --ai-max-retries 0 --ai-max-tokens 0</code> 을 PC
+                  명령어에 바로 붙입니다{nocapHasPaidRole ? ' (유료 API 선택 중이라 지금은 빠짐)' : ''}.
+                </span>
+              </label>
+              {nocapHasPaidRole && (
+                <p
+                  data-testid="ai-nocap-paid-note"
+                  className="break-words rounded-lg border border-amber-300/80 bg-amber-50/70 px-3 py-2 text-[12px] leading-relaxed text-amber-950"
+                >
+                  유료 API(Claude · Gemini · DeepSeek · OpenAI)가 선택되어 있어 no-cap 옵션을 넣지 않아요 — 출력 상한 생략 ·
+                  무제한 재시도는 요금이 커질 수 있어 로컬 LLM(Ollama · LM Studio) 전용입니다.
+                </p>
+              )}
+              {!nocapHasPaidRole && provider === 'auto' && nocapActive && (
+                <p
+                  data-testid="ai-nocap-auto-note"
+                  className="break-words rounded-lg border border-amber-300/80 bg-amber-50/70 px-3 py-2 text-[12px] leading-relaxed text-amber-950"
+                >
+                  프로바이더가 <code className="font-mono text-[11px]">auto</code>면 실행 환경에 따라 유료 API가 자동 선택될 수 있고,
+                  그때도 이 옵션이 그대로 적용됩니다. 로컬 LLM no-cap 이 목표라면 3) AI 프로바이더에서{' '}
+                  <b>Ollama</b> 또는 <b>LM Studio</b>를 직접 선택하세요.
+                </p>
+              )}
+            </div>
           )}
 
           {env === 'plugin' && (
@@ -588,6 +647,18 @@ export function AiModConverterView() {
                 {modeInfo.label} ({modeInfo.chunks})
               </span>
             </div>
+            {modelSanitizedNote && (
+              <p
+                data-testid="ai-model-sanitized-note"
+                className="break-words rounded-lg border border-amber-300/80 bg-amber-50/70 px-3 py-2 text-[12px] leading-relaxed text-amber-950"
+              >
+                모델 이름에 셸에서 위험한 특수문자(따옴표 · <code className="font-mono text-[11px]">$</code> · 백틱 ·{' '}
+                <code className="font-mono text-[11px]">;</code> · <code className="font-mono text-[11px]">&amp;</code> ·{' '}
+                <code className="font-mono text-[11px]">|</code> · <code className="font-mono text-[11px]">%</code> ·{' '}
+                <code className="font-mono text-[11px]">\</code> 등)가 있어 제거한 뒤 명령어에 넣었습니다. 허용 문자: 영문 · 숫자 ·{' '}
+                <code className="font-mono text-[11px]">. _ : / @ + -</code> · 공백
+              </p>
+            )}
             {env === 'pc' ? (
               <>
                 <CodeBlock

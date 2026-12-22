@@ -2467,8 +2467,13 @@ def _retry_cap_reached(attempts, max_retries):
 
 
 def _context_overflow_detail(status, snippet):
-    """HTTP 400/413/422 응답 본문이 컨텍스트(토큰) 한도 초과인지 판별."""
-    if status not in (400, 413, 422):
+    """HTTP 400/413/422/500 응답 본문이 컨텍스트(토큰) 한도 초과인지 판별.
+
+    실제 Ollama · LM Studio 는 컨텍스트 창/VRAM 초과 시 HTTP 500 과 함께
+    'context length' · 'num_ctx' 같은 문구를 보내기도 한다. → 500 은 마커가 있을 때만
+    컨텍스트 초과로 인정하고, 마커가 없는 일반 500 은 일반 서버 오류로 그대로 둔다.
+    """
+    if status not in (400, 413, 422, 500):
         return False
     low = (snippet or "").lower()
     return any(m in low for m in AI_CONTEXT_OVERFLOW_MARKERS)

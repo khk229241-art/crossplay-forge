@@ -109,17 +109,22 @@ export default function App() {
     setCatalogLoading(true);
     try {
       let backendCatalog: CatalogPayload | null = null;
-      try {
-        const res = await fetch('/api/catalog', { headers: { Accept: 'application/json' } });
-        const contentType = res.headers.get('content-type') || '';
-        if (res.ok && contentType.includes('json')) {
-          const data = (await res.json()) as CatalogPayload;
-          if (Array.isArray(data.paperVersions) && data.paperVersions.length > 0) {
-            backendCatalog = data;
+      // GitHub Pages(*.github.io)는 정적 호스팅이라 /api/catalog 백엔드가 없다.
+      // 여기서 요청하면 브라우저 콘솔에 404 오류만 남으므로 아예 건너뛰고 브라우저 직접 호출로 간다.
+      const isStaticPagesHost = /\.github\.io$/i.test(window.location.hostname);
+      if (!isStaticPagesHost) {
+        try {
+          const res = await fetch('/api/catalog', { headers: { Accept: 'application/json' } });
+          const contentType = res.headers.get('content-type') || '';
+          if (res.ok && contentType.includes('json')) {
+            const data = (await res.json()) as CatalogPayload;
+            if (Array.isArray(data.paperVersions) && data.paperVersions.length > 0) {
+              backendCatalog = data;
+            }
           }
+        } catch {
+          // 정적 호스팅: /api/catalog 백엔드 없음 → 아래 브라우저 직접 호출로 진행
         }
-      } catch {
-        // 정적 호스팅(GitHub Pages): /api/catalog 백엔드 없음 → 아래 브라우저 직접 호출로 진행
       }
 
       if (backendCatalog) {

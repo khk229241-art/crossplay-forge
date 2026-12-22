@@ -15,9 +15,10 @@
 | --- | --- |
 | `src/` | 웹 앱 소스 (React 19 + TypeScript + Vite 8 + Tailwind 4). 주요 파일: `App.tsx`, `components/`(서버 빌더·설치 가이드·`AiModConverterView.tsx`·`ReleaseDownload.tsx`·`HelpMenuDrawer.tsx`·`DownloadFlowModal.tsx` 등), `data/helpTopics.ts`(☰ 도움말 28개 주제 데이터), `utils/`(`releaseInfo.ts` = Release v12.3 자산 크기·SHA-256 단일 출처, `configGenerator.ts`, `bundleBuilder.ts`, `profanityFilter.ts`, `helpSearch.ts` 등) |
 | `server.ts` · `index.html` · `metadata.json` · `package.json` | Express 서버(로컬 개발·임베드용) · 진입 HTML · 앱 메타데이터(`crossplay-forge@12.3.0`) |
-| `server-pack/` | **PC 통합 패키지 v12.3 정본 40개 파일** — `mod_converter.py`(PC 모드 .jar → Bedrock/Paper 재구현 5단계 AI 파이프라인), `viewer.py`(대시보드, 기본 포트 8787), `dashboard.html`, `error_advisor.py`, `resource_pack_converter.py`, `mobile_bridge.py`(HTTP 8765 · UDP 8766), `bluetooth_bridge.py`(RFCOMM 4), `mobile_app.html`, `start_server.ps1`, `start-server.bat`, `*.bat` 런처, `oracle_cloud/`, `bedrock_packs/`, `java_mods/`, `server/` 자리표시자, 설명서(`1순위 설명서.txt`(CRLF) · `주제별 정리.html` · `PaperMC_AutoServer_Guide.html` · `필수_준비물_및_유의점_가이드.txt`(CRLF)), `PaperMC_v12.2_QuickStart.html`(파일명은 v12.2 고정, 내용은 v12.3) |
+| `server-pack/` | **PC 통합 패키지 v12.3 정본 40개 파일** — `mod_converter.py`(PC 모드 .jar → Bedrock/Paper 재구현 5단계 AI 파이프라인), `viewer.py`(대시보드, 기본 포트 8787), `dashboard.html`, `error_advisor.py`, `resource_pack_converter.py`, `mobile_bridge.py`(HTTP 8765 · UDP 8766), `bluetooth_bridge.py`(RFCOMM 4), `mobile_app.html`, `start_server.ps1`, `start-server.bat`, `*.bat` 런처, `oracle_cloud/`, `bedrock_packs/`, `java_mods/`, `server/` 자리표시자, 설명서(`1순위 설명서.txt`(CRLF) · `주제별 정리.html` · `PaperMC_AutoServer_Guide.html` · `필수_준비물_및_유의점_가이드.txt`(CRLF)) |
+| `PaperMC_v12.2_QuickStart.html` (저장소 루트) | 빠른 시작 페이지 — **파일명은 레거시 `v12.2` 그대로 유지**(기존 북마크·`pages.yml` 복사 경로 유지), 내용은 **v12.3**. Pages 빌드 시 `dist/` 루트로 복사되어 `/crossplay-forge/PaperMC_v12.2_QuickStart.html` 로 열립니다(server-pack 40개 파일에는 포함되지 않음) |
 | `modconverter-plugin/` | 단독 Paper 플러그인 **`ModConverterPlugin-1.0.0.jar`** 소스(Java 17, Paper API 1.20.4). `build.sh` · `test.sh` · `src/main/java` · `src/test/java` · `test-fixtures/` (컴파일용 `libs/` jar 는 git 제외, Release `ModConverterPlugin-1.0.0-source.zip` 에 포함). 명령어 `/modconvert`(=`/mc`) `analyze·convert·install·ai-rebuild·status` |
-| `papermc-bridge-rs/` | Rust 版 리모컨 브리지(`mobile_bridge.py` 와 HTTP 8765 / UDP 8766 프로토콜 호환, Bluetooth 제외). `Cargo.toml`, `src/`, `tests/`, `ci-templates/build.yml`. GitHub Actions `papermc-bridge-build.yml` 가 Windows `.exe` / Linux x86_64 / Linux aarch64(정적 musl)를 빌드 |
+| `papermc-bridge-rs/` | Rust 버전 리모컨 브리지(`mobile_bridge.py` 와 HTTP 8765 / UDP 8766 프로토콜 호환, Bluetooth 제외). `Cargo.toml`, `src/`, `tests/`, `ci-templates/build.yml`. GitHub Actions `papermc-bridge-build.yml` 가 Windows `.exe` / Linux x86_64 / Linux aarch64(정적 musl)를 빌드 |
 | `public/guides/` | GitHub Pages에서 여는 HTML 설명서 뷰어: `topic-guide.html`(= `주제별 정리.html`), `auto-server-guide.html`(= `PaperMC_AutoServer_Guide.html`), `icon-192.png` |
 | `apps/desktop/` | Electron 45 메뉴얼·서버팩 런처(`main.js`, `preload.js`, `electron-builder`로 Windows NSIS EXE 빌드). `npm run dist` |
 | `apps/android/` | 안드로이드 컴패니언 앱 문서만 있음(README). 실제 리모컨 APK(`com.geonhu.mcremote`, Kotlin + Jetpack Compose) 소스는 이 저장소에 커밋되어 있지 않음 |
@@ -42,9 +43,9 @@
 
 | 자산 파일명 (Release) | 크기 (B) | SHA-256 |
 | --- | ---: | --- |
-| `PaperMC_PC_AllInOne_v12.3.zip` | 1,858,162 | `3ba839e2d8f592e1f660cf60a51538caced63293fdd5588e38a9f925e89a2f10` |
-| `crossplay-server-pack.zip` | 1,859,368 | `6a9e718dc0a1925eae57056231203410ff3d136d59e0c72ba3d1d8509a81b918` |
-| `CrossPlay_Extras_v12.3.zip` | 11,027,207 | `a88397243cd3ec0a92c1143d0456f2f913b02f1ba499b6a4c4c5eb3406f8fed4` |
+| `PaperMC_PC_AllInOne_v12.3.zip` | 1,858,290 | `696e186acb36b5fbfe1e2802dbb06baf19d8bf8856db7f7b0f2de6ee3d9c329d` |
+| `crossplay-server-pack.zip` | 1,859,496 | `1fa5f0178d8178c58e0b5af35f500d394fdc028a782fe742ac5b1ea9b5605fe7` |
+| `CrossPlay_Extras_v12.3.zip` | 11,027,449 | `33b9b5967d6d061c342d04c3e0597f83ad3bec2ea718994f98c95a21288841cd` |
 | `PaperMC_Remote_v12.3.apk` | 9,353,068 | `baf3d967f2f30470dcd0319b6404fe5d8b1fc04405fff7704d9dd7fca290e1ed` |
 | `guide_1st_ko.txt` (표시명 `1순위 설명서.txt`) | 83,874 | `a00252a2291a932f79eeda794b80373a5a2449e9abf0ba7d81cec9749b450619` |
 | `guide_by_topic_ko.html` (표시명 `주제별 정리.html`) | 1,257,569 | `820038ecbfb543978db95c9758a80e4d7ee5bb1c6b4cc8d1c7b4bb2ed948bcfd` |
@@ -56,7 +57,7 @@
 | `papermc-bridge-linux-x86_64` | 572,128 | `dfc62ebf21ecbc70778585a7df28f132ab333d393a40e86c92bb1f1c04b1c866` |
 | `papermc-bridge-linux-aarch64` | 594,912 | `94ee08722ab5ee950522fe73778eedcb8d86fecd59dc9e8a182baf4079ad21d0` |
 
-> ZIP 3종은 서로 같은 40개 파일을 담고 있습니다(AllInOne = `server-pack/` 과 40/40 바이트 동일, Extras = 부가 기능 34개 파일 + `sandbox_builder/`). Rust 브리지 3개는 Actions 가 태그 빌드로 자동 첨부합니다.
+> ZIP 구성: `PaperMC_PC_AllInOne_v12.3.zip`(40개 파일)과 `crossplay-server-pack.zip`(같은 40개 파일 + 디렉터리 엔트리)은 **핵심 서버 팩 40개 파일**(`server-pack/` 과 40/40 바이트 동일)이고, `CrossPlay_Extras_v12.3.zip` 은 기본 서버 팩을 뺀 **부가 기능 34개 파일**(대시보드 · APK · 플러그인 · 변환기 · 설명서 · `sandbox_builder/` 포함)입니다. Rust 브리지 3개는 Actions 가 태그 빌드로 자동 첨부합니다.
 
 ### 이번 갱신의 핵심 (커밋 `06ca3c8`)
 
@@ -64,7 +65,7 @@
    - 대상: provider 가 로컬 LLM(`ollama` · `lmstudio` · 로컬 loopback OpenAI 호환 URL)이고 예산이 `unlimited`(`--ai-budget auto` 가 로컬 LLM 이면 자동 선택)일 때
    - 출력 토큰 상한 제거: OpenAI 호환 `/v1/chat/completions` 는 `max_tokens` 미전송, Ollama 네이티브(`…/api`)는 `options.num_predict = -1`
    - 프롬프트 미절단: `--ai-prompt-limit 0`, `unlimited` 프로필 `prompt_chars = 0`
-   - 재시도: `--ai-max-retries 0`(mod_converter) · `--max-rounds 0`(sandbox_builder) = 오류가 바뀌면 계속. 같은 오류 3회 연속 → `STALLED_IDENTICAL_ERROR` 안전 중단, HTTP 400/413 컨텍스트 초과 → `CONTEXT_LIMIT_EXCEEDED` + 한국어 해결 안내. `--no-stall-stop` 로 정지 해제(비권장)
+   - 재시도: `--ai-max-retries 0`(mod_converter) · `--max-rounds 0`(sandbox_builder) = 오류가 바뀌면 계속. 같은 오류 3회 연속 → `STALLED_IDENTICAL_ERROR` 안전 중단, HTTP 400/413/422 · 500(컨텍스트 마커가 있을 때만) 컨텍스트 초과 → `CONTEXT_LIMIT_EXCEEDED` + 한국어 해결 안내. `--no-stall-stop` 로 정지 해제(비권장)
    - 타임아웃 기본값: no-cap 1800초 · 일반 120초(mod_converter) / 90초(sandbox)
    - 유료/클라우드(`claude`·`gemini`·`deepseek`·`openai`, 클라우드 URL)는 `auto` 에서 기존 유한 상한 유지(프롬프트 6,000자 · `max_tokens` 8192 / sandbox 4096)
 2. **새 `PaperMC_Remote_v12.3.apk`** (v1.2.0 · versionCode 3 · 같은 v2 서명 키 · 덮어 설치 가능)

@@ -18,10 +18,10 @@ export const PC_ALLINONE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne
  */
 export const PC_EXTRAS_ZIP_FILE = 'CrossPlay_Extras_v12.3.zip';
 export const PC_EXTRAS_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/${PC_EXTRAS_ZIP_FILE}`;
-export const PC_EXTRAS_ZIP_SIZE_BYTES = 11027207;
+export const PC_EXTRAS_ZIP_SIZE_BYTES = 11027449;
 export const PC_EXTRAS_ZIP_SIZE_LABEL = '10.5 MB';
 export const PC_EXTRAS_ZIP_SHA256 =
-  'a88397243cd3ec0a92c1143d0456f2f913b02f1ba499b6a4c4c5eb3406f8fed4';
+  '33b9b5967d6d061c342d04c3e0597f83ad3bec2ea718994f98c95a21288841cd';
 export const PC_EXTRAS_ZIP_ROLE =
   '대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 5단계 AI 파이프라인·Geyser Extension 스캐폴드 · 로컬 샌드박스 빌더(sandbox_builder) · 오라클 연동 · ☰ 28주제 도움말 메뉴 설명서까지 모은 34개 파일';
 
@@ -79,10 +79,10 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     displayName: 'PaperMC_PC_AllInOne_v12.3.zip',
     fileName: 'PaperMC_PC_AllInOne_v12.3.zip',
     sizeLabel: '1,815 KB',
-    sizeBytes: 1858162,
-    sha256: '3ba839e2d8f592e1f660cf60a51538caced63293fdd5588e38a9f925e89a2f10',
+    sizeBytes: 1858290,
+    sha256: '696e186acb36b5fbfe1e2802dbb06baf19d8bf8856db7f7b0f2de6ee3d9c329d',
     description:
-      'PC 통합 패키지 v12.3 (2026-12-23 로컬 LLM no-cap · ☰ 도움말 메뉴 갱신) — mod_converter.py v12.3 5단계 AI 파이프라인(청크 A~E · Geyser Extension 스캐폴드 · 출력 모드 5종 · BedrockBundler 안내) · ☰ 28개 미세 주제 실시간 검색 설명서 주입 · 왕초보 개편 설명서(필수/선택 체크리스트 · 비교 예시 도식 인라인 · 복사 버튼) · 비속어/패드립 차단 필터 · 스마트 앱 컨트롤 안내 · Fill v3 자동 다운로드(SHA-256 검증) · 로컬 LLM no-cap(출력 토큰 상한 생략 · 프롬프트 무제한 · --ai-max-retries 0)',
+      'PC 통합 패키지 v12.3 (2026-12-23 로컬 LLM no-cap · HTTP 500 컨텍스트 감지 보강 · ☰ 도움말 메뉴 갱신) — mod_converter.py v12.3 5단계 AI 파이프라인(청크 A~E · Geyser Extension 스캐폴드 · 출력 모드 5종 · BedrockBundler 안내) · ☰ 28개 미세 주제 실시간 검색 설명서 주입 · 왕초보 개편 설명서(필수/선택 체크리스트 · 비교 예시 도식 인라인 · 복사 버튼) · 비속어/패드립 차단 필터 · 스마트 앱 컨트롤 안내 · Fill v3 자동 다운로드(SHA-256 검증) · 로컬 LLM no-cap(출력 토큰 상한 생략 · 프롬프트 무제한 · --ai-max-retries 0)',
     url: `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne_v12.3.zip`,
     kind: 'pc-zip',
   },
@@ -94,7 +94,7 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     sizeBytes: PC_EXTRAS_ZIP_SIZE_BYTES,
     sha256: PC_EXTRAS_ZIP_SHA256,
     description:
-      '부가 기능 전용 ZIP (맞춤 설정 ZIP만 받은 분용, 2026-12-23 갱신) — 기본 서버 팩(start_server.ps1 · start-server.bat · server.properties 등)은 빼고 대시보드(viewer.py · dashboard.html) · 모바일 리모컨 앱(PaperMC_Remote_v12.3.apk) · 모드 변환기 플러그인(ModConverterPlugin-1.0.0.jar) · 오라클 클라우드 연동 · 상세 설명서(☰ 28주제 검색 메뉴) · 로컬 샌드박스 빌더(sandbox_builder/ — javac 자동 빌드·AI 재수정 러너 + paper_bridge 샘플) · 부가기능_구성안내.txt 만 모은 34개 파일 (맞춤 설정 ZIP과 같은 폴더에 풀면 겹치는 파일 덮어쓰기로 합쳐짐)',
+      '부가 기능 전용 ZIP (맞춤 설정 ZIP만 받은 분용, 2026-12-23 갱신 — HTTP 500 컨텍스트 감지 보강) — 기본 서버 팩(start_server.ps1 · start-server.bat · server.properties 등)은 빼고 대시보드(viewer.py · dashboard.html) · 모바일 리모컨 앱(PaperMC_Remote_v12.3.apk) · 모드 변환기 플러그인(ModConverterPlugin-1.0.0.jar) · 오라클 클라우드 연동 · 상세 설명서(☰ 28주제 검색 메뉴) · 로컬 샌드박스 빌더(sandbox_builder/ — javac 자동 빌드·AI 재수정 러너 + paper_bridge 샘플) · 부가기능_구성안내.txt 만 모은 34개 파일 (맞춤 설정 ZIP과 같은 폴더에 풀면 겹치는 파일 덮어쓰기로 합쳐짐)',
     url: PC_EXTRAS_ZIP_URL,
     kind: 'extras-zip',
   },
@@ -226,8 +226,8 @@ export const RELEASE_AUX_ASSETS: ReleaseAssetInfo[] = [
     displayName: 'crossplay-server-pack.zip',
     fileName: 'crossplay-server-pack.zip',
     sizeLabel: '1,816 KB',
-    sizeBytes: 1859368,
-    sha256: '6a9e718dc0a1925eae57056231203410ff3d136d59e0c72ba3d1d8509a81b918',
+    sizeBytes: 1859496,
+    sha256: '1fa5f0178d8178c58e0b5af35f500d394fdc028a782fe742ac5b1ea9b5605fe7',
     description: 'GitHub Actions 자동 생성 서버팩 (PaperMC_PC_AllInOne_v12.3.zip과 같은 40개 파일 · 이미 통합 ZIP을 받았다면 무시)',
     url: `${RELEASE_DOWNLOAD_BASE}/crossplay-server-pack.zip`,
     kind: 'server-pack-zip',
