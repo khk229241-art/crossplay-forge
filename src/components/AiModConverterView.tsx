@@ -131,7 +131,7 @@ const isPaidProvider = (id: ProviderId) => PAID_PROVIDERS.has(id);
 const SHELL_UNSAFE_MODEL_CHARS_RE = /[^A-Za-z0-9._:/@+\- ]/g;
 function sanitizeModelName(raw: string): { value: string; changed: boolean } {
   const normalized = raw.trim().replace(/\s+/g, ' ');
-  const value = normalized.replace(SHELL_UNSAFE_MODEL_CHARS_RE, '').trim();
+  const value = normalized.replace(SHELL_UNSAFE_MODEL_CHARS_RE, '').replace(/\s+/g, ' ').trim();
   return { value, changed: value !== normalized };
 }
 
