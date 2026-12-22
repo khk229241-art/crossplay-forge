@@ -1,4 +1,4 @@
-"""PC 모드(.jar, Fabric/Forge/NeoForge) 분석·자산 추출·호환 리포트 도구 (v12.2).
+"""PC 모드(.jar, Fabric/Quilt/Forge/NeoForge) 분석·자산 추출·호환 리포트 도구 (v12.3).
 
 중요 - 기술적 한계 (정직 고지)
   Java 모드의 JVM 바이트코드(*.class, Mixin, 커스텀 AI/GUI/월드젠/셰이더)를 Bedrock으로
@@ -27,13 +27,16 @@ import platform
 import re
 import shutil
 import socket
+import stat
 import sys
 import traceback
 import urllib.error
 import urllib.request
 import uuid
 import zipfile
+import zlib
 from datetime import datetime
+from urllib.parse import quote, urlparse
 
 if getattr(sys, "frozen", False):
     # PyInstaller onefile: __file__ 은 임시 _MEIPASS 안을 가리키므로 exe 옆 폴더를 기준으로 사용합니다.
@@ -48,7 +51,7 @@ except ImportError:
     # 선택 모듈(error_advisor.py) 누락 시 자동 진단 없이 기본 분석만 수행합니다.
     error_advisor = None
 
-TOOL_VERSION = "v12.2"
+TOOL_VERSION = "v12.3"
 JAVA_MODS_DIRNAME = "java_mods"
 ADDONS_OUT_DIRNAME = "bedrock_addons_out"
 LOGS_DIRNAME = "logs"
@@ -59,9 +62,37 @@ GEYSER_REL_DIR = os.path.join("server", "plugins", "Geyser-Spigot")
 
 TEXTURE_EXTS = (".png", ".jpg", ".jpeg", ".tga")
 SOUND_EXTS = (".ogg", ".wav", ".fsb", ".mp3")
-MAX_MEMBER_BYTES = 64 * 1024 * 1024   # 개별 항목 안전 상한(압축 폭탄 방지)
-MAX_EXTRACT_TOTAL = 256 * 1024 * 1024  # 모드 1개당 자산 추출 총량 상한
-MAX_TEXT_BYTES = 4 * 1024 * 1024       # 메타데이터/JSON 으로 읽을 항목 상한
+
+# ---- 안전 상한 (zip-bomb / 경로 탈출 / 파서 폭주 방어) ----
+MAX_ENTRIES = 15_000                    # JAR/ZIP 항목 수 상한
+MAX_MEMBER_BYTES = 64 * 1024 * 1024     # 개별 항목 최대 해제 크기(64MB)
+MAX_EXTRACT_TOTAL = 256 * 1024 * 1024   # 모드 1개당 누적 해제 총량 상한(256MB)
+MAX_TEXT_BYTES = 4 * 1024 * 1024        # 메타데이터/JSON 으로 읽을 항목 상한(4MB)
+MAX_JSON_DEPTH = 100                    # JSON 중첩 깊이 상한
+MAX_TOML_LINES = 50_000                 # TOML 줄 수 상한
+MAX_RATIO_FACTOR = 100.0                # 압축률 이상치 기준(배)
+MAX_RATIO_MIN_BYTES = 1024 * 1024       # 압축률 검사 최소 해제 크기(1MB)
+MAX_MODEL_FILES = 5_000                 # 모델/블록상태 JSON 검사 상한
+MAX_LANG_ENTRIES_PER_LOCALE = 50_000    # 언어 파일 로케일당 항목 상한
+MAX_ASSET_LIST = 200                    # 리포트/요약에 담는 목록 길이 상한
+
+# Windows 예약 장치 이름(대소문자 무관, 확장자 유무 무관) — 추출 시 경로 충돌/위험 방지용
+WINDOWS_RESERVED_NAMES = frozenset(
+    ["CON", "PRN", "AUX", "NUL"]
+    + [f"COM{i}" for i in range(1, 10)]
+    + [f"LPT{i}" for i in range(1, 10)]
+)
+
+# 파일 시그니처(손상/0바이트 자산 감지)
+ASSET_MAGIC = {
+    ".png": (b"\x89PNG\r\n\x1a\n", "PNG 서명"),
+    ".jpg": (b"\xff\xd8\xff", "JPEG 서명"),
+    ".jpeg": (b"\xff\xd8\xff", "JPEG 서명"),
+    ".ogg": (b"OggS", "OGG 서명"),
+    ".wav": (b"RIFF", "RIFF 서명"),
+}
+
+# SSRF 주의: AI API 베이스 URL 은 사용자가 환경변수로 직접 지정한 신뢰할 수 있는 https 주소만 써야 합니다.
 
 GRADE_ASSET = "자산 위주(일부 리소스팩/레시피 초안 가능)"
 GRADE_MIXED = "혼합(자산 추출 가능, 코드 재구현 필요)"
@@ -212,7 +243,7 @@ def _save_error_report(base_dir, tag, summary, tb_text=None, extra_lines=None):
             print(f"[경고] error_advisor 진단 실패: {type(adv_exc).__name__}: {adv_exc}", file=sys.stderr)
     lines = [
         "====================================================================",
-        "  PC 모드 분석기 (mod_converter.py v12.2) 자동 오류 리포트",
+        f"  PC 모드 분석기 (mod_converter.py {TOOL_VERSION}) 자동 오류 리포트",
         "====================================================================",
         f"발생 시각 : {now.strftime('%Y-%m-%d %H:%M:%S')}",
         f"OS / Py   : {platform.platform()} / {sys.version.splitlines()[0]}",
@@ -242,48 +273,255 @@ def _save_error_report(base_dir, tag, summary, tb_text=None, extra_lines=None):
 # ---------------------------------------------------------------------------
 # zip/메타데이터 파싱 유틸
 # ---------------------------------------------------------------------------
+def _add_warning(bucket, msg, limit=60):
+    """경고 목록에 중복 없이 상한까지 추가합니다."""
+    try:
+        if msg and msg not in bucket and len(bucket) < limit:
+            bucket.append(msg)
+    except TypeError:
+        pass
+
+
+def _is_windows_reserved(name):
+    """경로의 마지막 이름이 Windows 예약 장치 이름인지 검사합니다."""
+    base = str(name).rsplit("/", 1)[-1]
+    if not base:
+        return False
+    stem = base.split(".", 1)[0].rstrip(" ").upper()
+    return stem in WINDOWS_RESERVED_NAMES
+
+
+def _unsafe_entry_path_reason(name):
+    """엔트리 이름이 안전하지 않으면 사유 문자열, 안전하면 None."""
+    if not name:
+        return "빈 이름"
+    if "\x00" in name:
+        return "널 문자(\\0) 포함"
+    if name.startswith("/"):
+        return "절대경로"
+    if re.match(r"^[A-Za-z]:", name):
+        return "드라이브 문자 경로(C:\\)"
+    segs = name.split("/")
+    for seg in segs:
+        if seg == "..":
+            return "상위 폴더 탈출(..)"
+    for seg in segs:
+        if not seg:
+            continue
+        if seg.endswith(" ") or seg.endswith("."):
+            return "끝에 공백/점이 붙은 경로(Windows에서 충돌 위험)"
+        if _is_windows_reserved(seg):
+            return "Windows 예약 이름(CON/PRN/NUL 등)"
+    return None
+
+
 def _index_jar(zf):
-    """jar 내부 항목 이름(정규화) -> ZipInfo 매핑. 안전하지 않은 경로는 거부합니다."""
+    """jar 내부 항목 이름(정규화) -> ZipInfo 매핑과 경고 목록을 반환합니다.
+
+    안전하지 않은 경로는 거부하고, 심볼릭 링크/중복/대소문자 충돌은 건너뛰며 경고를 남깁니다.
+    """
     infos = {}
-    for info in zf.infolist():
+    warnings = []
+    try:
+        raw_infos = zf.infolist()
+    except (zipfile.BadZipFile, OSError, ValueError) as exc:
+        raise ModArchiveError(f"ZIP 목록을 읽지 못했습니다: {type(exc).__name__}: {exc}")
+    if len(raw_infos) > MAX_ENTRIES:
+        raise ModArchiveError(
+            f"ZIP 안 항목 수가 안전 상한({MAX_ENTRIES:,}개)을 넘어 분석을 중단했습니다(zip-bomb 의심): {len(raw_infos):,}개"
+        )
+    lower_map = {}
+    for info in raw_infos:
         if info.is_dir():
             continue
-        name = info.filename.replace("\\", "/")
-        if name.startswith("/") or ".." in name.split("/"):
-            raise ModArchiveError(f"안전하지 않은 경로 감지: {info.filename}")
+        orig = info.filename
+        name = orig.replace("\\", "/")
+        reason = _unsafe_entry_path_reason(name)
+        if reason:
+            if reason in ("널 문자(\\0) 포함", "절대경로", "드라이브 문자 경로(C:\\)", "상위 폴더 탈출(..)"):
+                raise ModArchiveError(f"안전하지 않은 경로 감지({reason}): {orig!r}")
+            # 예약 이름/끝 공백·점은 위험한 쓰기 없이 건너뛰기만 합니다.
+            _add_warning(warnings, f"안전상 제외된 항목({reason}): {orig[:120]}")
+            continue
+        # 심볼릭 링크는 내용 대신 링크 대상 문자열을 담고 있어 추출하면 위험합니다.
+        unix_mode = (info.external_attr >> 16) & 0xFFFF
+        if stat.S_ISLNK(unix_mode):
+            _add_warning(warnings, f"심볼릭 링크 항목 제외: {orig[:120]}")
+            continue
         if info.file_size > MAX_MEMBER_BYTES:
-            raise ModArchiveError(f"항목이 너무 큽니다({info.file_size} bytes): {info.filename}")
+            raise ModArchiveError(
+                f"항목 하나가 너무 큽니다(해제 {info.file_size:,} bytes > 상한 {MAX_MEMBER_BYTES // (1024 * 1024)}MB): {orig[:120]} "
+                "— zip-bomb 의심으로 분석을 중단했습니다."
+            )
+        if info.compress_size == 0 and info.file_size > 0 and info.compress_type != zipfile.ZIP_STORED:
+            raise ModArchiveError(f"손상된 항목(압축 크기 0, 해제 크기 {info.file_size}): {orig[:120]}")
+        if (
+            info.compress_size > 0
+            and info.file_size >= MAX_RATIO_MIN_BYTES
+            and (info.file_size / info.compress_size) > MAX_RATIO_FACTOR
+        ):
+            ratio = info.file_size / info.compress_size
+            raise ModArchiveError(
+                f"압축률이 비정상적으로 높은 항목이 있어 분석을 중단했습니다(zip-bomb 의심): {orig[:120]} "
+                f"(압축 {info.compress_size:,} bytes → 해제 {info.file_size:,} bytes, {ratio:.0f}배)"
+            )
+        if name in infos:
+            _add_warning(warnings, f"중복 엔트리 건너뜀(먼저 나온 항목 유지): {orig[:120]}")
+            continue
+        low = name.lower()
+        if low in lower_map and lower_map[low] != name:
+            _add_warning(
+                warnings,
+                f"대소문자만 다른 경로 충돌 건너뜀: {orig[:100]} (이미 있음: {lower_map[low][:100]})",
+            )
+            continue
+        if low not in lower_map:
+            lower_map[low] = name
         infos[name] = info
-    return infos
+    if not infos:
+        raise ModArchiveError("비어 있는 JAR/ZIP 파일이거나 파일 항목이 하나도 없습니다.")
+    return infos, warnings
 
 
-def _read_bytes(zf, info):
-    if info.file_size > MAX_TEXT_BYTES:
+def _read_bytes(zf, info, limit=None):
+    """항목을 최대 limit 바이트까지만 읽습니다(초과 시 None). 전체 메모리 로드 방지."""
+    limit = MAX_TEXT_BYTES if limit is None else limit
+    if info is None or info.file_size > limit:
         return None
     with zf.open(info) as fp:
-        return fp.read()
+        data = fp.read(limit + 1)
+    if len(data) > limit:
+        return None
+    return data
+
+
+def _decode_utf8(raw):
+    """UTF-8(BOM 허용)로 디코드하고 (문자열, 대체문자 발생 여부)를 반환합니다."""
+    if raw is None:
+        return None, False
+    try:
+        text = raw.decode("utf-8-sig")
+        return text, False
+    except UnicodeDecodeError:
+        return raw.decode("utf-8-sig", errors="replace"), True
+
+
+_JSON_STRING_RE = re.compile(r'"(?:\\.|[^"\\])*"')
+
+
+def _json_depth_ok(text, max_depth=MAX_JSON_DEPTH):
+    """문자열 리터럴을 제거한 뒤 괄호 중첩 깊이가 상한 이하인지 검사합니다."""
+    if not text:
+        return True
+    stripped = _JSON_STRING_RE.sub('""', text)
+    depth = 0
+    for ch in stripped:
+        if ch in "{[":
+            depth += 1
+            if depth > max_depth:
+                return False
+        elif ch in "}]":
+            depth -= 1
+    return True
+
+
+def _parse_json_bytes(raw, max_depth=MAX_JSON_DEPTH):
+    """(data, 오류사유|None) 반환. 크기·깊이 상한을 지킵니다."""
+    if raw is None:
+        return None, "읽기 불가(크기 초과 또는 없음)"
+    if len(raw) > MAX_TEXT_BYTES:
+        return None, f"크기 상한({MAX_TEXT_BYTES // (1024 * 1024)}MB) 초과"
+    text, _invalid = _decode_utf8(raw)
+    if text is None:
+        return None, "UTF-8 해독 실패"
+    if not _json_depth_ok(text, max_depth):
+        return None, f"중첩 깊이 상한({max_depth}) 초과"
+    try:
+        return json.loads(text), None
+    except (json.JSONDecodeError, ValueError, RecursionError) as exc:
+        return None, type(exc).__name__
+
+
+def _read_json_ex(zf, infos, name):
+    """(data, 오류사유|None). 파일이 없으면 (None, None)."""
+    info = infos.get(name)
+    if info is None:
+        return None, None
+    try:
+        raw = _read_bytes(zf, info)
+    except (OSError, zipfile.BadZipFile, RuntimeError, ValueError, zlib.error, EOFError) as exc:
+        return None, f"읽기 실패({type(exc).__name__})"
+    return _parse_json_bytes(raw)
 
 
 def _read_json(zf, infos, name):
-    info = infos.get(name)
-    if info is None:
-        return None
-    raw = _read_bytes(zf, info)
-    if raw is None:
-        return None
-    try:
-        return json.loads(raw.decode("utf-8-sig", errors="replace"))
-    except (json.JSONDecodeError, UnicodeDecodeError, ValueError):
-        return None
+    data, _err = _read_json_ex(zf, infos, name)
+    return data
+
+
+_TOML_WANTED = ("modId", "displayName", "version", "description", "authors", "license")
+_TOML_ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "b": "\b", "f": "\f", '"': '"', "\\": "\\"}
+_TOML_ESC_RE = re.compile(r"\\(u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|.)")
+
+
+def _toml_unescape(s):
+    def _rep(m):
+        g = m.group(1)
+        try:
+            if g.startswith("u") and len(g) == 5:
+                return chr(int(g[1:], 16))
+            if g.startswith("U") and len(g) == 9:
+                return chr(int(g[1:], 16))
+        except (ValueError, OverflowError):
+            return g
+        return _TOML_ESCAPES.get(g, g)
+    return _TOML_ESC_RE.sub(_rep, s)
+
+
+def _strip_toml_comment(line):
+    """따옴표 바깥의 # 주석을 제거합니다."""
+    out = []
+    quote = None
+    esc = False
+    for ch in line:
+        if quote:
+            out.append(ch)
+            if quote == '"' and esc:
+                esc = False
+            elif quote == '"' and ch == "\\":
+                esc = True
+            elif ch == quote:
+                quote = None
+        else:
+            if ch in ('"', "'"):
+                quote = ch
+                out.append(ch)
+            elif ch == "#":
+                break
+            else:
+                out.append(ch)
+    return "".join(out)
 
 
 def _parse_toml_mods(text):
-    """mods.toml / neoforge.mods.toml 에서 [[mods]] 첫 블록의 주요 값을 최소 파싱합니다."""
+    """mods.toml / neoforge.mods.toml 첫 [[mods]] 블록의 주요 값을 안전하게 최소 파싱합니다.
+
+    멀티라인 기본 문자열(삼중 따옴표), 이스케이프, 따옴표 안의 #, 주석을 처리합니다.
+    """
     result = {}
+    if not isinstance(text, str) or not text:
+        return result
+    lines = text.splitlines()
+    if len(lines) > MAX_TOML_LINES:
+        lines = lines[:MAX_TOML_LINES]
     in_mods = False
-    for raw in text.splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#"):
+    i = 0
+    n = len(lines)
+    while i < n:
+        raw = lines[i]
+        i += 1
+        line = _strip_toml_comment(raw).strip()
+        if not line:
             continue
         if line.startswith("[[") and line.endswith("]]"):
             section = line[2:-2].strip()
@@ -294,17 +532,85 @@ def _parse_toml_mods(text):
                 continue
             if in_mods:
                 break
-        if in_mods and "=" in line:
-            k, v = line.split("=", 1)
-            k = k.strip()
-            v = v.strip()
-            if k in ("modId", "displayName", "version", "description", "authors", "license"):
-                if len(v) >= 2 and v[0] == '"' and v[-1] == '"':
-                    v = v[1:-1]
-                elif len(v) >= 2 and v[0] == "'" and v[-1] == "'":
-                    v = v[1:-1]
-                result.setdefault(k, v)
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            if in_mods:
+                break
+            continue
+        if not in_mods or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip().strip('"').strip("'")
+        if k not in _TOML_WANTED:
+            continue
+        v = v.strip()
+        if v.startswith('"""') or v.startswith("'''"):
+            delim = v[:3]
+            rest = v[3:]
+            end_idx = rest.find(delim)
+            if end_idx != -1:
+                body = rest[:end_idx]
+            else:
+                parts = [rest]
+                while i < n:
+                    ln = lines[i]
+                    i += 1
+                    idx = ln.find(delim)
+                    if idx != -1:
+                        parts.append(ln[:idx])
+                        break
+                    parts.append(ln)
+                body = "\n".join(parts)
+                if body.startswith("\n"):
+                    body = body[1:]
+            if delim == '"""':
+                body = _toml_unescape(body)
+            result.setdefault(k, body.strip())
+            continue
+        if v.startswith('"'):
+            buf = []
+            j = 1
+            esc = False
+            while j < len(v):
+                ch = v[j]
+                if esc:
+                    buf.append(ch)
+                    esc = False
+                elif ch == "\\":
+                    buf.append(ch)
+                    esc = True
+                elif ch == '"':
+                    break
+                else:
+                    buf.append(ch)
+                j += 1
+            val = _toml_unescape("".join(buf))
+        elif v.startswith("'"):
+            end = v.find("'", 1)
+            val = v[1:end] if end != -1 else v[1:]
+        else:
+            val = v.strip()
+        result.setdefault(k, str(val).strip())
     return result
+
+
+def _read_manifest_version(zf, infos):
+    """META-INF/MANIFEST.MF 의 Implementation-Version (Forge ${file.jarVersion} 치환용)."""
+    info = infos.get("META-INF/MANIFEST.MF")
+    if info is None:
+        return ""
+    try:
+        raw = _read_bytes(zf, info, limit=64 * 1024)
+    except (OSError, zipfile.BadZipFile, RuntimeError, ValueError, zlib.error, EOFError):
+        return ""
+    if not raw:
+        return ""
+    text, _ = _decode_utf8(raw)
+    joined = re.sub(r"\r?\n ", "", text or "")
+    for line in joined.splitlines():
+        if line.lower().startswith("implementation-version:"):
+            return line.split(":", 1)[1].strip()
+    return ""
 
 
 def _detect_metadata(zf, infos, jar_stem):
@@ -317,8 +623,11 @@ def _detect_metadata(zf, infos, jar_stem):
         "description": "",
         "dependencies": [],
         "entrypoint_count": 0,
+        "parse_warnings": [],
     }
-    fabric = _read_json(zf, infos, "fabric.mod.json")
+    fabric, fabric_err = _read_json_ex(zf, infos, "fabric.mod.json")
+    if fabric_err:
+        _add_warning(meta["parse_warnings"], f"fabric.mod.json 파싱 실패: {fabric_err}")
     if isinstance(fabric, dict):
         meta["loaders"].append("Fabric")
         meta["meta_files"].append("fabric.mod.json")
@@ -329,25 +638,66 @@ def _detect_metadata(zf, infos, jar_stem):
             meta["description"] = fabric["description"]
         eps = fabric.get("entrypoints")
         if isinstance(eps, dict):
-            meta["entrypoint_count"] = sum(len(v) for v in eps.values() if isinstance(v, list))
+            meta["entrypoint_count"] += sum(len(v) for v in eps.values() if isinstance(v, list))
         deps = fabric.get("depends")
         if isinstance(deps, dict):
             meta["dependencies"] = [str(k) for k in deps.keys()]
         meta["fabric_mixins"] = fabric.get("mixins")
 
+    # Quilt 모드 메타데이터 (quilt.mod.json)
+    quilt, quilt_err = _read_json_ex(zf, infos, "quilt.mod.json")
+    if quilt_err:
+        _add_warning(meta["parse_warnings"], f"quilt.mod.json 파싱 실패: {quilt_err}")
+    if isinstance(quilt, dict):
+        ql = quilt.get("quilt_loader") if isinstance(quilt.get("quilt_loader"), dict) else {}
+        if ql or "quilt_loader" in quilt or "schema_version" in quilt:
+            meta["loaders"].append("Quilt")
+            meta["meta_files"].append("quilt.mod.json")
+            if not meta["mod_id"]:
+                meta["mod_id"] = str(ql.get("id") or "")
+            if not meta["version"]:
+                meta["version"] = str(ql.get("version") or "")
+            qmd = ql.get("metadata") if isinstance(ql.get("metadata"), dict) else {}
+            if not meta["name"] and qmd.get("name"):
+                meta["name"] = str(qmd.get("name"))
+            if not meta["description"] and isinstance(qmd.get("description"), str):
+                meta["description"] = qmd["description"]
+            qeps = ql.get("entrypoints")
+            if isinstance(qeps, dict):
+                meta["entrypoint_count"] += sum(len(v) for v in qeps.values() if isinstance(v, list))
+            qdeps = ql.get("depends")
+            if isinstance(qdeps, list):
+                dep_ids = []
+                for d in qdeps:
+                    if isinstance(d, str):
+                        dep_ids.append(d)
+                    elif isinstance(d, dict) and d.get("id"):
+                        dep_ids.append(str(d.get("id")))
+                if dep_ids:
+                    meta["dependencies"] = dep_ids
+            qmix = ql.get("mixin", quilt.get("mixin"))
+            if qmix is not None:
+                meta["quilt_mixins"] = qmix
+
+    manifest_version = ""
     for toml_path, loader in (("META-INF/neoforge.mods.toml", "NeoForge"), ("META-INF/mods.toml", "Forge")):
         info = infos.get(toml_path)
         if info is None:
             continue
-        raw = _read_bytes(zf, info)
-        if raw is None:
-            continue
         try:
-            text = raw.decode("utf-8-sig", errors="replace")
-        except UnicodeDecodeError:
+            raw = _read_bytes(zf, info)
+        except (OSError, zipfile.BadZipFile, RuntimeError, ValueError, zlib.error, EOFError) as exc:
+            _add_warning(meta["parse_warnings"], f"{toml_path} 읽기 실패: {type(exc).__name__}")
             continue
-        parsed = _parse_toml_mods(text)
+        if raw is None:
+            _add_warning(meta["parse_warnings"], f"{toml_path} 크기 초과로 건너뜀")
+            continue
+        text, invalid = _decode_utf8(raw)
+        if invalid:
+            _add_warning(meta["parse_warnings"], f"{toml_path} UTF-8이 아닌 바이트가 있어 대체 문자로 읽음")
+        parsed = _parse_toml_mods(text or "")
         if not parsed:
+            _add_warning(meta["parse_warnings"], f"{toml_path} 에서 [[mods]] 값을 찾지 못함")
             continue
         meta["loaders"].append(loader)
         meta["meta_files"].append(toml_path)
@@ -360,7 +710,19 @@ def _detect_metadata(zf, infos, jar_stem):
         if not meta["description"] and parsed.get("description"):
             meta["description"] = parsed["description"]
 
-    pack_meta = _read_json(zf, infos, "pack.mcmeta")
+    if meta["version"] and "${file.jarVersion}" in meta["version"]:
+        if not manifest_version:
+            manifest_version = _read_manifest_version(zf, infos)
+        if manifest_version:
+            meta["version"] = meta["version"].replace("${file.jarVersion}", manifest_version)
+            if "META-INF/MANIFEST.MF" not in meta["meta_files"]:
+                meta["meta_files"].append("META-INF/MANIFEST.MF")
+        else:
+            _add_warning(meta["parse_warnings"], "version 의 ${file.jarVersion} 을 MANIFEST.MF 에서 찾지 못함")
+
+    pack_meta, pack_err = _read_json_ex(zf, infos, "pack.mcmeta")
+    if pack_err:
+        _add_warning(meta["parse_warnings"], f"pack.mcmeta 파싱 실패: {pack_err}")
     if isinstance(pack_meta, dict):
         meta["meta_files"].append("pack.mcmeta")
         pack = pack_meta.get("pack")
@@ -379,23 +741,30 @@ def _detect_metadata(zf, infos, jar_stem):
     return meta
 
 
-def _detect_mixins(zf, infos, fabric_mixins):
+def _detect_mixins(zf, infos, fabric_mixins, extra_mixins=None):
     """Mixin 설정 파일과 클래스 수를 탐지합니다."""
     candidates = []
     seen = set()
-    if isinstance(fabric_mixins, list):
-        for item in fabric_mixins:
-            if isinstance(item, str):
-                candidates.append(item)
-            elif isinstance(item, dict) and isinstance(item.get("config"), str):
-                candidates.append(item["config"])
+
+    def _collect(src):
+        if isinstance(src, str):
+            candidates.append(src)
+        elif isinstance(src, list):
+            for item in src:
+                if isinstance(item, str):
+                    candidates.append(item)
+                elif isinstance(item, dict) and isinstance(item.get("config"), str):
+                    candidates.append(item["config"])
+
+    _collect(fabric_mixins)
+    _collect(extra_mixins)
     for name in infos:
         base = name.rsplit("/", 1)[-1].lower()
         if base.endswith(".json") and "mixins" in base and not name.startswith("assets/"):
             candidates.append(name)
     result = []
     for cand in candidates:
-        cand_norm = cand.replace("\\", "/").lstrip("/")
+        cand_norm = str(cand).replace("\\", "/").lstrip("/")
         match = None
         if cand_norm in infos:
             match = cand_norm
@@ -421,13 +790,104 @@ def _detect_mixins(zf, infos, fabric_mixins):
 
 
 def _sanitize_fs_name(name):
-    s = re.sub(r"[^A-Za-z0-9_.-]+", "_", name).strip("._")
+    s = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(name)).strip("._")
     return s or "mod"
 
 
 def _sanitize_identifier(raw):
-    s = re.sub(r"[^a-z0-9_./-]+", "_", raw.lower()).strip("._/")
+    s = re.sub(r"[^a-z0-9_./-]+", "_", str(raw).lower()).strip("._/")
     return s or "mod"
+
+
+def _sanitize_asset_segment(seg):
+    """Bedrock 리소스팩에서 안전한 소문자 경로 조각으로 정규화합니다."""
+    s = re.sub(r"[^a-z0-9_.-]+", "_", str(seg).lower()).strip(" .")
+    if not s:
+        s = "_"
+    if _is_windows_reserved(s):
+        s = "_" + s
+    return s
+
+
+def _normalize_asset_relpath(rel):
+    return "/".join(_sanitize_asset_segment(seg) for seg in str(rel).split("/") if seg not in ("", "."))
+
+
+def _normalize_java_item_id(ns, stem):
+    """Java 아이템 id 후보를 소문자·안전 문자로 정리합니다(공백/기호 → _)."""
+    ns_n = re.sub(r"[^a-z0-9_.-]+", "_", str(ns).lower()) or "mod"
+    stem_n = re.sub(r"[^a-z0-9_./-]+", "_", str(stem).lower()) or "item"
+    return f"{ns_n}:{stem_n}"
+
+
+def _normalize_bedrock_id(raw):
+    """Geyser/Bedrock 식별자 정규화: ^[a-z0-9_.:-]+$ , minecraft 네임스페이스는 사용 불가."""
+    if raw is None:
+        return ""
+    s = str(raw).strip().lower()
+    if not s:
+        return ""
+    s = re.sub(r"[^a-z0-9_.:-]+", "_", s)
+    s = re.sub(r"_+", "_", s)
+    s = s.strip("_.-")
+    if not s:
+        return ""
+    if ":" in s:
+        parts = [p for p in s.split(":") if p]
+        if len(parts) >= 2:
+            ns = re.sub(r"_+", "_", parts[0]).strip("_.-") or "mod"
+            path = re.sub(r"_+", "_", ":".join(parts[1:])).strip("_.-") or "item"
+            s = ns + ":" + path
+        else:
+            s = "mod:" + (parts[0] if parts else "item")
+    else:
+        s = "mod:" + s
+    if s.startswith("minecraft:"):
+        return ""
+    if not re.match(r"^[a-z0-9_.:-]+$", s):
+        return ""
+    return s
+
+
+def _safe_join(root, rel):
+    """root 하위의 안전한 절대 경로만 반환합니다(방어적 경로 검증)."""
+    parts = [p for p in str(rel).split("/") if p not in ("", ".")]
+    if not parts:
+        raise ModArchiveError("빈 출력 경로")
+    for p in parts:
+        if p == ".." or ":" in p or "\x00" in p or _is_windows_reserved(p):
+            raise ModArchiveError(f"안전하지 않은 출력 경로: {rel!r}")
+    root_abs = os.path.abspath(root)
+    dest = os.path.abspath(os.path.join(root_abs, *parts))
+    if os.path.commonpath([root_abs, dest]) != root_abs:
+        raise ModArchiveError(f"경로 탈출 차단: {rel!r}")
+    return dest
+
+
+def _check_asset_header(zf, info, ext):
+    """(ok, 사유) 반환. 0바이트/손상된 파일 헤더를 스트리밍으로(16바이트만) 검사합니다."""
+    ext = (ext or "").lower()
+    if info is None:
+        return False, "항목 없음"
+    if int(info.file_size or 0) <= 0:
+        return False, "0바이트 파일"
+    try:
+        with zf.open(info) as fp:
+            head = fp.read(16)
+    except (OSError, zipfile.BadZipFile, RuntimeError, ValueError, zlib.error, EOFError) as exc:
+        return False, f"읽기 실패({type(exc).__name__})"
+    if not head:
+        return False, "0바이트 파일"
+    magic = ASSET_MAGIC.get(ext)
+    if magic is not None:
+        sig, label = magic
+        if len(head) < len(sig) or not head.startswith(sig):
+            return False, f"{label} 손상(헤더 불일치)"
+    if ext == ".wav" and len(head) >= 12 and head[8:12] != b"WAVE":
+        return False, "WAV 헤더 손상(WAVE 없음)"
+    if ext == ".png" and len(head) >= 16 and head[12:16] != b"IHDR":
+        return False, "PNG IHDR 청크 누락(손상)"
+    return True, ""
 
 
 def _sha256_file(path):
@@ -560,7 +1020,7 @@ def _extract_class_clues(zf, infos, class_names, max_items=60, limit_chars=2200)
             continue
         try:
             raw = _read_bytes(zf, info)
-        except (OSError, zipfile.BadZipFile, RuntimeError, ValueError):
+        except (OSError, zipfile.BadZipFile, RuntimeError, ValueError, zlib.error, EOFError):
             continue
         if not raw:
             continue
@@ -606,22 +1066,50 @@ def _extract_textures(zf, infos, rp_root, stats, budget, pack_name):
     item_data = {}
     terrain_data = {}
     namespaces = set()
+    used_lower = {}
+    textures_root = os.path.join(rp_root, "textures")
     for name, info in infos.items():
         m = re.match(r"^assets/([^/]+)/textures/(.+)$", name)
         if not m:
             continue
-        ns, rel = m.group(1), m.group(2)
-        if not rel.lower().endswith(TEXTURE_EXTS):
+        ns_raw, rel_raw = m.group(1), m.group(2)
+        ext = os.path.splitext(rel_raw)[1].lower()
+        if ext not in TEXTURE_EXTS:
             continue
-        budget.take(info.file_size)
+        # 0바이트/손상된 PNG·JPG 헤더는 스트리밍으로 먼저 걸러냅니다.
+        ok, reason = _check_asset_header(zf, info, ext)
+        if not ok:
+            _add_warning(stats["texture_errors"], f"{name}: {reason}")
+            continue
+        ns = _sanitize_asset_segment(ns_raw)
+        rel = _normalize_asset_relpath(rel_raw)
+        if not rel:
+            _add_warning(stats["texture_errors"], f"{name}: 정규화 후 빈 경로")
+            continue
         dst_rel = rel if ns == "minecraft" else f"{ns}/{rel}"
-        dst = os.path.join(rp_root, "textures", *dst_rel.split("/"))
+        low_key = dst_rel.lower()
+        if low_key in used_lower and used_lower[low_key] != name:
+            _add_warning(stats["texture_collisions"], f"{name} → {dst_rel} (먼저 {used_lower[low_key]} 가 사용)")
+            stem, e = os.path.splitext(dst_rel)
+            n = 2
+            while (stem + f"_{n}" + e).lower() in used_lower:
+                n += 1
+            dst_rel = stem + f"_{n}" + e
+        used_lower[dst_rel.lower()] = name
+        budget.take(info.file_size)
+        dst = _safe_join(textures_root, dst_rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
-        with zf.open(info) as src, open(dst, "wb") as out:
-            shutil.copyfileobj(src, out)
+        try:
+            with zf.open(info) as src, open(dst, "wb") as out:
+                shutil.copyfileobj(src, out, 1024 * 256)
+        except (OSError, zipfile.BadZipFile, RuntimeError, ValueError, zlib.error, EOFError) as exc:
+            _add_warning(stats["texture_errors"], f"{name}: 쓰기 실패({type(exc).__name__})")
+            continue
         stats["textures"] += 1
         namespaces.add(ns)
-        stem = os.path.splitext(rel)[0]
+        # 충돌로 접미사(_2 등)가 붙은 dst_rel 기준으로 키를 만들어 아틀라스 키 덮어쓰기를 막습니다.
+        rel_final = dst_rel[len(ns) + 1:] if (ns != "minecraft" and dst_rel.startswith(ns + "/")) else dst_rel
+        stem = os.path.splitext(rel_final)[0]
         key_stem = os.path.basename(stem)
         first_dir = stem.split("/")[0] if "/" in stem else ""
         tex_key = key_stem if ns == "minecraft" else f"{ns}:{key_stem}"
@@ -655,6 +1143,9 @@ def _extract_textures(zf, infos, rp_root, stats, budget, pack_name):
     stats["terrain_texture_keys"] = sorted(terrain_data.keys())[:80]
 
 
+_LANG_KEY_BAD_RE = re.compile(r"[=\r\n\x00-\x1f]")
+
+
 def _extract_lang(zf, infos, rp_root, stats):
     merged = {}
     scanned = 0
@@ -664,49 +1155,96 @@ def _extract_lang(zf, infos, rp_root, stats):
             continue
         ns, stem = m.group(1), m.group(2)
         scanned += 1
-        raw = _read_bytes(zf, info)
+        try:
+            raw = _read_bytes(zf, info)
+        except (OSError, zipfile.BadZipFile, RuntimeError, ValueError, zlib.error, EOFError) as exc:
+            stats["lang_errors"].append(f"{ns}/{stem}.json: 읽기 실패({type(exc).__name__})")
+            continue
         if raw is None:
             stats["lang_errors"].append(f"{ns}/{stem}.json: 크기 초과")
             continue
-        try:
-            data = json.loads(raw.decode("utf-8-sig", errors="replace"))
-        except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
-            stats["lang_errors"].append(f"{ns}/{stem}.json: {type(exc).__name__}")
+        text, invalid = _decode_utf8(raw)
+        if invalid:
+            _add_warning(stats["non_utf8_files"], f"{name}: UTF-8이 아닌 바이트를 대체 문자로 읽음")
+        data, err = _parse_json_bytes(raw)
+        if err:
+            stats["lang_errors"].append(f"{ns}/{stem}.json: {err}")
             continue
         if not isinstance(data, dict):
+            stats["lang_errors"].append(f"{ns}/{stem}.json: JSON 최상위가 객체가 아님")
             continue
         locale = _locale_name(stem)
         bucket = merged.setdefault(locale, {})
         for k, v in data.items():
-            if isinstance(k, str) and isinstance(v, str):
+            if not isinstance(k, str) or not isinstance(v, str):
+                continue
+            if not k.strip() or _LANG_KEY_BAD_RE.search(k):
+                stats["lang_skipped_keys"] += 1
+                continue
+            if k not in bucket:
+                if len(bucket) >= MAX_LANG_ENTRIES_PER_LOCALE:
+                    stats["lang_skipped_keys"] += 1
+                    continue
                 bucket[k] = v.replace("\r\n", "\\n").replace("\n", "\\n")
     if merged:
         texts_dir = os.path.join(rp_root, "texts")
         os.makedirs(texts_dir, exist_ok=True)
-        for locale, entries in merged.items():
-            with open(os.path.join(texts_dir, f"{locale}.lang"), "w", encoding="utf-8", newline="\n") as f:
-                for k, v in entries.items():
-                    f.write(f"{k}={v}\n")
+        for locale in sorted(merged):
+            entries = merged[locale]
+            fname = _sanitize_fs_name(locale) + ".lang"
+            with open(os.path.join(texts_dir, fname), "w", encoding="utf-8", newline="\n") as f:
+                for k in sorted(entries):
+                    f.write(f"{k}={entries[k]}\n")
             stats["lang_files"].append(locale)
             stats["lang_entries"] += len(entries)
     stats["lang_scanned"] = scanned
 
 
+def _sanitize_sound_event(event):
+    s = re.sub(r"[^a-z0-9_.-]+", "_", str(event).lower()).strip("_.-")
+    return s
+
+
 def _extract_sounds(zf, infos, rp_root, stats, budget):
     sound_index = {}
+    used_lower = {}
+    sounds_root = os.path.join(rp_root, "sounds")
     for name, info in infos.items():
         m = re.match(r"^assets/([^/]+)/sounds/(.+)$", name)
         if not m:
             continue
-        ns, rel = m.group(1), m.group(2)
-        if not rel.lower().endswith(SOUND_EXTS):
+        ns_raw, rel_raw = m.group(1), m.group(2)
+        ext = os.path.splitext(rel_raw)[1].lower()
+        if ext not in SOUND_EXTS:
             continue
-        budget.take(info.file_size)
+        ok, reason = _check_asset_header(zf, info, ext)
+        if not ok:
+            _add_warning(stats["sound_errors"], f"{name}: {reason}")
+            continue
+        ns = _sanitize_asset_segment(ns_raw)
+        rel = _normalize_asset_relpath(rel_raw)
+        if not rel:
+            _add_warning(stats["sound_errors"], f"{name}: 정규화 후 빈 경로")
+            continue
         dst_rel = rel if ns == "minecraft" else f"{ns}/{rel}"
-        dst = os.path.join(rp_root, "sounds", *dst_rel.split("/"))
+        low_key = dst_rel.lower()
+        if low_key in used_lower and used_lower[low_key] != name:
+            _add_warning(stats["sound_errors"], f"{name} → {dst_rel} 경로 충돌(먼저 {used_lower[low_key]} 가 사용)")
+            stem, e = os.path.splitext(dst_rel)
+            n = 2
+            while (stem + f"_{n}" + e).lower() in used_lower:
+                n += 1
+            dst_rel = stem + f"_{n}" + e
+        used_lower[dst_rel.lower()] = name
+        budget.take(info.file_size)
+        dst = _safe_join(sounds_root, dst_rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
-        with zf.open(info) as src, open(dst, "wb") as out:
-            shutil.copyfileobj(src, out)
+        try:
+            with zf.open(info) as src, open(dst, "wb") as out:
+                shutil.copyfileobj(src, out, 1024 * 256)
+        except (OSError, zipfile.BadZipFile, RuntimeError, ValueError, zlib.error, EOFError) as exc:
+            _add_warning(stats["sound_errors"], f"{name}: 쓰기 실패({type(exc).__name__})")
+            continue
         stats["sound_files"] += 1
         sound_index["sounds/" + os.path.splitext(dst_rel)[0]] = True
 
@@ -717,19 +1255,29 @@ def _extract_sounds(zf, infos, rp_root, stats, budget):
         if not m:
             continue
         ns = m.group(1)
-        raw = _read_bytes(zf, info)
+        try:
+            raw = _read_bytes(zf, info)
+        except (OSError, zipfile.BadZipFile, RuntimeError, ValueError, zlib.error, EOFError) as exc:
+            stats["sound_errors"].append(f"{ns}/sounds.json: 읽기 실패({type(exc).__name__})")
+            continue
         if raw is None:
             stats["sound_errors"].append(f"{ns}/sounds.json: 크기 초과")
             continue
-        try:
-            data = json.loads(raw.decode("utf-8-sig", errors="replace"))
-        except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
-            stats["sound_errors"].append(f"{ns}/sounds.json: {type(exc).__name__}")
+        text, invalid = _decode_utf8(raw)
+        if invalid:
+            _add_warning(stats["non_utf8_files"], f"{name}: UTF-8이 아닌 바이트를 대체 문자로 읽음")
+        data, err = _parse_json_bytes(raw)
+        if err:
+            stats["sound_errors"].append(f"{ns}/sounds.json: {err}")
             continue
         if not isinstance(data, dict):
             continue
         for event, ev_info in data.items():
             if not isinstance(ev_info, dict):
+                continue
+            ev_key = _sanitize_sound_event(event)
+            if not ev_key:
+                stats["sound_errors"].append(f"{ns}/sounds.json: 빈 이벤트 이름 건너뜀")
                 continue
             cat = ev_info.get("category", "neutral")
             if not isinstance(cat, str) or not cat:
@@ -751,61 +1299,153 @@ def _extract_sounds(zf, infos, rp_root, stats, budget):
                     s_ns, s_path = s_name.split(":", 1)
                 else:
                     s_ns, s_path = "minecraft", s_name
-                rel = s_path if s_ns == "minecraft" else f"{s_ns}/{s_path}"
+                s_ns_n = _sanitize_asset_segment(s_ns)
+                s_path_n = _normalize_asset_relpath(s_path)
+                rel = s_path_n if s_ns_n == "minecraft" else f"{s_ns_n}/{s_path_n}"
                 key = "sounds/" + rel
                 if key in sound_index:
-                    sounds.append({"name": key})
+                    if not any(x.get("name") == key for x in sounds):
+                        sounds.append({"name": key})
                 else:
-                    unresolved.append(f"{event} -> {key}")
+                    if len(unresolved) < 30:
+                        unresolved.append(f"{ev_key} -> {key}")
             if sounds:
-                definitions[str(event)] = {"category": cat, "sounds": sounds}
+                definitions[ev_key] = {"category": cat, "sounds": sounds}
     if definitions:
         os.makedirs(os.path.join(rp_root, "sounds"), exist_ok=True)
         with open(os.path.join(rp_root, "sounds", "sound_definitions.json"), "w", encoding="utf-8") as f:
-            json.dump({"format_version": "1.14.0", "sound_definitions": definitions}, f, ensure_ascii=False, indent=2)
+            json.dump(
+                {"format_version": "1.14.0", "sound_definitions": {k: definitions[k] for k in sorted(definitions)}},
+                f, ensure_ascii=False, indent=2,
+            )
         stats["sound_events"] = len(definitions)
     stats["sound_unresolved"] = unresolved[:30]
     stats["sound_event_names"] = sorted(definitions.keys())[:40]
 
 
+def _collect_cmd_values_from_model(data):
+    """Java 아이템 모델(overrides) / 아이템 정의(cases) JSON에서 custom_model_data 값을 찾습니다."""
+    out = []
+    if not isinstance(data, dict):
+        return out
+    overrides = data.get("overrides")
+    if isinstance(overrides, list):
+        for o in overrides[:500]:
+            if not isinstance(o, dict):
+                continue
+            pred = o.get("predicate")
+            if isinstance(pred, dict) and "custom_model_data" in pred:
+                v = pred.get("custom_model_data")
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    out.append(int(v))
+    model = data.get("model")
+    if isinstance(model, dict):
+        prop = str(model.get("property") or "")
+        if "custom_model_data" in prop:
+            cases = model.get("cases")
+            if isinstance(cases, list):
+                for c in cases[:500]:
+                    if not isinstance(c, dict):
+                        continue
+                    when = c.get("when")
+                    if isinstance(when, (int, float)) and not isinstance(when, bool):
+                        out.append(int(when))
+                    elif isinstance(when, str) and when.strip().lstrip("-").isdigit():
+                        out.append(int(when.strip()))
+    return out
+
+
 def _extract_models(zf, infos, rp_root, mod_folder, meta, stats, mod_id):
-    """models/item|block/*.json, items/*.json 을 찾아 Geyser 커스텀 매핑 v2 초안을 만듭니다."""
-    ns_for_identifier = _sanitize_identifier(mod_id)
-    if "/" in ns_for_identifier:
-        ns_for_identifier = ns_for_identifier.split("/")[-1]
-    item_models = []
-    block_models = []
+    """models/item|block/*.json, items/*.json 을 찾아 Geyser 커스텀 매핑 v2 초안을 만듭니다.
+
+    Bedrock 식별자 정규화(^[a-z0-9_.:-]+$), 이름 충돌 자동 해결, custom_model_data 중복 검사를 함께 합니다.
+    """
+    item_entries = {}
+    block_model_list = []
     skipped_vanilla = []
-    for name, info in infos.items():
+    model_errors = stats["model_errors"]
+    item_file_count = 0
+    checked = 0
+    for name in sorted(infos.keys()):
         m_item = re.match(r"^assets/([^/]+)/models/item/([^/]+)\.json$", name)
         m_block = re.match(r"^assets/([^/]+)/models/block/([^/]+)\.json$", name)
         m_idef = re.match(r"^assets/([^/]+)/items/([^/]+)\.json$", name)
-        if m_item or m_idef:
-            m = m_item or m_idef
-            ns, stem = m.group(1), m.group(2)
-            item_models.append(f"{ns}:{stem}")
-        elif m_block:
-            ns, stem = m_block.group(1), m_block.group(2)
-            block_models.append(f"{ns}:{stem}")
-    stats["item_models"] = len(item_models)
-    stats["block_models"] = len(block_models)
-    stats["model_list"] = sorted(set(item_models))[:60]
-    stats["block_model_list"] = sorted(set(block_models))[:60]
+        if not (m_item or m_idef or m_block):
+            continue
+        if checked >= MAX_MODEL_FILES:
+            _add_warning(model_errors, f"모델 파일 검사 상한({MAX_MODEL_FILES}개) 초과 - 나머지는 생략")
+            break
+        checked += 1
+        m = m_item or m_idef or m_block
+        ns, stem = m.group(1), m.group(2)
+        java_id = _normalize_java_item_id(ns, stem)
+        data, err = _read_json_ex(zf, infos, name)
+        if err:
+            _add_warning(model_errors, f"{name}: {err}")
+        if m_block:
+            block_model_list.append(java_id)
+            continue
+        item_file_count += 1
+        ent = item_entries.setdefault(java_id, {"sources": [], "cmd": []})
+        ent["sources"].append(name)
+        if isinstance(data, dict):
+            for v in _collect_cmd_values_from_model(data):
+                ent["cmd"].append((v, name))
+    stats["item_models"] = item_file_count
+    stats["item_ids"] = len(item_entries)
+    stats["block_models"] = len(block_model_list)
+    stats["model_list"] = sorted(item_entries.keys())[:60]
+    stats["block_model_list"] = sorted(set(block_model_list))[:60]
 
     items_map = {}
-    for full in sorted(set(item_models)):
-        ns, stem = full.split(":", 1)
-        if ns == "minecraft":
-            skipped_vanilla.append(full)
+    used_bedrock = {}
+    cmd_report = {}
+    collisions = stats["mapping_collisions"]
+    cmd_dups = stats["mapping_cmd_duplicates"]
+    for java_id in sorted(item_entries):
+        ent = item_entries[java_id]
+        srcs = ent["sources"]
+        if len(srcs) > 1:
+            _add_warning(collisions, f"같은 아이템 모델 중복 정의 통합: {java_id} ← {', '.join(srcs[:4])}")
+        if java_id.split(":", 1)[0] == "minecraft":
+            skipped_vanilla.append(java_id)
             continue
-        ident = f"{ns}:{stem}"
-        items_map.setdefault(ident, []).append(
+        ident = _normalize_bedrock_id(java_id)
+        if not ident:
+            _add_warning(model_errors, f"Bedrock 식별자로 정규화할 수 없어 매핑에서 제외: {java_id}")
+            continue
+        base = ident
+        n = 2
+        while ident in used_bedrock and used_bedrock[ident] != java_id:
+            ident = f"{base}_{n}"
+            n += 1
+        if ident != base:
+            _add_warning(
+                collisions,
+                f"이름 충돌 자동 해결: {java_id} → {ident} (원래 {base} 는 {used_bedrock.get(base)} 가 사용)",
+            )
+        used_bedrock[ident] = java_id
+        per_value = {}
+        for v, src in ent["cmd"]:
+            per_value.setdefault(v, []).append(src)
+        cmd_vals = sorted(per_value.keys())
+        if cmd_vals:
+            cmd_report[ident] = cmd_vals[:100]
+            for v in cmd_vals:
+                if len(per_value[v]) > 1:
+                    _add_warning(
+                        cmd_dups,
+                        f"{ident} custom_model_data={v} 중복 정의({', '.join(per_value[v][:3])}) - 하나로 통합",
+                    )
+        items_map[java_id] = [
             {
                 "type": "definition",
                 "model": ident,
                 "bedrock_identifier": ident,
             }
-        )
+        ]
+
+    stats["mapping_custom_model_data"] = cmd_report
     mapping_path = None
     if items_map:
         mapping = {"format_version": 2, "items": items_map}
@@ -833,46 +1473,155 @@ def _extract_models(zf, infos, rp_root, mod_folder, meta, stats, mod_id):
         "",
         "[같은 폴더의 초안 파일]",
         f"- geyser_custom_mappings_draft.json : items {stats['mapping_entries']}개 (모델 파일명 기준 추정)",
+        "- normalized_assets.json : 텍스처/모델/블록상태/사운드/언어 정규화 요약",
         "",
         "[주의사항]",
         "1. 이 초안의 item 키와 model, bedrock_identifier 는 모드 jar 안의 모델 파일명(assets/<ns>/models/item/*.json,",
         "   assets/<ns>/items/*.json)에서 추정한 것입니다. 실제 Java 아이템 등록 ID·item_model 컴포넌트·custom_model_data 와",
         "   다를 수 있으므로 반드시 모드 소스/문서와 대조하세요.",
-        "2. bedrock_identifier 는 minecraft 네임스페이스를 쓸 수 없습니다. 초안은 모드 네임스페이스를 그대로 씁니다.",
+        "2. bedrock_identifier 는 minecraft 네임스페이스를 쓸 수 없고 소문자 [a-z0-9_.:-] 만 쓸 수 있어 자동 정규화했습니다.",
         "3. Bedrock 커스텀 아이템은 리소스팩에 items/<id>.json 정의와 텍스처가 필요합니다. 이 도구는 textures/item_texture.json,",
         "   terrain_texture.json 초안까지 만들지만 Bedrock items/*.json(display_name, 아이콘, 컴포넌트 등)은 만들지 않습니다.",
         "4. 초안 JSON에는 주석을 넣지 않기 위해 안내를 이 파일로 분리했습니다. Geyser 로그에 매핑 오류가 나면",
         "   해당 항목을 지우거나 수정해야 하며, 잘못된 매핑을 그대로 넣으면 Bedrock 접속/아이템 표시가 깨질 수 있습니다.",
         "5. minecraft 네임스페이스 모델(바닐라 오버라이드)은 매핑 초안에서 제외했습니다: "
         + (", ".join(skipped_vanilla[:10]) if skipped_vanilla else "없음"),
+        "6. custom_model_data 로 나뉘는 변형 모델은 하나의 정의로 합쳐 두었습니다. 변형별 매핑은 수동으로 나눠야 합니다.",
+        "",
+        "[이름 충돌 자동 해결 기록]"
+        ,
+    ]
+    if collisions:
+        notes.extend(f"- {c}" for c in collisions[:30])
+    else:
+        notes.append("- 없음")
+    notes.extend([
+        "",
+        "[custom_model_data 감지]",
+    ])
+    if cmd_report:
+        for k in sorted(cmd_report)[:30]:
+            notes.append(f"- {k}: {', '.join(str(v) for v in cmd_report[k][:20])}")
+    else:
+        notes.append("- 없음")
+    notes.extend([
         "",
         "[블록 모델]",
-        "- 발견된 블록 모델: " + (", ".join(block_models[:30]) if block_models else "없음"),
+        "- 발견된 블록 모델: " + (", ".join(block_model_list[:30]) if block_model_list else "없음"),
+        "- 블록 상태(blockstates) 파싱: " + str(stats.get("blockstates", 0)) + "개 (정규화 요약 normalized_assets.json 참고)",
         "  Geyser 커스텀 블록 매핑은 별도 스키마가 필요해 초안을 만들지 않았습니다.",
         "",
-    ]
+    ])
     with open(os.path.join(mod_folder, "geyser_custom_mappings_README.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(notes))
     return mapping_path
 
 
-def _java_result_to_obj(result):
+def _extract_blockstates(zf, infos, stats):
+    """assets/*/blockstates/*.json 을 파싱해 정규화 요약을 남깁니다(변환 불가, 참고용)."""
+    items = []
+    errors = stats["blockstate_errors"]
+    checked = 0
+    for name in sorted(infos.keys()):
+        m = re.match(r"^assets/([^/]+)/blockstates/([^/]+)\.json$", name)
+        if not m:
+            continue
+        if checked >= MAX_MODEL_FILES:
+            _add_warning(errors, f"블록상태 파일 검사 상한({MAX_MODEL_FILES}개) 초과 - 나머지는 생략")
+            break
+        checked += 1
+        ns, stem = m.group(1), m.group(2)
+        data, err = _read_json_ex(zf, infos, name)
+        if err:
+            _add_warning(errors, f"{name}: {err}")
+            continue
+        if not isinstance(data, dict):
+            continue
+        variants = data.get("variants")
+        multipart = data.get("multipart")
+        items.append(
+            {
+                "id": f"{ns.lower()}:{stem.lower()}",
+                "variants": len(variants) if isinstance(variants, dict) else 0,
+                "multipart": len(multipart) if isinstance(multipart, list) else 0,
+            }
+        )
+    stats["blockstates"] = len(items)
+    stats["blockstate_list"] = items[:MAX_ASSET_LIST]
+    return items
+
+
+def _write_normalized_assets(mod_folder, stats):
+    """자산 정규화 요약 JSON을 모드 출력 폴더에 기록합니다."""
+    doc = {
+        "notice": "Java 자산을 Bedrock 초안으로 정리한 목록입니다. 코드/동작은 변환되지 않았고 인게임 검증이 필요합니다.",
+        "textures": {
+            "copied": stats["textures"],
+            "item_atlas": stats["item_textures"],
+            "terrain_atlas": stats["terrain_textures"],
+            "namespaces": stats["texture_namespaces"],
+            "errors": stats["texture_errors"][:MAX_ASSET_LIST],
+            "collisions": stats["texture_collisions"][:MAX_ASSET_LIST],
+        },
+        "models": {
+            "item_ids": stats.get("item_ids", 0),
+            "item": stats["model_list"],
+            "block": stats["block_model_list"],
+            "errors": stats["model_errors"][:MAX_ASSET_LIST],
+        },
+        "blockstates": stats.get("blockstate_list", []),
+        "blockstate_errors": stats["blockstate_errors"][:MAX_ASSET_LIST],
+        "sounds": {
+            "files": stats["sound_files"],
+            "events": stats["sound_events"],
+            "events_sample": stats["sound_event_names"],
+            "unresolved": stats["sound_unresolved"],
+            "errors": stats["sound_errors"][:MAX_ASSET_LIST],
+        },
+        "lang": {
+            "locales": stats["lang_files"],
+            "entries": stats["lang_entries"],
+            "skipped_keys": stats.get("lang_skipped_keys", 0),
+            "errors": stats["lang_errors"][:MAX_ASSET_LIST],
+        },
+        "recipes": {
+            "converted": len(stats["recipes_converted"]),
+            "skipped": len(stats["recipes_skipped"]),
+        },
+        "mapping": {
+            "entries": stats["mapping_entries"],
+            "collisions": stats["mapping_collisions"][:MAX_ASSET_LIST],
+            "custom_model_data": stats.get("mapping_custom_model_data", {}),
+        },
+        "warnings": stats.get("non_utf8_files", [])[:MAX_ASSET_LIST],
+    }
+    path = os.path.join(mod_folder, "normalized_assets.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False, indent=2)
+    return path
+
+
+def _java_result_to_obj(result, count_hint=None):
+    """Java 결과(문자열 / {item,count} / {id,count})를 Bedrock 형태로 바꿉니다."""
     if isinstance(result, str):
-        return {"item": result, "count": 1}
-    if isinstance(result, dict):
-        item = result.get("item")
-        if isinstance(item, str):
-            count = result.get("count", 1)
-            try:
-                count = int(count)
-            except (TypeError, ValueError):
-                count = 1
-            return {"item": item, "count": max(1, count)}
-    return None
+        item = result
+        count = count_hint if count_hint is not None else 1
+    elif isinstance(result, dict):
+        item = result.get("item") if isinstance(result.get("item"), str) else result.get("id")
+        if not isinstance(item, str):
+            return None
+        count = result.get("count", count_hint if count_hint is not None else 1)
+    else:
+        return None
+    try:
+        count = int(count)
+    except (TypeError, ValueError):
+        count = 1
+    return {"item": item, "count": max(1, count)}
 
 
 def _java_ingredient_to_item(ing):
-    """단일 아이템 재료만 변환. 태그/복수 선택지는 None 반환."""
+    """단일 아이템 재료만 변환. 태그/복수 선택지는 None 반환 (최신 버전의 문자열 재료 포함)."""
     if isinstance(ing, str):
         return ing
     if isinstance(ing, dict):
@@ -881,28 +1630,42 @@ def _java_ingredient_to_item(ing):
     return None
 
 
+def _ingredient_skip_reason(ing):
+    if isinstance(ing, list):
+        return "재료 복수 선택지(배열)는 초안 미지원"
+    if isinstance(ing, dict) and "tag" in ing and "item" not in ing:
+        return "태그 재료(#tag)는 초안 미지원"
+    if _java_ingredient_to_item(ing) is None:
+        return "재료 형식이 단일 아이템이 아님"
+    return None
+
+
 def _convert_recipe(ns, stem, data):
-    """Java 레시피 JSON 1건 -> (bedrock_recipe_dict | None, skip_reason | None, java_type)."""
+    """Java 레시피 JSON 1건 -> (bedrock_recipe_dict | None, skip_reason | None, java_type).
+
+    지원: crafting_shaped, crafting_shapeless, smelting, blasting, smoking, campfire_cooking, stonecutting.
+    """
     if not isinstance(data, dict):
         return None, "JSON 최상위가 객체가 아님", "(알 수 없음)"
     jtype = str(data.get("type") or "")
+    base_type = jtype[10:] if jtype.startswith("minecraft:") else jtype
     rid = f"{_sanitize_identifier(ns)}:{_sanitize_identifier(stem)}"
-    if jtype == "minecraft:crafting_shaped" or jtype == "crafting_shaped":
+    if base_type == "crafting_shaped":
         pattern = data.get("pattern")
         key = data.get("key")
         res = _java_result_to_obj(data.get("result"))
-        if not isinstance(pattern, list) or not all(isinstance(r, str) for r in pattern):
+        if not isinstance(pattern, list) or not pattern or not all(isinstance(r, str) for r in pattern):
             return None, "pattern 형식 오류", jtype
+        if len(pattern) > 3 or any(len(r) > 3 for r in pattern):
+            return None, "pattern 이 3x3을 넘어 Bedrock 제작대에 맞지 않음", jtype
         if not isinstance(key, dict) or not key or res is None:
             return None, "key/result 형식 오류", jtype
         bkey = {}
         for ch, ing in key.items():
-            if isinstance(ing, dict) and "tag" in ing and "item" not in ing:
-                return None, "태그 재료(#tag)는 초안 미지원", jtype
-            item = _java_ingredient_to_item(ing)
-            if item is None:
-                return None, "재료 형식이 단일 아이템이 아님", jtype
-            bkey[str(ch)] = {"item": item}
+            reason = _ingredient_skip_reason(ing)
+            if reason:
+                return None, reason, jtype
+            bkey[str(ch)] = {"item": _java_ingredient_to_item(ing)}
         recipe = {
             "format_version": "1.12",
             "minecraft:recipe_shaped": {
@@ -914,21 +1677,19 @@ def _convert_recipe(ns, stem, data):
             },
         }
         return recipe, None, jtype
-    if jtype == "minecraft:crafting_shapeless" or jtype == "crafting_shapeless":
+    if base_type == "crafting_shapeless":
         ings = data.get("ingredients")
         res = _java_result_to_obj(data.get("result"))
         if not isinstance(ings, list) or not ings or res is None:
             return None, "ingredients/result 형식 오류", jtype
+        if len(ings) > 9:
+            return None, "재료가 9개를 넘어 Bedrock 제작대에 맞지 않음", jtype
         bings = []
         for ing in ings:
-            if isinstance(ing, dict) and "tag" in ing and "item" not in ing:
-                return None, "태그 재료(#tag)는 초안 미지원", jtype
-            if isinstance(ing, list):
-                return None, "재료 복수 선택지(배열)는 초안 미지원", jtype
-            item = _java_ingredient_to_item(ing)
-            if item is None:
-                return None, "재료 형식이 단일 아이템이 아님", jtype
-            bings.append({"item": item})
+            reason = _ingredient_skip_reason(ing)
+            if reason:
+                return None, reason, jtype
+            bings.append({"item": _java_ingredient_to_item(ing)})
         recipe = {
             "format_version": "1.12",
             "minecraft:recipe_shapeless": {
@@ -939,30 +1700,55 @@ def _convert_recipe(ns, stem, data):
             },
         }
         return recipe, None, jtype
-    if jtype == "minecraft:smelting" or jtype == "smelting":
+    cooking_tags = {
+        "smelting": "furnace",
+        "blasting": "blast_furnace",
+        "smoking": "smoker",
+        "campfire_cooking": "campfire",
+    }
+    if base_type in cooking_tags:
         ing = data.get("ingredient")
         res = _java_result_to_obj(data.get("result"))
         if res is None:
             return None, "result 형식 오류", jtype
-        if isinstance(ing, dict) and "tag" in ing and "item" not in ing:
-            return None, "태그 재료(#tag)는 초안 미지원", jtype
-        item = _java_ingredient_to_item(ing)
-        if item is None:
-            return None, "재료 형식이 단일 아이템이 아님", jtype
+        reason = _ingredient_skip_reason(ing)
+        if reason:
+            return None, reason, jtype
+        if res["count"] > 1:
+            return None, "제련 결과 개수(>1)는 Bedrock recipe_furnace 가 지원하지 않음", jtype
         recipe = {
             "format_version": "1.12",
             "minecraft:recipe_furnace": {
                 "description": {"identifier": rid},
-                "tags": ["furnace"],
-                "input": item,
+                "tags": [cooking_tags[base_type]],
+                "input": _java_ingredient_to_item(ing),
                 "output": res["item"],
             },
         }
         return recipe, None, jtype
+    if base_type == "stonecutting":
+        ing = data.get("ingredient")
+        res = _java_result_to_obj(data.get("result"), count_hint=data.get("count", 1))
+        if res is None:
+            return None, "result 형식 오류", jtype
+        reason = _ingredient_skip_reason(ing)
+        if reason:
+            return None, reason, jtype
+        # Bedrock 현재 문서의 stonecutter 레시피는 recipe_shapeless + tags ["stonecutter"] 입니다.
+        recipe = {
+            "format_version": "1.12",
+            "minecraft:recipe_shapeless": {
+                "description": {"identifier": rid},
+                "tags": ["stonecutter"],
+                "ingredients": [{"item": _java_ingredient_to_item(ing)}],
+                "result": res,
+            },
+        }
+        return recipe, None, jtype
+    if base_type.startswith("crafting_special"):
+        return None, "특수 제작(crafting_special)은 데이터 기반 변환 불가", jtype
     if jtype.startswith("minecraft:"):
         return None, f"지원 범위 밖 표준 타입({jtype}) - 수동 변환 필요", jtype
-    if jtype.startswith("crafting_special") or jtype.startswith("minecraft:crafting_special"):
-        return None, "특수 제작(crafting_special)은 데이터 기반 변환 불가", jtype
     return None, f"커스텀 serializer(비표준 레시피: {jtype or 'type 없음'})", jtype
 
 
@@ -970,30 +1756,41 @@ def _extract_recipes(zf, infos, bp_root, stats):
     recipes_dir = os.path.join(bp_root, "recipes")
     converted = []
     skipped = []
+    used_out = {}
     for name in sorted(infos.keys()):
         m = re.match(r"^data/([^/]+)/(recipes|recipe)/([^/]+)\.json$", name)
         if not m:
             continue
         ns, stem = m.group(1), m.group(3)
-        data = _read_json(zf, infos, name)
-        if data is None:
-            skipped.append({"file": name, "type": "(알 수 없음)", "reason": "JSON 파싱 실패"})
+        data, err = _read_json_ex(zf, infos, name)
+        if data is None or err:
+            skipped.append({"file": name, "type": "(알 수 없음)", "reason": "JSON 파싱 실패" + (f": {err}" if err else "")})
             continue
         recipe, reason, jtype = _convert_recipe(ns, stem, data)
         if recipe is None:
             skipped.append({"file": name, "type": jtype or "(없음)", "reason": reason or "변환 불가"})
             continue
         out_name = _sanitize_fs_name(stem) + ".json"
+        if out_name in used_out:
+            prev_name = used_out[out_name]
+            stem_base = _sanitize_fs_name(stem)
+            n = 2
+            while f"{stem_base}_{n}.json" in used_out:
+                n += 1
+            out_name = f"{stem_base}_{n}.json"
+            _add_warning(stats["recipe_warnings"], f"레시피 출력 파일명 충돌: {name} → {out_name} (먼저 {prev_name})")
+        used_out[out_name] = name
         os.makedirs(recipes_dir, exist_ok=True)
-        with open(os.path.join(recipes_dir, out_name), "w", encoding="utf-8") as f:
+        with open(_safe_join(recipes_dir, out_name), "w", encoding="utf-8") as f:
             json.dump(recipe, f, ensure_ascii=False, indent=2)
+        rkey = [k for k in recipe.keys() if k.startswith("minecraft:")][0]
         converted.append(
             {
                 "source": name,
                 "output": f"recipes/{out_name}",
                 "java_type": jtype,
-                "bedrock_type": [k for k in recipe.keys() if k.startswith("minecraft:")][0],
-                "identifier": recipe[[k for k in recipe.keys() if k.startswith("minecraft:")][0]]["description"]["identifier"],
+                "bedrock_type": rkey,
+                "identifier": recipe[rkey]["description"]["identifier"],
             }
         )
     stats["recipes_converted"] = converted
@@ -1036,10 +1833,14 @@ def _prepare_pack_icon(dst_path):
 def _zip_folder(folder, out_mcpack):
     count = 0
     with zipfile.ZipFile(out_mcpack, "w", zipfile.ZIP_DEFLATED) as zf:
-        for root, _, files in os.walk(folder):
+        for root, dirs, files in os.walk(folder):
+            dirs.sort()
             for fn in sorted(files):
                 full = os.path.join(root, fn)
-                zf.write(full, os.path.relpath(full, folder).replace(os.sep, "/"))
+                if os.path.islink(full) or not os.path.isfile(full):
+                    continue
+                rel = os.path.relpath(full, folder).replace(os.sep, "/")
+                zf.write(full, rel)
                 count += 1
     return count
 
@@ -1052,10 +1853,10 @@ def analyze_mod(jar_path, out_dir, used_names, base_dir):
     jar_name = os.path.basename(jar_path)
     jar_stem = os.path.splitext(jar_name)[0]
     with zipfile.ZipFile(jar_path, "r") as zf:
-        infos = _index_jar(zf)
+        infos, archive_warnings = _index_jar(zf)
         zip_names = list(infos.keys())
         meta = _detect_metadata(zf, infos, jar_stem)
-        mixin_files = _detect_mixins(zf, infos, meta.get("fabric_mixins"))
+        mixin_files = _detect_mixins(zf, infos, meta.get("fabric_mixins"), meta.get("quilt_mixins"))
 
         class_names = [n for n in zip_names if n.lower().endswith(".class")]
         cats = _scan_categories(class_names, zip_names)
@@ -1080,8 +1881,13 @@ def analyze_mod(jar_path, out_dir, used_names, base_dir):
         stats = {
             "textures": 0, "item_textures": 0, "terrain_textures": 0, "texture_namespaces": [],
             "lang_files": [], "lang_entries": 0, "lang_errors": [], "lang_scanned": 0,
+            "lang_skipped_keys": 0, "non_utf8_files": [],
             "sound_files": 0, "sound_events": 0, "sound_errors": [], "sound_unresolved": [],
-            "item_models": 0, "block_models": 0, "mapping_entries": 0, "mapping_skipped_vanilla": [],
+            "item_models": 0, "item_ids": 0, "block_models": 0, "mapping_entries": 0, "mapping_skipped_vanilla": [],
+            "mapping_collisions": [], "mapping_cmd_duplicates": [], "mapping_custom_model_data": {},
+            "model_errors": [], "blockstate_errors": [], "blockstates": 0, "blockstate_list": [],
+            "texture_errors": [], "texture_collisions": [], "recipe_warnings": [],
+            "archive_warnings": archive_warnings[:60],
             "recipes_converted": [], "recipes_skipped": [],
             "item_texture_keys": [], "terrain_texture_keys": [], "model_list": [], "block_model_list": [],
             "sound_event_names": [],
@@ -1090,8 +1896,14 @@ def analyze_mod(jar_path, out_dir, used_names, base_dir):
         _extract_textures(zf, infos, rp_root, stats, budget, folder_name)
         _extract_lang(zf, infos, rp_root, stats)
         _extract_sounds(zf, infos, rp_root, stats, budget)
+        _extract_blockstates(zf, infos, stats)
         mapping_path = _extract_models(zf, infos, rp_root, mod_folder, meta, stats, mod_id_raw)
         converted, skipped = _extract_recipes(zf, infos, bp_root, stats)
+        try:
+            normalized_path = _write_normalized_assets(mod_folder, stats)
+        except OSError as exc:
+            _add_warning(stats["model_errors"], f"normalized_assets.json 저장 실패: {type(exc).__name__}")
+            normalized_path = None
 
     # RP 매니페스트
     rp_manifest = _build_manifest(
@@ -1148,6 +1960,8 @@ def analyze_mod(jar_path, out_dir, used_names, base_dir):
         "description": meta.get("description", "")[:200],
         "loaders": meta.get("loaders", []),
         "meta_files": meta.get("meta_files", []),
+        "parse_warnings": meta.get("parse_warnings", []),
+        "archive_warnings": archive_warnings[:60],
         "entrypoint_count": meta.get("entrypoint_count", 0),
         "grade": grade,
         "grade_reasons": grade_reasons,
@@ -1165,6 +1979,7 @@ def analyze_mod(jar_path, out_dir, used_names, base_dir):
             "rp_mcpack": os.path.relpath(rp_mcpack, base_dir).replace(os.sep, "/") if rp_mcpack else None,
             "bp_mcpack": os.path.relpath(bp_mcpack, base_dir).replace(os.sep, "/") if bp_mcpack else None,
             "mappings_draft": os.path.relpath(mapping_path, base_dir).replace(os.sep, "/") if mapping_path else None,
+            "normalized_assets": os.path.relpath(normalized_path, base_dir).replace(os.sep, "/") if normalized_path else None,
         },
         "rp_mcpack_abs": rp_mcpack,
         "bp_mcpack_abs": bp_mcpack,
@@ -1191,6 +2006,10 @@ def _mod_report_lines(mod, index):
         "  등급 사유         : " + " / ".join(mod["grade_reasons"]),
         f"  코드 분석         : *.class {mod['class_count']}개, Mixin 설정 {len(mod['mixin_files'])}개(클래스 {mod['mixin_class_total']}개)",
     ]
+    for w in (mod.get("parse_warnings") or [])[:5]:
+        lines.append(f"      · [메타 경고] {w}")
+    for w in (mod.get("archive_warnings") or [])[:5]:
+        lines.append(f"      · [압축 항목 경고] {w}")
     if mod["mixin_files"]:
         for mf in mod["mixin_files"]:
             lines.append(
@@ -1242,16 +2061,34 @@ def _mod_report_lines(mod, index):
     if st["recipes_converted"]:
         for r in st["recipes_converted"]:
             lines.append(f"      [변환] {os.path.basename(r['source'])} ({r['java_type']}) -> bp/{r['output']} (id: {r['identifier']})")
-        lines.append("      · 참고: smelting 의 experience/cookingtime 은 Bedrock 1.12 레시피 초안에 포함되지 않습니다(기본 200틱).")
+        lines.append("      · 참고: 제련 계열의 experience/cookingtime 은 Bedrock 1.12 레시피 초안에 포함되지 않습니다.")
+        lines.append("      · 참고: stonecutting 은 Bedrock recipe_shapeless(tags: stonecutter)로 변환됩니다.")
     if st["recipes_skipped"]:
         for r in st["recipes_skipped"]:
             lines.append(f"      [건너뜀] {os.path.basename(r['file'])} ({r['type']}) : {r['reason']}")
+    if st.get("texture_errors"):
+        lines.append("      · [경고] 손상/0바이트 텍스처 제외: " + ", ".join(st["texture_errors"][:8]))
+    if st.get("texture_collisions"):
+        lines.append("      · [경고] 텍스처 경로 충돌: " + ", ".join(st["texture_collisions"][:5]))
+    if st.get("model_errors"):
+        lines.append("      · [경고] 모델/JSON 오류: " + ", ".join(st["model_errors"][:8]))
+    if st.get("non_utf8_files"):
+        lines.append("      · [참고] UTF-8이 아닌 바이트가 있는 파일: " + ", ".join(st["non_utf8_files"][:5]))
+    if st.get("blockstates"):
+        lines.append(f"      · 블록 상태(blockstates) {st['blockstates']}개 파싱(정규화 요약만, 변환 안 함)")
+    if st.get("mapping_collisions"):
+        lines.append("      · [경고] Geyser 매핑 이름 충돌: " + "; ".join(st["mapping_collisions"][:5]))
+    if st.get("mapping_cmd_duplicates"):
+        lines.append("      · [경고] custom_model_data 중복: " + "; ".join(st["mapping_cmd_duplicates"][:5]))
+    if st.get("recipe_warnings"):
+        lines.append("      · [경고] 레시피 출력 이름 충돌: " + "; ".join(st["recipe_warnings"][:5]))
 
     outs = mod["outputs"]
     lines.append(f"  생성 파일         : {outs['folder']}/ (rp 초안, bp 초안)")
     lines.append(f"      · 리소스팩 초안 mcpack : {outs['rp_mcpack'] or '없음'}")
     lines.append(f"      · 행동팩 초안 mcpack   : {outs['bp_mcpack'] or '없음(변환된 레시피 없음)'}")
     lines.append(f"      · Geyser 매핑 초안     : {outs['mappings_draft'] or '없음(모델 json 없음)'}")
+    lines.append(f"      · 자산 정규화 요약    : {outs.get('normalized_assets') or '없음'}")
     lines.append("  변환 불가 코드    : JVM 바이트코드(*.class) 로직, Mixin 패치, 커스텀 엔티티/AI/월드젠/GUI/렌더링/셰이더/네트워킹은")
     lines.append("                      Bedrock으로 자동 이식되지 않습니다. 위 등급은 추출된 자산 초안 범위만 보장합니다.")
     alts = []
@@ -1304,6 +2141,8 @@ def _report_header_lines(now_str):
         "  Fabric/Forge/NeoForge 모드는 PaperMC에 그대로 넣을 수 없습니다. 아래 대체 플러그인·접근법을 참고하세요.",
         "· Fabric/NeoForge 모드를 그대로 쓰려면 그 모드로더 서버(Fabric/NeoForge) + Geyser-Fabric/NeoForge 조합이",
         "  필요하며, 이 패키지의 PaperMC(plugins/) 구성과는 별개의 작업입니다.",
+        "· Quilt 모드는 quilt.mod.json 메타데이터를 추가로 읽습니다. 레시피는 제작·제련(용광로/블래스트/훈제/캠프화로)·절단기를 초안으로 변환합니다.",
+        "· AI 재구현(--ai-rebuild) 사용 시: API 키는 저장/출력하지 않으며, AI 베이스 URL 환경변수에는 신뢰하는 https 주소만 쓰세요(SSRF 주의).",
         "",
     ]
 
@@ -1379,7 +2218,7 @@ def sync_rp_drafts_to_geyser(out_dir, packs_dir):
         report["failed"].append(f"packs 폴더 생성 실패: {type(exc).__name__}: {exc}")
         return report
     try:
-        entries = sorted(os.listdir(out_dir))
+        entries = sorted(e.name for e in os.scandir(out_dir) if e.is_file())
     except OSError as exc:
         report["failed"].append(f"출력 폴더 읽기 실패: {type(exc).__name__}: {exc}")
         return report
@@ -1513,6 +2352,29 @@ def _http_error_guidance(status, provider, env_key):
     return f"[{provider}] {msg} (환경변수: {env_key})"
 
 
+def _check_ai_base_url(url, provider, env_name):
+    """AI API 베이스 URL 검증(SSRF 주의). (정상 URL, None) 또는 (None, 경고문) 반환."""
+    u = (url or "").strip()
+    if not u:
+        return None, f"[{provider}] AI API 주소({env_name})가 비어 있습니다."
+    try:
+        parsed = urlparse(u)
+    except ValueError:
+        return None, f"[{provider}] AI API 주소({env_name})를 해석하지 못했습니다."
+    if parsed.scheme not in ("http", "https"):
+        return None, f"[{provider}] AI API 주소({env_name})는 http:// 또는 https:// 만 허용됩니다(SSRF 주의)."
+    if not parsed.netloc or not parsed.hostname:
+        return None, f"[{provider}] AI API 주소({env_name})에 호스트가 없습니다."
+    if parsed.username or parsed.password:
+        return None, f"[{provider}] AI API 주소({env_name})에 아이디/비밀번호를 넣지 마세요. API 키는 환경변수로만 쓰세요."
+    if parsed.scheme == "http" and parsed.hostname not in ("localhost", "127.0.0.1", "::1"):
+        return None, (
+            f"[{provider}] AI API 주소({env_name})가 암호화되지 않은 http:// 이고 로컬 주소가 아닙니다. "
+            "신뢰할 수 있는 서버가 아니라면 https:// 를 쓰세요(SSRF/유출 주의)."
+        )
+    return u.rstrip("/"), None
+
+
 def _post_ai_json(url, headers, payload, timeout, api_key, provider, env_key):
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     hdrs = dict(headers)
@@ -1630,7 +2492,11 @@ def _call_gemini(api_key, prompt, model, base, timeout):
     attempts = []
     last_err = None
     for idx, m in enumerate(candidates):
-        url = f"{root}/models/{m}:generateContent"
+        if not isinstance(m, str) or not re.match(r"^[A-Za-z0-9._:/@-]+$", m):
+            attempts.append({"model": str(m)[:60], "status": "invalid"})
+            last_err = AiApiError(f"[gemini] 모델 이름에 허용되지 않은 문자가 있습니다: {str(m)[:60]}", provider="gemini")
+            continue
+        url = f"{root}/models/{quote(m, safe='')}:generateContent"
         payload = {
             "systemInstruction": {"parts": [{"text": AI_SYSTEM_PROMPT}]},
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
@@ -2090,7 +2956,7 @@ def _safe_ai_relpath(raw):
         if seg.endswith(".") or seg.endswith(" "):
             return None
         seg = re.sub(r'[<>:"|?*]', "_", seg)
-        if len(seg) > 80:
+        if len(seg) > 80 or _is_windows_reserved(seg):
             return None
         clean.append(seg)
     rel = "/".join(clean)
@@ -2311,6 +3177,8 @@ AI_README_TEXT = """============================================================
 5. API 키는 환경변수 또는 실행 중 입력으로만 쓰이며, 이 폴더/리포트/로그에 저장되지 않습니다.
 6. AI 호출에 전송된 것은 분석 요약(구조·메타데이터·문자열 단서·자산 목록)뿐이며, *.class 바이트코드 원본은
    전송하지 않았습니다. 다만 모드 내부 문자열 일부가 요약에 포함될 수 있으니 민감한 정보가 있는 모드는 전송을 피하세요.
+7. [SSRF 주의] AI 베이스 URL 환경변수(GEMINI_API_BASE, DEEPSEEK_API_BASE, OPENAI_BASE_URL, OLLAMA_BASE_URL)는
+   본인이 신뢰하는 서버의 http(s) 주소로만 설정하세요. 신뢰할 수 없는 주소를 넣으면 모드 분석 요약이 그 서버로 전송됩니다.
 """
 
 
@@ -2412,13 +3280,19 @@ def main(base_dir=None, sync_geyser=False, interactive=False, ai_rebuild=False,
 
     jar_files = []
     try:
-        for name in sorted(os.listdir(p["java_mods"])):
+        entries = sorted(os.scandir(p["java_mods"]), key=lambda e: e.name)
+        for entry in entries:
+            name = entry.name
             if name == ".keep":
                 continue
-            full = os.path.join(p["java_mods"], name)
-            if os.path.isfile(full) and name.lower().endswith(".jar"):
+            try:
+                is_file = entry.is_file()
+            except OSError:
+                continue
+            full = entry.path
+            if is_file and name.lower().endswith(".jar"):
                 jar_files.append(full)
-            elif os.path.isfile(full) and not name.startswith("."):
+            elif is_file and not name.startswith("."):
                 lines.append(f"[건너뜀] {name} : .jar 파일만 분석합니다.")
     except OSError as exc:
         lines.append(f"[오류] java_mods 폴더를 읽지 못했습니다: {type(exc).__name__}: {exc}")
@@ -2492,41 +3366,45 @@ def main(base_dir=None, sync_geyser=False, interactive=False, ai_rebuild=False,
             else:
                 explicit_model = (ai_model or os.environ.get(cfg_p["env_model"], "")).strip()
                 base_url = os.environ.get(cfg_p["env_base"], "").strip() or cfg_p["default_base"]
-                if provider == "ollama":
-                    local = _resolve_local_model(base_url, ai_timeout, interactive, explicit_model)
-                    model = local["model"]
-                    ai_model_source = local["source"]
-                    ai_local_info = {
-                        "running": local["running"],
-                        "installed": local["installed"],
-                        "candidates_count": len(local["candidates"]),
-                        "errors": local["errors"][:5],
-                    }
-                    print(f"[AI] 사용할 로컬 LLM 모델: {model} (선택 근거: {ai_model_source})")
+                base_url, base_url_problem = _check_ai_base_url(base_url, provider, cfg_p["env_base"])
+                if base_url_problem:
+                    ai_notice = base_url_problem + " (기존 자산 추출 결과는 그대로 보존됩니다)"
                 else:
-                    model = explicit_model or cfg_p["default_model"]
-                    ai_model_source = "직접 지정(--ai-model/환경변수)" if explicit_model else "제공자 기본 모델"
-                ai_cfg = {"provider": provider, "api_key": api_key, "model": model, "base": base_url, "timeout": ai_timeout}
-                ai_provider_used = provider
-                ai_model_used = model
-                for m in mods:
-                    ai_res = _run_ai_for_mod(base, m, ai_cfg)
-                    ai_res["model_source"] = ai_model_source
-                    m["ai_rebuild"] = ai_res
-                    if ai_res.get("status") == "ok":
-                        ai_ok += 1
+                    if provider == "ollama":
+                        local = _resolve_local_model(base_url, ai_timeout, interactive, explicit_model)
+                        model = local["model"]
+                        ai_model_source = local["source"]
+                        ai_local_info = {
+                            "running": local["running"],
+                            "installed": local["installed"],
+                            "candidates_count": len(local["candidates"]),
+                            "errors": local["errors"][:5],
+                        }
+                        print(f"[AI] 사용할 로컬 LLM 모델: {model} (선택 근거: {ai_model_source})")
                     else:
-                        ai_failed += 1
-                    ai_results.append({
-                        "mod_id": m["mod_id"],
-                        "folder_name": m["folder_name"],
-                        "status": ai_res.get("status"),
-                        "model": ai_res.get("model"),
-                        "files_written": ai_res.get("files_written", []),
-                        "files_skipped": [s.get("path") for s in ai_res.get("files_skipped", [])],
-                        "error": ai_res.get("error"),
-                    })
-                api_key = ""
+                        model = explicit_model or cfg_p["default_model"]
+                        ai_model_source = "직접 지정(--ai-model/환경변수)" if explicit_model else "제공자 기본 모델"
+                    ai_cfg = {"provider": provider, "api_key": api_key, "model": model, "base": base_url, "timeout": ai_timeout}
+                    ai_provider_used = provider
+                    ai_model_used = model
+                    for m in mods:
+                        ai_res = _run_ai_for_mod(base, m, ai_cfg)
+                        ai_res["model_source"] = ai_model_source
+                        m["ai_rebuild"] = ai_res
+                        if ai_res.get("status") == "ok":
+                            ai_ok += 1
+                        else:
+                            ai_failed += 1
+                        ai_results.append({
+                            "mod_id": m["mod_id"],
+                            "folder_name": m["folder_name"],
+                            "status": ai_res.get("status"),
+                            "model": ai_res.get("model"),
+                            "files_written": ai_res.get("files_written", []),
+                            "files_skipped": [s.get("path") for s in ai_res.get("files_skipped", [])],
+                            "error": ai_res.get("error"),
+                        })
+                    api_key = ""
     for m in mods:
         m.setdefault("ai_rebuild", None)
 
