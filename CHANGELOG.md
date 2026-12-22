@@ -8,7 +8,15 @@ CrossPlay Forge / PaperMC Crossplay 패키지의 주요 변경 사항을 버전�
 
 ---
 
-## [v12.3] — 2026-12-22 (2026-12-23 필터 확장 · 모던 UI 갱신)
+## [v12.3] — 2026-12-22 (2026-12-23 필터 확장 · 모던 UI · 부가 기능 ZIP/모달 갱신)
+
+### Added — 🧩 `CrossPlay_Extras_v12.3.zip` (부가 기능 전용 ZIP) + 다운로드 2단계 안내 모달 (2026-12-23)
+
+- **Release `v12.3` 자산 13번째 추가** — `CrossPlay_Extras_v12.3.zip` **9,983,565 B** (약 9.5 MB) · SHA-256 `5fe1e9c4d74db61b7fc9464146a17c3ea7cc315309661e04f1153480a3f35638` · 26개 파일. 기본 서버 팩(`start_server.ps1` · `start-server.bat` · `server.properties` 등)은 빼고 대시보드(`viewer.py` · `dashboard.html` · `error_advisor.py`) · 모바일 리모컨(`PaperMC_Remote_v12.3.apk` · `mobile_bridge.py` · `mobile_app.html` · `bluetooth_bridge.py`) · 모드·리소스팩 변환(`mod_converter.py` · `PC모드_베드락변환_분석기.bat` · `resource_pack_converter.py` · `리소스팩_자동변환.bat` · `ModConverterPlugin-1.0.0.jar` · `ModConverterPlugin_설치및사용법.txt`) · 오라클 클라우드(`oracle_cloud/` 3개) · 설명서(`1순위 설명서.txt` · `주제별 정리.html` · `PaperMC_AutoServer_Guide.html` · `필수_준비물_및_유의점_가이드.txt` · 새 `부가기능_구성안내.txt`) · 편의 `.bat` 5개. 비로그인 재다운로드 크기·SHA-256 일치 확인
+- **다운로드 2단계 안내 모달 (`src/components/DownloadFlowModal.tsx`)** — 상단 `서버 팩 다운로드` · 빌더 `빠른 설치 팩 (.zip)` 클릭 시 먼저 비속어 검사를 통과해야 모달이 열림(비속어면 기존 빨간 오류 배너로 즉시 차단). 1단계 `맞춤 설정 ZIP 안내`(제목 "내 설정대로 맞춤 ZIP을 만들어요!" · 현재 선택 요약 배지 · 주 버튼 `맞춤 설정 ZIP 다운로드`) → 다운로드 시작 즉시 2단계 `부가 기능 추가 다운로드`("맞춤 설정 ZIP 다운로드를 시작했어요!" · `나머지 부가 기능 ZIP 다운로드 (CrossPlay_Extras_v12.3.zip)` 직링크 · `전체 통합 패키지 보기 (Release v12.3)` · `닫기`). 우상단 `X`(44px 터치 타겟) · `ESC` · 바깥 딤 클릭으로 닫힘. v12.3 매트 에메랄드 디자인 톤 유지
+- `src/utils/releaseInfo.ts` — `PC_EXTRAS_ZIP_URL` · 크기 · SHA-256 · 역할 추가, `RELEASE_ASSETS` 에 `pc-extras` 자산 추가(기존 4개 자산의 오래된 크기 표기 70,856 / 703,524 / 26,510 / 2,439,354 B 로 정정)
+- `README.md` · `CHANGELOG.md` · `PaperMC_v12.2_QuickStart.html` · Release `v12.3` 본문에 `CrossPlay_Extras_v12.3.zip` 크기·SHA-256·역할 반영
+- 검증: `tsc --noEmit` 0건 · `vite build --base=/crossplay-forge/` 성공 · 라이브 Playwright **49/49** (비속어 차단 · 모달 1단계 · X/ESC/딤 닫기 · 맞춤 ZIP 실제 다운로드 · 2단계 전환 · Extras ZIP 실제 다운로드 크기·SHA-256 · PC 1280×900 / 모바일 390×844 가로 넘침 0 · pageerror 0)
 
 ### Added — 🛡️ 비속어·커뮤니티 은어·성드립 차단 필터 대폭 확장 (2026-12-23)
 
@@ -32,7 +40,8 @@ Release: `PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)
 `ModConverterPlugin-1.0.0-source.zip` (2,439,354 B, SHA-256 `377c1f8b…52b4ddb`) ·
 `guide_1st_ko.txt` (70,856 B, `1순위 설명서.txt`, SHA-256 `60fda885…14beef`) ·
 `guide_by_topic_ko.html` (703,524 B, `주제별 정리.html`, SHA-256 `e4ae15d4…15c89`) ·
-`mobile_manual_ko.txt` (8,958 B, `휴대폰용_사용설명서.txt`)
+`mobile_manual_ko.txt` (8,958 B, `휴대폰용_사용설명서.txt`) ·
+`CrossPlay_Extras_v12.3.zip` (9,983,565 B, SHA-256 `5fe1e9c4…a3f35638`, 부가 기능 전용 ZIP 26개 파일, 2026-12-23 추가)
 자동 첨부(Actions): `papermc-bridge-windows-x86_64.exe` (396,288 B) · `papermc-bridge-linux-x86_64` (572,128 B) ·
 `papermc-bridge-linux-aarch64` (594,912 B) · `crossplay-server-pack.zip` (1,069,433 B, 갱신본, SHA-256 `1ffb445c…f599ac57`)
 (옛 `pc_manual_ko.txt` = `컴퓨터용_사용설명서.txt` 자산은 삭제)

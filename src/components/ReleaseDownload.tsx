@@ -1,4 +1,4 @@
-import { Download, ExternalLink, FileText, Package, Puzzle, Smartphone } from 'lucide-react';
+import { Download, ExternalLink, FileArchive, FileText, Package, Puzzle, Smartphone } from 'lucide-react';
 import {
   RELEASE_ASSETS,
   RELEASE_HIGHLIGHTS,
@@ -11,6 +11,7 @@ import { SmartAppControlNotice } from './SmartAppControlNotice';
 
 function AssetIcon({ kind }: { kind: ReleaseAssetKind }) {
   if (kind === 'pc-zip') return <Package className="h-[18px] w-[18px]" aria-hidden="true" />;
+  if (kind === 'extras-zip') return <FileArchive className="h-[18px] w-[18px]" aria-hidden="true" />;
   if (kind === 'source-zip') return <Package className="h-[18px] w-[18px]" aria-hidden="true" />;
   if (kind === 'android-apk') return <Smartphone className="h-[18px] w-[18px]" aria-hidden="true" />;
   if (kind === 'plugin-jar') return <Puzzle className="h-[18px] w-[18px]" aria-hidden="true" />;
@@ -42,10 +43,12 @@ export function ReleaseDownload() {
           </h2>
           <p className="text-sm leading-relaxed text-slate-600">
             뭘 받아야 할지 헷갈리면 딱 2개만 — 컴퓨터는 PaperMC_PC_AllInOne_v12.3.zip, 휴대폰은
-            PaperMC_Remote_v12.3.apk 입니다. 서버에 단독으로 넣을 모드 변환 플러그인이 필요하면
-            새로 추가된 ModConverterPlugin-1.0.0.jar(128 KB)를 받아 plugins/ 폴더에 넣으세요. 나머지
-            설명서·브리지는 선택이며, ZIP · APK · JAR 실행 파일은 저장소에 커밋하지 않고 GitHub
-            Release {RELEASE_TAG} 자산으로만 배포합니다.
+            PaperMC_Remote_v12.3.apk 입니다. 웹 앱에서 '맞춤 설정 ZIP'만 받은 경우에는 대시보드 · 모바일
+            리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 상세 설명서만 모은
+            CrossPlay_Extras_v12.3.zip(9.5 MB)을 추가로 받으세요. 서버에 단독으로 넣을 모드 변환
+            플러그인이 필요하면 새로 추가된 ModConverterPlugin-1.0.0.jar(128 KB)를 받아 plugins/ 폴더에
+            넣으세요. 나머지 설명서·브리지는 선택이며, ZIP · APK · JAR 실행 파일은 저장소에 커밋하지 않고
+            GitHub Release {RELEASE_TAG} 자산으로만 배포합니다.
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">

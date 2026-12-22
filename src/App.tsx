@@ -8,6 +8,7 @@ import { NetworkGuideView } from './components/NetworkGuideView';
 import { MobileInviteView } from './components/MobileInviteView';
 import { LiveDiagnosticsView } from './components/LiveDiagnosticsView';
 import { OptimizationGuideView } from './components/OptimizationGuideView';
+import { DownloadFlowModal } from './components/DownloadFlowModal';
 import type { CatalogPayload, OptimizationPreset, ServerConfig, WorkspaceTab } from './types/server';
 import { createDefaultConfig } from './utils/configGenerator';
 import { FALLBACK_CATALOG, fetchBrowserCatalog } from './utils/defaultCatalog';
@@ -67,6 +68,8 @@ export default function App() {
   const [isDownloading, setIsDownloading] = useState(false);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
   const [noticeTone, setNoticeTone] = useState<'success' | 'error'>('success');
+  // 다운로드 2단계 안내 모달 — 상단 '서버 팩 다운로드' · 빌더 '빠른 설치 팩 (.zip)' 클릭 시(비속어 검사 통과 후) 열린다.
+  const [downloadFlowOpen, setDownloadFlowOpen] = useState(false);
   const [customOverrides, setCustomOverrides] = useState<{
     properties?: string;
     geyser?: string;
@@ -151,7 +154,7 @@ export default function App() {
       customOverridesOverride?: { properties?: string; geyser?: string; floodgate?: string };
       successNotice?: string;
     }
-  ) => {
+  ): Promise<boolean> => {
     const effectiveConfig = opts?.configOverride ?? config;
     const effectiveOverrides = opts?.customOverridesOverride ?? customOverrides;
 
@@ -167,7 +170,7 @@ export default function App() {
         `${PROFANITY_BLOCK_MESSAGE} (감지: ${formatProfanityMatches(profanity.matches)})`,
         'error'
       );
-      return;
+      return false;
     }
 
     setIsDownloading(true);
@@ -196,7 +199,7 @@ export default function App() {
           const errData = (await res.json().catch(() => null)) as { code?: string; message?: string } | null;
           if (errData?.code === 'PROFANITY_BLOCKED' || errData?.message) {
             showNotice(errData.message || PROFANITY_BLOCK_MESSAGE, 'error');
-            return;
+            return false;
           }
         }
         if (res.ok && !contentType.includes('text/html')) {
@@ -217,7 +220,7 @@ export default function App() {
               ? 'GeyserMC·Floodgate·ViaVersion JAR이 포함된 풀 패키지가 다운로드되었습니다.'
               : '서버 설정 및 자동 설치 런처(.zip)가 다운로드되었습니다. 압축을 풀고 start-server.bat을 실행하세요.')
         );
-        return;
+        return true;
       }
 
       // 2) 정적 GitHub Pages — 플러그인 JAR 포함 풀 패키지는 공개 Release ZIP 으로 직접 연결
@@ -226,7 +229,7 @@ export default function App() {
         showNotice(
           `플러그인 JAR 포함 풀 패키지는 GitHub Release ${RELEASE_TAG}의 PaperMC_PC_AllInOne_v12.3.zip으로 다운로드됩니다. 서버 이름·포트 등 현재 설정을 반영한 설정 팩은 '빠른 설치 팩 (.zip)'을 눌러 주세요.`
         );
-        return;
+        return true;
       }
 
       // 3) 정적 GitHub Pages — 현재 폼 설정으로 브라우저에서 실제 ZIP 생성 (JSZip)
@@ -236,6 +239,7 @@ export default function App() {
         opts?.successNotice ||
           '현재 설정으로 서버 설정 및 자동 설치 런처(.zip)를 생성해 다운로드했습니다. 압축을 풀고 start-server.bat을 실행하세요.'
       );
+      return true;
     } catch (err) {
       if (err instanceof Error && err.message === PROFANITY_BLOCK_MESSAGE) {
         showNotice(PROFANITY_BLOCK_MESSAGE, 'error');
@@ -245,9 +249,31 @@ export default function App() {
           'error'
         );
       }
+      return false;
     } finally {
       setIsDownloading(false);
     }
+  };
+
+  /**
+   * 상단 '서버 팩 다운로드' · 빌더 '빠른 설치 팩 (.zip)' 클릭 진입점.
+   * 먼저 비속어 검사를 통과해야만 다운로드 2단계 안내 모달을 연다(비속어면 기존 빨간 오류 배너로 즉시 차단).
+   */
+  const handleRequestQuickDownload = () => {
+    const profanity = detectProfanityInBundleFields({
+      serverName: config.serverName,
+      motd: config.motd,
+      customServerProperties: customOverrides.properties,
+      customGeyserConfig: customOverrides.geyser,
+    });
+    if (profanity.blocked) {
+      showNotice(
+        `${PROFANITY_BLOCK_MESSAGE} (감지: ${formatProfanityMatches(profanity.matches)})`,
+        'error'
+      );
+      return;
+    }
+    setDownloadFlowOpen(true);
   };
 
   const handleApplyUpgradeToBuilder = (
@@ -299,7 +325,7 @@ export default function App() {
       <TopBar
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        onDownloadClick={() => handleDownloadBundle(false)}
+        onDownloadClick={handleRequestQuickDownload}
         isDownloading={isDownloading}
       />
 
@@ -337,7 +363,14 @@ export default function App() {
             catalog={catalog}
             catalogLoading={catalogLoading}
             onRefreshCatalog={fetchCatalog}
-            onDownloadBundle={handleDownloadBundle}
+            onDownloadBundle={(includeJarsOverride?: boolean) => {
+              // '빠른 설치 팩 (.zip)' 은 2단계 안내 모달로, '플러그인 JAR 포함 풀 패키지' 는 기존처럼 바로 다운로드
+              if (includeJarsOverride) {
+                void handleDownloadBundle(true);
+              } else {
+                handleRequestQuickDownload();
+              }
+            }}
             isDownloading={isDownloading}
             onGoToNetwork={() => setActiveTab('network')}
             onGoToOptimization={() => setActiveTab('optimization')}
@@ -392,6 +425,14 @@ export default function App() {
           </span>
         </div>
       </footer>
+
+      <DownloadFlowModal
+        open={downloadFlowOpen}
+        onClose={() => setDownloadFlowOpen(false)}
+        config={config}
+        isDownloading={isDownloading}
+        onDownloadCustomZip={() => handleDownloadBundle(false)}
+      />
     </div>
   );
 }

@@ -56,7 +56,9 @@ export function DownloadModeGuide({ placement }: DownloadModeGuideProps) {
             </strong>
             (설정 파일 + <code className="font-mono text-[11px]">start-server.bat</code>/
             <code className="font-mono text-[11px]">.sh</code> 자동 다운로더)을 브라우저에서 바로
-            생성합니다.
+            생성합니다. 다운로드 후에는 대시보드 · 모바일 리모컨 앱 · 모드 변환기 플러그인 · 설명서가 담긴
+            부가 기능 ZIP(<code className="break-all font-mono text-[11px]">CrossPlay_Extras_v12.3.zip</code>)을
+            이어서 받도록 안내해 드려요.
           </p>
         </li>
 
