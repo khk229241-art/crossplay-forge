@@ -560,6 +560,13 @@
         <summary><span class="num ok">✓</span><span class="row-title">APK v1.1.0 · Rust 브리지 · JAR 변환기 미니앱</span><span class="row-hint">생태계</span><span class="chev">▾</span></summary>
         <div class="row-body"><p><code>PaperMC_Remote_v12.2.apk</code>(활성 접속값 분리 · <code>.imePadding()</code> · <code>allowBackup=false</code>), <code>papermc-bridge-rs</code>(692KB 정적 Linux 빌드 · 57/57 테스트), 폰 안에서 바로 도는 <code>JAR 모드 변환기</code> 미니앱까지 함께 구성되어 있습니다.</p></div>
       </details>
+      <details class="row">
+        <summary><span class="num ok">✓</span><span class="row-title">GitHub Actions · 보안 점검 (2026-12-22)</span><span class="row-hint">CI / deps</span><span class="chev">▾</span></summary>
+        <div class="row-body">
+          <p>Rust 브리지 3종(Windows <code>papermc-bridge-windows-x86_64.exe</code> · Linux x86_64 · ARM64)과 데스크톱 앱(<code>crossplay-forge-windows</code> <code>.exe</code>) 빌드가 통과했습니다. <code>zip</code> 2.6.1 → 9.10.0(치명 1·높음 1 포함 9건 해결), <code>apps/desktop</code>의 <code>electron</code> 39 → 45.8.2와 <code>tar</code>·<code>plist</code>·<code>minimatch</code>·<code>semver</code> 패치로 <code>npm audit</code> 0건 · OSV 0건입니다.</p>
+          <p>Windows 서버 <code>PaperMC_PC_Server_v12.2.exe</code> 빌드 워크플로(<code>build-exe.yml</code>)는 GitHub App <code>workflows</code> 권한이 없어 아직 루트 <code>.github/workflows/</code>에 올리지 못했고(<code>server-pack/.github/workflows/</code>에 초안 존재), Codacy·Fortify 스캔은 Docker 클라이언트 호환과 Fortify 자격증명 설정이 남아 있습니다.</p>
+        </div>
+      </details>
     </div>
   </section>
 
