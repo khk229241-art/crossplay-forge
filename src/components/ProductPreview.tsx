@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
-import dashboardShot from '../assets/v12.1/dashboard_actual_v12.1.png';
-import mobileShot from '../assets/v12.1/mobile_remote_actual_v12.1.png';
+import dashboardShot from '../assets/v12.2/dashboard_actual_v12.2.png';
+import mobileShot from '../assets/v12.2/mobile_remote_actual_v12.2.png';
 import { RELEASE_TAG, RELEASE_URL } from '../utils/releaseInfo';
 
 type PreviewKey = 'pc' | 'mobile';
@@ -36,7 +36,7 @@ const PREVIEW_PANES: PreviewPane[] = [
     img: mobileShot,
     alt: '휴대폰 리모컨(모바일) 실제 화면 — 서버 상태와 백업 버튼 (클릭하면 크게 보기)',
     caption:
-      '휴대폰 리모컨 (8765) — 같은 Wi-Fi에서 브라우저나 PaperMC_Remote_v11.apk로 접속하는 모바일 화면',
+      '휴대폰 리모컨 (8765) — 같은 Wi-Fi에서 브라우저나 PaperMC_Remote_v12.2.apk(v1.1.0)로 접속하는 모바일 화면',
     width: 960,
     height: 1600,
   },

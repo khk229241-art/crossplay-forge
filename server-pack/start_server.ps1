@@ -1,4 +1,4 @@
-﻿# start_server.ps1 - 올인원 자동 세팅 & PC 사양 유기적 최적화 실행 스크립트 (v12: 플래그 단일화·Java 버전 확인·안정성 강화)
+﻿# start_server.ps1 - 올인원 자동 세팅 & PC 사양 유기적 최적화 실행 스크립트 (v12.2: Fill v3 다운로드·G1 플래그 위치 수정·Java 버전 확인)
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $ErrorActionPreference = "Continue"
 
@@ -63,30 +63,40 @@ if ($javaInfo -match 'version\s+"(\d+)(?:\.(\d+))?') {
     }
 }
 
-# 2. server.jar가 없으면 자동으로 다운로드 (PaperMC 최신 빌드 + TLS 1.2 + User-Agent 적용)
+# 2. server.jar가 없으면 자동으로 다운로드 (PaperMC 공식 Fill v3 API · TLS 1.2 · User-Agent · SHA256 검증)
 if (-Not (Test-Path $jarFile)) {
-    Write-Host "[안내] '$serverDir\$jarFile' 파일이 없습니다. PaperMC $mcVersion 최신 빌드를 자동으로 다운로드합니다..." -ForegroundColor Yellow
+    Write-Host "[안내] '$serverDir\$jarFile' 파일이 없습니다. PaperMC $mcVersion 최신 STABLE 빌드를 자동으로 다운로드합니다..." -ForegroundColor Yellow
+    $tmpJar = "$jarFile.download"
+    $headers = @{ "User-Agent" = "PaperMC-AutoServer-Script/12.2 (https://papermc.io/downloads/paper)" }
     try {
-        $headers = @{ "User-Agent" = "PaperMC-AutoServer-Script/12.0" }
-        $buildsApi = "https://api.papermc.io/v2/projects/paper/versions/$mcVersion/builds"
-        $buildsJson = Invoke-RestMethod -Uri $buildsApi -Headers $headers -Method Get -TimeoutSec 30 -ErrorAction Stop
-        $latestBuild = $buildsJson.builds[-1]
-        $buildNum = $latestBuild.build
-        $downloadName = $latestBuild.downloads.application.name
-        $downloadUrl = "https://api.papermc.io/v2/projects/paper/versions/$mcVersion/builds/$buildNum/downloads/$downloadName"
+        # 2026-07-01 종료된 구 v2 API 대신 공식 Fill v3 API를 사용합니다. (목록은 최신 빌드가 먼저 옵니다)
+        $buildsApi = "https://fill.papermc.io/v3/projects/paper/versions/$mcVersion/builds?channel=STABLE"
+        $builds = Invoke-RestMethod -Uri $buildsApi -Headers $headers -Method Get -TimeoutSec 30 -ErrorAction Stop
+        if (-not $builds -or @($builds).Count -eq 0) { throw "PaperMC $mcVersion STABLE 빌드를 찾지 못했습니다." }
+        $latestBuild = @($builds)[0]
+        $buildNum = $latestBuild.id
+        $dl = $latestBuild.downloads.'server:default'
+        if (-not $dl -or -not $dl.url) { throw "다운로드 주소(server:default)를 찾지 못했습니다." }
+        $downloadUrl = $dl.url
+        $expectedSha = if ($dl.checksums -and $dl.checksums.sha256) { ([string]$dl.checksums.sha256).ToLower() } else { "" }
 
-        $tmpJar = "$jarFile.download"
         Write-Host "[다운로드 중] PaperMC $mcVersion #$buildNum ..." -ForegroundColor Cyan
         Invoke-WebRequest -Uri $downloadUrl -Headers $headers -OutFile $tmpJar -TimeoutSec 120 -ErrorAction Stop
-        if ((Get-Item $tmpJar).Length -lt 1MB) {
-            Remove-Item $tmpJar -Force -ErrorAction SilentlyContinue
+        if ((Test-Path $tmpJar) -and (Get-Item $tmpJar).Length -lt 1MB) {
             throw "다운로드된 파일 크기가 비정상적으로 작습니다."
         }
+        if ($expectedSha) {
+            $actualSha = (Get-FileHash -Path $tmpJar -Algorithm SHA256).Hash.ToLower()
+            if ($actualSha -ne $expectedSha) {
+                throw "SHA256 무결성 검증 실패 (기대값 $expectedSha / 실제값 $actualSha)"
+            }
+        }
         Move-Item -Path $tmpJar -Destination $jarFile -Force
-        Write-Host "[완료] '$jarFile' 자동 다운로드 및 무결성(크기) 확인 완료!" -ForegroundColor Green
+        Write-Host "[완료] '$jarFile' 자동 다운로드 및 SHA256 무결성 확인 완료!" -ForegroundColor Green
     } catch {
+        if (Test-Path $tmpJar) { Remove-Item $tmpJar -Force -ErrorAction SilentlyContinue }
         Write-Host "[오류] 자동 다운로드에 실패했습니다: $($_.Exception.Message)" -ForegroundColor Red
-        Write-Host "직접 Paper / Purpur / Arclight 파일을 받아 이름을 '$jarFile'로 바꿔 '$serverDir' 폴더에 넣어주세요."
+        Write-Host "수동 다운로드: https://papermc.io/downloads/paper 에서 PaperMC $mcVersion .jar 를 받아 이름을 '$jarFile'로 바꿔 '$serverDir' 폴더에 넣어주세요."
         Read-Host "종료하려면 Enter를 누르세요"
         exit 1
     }
@@ -147,7 +157,8 @@ function Backup-World {
         Write-Host "[자동 백업] 완료!" -ForegroundColor Green
 
         # 오래된 백업 자동 정리 (디스크 용량 보호)
-        $oldBackups = Get-ChildItem -Path $backupDir -Filter "world_*.zip" | Sort-Object LastWriteTime -Descending | Select-Object -Skip $maxBackups
+        # 이 스크립트가 만든 world_날짜.zip 만 정리합니다. (월드 백업·모바일·블루투스 백업, 사용자가 넣은 zip은 건드리지 않음)
+        $oldBackups = Get-ChildItem -Path $backupDir -Filter "world_*.zip" | Where-Object { $_.Name -match '^world_\d{8}_\d{6}\.zip$' } | Sort-Object LastWriteTime -Descending | Select-Object -Skip $maxBackups
         foreach ($old in $oldBackups) {
             Remove-Item $old.FullName -Force -ErrorAction SilentlyContinue
         }
@@ -223,9 +234,10 @@ while ($true) {
         "-XX:+PerfDisableSharedMem",
         "-XX:MaxTenuringThreshold=1",
         "-Dusing.aikars.flags=https://mcflags.emc.gs",
-        "-Daikars.new.flags=true",
+        "-Daikars.new.flags=true"
+    ) + $g1Flags + @(
         "-jar", $jarFile, "nogui"
-    ) + $g1Flags
+    )
 
     $startTime = Get-Date
     & java @javaArgs

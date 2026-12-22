@@ -15,7 +15,7 @@ function AssetIcon({ kind }: { kind: ReleaseAssetKind }) {
 }
 
 /**
- * GitHub Release v12.1 다운로드 안내
+ * GitHub Release v12.2 다운로드 안내
  * - ZIP · APK 실행 파일은 저장소에 커밋하지 않고 Release 자산 링크로만 배포합니다.
  * - 링크는 Release 자산의 실제(ASCII) 파일 이름을 사용합니다.
  */
@@ -77,6 +77,12 @@ export function ReleaseDownload() {
               </span>
               <span className="mt-0.5 block text-xs leading-relaxed text-slate-600">
                 {asset.description}
+              </span>
+              <span
+                className="mt-0.5 block break-all font-mono text-[10px] leading-relaxed text-slate-400"
+                title="SHA-256"
+              >
+                SHA-256 {asset.sha256}
               </span>
             </span>
             <span className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">

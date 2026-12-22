@@ -1,5 +1,5 @@
 """
-bluetooth_bridge.py - 마인크래프트 서버 블루투스 직접 조작 브리지 (Windows 10/11 + Android, v12)
+bluetooth_bridge.py - 마인크래프트 서버 블루투스 직접 조작 브리지 (Windows 10/11 + Android, v12.2)
 
 지원 방식:
 1) RFCOMM / SPP (시리얼 블루투스) 서버
@@ -17,6 +17,7 @@ import socket
 import struct
 import subprocess
 import sys
+import threading
 import time
 import zipfile
 from datetime import datetime
@@ -30,6 +31,7 @@ BACKUP_DIR.mkdir(exist_ok=True)
 MAX_BACKUPS = 5
 RFCOMM_CHANNEL = 4
 PIN = str(random.randint(100000, 999999))
+_backup_lock = threading.Lock()
 RAKNET_MAGIC = b"\x00\xff\xff\x00\xfe\xfe\xfe\xfe\xfd\xfd\xfd\xfd\x12\x34\x56\x78"
 
 
@@ -102,37 +104,47 @@ def create_backup() -> str:
     world_dir = SERVER_DIR / "world"
     if not world_dir.exists():
         return "world 폴더가 없습니다."
-    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    zip_path = BACKUP_DIR / f"world_bt_{stamp}.zip"
-    try:
-        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-            for root, _, files in os.walk(world_dir):
-                for fname in files:
-                    fpath = Path(root) / fname
-                    try:
-                        zf.write(fpath, fpath.relative_to(SERVER_DIR))
-                    except (OSError, ValueError):
-                        # 백업 중 잠긴 파일(session.lock 등)은 건너뛰고 계속 진행합니다.
-                        continue
-    except (OSError, ValueError, zipfile.BadZipFile) as e:
-        print(f"[오류] 월드 백업에 실패했습니다: {e}", file=sys.stderr)
-        return f"백업 실패: {e}"
-
-    old_backups = sorted(
-        BACKUP_DIR.glob("world_bt_*.zip"),
-        key=lambda p: p.stat().st_mtime,
-        reverse=True,
-    )[MAX_BACKUPS:]
-    removed = 0
-    for old in old_backups:
+    with _backup_lock:
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        zip_path = BACKUP_DIR / f"world_bt_{stamp}.zip"
+        if zip_path.exists():
+            zip_path = BACKUP_DIR / f"world_bt_{stamp}_{datetime.now().strftime('%f')}.zip"
+        tmp_path = zip_path.with_name(zip_path.name + ".part")
         try:
-            old.unlink()
-            removed += 1
-        except OSError as e:
-            print(f"[경고] 오래된 백업을 지우지 못했습니다({old.name}): {e}", file=sys.stderr)
-    if removed:
-        return f"백업 완료: {zip_path.name} (오래된 백업 {removed}개 정리됨)"
-    return f"백업 완료: {zip_path.name}"
+            with zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_DEFLATED) as zf:
+                for root, _, files in os.walk(world_dir):
+                    for fname in files:
+                        fpath = Path(root) / fname
+                        try:
+                            zf.write(fpath, fpath.relative_to(SERVER_DIR))
+                        except (OSError, ValueError):
+                            # 백업 중 잠긴 파일(session.lock 등)은 건너뛰고 계속 진행합니다.
+                            continue
+            os.replace(tmp_path, zip_path)
+        except (OSError, ValueError, zipfile.BadZipFile) as e:
+            try:
+                if tmp_path.exists():
+                    tmp_path.unlink()
+            except OSError:
+                pass
+            print(f"[오류] 월드 백업에 실패했습니다: {e}", file=sys.stderr)
+            return f"백업 실패: {e}"
+
+        old_backups = sorted(
+            BACKUP_DIR.glob("world_bt_*.zip"),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )[MAX_BACKUPS:]
+        removed = 0
+        for old in old_backups:
+            try:
+                old.unlink()
+                removed += 1
+            except OSError as e:
+                print(f"[경고] 오래된 백업을 지우지 못했습니다({old.name}): {e}", file=sys.stderr)
+        if removed:
+            return f"백업 완료: {zip_path.name} (오래된 백업 {removed}개 정리됨)"
+        return f"백업 완료: {zip_path.name}"
 
 
 def handle_command(cmd_line: str, state: dict) -> str:
@@ -211,6 +223,7 @@ def main():
 
     if not hasattr(socket, "AF_BLUETOOTH") or not hasattr(socket, "BTPROTO_RFCOMM"):
         print("[안내] 현재 Python 환경에서 네이티브 블루투스 소켓(AF_BLUETOOTH)을 지원하지 않습니다.")
+        print("       Windows의 블루투스 RFCOMM 소켓은 Python 3.9 이상에서만 지원됩니다. Python 버전을 확인하세요.")
         print("       대신 아래 [블루투스 테더링] 방식을 사용하세요:")
         print("       1) PC와 휴대폰을 블루투스로 페어링")
         print("       2) 휴대폰 설정 -> 블루투스 테더링 켜기")

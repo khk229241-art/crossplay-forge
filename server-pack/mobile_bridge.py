@@ -1,14 +1,20 @@
 """
-mobile_bridge.py - MC 서버 모바일 리모컨 PC 브리지 (v12, 패키지 v12 포함)
+mobile_bridge.py - MC 서버 모바일 리모컨 PC 브리지 (v12.2)
 
 포트 안내:
-- 이 브리지는 휴대폰 앱(PaperMC_Remote_v11.apk)과 약속된 HTTP 8765 / UDP 8766 을
-  그대로 사용합니다. (APK 프로토콜 100% 호환을 위해 포트를 바꾸지 않습니다)
+- 이 브리지는 휴대폰 앱(PaperMC_Remote_v12.2.apk v1.1.0, 기존 PaperMC_Remote_v11.apk 와 동일 프로토콜)과
+  약속된 HTTP 8765 / UDP 8766 을 그대로 사용합니다. (APK 프로토콜 100% 호환을 위해 포트를 바꾸지 않습니다)
 - PC 대시보드(viewer.py)는 8787 을 사용하므로 둘을 동시에 켜도 충돌하지 않습니다.
 
 같은 Wi-Fi에 연결된 휴대폰 앱(PaperMC_Remote)과 웹 브라우저에서
 마인크래프트 서버 상태 확인, 월드 백업, 최근 로그 조회를 할 수 있게 해 주는
 PC 측 HTTP 브리지 서버입니다.
+
+v12.2 변경 사항:
+- 오프라인/LAN 전용 환경에서 로컬 IP가 127.0.0.1로 떨어지지 않도록 비루프백 IPv4 폴백 추가
+- QR 안내 문구를 현실에 맞게 정정 (APK에 카메라 스캐너 없음 -> 휴대폰 카메라/QR 스캐너로 열기)
+- PIN 5회 실패마다 1초 지연 (무제한 속도 시도 완화)
+- create_backup 에 락/임시 .part 파일/마이크로초 파일명으로 동시 호출·충돌 방지
 
 v12 변경 사항:
 - 보안 PIN을 mobile_config.json에 저장해 다시 실행해도 유지 (--reset-pin 으로 재발급)
@@ -42,6 +48,13 @@ PORT = 8765
 DISCOVERY_PORT = 8766
 MAX_BACKUPS = 5
 PIN = ""  # main()에서 mobile_config.json 값으로 채웁니다.
+PIN_FAIL_DELAY_EVERY = 5      # PIN 5회 실패마다 짧은 지연
+PIN_FAIL_DELAY_SECONDS = 1.0
+
+# PIN 인증 상태 (실패 횟수/지연용). 프로세스 내에서만 유지합니다.
+_auth_lock = threading.Lock()
+_pin_fail_count = 0
+_backup_lock = threading.Lock()
 
 # 휴대폰 앱의 'PC 자동 찾기'와 맞춘 UDP 프로토콜
 DISCOVERY_REQUEST = "MCREMOTE_DISCOVER_V1"
@@ -53,18 +66,47 @@ RAKNET_MAGIC = b"\x00\xff\xff\x00\xfe\xfe\xfe\xfe\xfd\xfd\xfd\xfd\x12\x34\x56\x7
 _local_ip_warned = False
 
 
+def _fallback_lan_ipv4() -> str:
+    """UDP 라우팅이 안 되는 오프라인/LAN 전용 환경에서 비루프백 IPv4를 찾습니다."""
+    candidates = []
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ip = info[4][0]
+            if ip and not ip.startswith("127.") and ip != "0.0.0.0":
+                candidates.append(ip)
+    except OSError:
+        pass
+    try:
+        import psutil  # 선택 패키지 (없으면 건너뜀)
+        for addrs in psutil.net_if_addrs().values():
+            for a in addrs:
+                if getattr(a, "family", None) == socket.AF_INET and a.address and not a.address.startswith("127."):
+                    candidates.append(a.address)
+    except Exception:
+        pass
+    return candidates[0] if candidates else ""
+
+
 def get_local_ip() -> str:
     """같은 Wi-Fi에서 휴대폰이 접속할 PC의 IPv4 주소를 구합니다."""
     global _local_ip_warned
+    ip = ""
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
             s.connect(("8.8.8.8", 80))
-            return s.getsockname()[0]
-    except OSError as e:
-        if not _local_ip_warned:
-            _local_ip_warned = True
-            print(f"[경고] 로컬 IP를 확인하지 못해 127.0.0.1을 사용합니다: {e}", file=sys.stderr)
-        return "127.0.0.1"
+            ip = s.getsockname()[0]
+    except OSError:
+        ip = ""
+    if ip and not ip.startswith("127."):
+        return ip
+    # 오프라인/LAN 전용 폴백: 호스트 이름 해석 / 네트워크 인터페이스 열거
+    fallback = _fallback_lan_ipv4()
+    if fallback:
+        return fallback
+    if not _local_ip_warned:
+        _local_ip_warned = True
+        print("[경고] 로컬 IP를 확인하지 못해 127.0.0.1을 사용합니다.", file=sys.stderr)
+    return "127.0.0.1"
 
 
 def get_pc_name() -> str:
@@ -149,7 +191,7 @@ def print_deep_link_qr(text: str) -> bool:
     except ImportError:
         return False
 
-    print("\n  [QR] 휴대폰 앱에서 아래 QR을 스캔하면 바로 연결됩니다.\n")
+    print("\n  [QR] 휴대폰 카메라나 QR 스캐너로 아래 QR을 찍으면 mcremote:// 링크가 열립니다.\n")
     try:
         qr = qrcode.QRCode(border=1)
         qr.add_data(text)
@@ -311,34 +353,45 @@ def create_backup() -> str:
     world_dir = SERVER_DIR / "world"
     if not world_dir.exists():
         return "world 폴더가 없습니다."
-    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    zip_path = BACKUP_DIR / f"world_mobile_{stamp}.zip"
-    try:
-        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-            for root, _, files in os.walk(world_dir):
-                for fname in files:
-                    fpath = Path(root) / fname
-                    zf.write(fpath, fpath.relative_to(SERVER_DIR))
-    except (OSError, ValueError) as e:
-        print(f"[오류] 월드 백업에 실패했습니다: {e}", file=sys.stderr)
-        return f"백업 실패: {e}"
-
-    # 오래된 모바일 원격 백업 자동 정리 (디스크 용량 보호)
-    old_backups = sorted(
-        BACKUP_DIR.glob("world_mobile_*.zip"),
-        key=lambda p: p.stat().st_mtime,
-        reverse=True,
-    )[MAX_BACKUPS:]
-    removed = 0
-    for old in old_backups:
+    with _backup_lock:
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        zip_path = BACKUP_DIR / f"world_mobile_{stamp}.zip"
+        if zip_path.exists():
+            # 같은 초에 두 번 요청해도 기존 백업을 덮어쓰지 않도록 마이크로초를 붙입니다.
+            zip_path = BACKUP_DIR / f"world_mobile_{stamp}_{datetime.now().strftime('%f')}.zip"
+        tmp_path = zip_path.with_name(zip_path.name + ".part")
         try:
-            old.unlink()
-            removed += 1
-        except OSError as e:
-            print(f"[경고] 오래된 백업을 지우지 못했습니다({old.name}): {e}", file=sys.stderr)
-    if removed:
-        return f"백업 완료: {zip_path.name} (오래된 백업 {removed}개 정리됨)"
-    return f"백업 완료: {zip_path.name}"
+            with zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_DEFLATED) as zf:
+                for root, _, files in os.walk(world_dir):
+                    for fname in files:
+                        fpath = Path(root) / fname
+                        zf.write(fpath, fpath.relative_to(SERVER_DIR))
+            os.replace(tmp_path, zip_path)
+        except (OSError, ValueError) as e:
+            try:
+                if tmp_path.exists():
+                    tmp_path.unlink()
+            except OSError:
+                pass
+            print(f"[오류] 월드 백업에 실패했습니다: {e}", file=sys.stderr)
+            return f"백업 실패: {e}"
+
+        # 오래된 모바일 원격 백업 자동 정리 (world_mobile_* 만 대상, 사용자 zip 은 보존)
+        old_backups = sorted(
+            BACKUP_DIR.glob("world_mobile_*.zip"),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )[MAX_BACKUPS:]
+        removed = 0
+        for old in old_backups:
+            try:
+                old.unlink()
+                removed += 1
+            except OSError as e:
+                print(f"[경고] 오래된 백업을 지우지 못했습니다({old.name}): {e}", file=sys.stderr)
+        if removed:
+            return f"백업 완료: {zip_path.name} (오래된 백업 {removed}개 정리됨)"
+        return f"백업 완료: {zip_path.name}"
 
 
 # ---------------------------------------------------------------------------
@@ -389,7 +442,18 @@ class Handler(BaseHTTPRequestHandler):
             print(f"[경고] HTTP 응답을 보내지 못했습니다: {e}", file=sys.stderr)
 
     def _auth(self) -> bool:
-        return self.headers.get("X-PIN", "") == PIN
+        global _pin_fail_count
+        if self.headers.get("X-PIN", "") == PIN:
+            with _auth_lock:
+                _pin_fail_count = 0
+            return True
+        with _auth_lock:
+            _pin_fail_count += 1
+            count = _pin_fail_count
+        # PIN 5회 실패마다 1초 지연 (LAN 안에서도 무제한 속도 시도를 완화)
+        if count % PIN_FAIL_DELAY_EVERY == 0:
+            time.sleep(PIN_FAIL_DELAY_SECONDS)
+        return False
 
     def do_GET(self):
         path = self.path.split("?", 1)[0]
@@ -431,7 +495,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def parse_args(argv=None):
-    parser = argparse.ArgumentParser(description="MC 서버 모바일 리모컨 PC 브리지 (v12)")
+    parser = argparse.ArgumentParser(description="MC 서버 모바일 리모컨 PC 브리지 (v12.2)")
     parser.add_argument(
         "--reset-pin",
         action="store_true",
@@ -475,7 +539,7 @@ def main(argv=None) -> int:
     responder.ready.wait(timeout=2.0)
 
     print("=" * 60)
-    print("  MC 서버 모바일 리모컨 PC 브리지 v12 (같은 Wi-Fi 전용)")
+    print("  MC 서버 모바일 리모컨 PC 브리지 v12.2 (같은 Wi-Fi 전용)")
     print("=" * 60)
     print(f"  PC 이름 / IP              : {pc_name} / {ip}")
     print(f"  휴대폰 앱 원클릭 주소     : {deep_link}")
@@ -492,7 +556,7 @@ def main(argv=None) -> int:
         print("  [PIN] --reset-pin 요청으로 새 PIN을 발급해 mobile_config.json에 저장했습니다.")
     else:
         print("  [PIN] 새 PIN을 발급해 mobile_config.json에 저장했습니다.")
-    print("  [휴대폰 앱] 'PC 자동 찾기' 버튼, 위 mcremote:// 주소, 또는 QR로 바로 연결")
+    print("  [휴대폰 앱] 'PC 자동 찾기' 버튼, 위 mcremote:// 주소, 또는 휴대폰 카메라로 위 QR 촬영")
     print("  [브라우저] 위 http 주소 접속 -> PIN 입력 -> '홈 화면에 추가'로 앱처럼 사용")
     print("  [방화벽] Windows 방화벽 창이 뜨면 '개인 네트워크'만 허용하세요.")
     print(f"           ({args.port}/{args.discovery_port} 포트는 공유기 포트포워딩으로 열지 마세요)")

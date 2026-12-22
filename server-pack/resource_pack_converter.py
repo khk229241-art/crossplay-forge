@@ -1,7 +1,7 @@
-"""Java 리소스팩(.zip) -> Bedrock 리소스팩(.mcpack) 변환기 (v12).
+"""Java 리소스팩(.zip) -> Bedrock 리소스팩(.mcpack) 변환기 (v12.2).
 
 v12 변경점
-- 패키지 v12에 맞춰 버전 표기를 정리하고 오류 안내 문구를 다듬었습니다. (변환 로직·옵션 호환 유지)
+- 패키지 v12.2에 맞춰 버전 표기를 정리하고 오류 안내 문구를 다듬었습니다. (변환 로직·옵션 호환 유지)
 
 v11 기능
 - textures / lang(*.json -> texts/*.lang) / sounds(sounds.json -> sounds/sound_definitions.json 초안) 변환 추가
@@ -99,7 +99,7 @@ def _save_converter_error(tag, summary, tb_text=None, extra_lines=None):
 
     lines = [
         "====================================================================",
-        "  리소스팩 변환기 (resource_pack_converter.py v12) 자동 오류 리포트",
+        "  리소스팩 변환기 (resource_pack_converter.py v12.2) 자동 오류 리포트",
         "====================================================================",
         f"발생 시각 : {now.strftime('%Y-%m-%d %H:%M:%S')}",
         f"OS / Py   : {platform.platform()} / {sys.version.splitlines()[0]}",
@@ -561,7 +561,7 @@ def main(sync_geyser=False, interactive=False):
     os.makedirs(BEDROCK_DIR, exist_ok=True)
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     lines = [
-        f"리소스팩 변환 리포트 v12 ({now_str})",
+        f"리소스팩 변환 리포트 v12.2 ({now_str})",
         "=" * 64,
     ]
     converted = 0

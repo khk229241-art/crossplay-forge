@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>마크 크로스플레이 서버 올인원 대시보드 v12</title>
+<title>마크 크로스플레이 서버 올인원 대시보드 v12.2</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
   :root {
@@ -270,7 +270,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">⛏️</div>
       <div>
-        <h1>마크 크로스플레이 서버 대시보드 <span class="ver">v12</span></h1>
+        <h1>마크 크로스플레이 서버 대시보드 <span class="ver">v12.2</span></h1>
         <p class="sub">서버 켜기·끄기, 백업, 오류 자동 진단까지 버튼 몇 번으로. 처음이라면 아래 순서만 따라 하세요.</p>
       </div>
     </div>
@@ -437,8 +437,9 @@
       <div class="btn-row">
         <button class="btn btn-blue" id="btnSaveWebhook">설정 저장</button>
         <button class="btn btn-sub" id="btnTestWebhook">테스트 알림 전송</button>
+        <button class="btn btn-sub" id="btnClearWebhook">웹훅 삭제</button>
       </div>
-      <p class="hint" style="margin-top:8px;">* 웹훅 주소는 <code>panel_config.json</code>에만 저장되며, 로그·오류 리포트에는 자동으로 가려집니다.</p>
+      <p class="hint" id="webhookHint" style="margin-top:8px;">* 웹훅 주소는 <code>panel_config.json</code>에만 저장되며, 화면·로그·오류 리포트에는 끝 4자리만 보이게 자동으로 가려집니다.</p>
     </div>
   </div>
 
@@ -660,7 +661,7 @@ async function withBusy(btn, task, loadingMsg) {
 function recordStandaloneLog(level, msg) {
   standaloneLogs.push(`[${new Date().toLocaleTimeString('ko-KR')}] [${level}] ${msg}`);
   if (standaloneLogs.length > 500) standaloneLogs.shift();
-  try { localStorage.setItem('mc_panel_v12_logs', JSON.stringify(standaloneLogs.slice(-200))); } catch {}
+  try { localStorage.setItem('mc_panel_v12_2_logs', JSON.stringify(standaloneLogs.slice(-200))); } catch {}
 }
 
 /* ---------- 정적 HTML 모드용 간단 진단 규칙 ---------- */
@@ -787,7 +788,7 @@ function copyDiagnosisText(diag) {
     lines.push('해결 방법:');
     diag.steps.forEach((s, i) => lines.push(`${i + 1}. ${safe(s)}`));
   }
-  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('진단 요약을 복사했습니다.', 'info'));
+  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('진단 요약을 복사했습니다.', 'info')).catch(() => showToast('복사 실패 — 텍스트를 직접 선택해 복사하세요.', 'error'));
 }
 
 function showAutoDiagBanner(diag) {
@@ -947,14 +948,14 @@ function updateInvite() {
   $('qrWrap').appendChild(img);
 }
 ['srvName', 'srvIp', 'jPort', 'bPort'].forEach(id => $(id).addEventListener('input', updateInvite));
-$('btnCopyBedrockLink').addEventListener('click', () => navigator.clipboard.writeText(getBedrockLink()).then(() => showToast('모바일 원클릭 링크를 복사했습니다.')));
+$('btnCopyBedrockLink').addEventListener('click', () => navigator.clipboard.writeText(getBedrockLink()).then(() => showToast('모바일 원클릭 링크를 복사했습니다.')).catch(() => showToast('복사 실패 — 링크를 직접 선택해 복사하세요.', 'error')));
 $('btnCopyInviteText').addEventListener('click', () => {
   const name = $('srvName').value || 'MCServer';
   const ip = $('srvIp').value || '127.0.0.1';
   const jp = $('jPort').value || '25565';
   const bp = $('bPort').value || '19132';
   const txt = `[${name}] 마인크래프트 서버 초대\nPC(Java): ${ip}:${jp}\n모바일(Bedrock): 주소 ${ip} / 포트 ${bp}\n원클릭 링크: ${getBedrockLink()}`;
-  navigator.clipboard.writeText(txt).then(() => showToast('초대장을 복사했습니다.'));
+  navigator.clipboard.writeText(txt).then(() => showToast('초대장을 복사했습니다.')).catch(() => showToast('복사 실패 — 텍스트를 직접 선택해 복사하세요.', 'error'));
 });
 $('btnAutoIp').addEventListener('click', async () => {
   const d = await apiGet('/ip');
@@ -983,6 +984,28 @@ function renderChips(el, items, emptyText) {
   });
 }
 
+function updateWebhookDisplay(d, allowPlaceholder) {
+  const inp = $('discordWebhook');
+  const hint = $('webhookHint');
+  if (!inp) return;
+  const has = !!(d && d.has_webhook);
+  const masked = (d && d.webhook_masked) || '';
+  // 보안: /api/status 는 웹훅 원문을 주지 않습니다(끝 4자리 마스킹만). 입력칸에는 원문이 없으므로 비워 두고,
+  // 저장 여부는 placeholder 로만 보여 줍니다. (사용자가 새 주소를 입력할 때만 값이 들어갑니다)
+  if (allowPlaceholder) {
+    inp.placeholder = has ? `저장됨: ${masked} (새 주소를 입력하면 교체됩니다)` : 'https://discord.com/api/webhooks/...';
+    // 입력 중인 주소를 상태 갱신이 지우지 않도록, 마스킹 문자열이 들어 있는 경우에만 비웁니다.
+    if (inp.value && (inp.value === masked || inp.value.includes('••••'))) inp.value = '';
+  }
+  if (hint) {
+    hint.innerHTML = has
+      ? `* 현재 웹훅이 저장되어 있습니다: <code>${masked}</code> (보안상 끝 4자리만 표시) · 주소는 <code>panel_config.json</code>에만 저장됩니다.`
+      : '* 웹훅 주소는 <code>panel_config.json</code>에만 저장되며, 화면·로그·오류 리포트에는 끝 4자리만 보이게 자동으로 가려집니다.';
+  }
+  const clr = $('btnClearWebhook');
+  if (clr) clr.disabled = !has;
+}
+
 async function refreshStatus() {
   const d = await apiGet('/api/status');
   if (!d) {
@@ -1002,7 +1025,7 @@ async function refreshStatus() {
   $('stIp').textContent = d.ip || '127.0.0.1';
   if (d.ip && $('srvIp').value === '127.0.0.1') { $('srvIp').value = d.ip; updateInvite(); }
   if (d.last_backup) $('stBackup').textContent = d.last_backup;
-  if (d.webhook && document.activeElement !== $('discordWebhook')) $('discordWebhook').value = d.webhook;
+  updateWebhookDisplay(d, true);
   if (d.panel_port) $('panelPortText').textContent = `127.0.0.1:${d.panel_port}`;
 
   const aes = d.auto_error_save !== false;
@@ -1242,7 +1265,28 @@ $('btnCreateBackup').addEventListener('click', e => withBusy(e.currentTarget, as
   loadBackups(); refreshStatus();
 }, '월드를 백업하는 중…'));
 $('btnLoadBackups').addEventListener('click', loadBackups);
-$('btnSaveWebhook').addEventListener('click', async () => { const r = await apiPost('/api/webhook', { url: $('discordWebhook').value.trim() }); if (r) showToast(r.message, r.ok ? 'success' : 'error'); });
+$('btnSaveWebhook').addEventListener('click', async () => {
+  const url = $('discordWebhook').value.trim();
+  if (!url) {
+    showToast(latestStatusData && latestStatusData.has_webhook ? '새 웹훅 주소를 입력하세요. (지우려면 [웹훅 삭제])' : 'Discord 웹훅 URL을 입력하세요.', 'error');
+    return;
+  }
+  const r = await apiPost('/api/webhook', { url });
+  if (r) {
+    showToast(r.message, r.ok ? 'success' : 'error');
+    if (r.ok) $('discordWebhook').value = '';
+    refreshStatus();
+  }
+});
+$('btnClearWebhook').addEventListener('click', async () => {
+  if (!latestStatusData || !latestStatusData.has_webhook) return;
+  const r = await apiPost('/api/webhook', { url: '' });
+  if (r) {
+    showToast(r.ok ? '저장된 웹훅을 삭제했습니다.' : r.message, r.ok ? 'success' : 'error');
+    $('discordWebhook').value = '';
+    refreshStatus();
+  }
+});
 $('btnTestWebhook').addEventListener('click', e => withBusy(e.currentTarget, async () => { const r = await apiPost('/api/webhook/test'); if (r) showToast(r.message, r.ok ? 'success' : 'error'); }, '테스트 알림 전송 중…'));
 $('btnRunConvert').addEventListener('click', e => withBusy(e.currentTarget, async () => {
   const r = await apiPost('/api/convert');
@@ -1296,7 +1340,7 @@ $('btnClearPaste').addEventListener('click', () => { $('pasteErrInput').value = 
 document.querySelectorAll('button[data-copy]').forEach(btn => {
   btn.addEventListener('click', () => {
     const text = btn.dataset.copy.replace(/&#10;/g, '\n');
-    navigator.clipboard.writeText(text).then(() => showToast('명령어를 복사했습니다.', 'info'));
+    navigator.clipboard.writeText(text).then(() => showToast('명령어를 복사했습니다.', 'info')).catch(() => showToast('복사 실패 — 명령어를 직접 선택해 복사하세요.', 'error'));
   });
 });
 

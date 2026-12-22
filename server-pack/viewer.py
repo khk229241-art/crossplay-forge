@@ -48,12 +48,12 @@ EULA_FILE = os.path.join(SERVER_DIR, "eula.txt")
 GEYSER_CONFIG_FILE = os.path.join(PLUGINS_DIR, "Geyser-Spigot", "config.yml")
 
 APP_NAME = "PaperMC PC 올인원 제어 패널"
-APP_VERSION = "v12"
+APP_VERSION = "v12.2"
 
 # 포트 안내:
 # - PC 대시보드(viewer.py): 기본 8787. 환경변수 PAPERMC_PANEL_PORT 또는 --port 로 변경 가능.
 #   이미 사용 중이면 기존 패널인지 확인해 브라우저만 열거나, 다음 빈 포트를 자동으로 찾습니다.
-# - 휴대폰 리모컨 브리지(mobile_bridge.py): 8765 고정(PaperMC_Remote_v11.apk 프로토콜 호환).
+# - 휴대폰 리모컨 브리지(mobile_bridge.py): 8765 고정 (PaperMC_Remote_v12.2.apk v1.1.0 / 기존 v11 APK 프로토콜 호환).
 #   두 포트가 분리되어 있어 대시보드와 모바일 브리지를 동시에 켜도 충돌하지 않습니다.
 DEFAULT_PANEL_PORT = 8787
 PANEL_PORT_ENV = "PAPERMC_PANEL_PORT"
@@ -62,6 +62,11 @@ BRIDGE_HTTP_PORT = 8765
 BRIDGE_DISCOVERY_PORT = 8766
 PORT = DEFAULT_PANEL_PORT
 MAX_BACKUPS = 7
+MAX_MOBILE_BACKUPS = 5   # mobile_bridge.py 와 같은 기준 (world_mobile_*)
+MAX_BT_BACKUPS = 5       # bluetooth_bridge.py 와 같은 기준 (world_bt_*)
+MAX_POST_BYTES = 1024 * 1024  # POST 본문 최대 1MB
+# 로컬 대시보드 Host 헤더 허용 목록 (DNS 리바인딩 방어)
+ALLOWED_HOST_RE = re.compile(r"^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?$", re.IGNORECASE)
 MAX_CRASH_RESTARTS = 3
 CRASH_WINDOW_SEC = 60
 
@@ -155,7 +160,7 @@ PROFILES = {
 
 DEFAULT_PROPS = {
     "server-port": "25565",
-    "motd": "My Crossplay Server v12",
+    "motd": "My Crossplay Server v12.2",
     "online-mode": "true",
     "enable-command-block": "true",
     "max-tick-time": "60000",
@@ -902,14 +907,59 @@ def send_discord(msg):
         return False
 
 
+def _fallback_lan_ipv4():
+    """UDP 라우팅이 안 되는 오프라인/LAN 전용 환경에서 비루프백 IPv4를 찾습니다."""
+    candidates = []
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ip = info[4][0]
+            if ip and not ip.startswith("127.") and ip != "0.0.0.0":
+                candidates.append(ip)
+    except OSError:
+        pass
+    try:
+        import psutil  # 선택 패키지 (없으면 건너뜀)
+        for addrs in psutil.net_if_addrs().values():
+            for a in addrs:
+                if getattr(a, "family", None) == socket.AF_INET and a.address and not a.address.startswith("127."):
+                    candidates.append(a.address)
+    except Exception:
+        pass
+    return candidates[0] if candidates else ""
+
+
+_local_ip_cache = {"ip": "", "ts": 0.0}
+
+
 def get_local_ip():
+    now = time.time()
+    cached = _local_ip_cache.get("ip")
+    if cached and (now - _local_ip_cache.get("ts", 0.0)) < 15.0:
+        return cached
+    ip = ""
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
             s.connect(("8.8.8.8", 80))
-            return s.getsockname()[0]
+            ip = s.getsockname()[0]
     except OSError:
-        # 오프라인 폴백 (/api/status 폴링마다 호출되므로 로그 없음)
-        return "127.0.0.1"
+        ip = ""
+    if not ip or ip.startswith("127."):
+        ip = _fallback_lan_ipv4() or "127.0.0.1"
+    if not ip.startswith("127."):
+        _local_ip_cache["ip"] = ip
+        _local_ip_cache["ts"] = now
+    return ip
+
+
+def mask_webhook(url):
+    """Discord 웹훅 URL은 끝 4자리만 남기고 가려서 보여 줍니다."""
+    url = (url or "").strip()
+    if not url:
+        return ""
+    tail = url[-4:] if len(url) > 4 else ""
+    if "discord" in url.lower():
+        return "https://discord.com/api/webhooks/••••/••••" + tail
+    return "••••" + tail
 
 
 def is_running():
@@ -1145,54 +1195,87 @@ def restart_server_async():
     return True, "안전 재시작을 진행합니다 (종료 대기 후 자동 시작)."
 
 
+backup_lock = threading.RLock()
+
+
+def cleanup_backups_by_prefix(prefix, keep):
+    """같은 종류(접두어)의 백업만 최신 keep개까지 남기고 정리합니다.
+
+    world_backup_* / world_mobile_* / world_bt_* 처럼 종류별로 따로 셉니다.
+    사용자가 backups\\ 폴더에 직접 넣은 임의의 zip 파일은 절대 지우지 않습니다.
+    """
+    removed = 0
+    try:
+        names = [
+            f for f in os.listdir(BACKUP_DIR)
+            if f.startswith(prefix) and f.endswith(".zip") and os.path.isfile(os.path.join(BACKUP_DIR, f))
+        ]
+    except OSError:
+        return 0
+    names.sort(reverse=True)  # 파일명에는 타임스탬프가 들어 있어 최신순과 같습니다
+    for old in names[max(0, int(keep)):]:
+        try:
+            os.remove(os.path.join(BACKUP_DIR, old))
+            removed += 1
+        except OSError as e:
+            add_log(f"[백업 경고] 오래된 백업 삭제 실패 ({old}): {type(e).__name__}: {e}", level="WARN")
+    return removed
+
+
 def create_backup():
     global last_backup
     world_dir = os.path.join(SERVER_DIR, "world")
     if not os.path.exists(world_dir):
         return False, "백업할 server/world 폴더가 아직 없습니다."
 
-    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-    zname = f"world_backup_{ts}.zip"
-    zpath = os.path.join(BACKUP_DIR, zname)
+    with backup_lock:
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        zname = f"world_backup_{ts}.zip"
+        if os.path.exists(os.path.join(BACKUP_DIR, zname)):
+            # 같은 초에 두 번 요청해도 기존 백업을 덮어쓰지 않도록 마이크로초를 붙입니다.
+            zname = f"world_backup_{ts}_{datetime.now().strftime('%f')}.zip"
+        zpath = os.path.join(BACKUP_DIR, zname)
+        tmp_path = zpath + ".part"  # 임시 파일에 쓴 뒤 성공했을 때만 os.replace (부분 zip 방지)
 
-    running = is_running()
-    if running:
-        send_command("save-off")
-        send_command("save-all flush")
-        time.sleep(1.0)
-
-    try:
-        with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as zf:
-            for r, _, fs in os.walk(world_dir):
-                for fn in fs:
-                    full = os.path.join(r, fn)
-                    try:
-                        zf.write(full, os.path.relpath(full, SERVER_DIR))
-                    except (OSError, PermissionError):
-                        pass
-        with state_lock:
-            last_backup = ts
-
-        all_b = sorted(
-            [f for f in os.listdir(BACKUP_DIR) if f.endswith(".zip")],
-            reverse=True
-        )
-        for old in all_b[MAX_BACKUPS:]:
-            try:
-                os.remove(os.path.join(BACKUP_DIR, old))
-            except Exception as e:
-                add_log(f"[백업 경고] 오래된 백업 삭제 실패 ({old}): {type(e).__name__}: {e}", level="WARN")
-
-        add_log(f"[백업] 생성 완료: {zname} (최신 {MAX_BACKUPS}개 유지)", level="ACTION")
-        send_discord(f"💾 월드 백업 완료: `{zname}`")
-        return True, f"백업 완료: {zname}"
-    except Exception as e:
-        add_log(f"[백업 실패] {e}", level="ERROR")
-        save_error_report("backup_create", f"월드 백업 생성 실패: {e}", exc=e)
-        return False, f"백업 실패: {e}"
-    finally:
+        running = is_running()
         if running:
-            send_command("save-on")
+            send_command("save-off")
+            send_command("save-all flush")
+            time.sleep(1.0)
+
+        try:
+            with zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_DEFLATED) as zf:
+                for r, _, fs in os.walk(world_dir):
+                    for fn in fs:
+                        full = os.path.join(r, fn)
+                        try:
+                            zf.write(full, os.path.relpath(full, SERVER_DIR))
+                        except (OSError, PermissionError):
+                            pass
+            os.replace(tmp_path, zpath)
+            with state_lock:
+                last_backup = ts
+
+            # 종류별 접두어 단위로 정리합니다 (사용자 zip 삭제 금지)
+            cleanup_backups_by_prefix("world_backup_", MAX_BACKUPS)
+            cleanup_backups_by_prefix("world_mobile_", MAX_MOBILE_BACKUPS)
+            cleanup_backups_by_prefix("world_bt_", MAX_BT_BACKUPS)
+
+            add_log(f"[백업] 생성 완료: {zname} (월드 백업 최신 {MAX_BACKUPS}개 유지)", level="ACTION")
+            send_discord(f"💾 월드 백업 완료: `{zname}`")
+            return True, f"백업 완료: {zname}"
+        except Exception as e:
+            add_log(f"[백업 실패] {e}", level="ERROR")
+            save_error_report("backup_create", f"월드 백업 생성 실패: {e}", exc=e)
+            return False, f"백업 실패: {e}"
+        finally:
+            if os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass
+            if running:
+                send_command("save-on")
 
 
 def restore_backup(filename):
@@ -1206,23 +1289,37 @@ def restore_backup(filename):
         return False, "백업 파일을 찾을 수 없습니다."
     world_dir = os.path.join(SERVER_DIR, "world")
     old_dir = os.path.join(SERVER_DIR, "world_before_restore")
+    tmp_dir = os.path.join(SERVER_DIR, f".restore_tmp_{os.getpid()}")
     moved_old = False
+    swapped_new = False
     try:
+        if os.path.exists(tmp_dir):
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+        os.makedirs(tmp_dir, exist_ok=True)
         with zipfile.ZipFile(zpath, "r") as zf:
             for member in zf.namelist():
                 norm = os.path.normpath(member)
-                if norm.startswith("..") or os.path.isabs(norm):
+                if norm.startswith("..") or os.path.isabs(norm) or norm.startswith("/") or ".." in norm.split(os.sep):
                     raise ValueError(f"안전하지 않은 경로 감지: {member}")
-            if os.path.exists(old_dir):
-                shutil.rmtree(old_dir, ignore_errors=True)
-            if os.path.exists(world_dir):
-                shutil.move(world_dir, old_dir)
-                moved_old = True
-            zf.extractall(SERVER_DIR)
+                target = os.path.realpath(os.path.join(tmp_dir, norm))
+                if os.path.commonpath([target, os.path.realpath(tmp_dir)]) != os.path.realpath(tmp_dir):
+                    raise ValueError(f"안전하지 않은 경로 감지: {member}")
+            zf.extractall(tmp_dir)
+        new_world = os.path.join(tmp_dir, "world")
+        if not os.path.isdir(new_world):
+            raise ValueError("백업 안에 world 폴더가 없습니다.")
+        # 여기까지 왔으면 임시 폴더에 새 월드가 온전히 풀린 상태입니다.
+        if os.path.exists(old_dir):
+            shutil.rmtree(old_dir, ignore_errors=True)
+        if os.path.exists(world_dir):
+            shutil.move(world_dir, old_dir)
+            moved_old = True
+        shutil.move(new_world, world_dir)
+        swapped_new = True
         add_log(f"[복원] 백업 복원 완료: {safe_name} (이전 월드는 world_before_restore 에 보관)", level="ACTION")
         return True, f"복원 완료: {safe_name}"
     except Exception as e:
-        if moved_old and os.path.exists(old_dir) and not os.path.exists(world_dir):
+        if moved_old and not swapped_new and os.path.exists(old_dir) and not os.path.exists(world_dir):
             try:
                 shutil.move(old_dir, world_dir)
                 add_log("[복원 복구] 실패한 복원을 되돌려 기존 월드를 그대로 유지했습니다.", level="WARN")
@@ -1231,6 +1328,9 @@ def restore_backup(filename):
         add_log(f"[복원 실패] {safe_name}: {e}", level="ERROR")
         save_error_report("backup_restore", f"백업 복원 실패 ({safe_name}): {e}", exc=e)
         return False, f"복원 실패: {e}"
+    finally:
+        if os.path.exists(tmp_dir):
+            shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
 def list_backups():
@@ -1410,14 +1510,35 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, OSError):
             pass
 
+    def _host_allowed(self):
+        host = (self.headers.get("Host") or "").strip()
+        return bool(host) and bool(ALLOWED_HOST_RE.match(host))
+
+    def _forbid(self, reason):
+        add_log(
+            f"[보안 차단] {getattr(self, 'command', 'REQ')} {self.path}: {reason} "
+            f"(Host={self.headers.get('Host')!r}, Origin={self.headers.get('Origin')!r})",
+            level="WARN",
+        )
+        self.send_json({"ok": False, "message": "허용되지 않은 요청입니다."}, 403)
+
+    def _check_host(self):
+        """Host 헤더가 127.0.0.1 / localhost / [::1] (+포트) 인지 검사합니다. (DNS 리바인딩 방어)"""
+        if not self._host_allowed():
+            self._forbid("Host 헤더 불일치 (DNS 리바인딩 방어)")
+            return False
+        return True
+
     def do_GET(self):
         try:
+            if not self._check_host():
+                return
             p = urllib.parse.urlparse(self.path)
             if p.path == "/ip":
                 return self.send_json({"ip": get_local_ip()})
             if p.path == "/api/status":
                 with state_lock:
-                    return self.send_json({
+                    payload = {
                         "app": "papermc-panel",
                         "version": APP_VERSION,
                         "panel_port": PORT,
@@ -1432,7 +1553,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                         "recent_diagnoses": list(recent_diagnoses)[:10],
                         "ip": get_local_ip(),
                         "last_backup": last_backup,
-                        "webhook": webhook_url,
+                        # 웹훅 원문 URL은 내려보내지 않습니다. 저장 여부 + 끝 4자리만 노출
+                        "has_webhook": bool(webhook_url),
+                        "webhook_masked": mask_webhook(webhook_url),
                         "logs": list(logs),
                         "app_logs": list(app_logs),
                         "server_logs": list(server_logs),
@@ -1445,7 +1568,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                         "java_mods": list_folder_preview(os.path.join(BASE_DIR, "java_mods"), (".jar", ".zip")),
                         "bedrock_packs": list_folder_preview(os.path.join(BASE_DIR, "bedrock_packs"), (".mcpack",)),
                         "bedrock_addons_out": list_folder_preview(os.path.join(BASE_DIR, "bedrock_addons_out")),
-                    })
+                    }
+                return self.send_json(payload)
             if p.path == "/api/backups":
                 return self.send_json({"backups": list_backups()})
             if p.path == "/api/logs/list":
@@ -1458,7 +1582,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 health = error_advisor.run_health_check(
                     base_dir=BASE_DIR,
                     server_running=is_running(),
-                    applied_profile=prof
+                    applied_profile=prof,
+                    panel_port=PORT
                 )
                 return self.send_json(health)
             if p.path == "/api/guide/prerequisites":
@@ -1506,12 +1631,48 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_POST(self):
         global watchdog_enabled, webhook_url, mode, auto_error_save, active_diagnosis
         try:
-            ln = int(self.headers.get("Content-Length", 0))
-            raw = self.rfile.read(ln) if ln else b"{}"
-            body = json.loads(raw.decode("utf-8")) if raw else {}
+            # ── 로컬 CSRF / DNS 리바인딩 방어 (모든 POST 공통) ──
+            # 1) Host 헤더: 127.0.0.1 / localhost / [::1] (+포트)만 허용
+            if not self._check_host():
+                return
+            # 2) Origin 헤더가 있으면 http://{Host} 와 정확히 일치할 때만 허용
+            origin = self.headers.get("Origin")
+            if origin is not None:
+                host = (self.headers.get("Host") or "").strip()
+                if origin.strip().rstrip("/").lower() != f"http://{host}".lower():
+                    return self._forbid("Origin 불일치 (CSRF 방어)")
+            # 3) Sec-Fetch-Site 헤더가 있으면 same-origin / none 만 허용
+            sfs = self.headers.get("Sec-Fetch-Site")
+            if sfs is not None and sfs.strip().lower() not in ("same-origin", "none"):
+                return self._forbid("Sec-Fetch-Site 차단 (CSRF 방어)")
+            # 4) Content-Type 은 application/json 으로 시작해야 함
+            #    (프리플라이트 없는 교차출처 simple request 로 text/plain 을 보내는 CSRF 차단)
+            ctype = (self.headers.get("Content-Type") or "").strip().lower()
+            if not ctype.startswith("application/json"):
+                return self._forbid("Content-Type 이 application/json 이 아님")
+            # 5) Content-Length: 비정수/음수/1MB 초과 거부
+            raw_len = self.headers.get("Content-Length")
+            ln = 0
+            if raw_len is not None and str(raw_len).strip() != "":
+                try:
+                    ln = int(str(raw_len).strip())
+                except ValueError:
+                    return self.send_json({"ok": False, "message": "잘못된 Content-Length"}, 400)
+                if ln < 0:
+                    return self.send_json({"ok": False, "message": "잘못된 Content-Length"}, 400)
+            if ln > MAX_POST_BYTES:
+                return self.send_json({"ok": False, "message": "요청 본문이 너무 큽니다 (최대 1MB)."}, 413)
+            try:
+                raw = self.rfile.read(ln) if ln else b"{}"
+                body = json.loads(raw.decode("utf-8")) if raw else {}
+                if not isinstance(body, dict):
+                    raise ValueError("JSON 객체가 아닙니다.")
+            except Exception as e:
+                add_log(f"[HTTP POST JSON 오류] {self.path}: {e}", level="WARN")
+                return self.send_json({"ok": False, "message": "잘못된 JSON 요청"}, 400)
         except Exception as e:
-            add_log(f"[HTTP POST JSON 오류] {self.path}: {e}", level="WARN")
-            return self.send_json({"ok": False, "message": "잘못된 JSON 요청"}, 400)
+            add_log(f"[HTTP POST 검사 예외] {self.path}: {e}", level="ERROR")
+            return self.send_json({"ok": False, "message": "요청 검사 오류"}, 400)
 
         try:
             if self.path == "/api/mode":
@@ -1607,7 +1768,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     return self.send_json({"ok": False, "message": "error_advisor.py 모듈 없음"}, 500)
                 with state_lock:
                     prof = applied_profile
-                health = error_advisor.run_health_check(base_dir=BASE_DIR, server_running=is_running(), applied_profile=prof)
+                health = error_advisor.run_health_check(base_dir=BASE_DIR, server_running=is_running(), applied_profile=prof, panel_port=PORT)
                 fpath = error_advisor.save_diagnosis_report(health, base_dir=BASE_DIR)
                 fname = os.path.basename(fpath)
                 add_log(f"[진단 저장] 환경 진단 리포트 생성: logs/error_reports/{fname}", level="ACTION")

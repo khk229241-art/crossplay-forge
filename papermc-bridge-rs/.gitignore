@@ -1,0 +1,12 @@
+# Rust build output
+/target/
+**/*.rs.bk
+
+# 로컬 실행 중 생기는 파일 (소스 저장소에 올리지 않음)
+/mobile_config.json
+/mobile_config.json.tmp
+/backups/
+/server/
+*.part
+*.zip
+!Cargo.lock

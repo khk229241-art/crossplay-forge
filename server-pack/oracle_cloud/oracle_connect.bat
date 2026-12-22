@@ -1,11 +1,11 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title PaperMC 오라클 클라우드 24시간 서버 연결 도우미 (v12)
+title PaperMC 오라클 클라우드 24시간 서버 연결 도우미 (v12.2)
 cd /d "%~dp0"
 
 rem ============================================================
-rem  oracle_connect.bat - PaperMC PC 올인원 v12 [선택] 오라클 클라우드 연결 도우미
+rem  oracle_connect.bat - PaperMC PC 올인원 v12.2 [선택] 오라클 클라우드 연결 도우미
 rem  - Windows 기본 내장 ssh / scp 만 사용합니다. (추가 프로그램 설치 불필요)
 rem  - 연결 설정(IP, 사용자명, 키 경로)은 이 폴더의 oracle_config.bat 에만 저장되며
 rem    zip 파일에는 포함되지 않습니다. 비밀키/공인 IP 를 남에게 공유하지 마세요.
@@ -44,7 +44,7 @@ exit /b 1
 :MENU
 cls
 echo ============================================================
-echo   PaperMC 오라클 클라우드 24시간 서버 연결 도우미 (v12)
+echo   PaperMC 오라클 클라우드 24시간 서버 연결 도우미 (v12.2)
 echo ============================================================
 echo   호스트 IP   : %ORACLE_IP%
 if not defined ORACLE_IP echo   호스트 IP   : (아직 설정 안 됨 - [1] 을 먼저 실행하세요)
@@ -265,7 +265,7 @@ echo  [2/3] server\world 업로드 중...
 scp -i "%ORACLE_KEY%" -P %ORACLE_PORT% -o ConnectTimeout=20 -r "%WORLD%" %ORACLE_USER%@%ORACLE_IP%:~/papermc/world_upload_tmp/
 if errorlevel 1 goto :WORLD_UPLOAD_FAIL
 echo  [3/3] VM 의 world 교체 (기존 world 는 백업)...
-ssh -i "%ORACLE_KEY%" -p %ORACLE_PORT% -o ConnectTimeout=20 %ORACLE_USER%@%ORACLE_IP% "set -e; cd ~/papermc; if [ -d world ]; then mv world world_backup_$(date +%s); echo '[안내] 기존 world 를 world_backup_* 로 백업했습니다.'; fi; mv world_upload_tmp/world ./world; rmdir world_upload_tmp; du -sh world"
+ssh -i "%ORACLE_KEY%" -p %ORACLE_PORT% -o ConnectTimeout=20 %ORACLE_USER%@%ORACLE_IP% "set -e; cd ~/papermc; if [ -d world ]; then mv world world_backup_$(date +%s); echo '[안내] 기존 world 를 world_backup_* 로 백업했습니다.'; fi; mv world_upload_tmp/world ./world; rmdir world_upload_tmp 2>/dev/null || true; du -sh world"
 if errorlevel 1 goto :WORLD_UPLOAD_FAIL
 echo.
 echo  [완료] 월드 업로드가 끝났습니다.
@@ -330,7 +330,7 @@ echo         PIN 은 [4] 상태 확인 또는 VM 의 ~/papermc/mobile_config.jso
 echo.
 echo  [A] 이 PC에서만 접속 (127.0.0.1:8765)      - PC 브라우저에서 사용
 echo  [B] 같은 Wi-Fi 휴대폰도 접속 (이 PC의 LAN IP:8765 로 바인딩)
-echo      - 휴대폰 PaperMC_Remote_v11.apk 에서 PC의 IPv4, 포트 8765, PIN 입력
+echo      - 휴대폰 PaperMC_Remote_v12.2.apk 에서 PC의 IPv4, 포트 8765, PIN 입력
 echo      - 신뢰할 수 있는 집 Wi-Fi 에서만 사용하세요. (HTTP 평문 + PIN)
 echo  [0] 메뉴로 돌아가기
 echo.
@@ -359,7 +359,8 @@ goto :MENU
 set "PC_LAN_IP="
 set "IPTMP=%TEMP%\papermc_lan_ip.txt"
 if exist "%IPTMP%" del /q "%IPTMP%" >nul 2>nul
-powershell -NoProfile -Command "(Get-NetIPConfiguration | Where-Object {$_.IPv4DefaultGateway -ne $null -and $_.NetAdapter.Status -eq 'Up'} | Select-Object -First 1).IPv4Address.IPAddress" > "%IPTMP%" 2>nul
+rem PowerShell 5.1 의 > 리다이렉트는 UTF-16LE 로 저장되어 cmd set /p 가 IP를 깨뜨릴 수 있어 ASCII 로 직접 씁니다.
+powershell -NoProfile -Command "(Get-NetIPConfiguration | Where-Object {$_.IPv4DefaultGateway -ne $null -and $_.NetAdapter.Status -eq 'Up'} | Select-Object -First 1).IPv4Address.IPAddress | Out-File -Encoding ascii -NoNewline -FilePath '%IPTMP%'" 2>nul
 if not exist "%IPTMP%" goto :TUNNEL_ASK_IP
 set /p PC_LAN_IP=<"%IPTMP%"
 if exist "%IPTMP%" del /q "%IPTMP%" >nul 2>nul

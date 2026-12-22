@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title PaperMC PC 올인원 v12 - 블루투스 리모컨 브리지 (RFCOMM 채널 4)
+title PaperMC PC 올인원 v12.2 - 블루투스 리모컨 브리지 (RFCOMM 채널 4)
 cd /d "%~dp0"
 
 set "PY_CMD="

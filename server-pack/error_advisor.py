@@ -16,8 +16,8 @@ if getattr(sys, "frozen", False):
 else:
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-APP_VERSION = "v12"
-PANEL_PORT = 8787   # viewer.py PC 대시보드 기본 포트
+APP_VERSION = "v12.2"
+PANEL_PORT = 8787   # viewer.py PC 대시보드 기본 포트 (실제 포트는 run_health_check(panel_port=...)로 전달)
 BRIDGE_PORT = 8765  # mobile_bridge.py 휴대폰 리모컨 브리지 (APK 호환 고정)
 
 CLASS_VERSION_TO_JAVA = {
@@ -982,8 +982,15 @@ def _check_udp_port_in_use(port, host="0.0.0.0"):
         return False
 
 
-def run_health_check(base_dir=None, server_running=False, applied_profile="balanced"):
+def run_health_check(base_dir=None, server_running=False, applied_profile="balanced", panel_port=None):
     base = os.path.abspath(base_dir or BASE_DIR)
+    # viewer.py 가 --port / PAPERMC_PANEL_PORT 로 바꿔 실행 중이면 그 실제 포트를 점검합니다.
+    try:
+        check_panel_port = int(panel_port) if panel_port is not None else PANEL_PORT
+    except (TypeError, ValueError):
+        check_panel_port = PANEL_PORT
+    if not (1 <= check_panel_port <= 65535):
+        check_panel_port = PANEL_PORT
     server_dir = os.path.join(base, "server")
     plugins_dir = os.path.join(server_dir, "plugins")
     jar_path = os.path.join(server_dir, "server.jar")
@@ -1418,11 +1425,11 @@ def run_health_check(base_dir=None, server_running=False, applied_profile="balan
         add("port_udp", f"모바일 서버 포트 ({bedrock_port}/UDP)", "ok", "실행 중(정상)" if server_running else "사용 가능 (비어 있음)")
 
     # 11-1. PC 대시보드(8787) / 모바일 브리지(8765) 포트 상태 안내
-    panel_busy = _check_tcp_port_in_use(PANEL_PORT)
+    panel_busy = _check_tcp_port_in_use(check_panel_port)
     bridge_busy = _check_tcp_port_in_use(BRIDGE_PORT)
     panel_txt = (
-        f"{PANEL_PORT} 포트 사용 중 (대시보드가 이미 실행 중일 수 있음 - 브라우저에서 확인)"
-        if panel_busy else f"{PANEL_PORT} 포트 사용 가능 (PC 대시보드 기본 포트)"
+        f"{check_panel_port} 포트 사용 중 (대시보드가 이미 실행 중일 수 있음 - 브라우저에서 확인)"
+        if panel_busy else f"{check_panel_port} 포트 사용 가능 (PC 대시보드 포트)"
     )
     bridge_txt = (
         f"{BRIDGE_PORT} 포트 사용 중 (모바일 브리지 실행 중)"
@@ -1430,7 +1437,7 @@ def run_health_check(base_dir=None, server_running=False, applied_profile="balan
     )
     add(
         "port_panel_bridge",
-        f"제어 패널 포트({PANEL_PORT}) / 모바일 브리지({BRIDGE_PORT})",
+        f"제어 패널 포트({check_panel_port}) / 모바일 브리지({BRIDGE_PORT})",
         "ok",
         f"{panel_txt} / {bridge_txt}. 두 포트가 분리되어 동시 실행에 충돌이 없습니다.",
     )

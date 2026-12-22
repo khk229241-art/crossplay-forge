@@ -1,6 +1,6 @@
 {
   "name": "CrossPlay Forge",
-  "description": "CrossPlay Forge v12.1 — 컴퓨터 마인크래프트 서버에 모바일(베드락) 유저가 함께 접속할 수 있도록 GeyserMC·Floodgate·ViaVersion 크로스플레이 팩을 생성하고, 기존 서버를 분석·업그레이드하는 통합 스튜디오. PC 통합 패키지·안드로이드 리모컨 APK는 GitHub Release v12.1에서 내려받습니다.",
+  "description": "CrossPlay Forge v12.2 — 컴퓨터 마인크래프트 서버에 모바일(베드락) 유저가 함께 접속할 수 있도록 GeyserMC·Floodgate·ViaVersion 크로스플레이 팩을 생성하고, 기존 서버를 분석·업그레이드하는 통합 스튜디오. PC 통합 패키지·안드로이드 리모컨 APK는 GitHub Release v12.2에서 내려받습니다.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

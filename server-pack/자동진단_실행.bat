@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title PaperMC PC 올인원 v12 - 자동 오류·환경 진단기
+title PaperMC PC 올인원 v12.2 - 자동 오류·환경 진단기
 cd /d "%~dp0"
 if not exist "%~dp0logs" mkdir "%~dp0logs"
 
@@ -21,7 +21,7 @@ if not exist "%~dp0error_advisor.py" (
   pause
   exit /b 1
 )
-echo [v12] 환경과 설정을 자동 점검합니다. 잠시만 기다려 주세요...
+echo [v12.2] 환경과 설정을 자동 점검합니다. 잠시만 기다려 주세요...
 echo.
 %PY_CMD% "%~dp0error_advisor.py" %*
 echo.

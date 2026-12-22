@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title PC 모드(.jar) 분석·자산 추출·호환 리포트 v12
+title PC 모드(.jar) 분석·자산 추출·호환 리포트 v12.2
 cd /d "%~dp0"
 if not exist "%~dp0logs" mkdir "%~dp0logs"
 if not exist "%~dp0java_mods" mkdir "%~dp0java_mods"
@@ -18,7 +18,7 @@ goto :NO_PY
 
 :RUN_MOD
 echo ============================================================
-echo   PC 모드(.jar) 분석·자산 추출·호환 리포트 v12
+echo   PC 모드(.jar) 분석·자산 추출·호환 리포트 v12.2
 echo   - 입력: java_mods\*.jar  (Fabric / Forge / NeoForge)
 echo   - 출력: bedrock_addons_out\  (모드별 초안 + *_RP_draft.mcpack / *_BP_draft.mcpack)
 echo   - 리포트: mod_conversion_report.txt / mod_conversion_report.json

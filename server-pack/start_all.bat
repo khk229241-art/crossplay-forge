@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title PaperMC PC 올인원 통합 런처 v12
+title PaperMC PC 올인원 통합 런처 v12.2
 cd /d "%~dp0"
 
 if not exist "%~dp0logs" mkdir "%~dp0logs"
@@ -9,7 +9,7 @@ if not exist "%~dp0logs\error_reports" mkdir "%~dp0logs\error_reports"
 :MENU
 cls
 echo ============================================================
-echo   PaperMC PC 올인원 통합 런처 v12
+echo   PaperMC PC 올인원 통합 런처 v12.2
 echo   마크 크로스플레이 서버를 쉽고 편하게 켜고 관리하세요.
 echo ============================================================
 echo.
@@ -52,7 +52,7 @@ call :FIND_PY
 if not defined PY_CMD goto :NO_PY_DASH
 echo [%date% %time%] start_all.bat -> 대시보드 시작 (%PY_CMD%)>> "%~dp0logs\launcher_log.txt"
 echo.
-echo [v12] Python(%PY_CMD%) 제어 패널 + 자동 로그 저장 + 자동 오류 진단을 시작합니다...
+echo [v12.2] Python(%PY_CMD%) 제어 패널 + 자동 로그 저장 + 자동 오류 진단을 시작합니다...
 echo       브라우저가 열리면 그대로 사용하세요. 이 창을 닫으면 대시보드가 꺼집니다.
 echo.
 %PY_CMD% "%~dp0viewer.py"

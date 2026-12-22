@@ -8,6 +8,73 @@ CrossPlay Forge / PaperMC Crossplay 패키지의 주요 변경 사항을 버전�
 
 ---
 
+## [v12.2] — 2026-12-22
+
+Release: `PaperMC Crossplay v12.2 (PC + Mobile APK v1.1.0)`
+자산: `PaperMC_PC_AllInOne_v12.2.zip` (1,004,304 B) · `PaperMC_Remote_v12.2.apk` (9,139,732 B) ·
+`pc_manual_ko.txt` (61,689 B) · `mobile_manual_ko.txt` (8,958 B)
+
+### Fixed — 🔴 확정 버그 3건
+
+- **PaperMC Fill v3 API 교체** (`start_server.ps1`) — `api.papermc.io/v2`(HTTP 410) 대신
+  `fill.papermc.io/v3/projects/paper/versions/<버전>/builds?channel=STABLE` 를 조회하고, `checksums.sha256` 와
+  `Get-FileHash -Algorithm SHA256` 을 비교(불일치 시 임시 파일 삭제·실패), 실패 시 수동 다운로드 안내 추가
+- **로컬 CSRF / DNS 리바인딩 방어 + 웹훅 마스킹** (`viewer.py`) — POST에서 `Host` 화이트리스트 · `Origin` 일치 ·
+  `Sec-Fetch-Site` same-origin/none · `Content-Type: application/json` · `Content-Length` 음수/비정수 400/1MB 초과 413 검사,
+  GET에도 `Host` 검사. `/api/status` 는 raw `webhook` 대신 `has_webhook` + `webhook_masked`(끝 4자리만) 반환, `dashboard.html` 도 그에 맞춰 저장/삭제 UI 정리
+- **G1 자동 튜닝 플래그 위치 수정** (`start_server.ps1`) — `$g1Flags` 를 `-jar <server.jar> nogui` 앞으로 이동
+
+### Changed — 🟡 / 🟢 PC 보완
+
+- 미리보기 모바일 탭 `실제 화면 열기 ↗` 링크 `8787/mobile_app.html`(403) → `http://<PC IP>:8765/` (`manual.html` · `PaperMC_AutoServer_Guide.html`)
+- 버전 표기 `v12.2` 통일 — 내부 버전 상수 · 제목 · `User-Agent` · `build_exe.bat` · 폴더 트리, EXE 이름 `PaperMC_PC_Server_v12.2.exe`
+- 접두어별 백업 정리(`world_backup_*` 7 · `world_mobile_*` 5 · `world_bt_*` 5, 사용자 임의 zip 보존) + `.part` → `os.replace` 원자적 백업 · 임시 폴더 추출 후 교체하는 복원 롤백
+- 오프라인 LAN `get_local_ip()` 폴백(`viewer.py` · `mobile_bridge.py`) — UDP 실패 시 호스트명 해석 · 비루프백 IPv4 열거
+- `mobile_bridge.py` — QR 안내 문구 정정(APK에 카메라 스캐너 없음, `mcremote://` 링크 안내) · PIN 5회 실패마다 1초 지연 · 백업 락/마이크로초 충돌 방지 (프로토콜 유지)
+- `oracle_cloud/oracle_connect.bat` — PowerShell 5.1 `Out-File -Encoding ascii` 리다이렉트(UTF-16LE 방지)
+- Windows 블루투스 `Python 3.9 이상` 안내 (`bluetooth_bridge.py` · `필수_준비물_및_유의점_가이드.txt` · `사용설명서.txt`)
+- `error_advisor.py` `run_health_check(panel_port=PORT)` · `dashboard.html` 클립보드 `.catch` · `사용설명서.txt` Q&A 보강
+
+### Added — 📑 설명서 아코디언 한 줄 리스트 뷰 · 📱 APK v1.1.0
+
+- `manual.html` 81줄 · `PaperMC_AutoServer_Guide.html` 33줄 — 그리드·표·목록을 한 줄씩 보이는 세로 리스트로 통일,
+  `<details class="rowacc">` 클릭/탭/Enter 아코디언 펼침, `▾` 셰브론 회전, 검색 자동 펼침 · 모두 펼치기/접기 연동
+  (스크롤 진행 바 · 브라우저 창 목업 미리보기 유지, 미리보기 캡처를 v12.2 화면으로 교체)
+- `PaperMC_Remote_v12.2.apk` (앱 **v1.1.0**, `versionCode 2`, 기존 v11과 같은 서명으로 덮어 설치 가능)
+  — 활성 접속값 분리 · `.imePadding()` · `127.0.0.1` 폴백 · Bluetooth 안정성/권한 문구 · 10초 자동 갱신 정리 ·
+  `allowBackup=false` · `저장된 연결 정보 지우기`
+- **JAR 모드 변환기** `mod_converter.py` + `PC모드_베드락변환_분석기.bat` · 리소스팩 자동 변환기 · Oracle 클라우드 스크립트를 v12.2 정본으로 동기화
+
+### Added — 저장소 · Rust 브리지
+
+- `server-pack/` 을 v12.2 정본과 동기화 — 40개 파일 중 **39개 바이트 동일**.
+  유일한 차이 `server-pack/.github/workflows/build-exe.yml` 은 토큰의 workflows 쓰기 권한 거절을 피하려고 v12.1 파일을 유지
+  (v12.2 빌드본과는 버전 문자열 3곳만 다름: `PaperMC_PC_Server_v12` → `_v12.2`, 아티팩트 `…_v12_exe` → `…_v12.2_exe`)
+- `papermc-bridge-rs/` 추가 — Python 없이 단일 바이너리로 도는 Rust 휴대폰 리모컨 브리지 소스
+  (`Cargo.toml` · `Cargo.lock` · `src/` 9개 · `tests/integration.rs` · `README_KO.txt`, `target/` 제외)
+  — `cargo test` **57 / 57**, 정적 `x86_64-unknown-linux-musl` 빌드 **692,344 B**, 실제 바이너리 E2E **61 / 61**,
+  Windows/ARM64 는 `cargo check` 타입 검사만 통과(링크·실행은 미확인)
+- 빌드 워크플로는 `papermc-bridge-rs/ci-templates/build.yml` 로 보관 — 루트 `.github/workflows/` 에 직접 옮기면
+  Windows `.exe` · Linux x86_64 · Oracle ARM64 자동 빌드가 실행됨
+- 웹 앱 `releaseInfo.ts` · `ReleaseDownload.tsx` · `ProductPreview.tsx` · `TopBar.tsx` · `App.tsx` ·
+  `index.html` · `metadata.json` · `package.json`(`crossplay-forge@12.2.0`) · `package-lock.json` → **v12.2**
+  (Release 자산 URL 4개 · 정확한 크기 · **SHA-256** 반영, `src/assets/v12.2/` 실제 화면 캡처 2장으로 교체)
+
+### Tests
+
+- PC `v12_test.py` **247 / 247**, `v122_extra.py` **45 / 45**, `converters_e2e.py` **292 / 292**
+- 헤드리스 Chromium `verify_v122.py` **124 / 124**, APK 단위 테스트 **63 / 63**
+- Rust `cargo test` **57 / 57**, 정적 musl 빌드 + E2E **61 / 61**
+- 웹 앱 `tsc --noEmit` 0건, `vite build` 성공
+- Release `v12.2` 자산 4개 URL HTTP 200 · 크기 · SHA-256 원본과 일치
+
+### Unverified
+
+- Windows 실기기 `.bat` / PowerShell 5.1 / `.exe` / UAC, 실제 Android 16 · HyperOS 3 실기기(화면·키보드 inset·Wi-Fi/BT),
+  실제 Geyser 인게임, 외부 AI/Ollama, Oracle VM 실기기, Rust Windows `.exe` 링크·ARM64 실행
+
+---
+
 ## [v12.1] — 2026-12-22
 
 Release: `PaperMC Crossplay v12.1 (PC + Mobile APK)`

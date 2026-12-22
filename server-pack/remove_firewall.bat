@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title PaperMC PC 올인원 v12 - 방화벽 규칙 삭제기
+title PaperMC PC 올인원 v12.2 - 방화벽 규칙 삭제기
 set "SCRIPT_PATH=%~f0"
 
 :: 관리자 권한 확인 및 자동 UAC 승격 (더블클릭 실행 대응)

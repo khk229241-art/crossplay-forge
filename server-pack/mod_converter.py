@@ -1,4 +1,4 @@
-"""PC 모드(.jar, Fabric/Forge/NeoForge) 분석·자산 추출·호환 리포트 도구 (v12).
+"""PC 모드(.jar, Fabric/Forge/NeoForge) 분석·자산 추출·호환 리포트 도구 (v12.2).
 
 중요 - 기술적 한계 (정직 고지)
   Java 모드의 JVM 바이트코드(*.class, Mixin, 커스텀 AI/GUI/월드젠/셰이더)를 Bedrock으로
@@ -48,7 +48,7 @@ except ImportError:
     # 선택 모듈(error_advisor.py) 누락 시 자동 진단 없이 기본 분석만 수행합니다.
     error_advisor = None
 
-TOOL_VERSION = "v12"
+TOOL_VERSION = "v12.2"
 JAVA_MODS_DIRNAME = "java_mods"
 ADDONS_OUT_DIRNAME = "bedrock_addons_out"
 LOGS_DIRNAME = "logs"
@@ -212,7 +212,7 @@ def _save_error_report(base_dir, tag, summary, tb_text=None, extra_lines=None):
             print(f"[경고] error_advisor 진단 실패: {type(adv_exc).__name__}: {adv_exc}", file=sys.stderr)
     lines = [
         "====================================================================",
-        "  PC 모드 분석기 (mod_converter.py v12) 자동 오류 리포트",
+        "  PC 모드 분석기 (mod_converter.py v12.2) 자동 오류 리포트",
         "====================================================================",
         f"발생 시각 : {now.strftime('%Y-%m-%d %H:%M:%S')}",
         f"OS / Py   : {platform.platform()} / {sys.version.splitlines()[0]}",
