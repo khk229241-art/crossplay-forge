@@ -431,18 +431,22 @@ export const HELP_TOPICS: HelpTopic[] = [
     id: "local-llm-why",
     num: 19,
     cat: "ai",
-    title: "로컬 LLM이 API 키 없이 도는 이유 & .io/폰 앱에서 직접 안 되는 이유",
-    summary: "Ollama·LM Studio는 내 PC 안에서 돌아서 키가 필요 없지만, 웹사이트·폰 앱은 내 PC의 로컬 AI에 직접 닿을 수 없어요.",
-    cause: "원인·구조: 로컬 LLM은 프로그램과 모델이 **내 PC 안**에서 계산되므로 요금(API 키) 대신 내 PC의 **RAM/VRAM**을 씁니다. 반면 공개 `.io` 웹사이트(브라우저)와 폰 앱은 **내 PC 안**의 `localhost:11434`/`localhost:1234`에 접근할 수 없고, 브라우저에서 Python `mod_converter.py`를 실행할 수도 없습니다. 웹 AI 탭은 명령어·안내·문서를 만들어 주는 정적 도우미입니다.",
+    title: "로컬 LLM이 API 키 없이 도는 이유 & no-cap(토큰 제한 없이) & .io/폰 앱 제한",
+    summary: "Ollama·LM Studio는 내 PC 안에서 돌아 키가 필요 없고, 예산 auto(unlimited)면 출력 토큰 상한(max_tokens)과 12,000자 프롬프트 절단을 없앤 no-cap 모드로 돕니다. 웹사이트·폰 앱은 내 PC의 로컬 AI에 직접 닿을 수 없어요.",
+    cause: "원인·구조: 로컬 LLM은 프로그램과 모델이 **내 PC 안**에서 계산되므로 요금(API 키) 대신 내 PC의 **RAM/VRAM**을 씁니다. 반면 공개 `.io` 웹사이트(브라우저)와 폰 앱은 **내 PC 안**의 `localhost:11434`/`localhost:1234`에 접근할 수 없고, 브라우저에서 Python `mod_converter.py`를 실행할 수도 없습니다. 웹 AI 탭은 명령어·안내·문서를 만들어 주는 정적 도우미입니다. 또한 로컬 LLM(ollama · lmstudio · 로컬 OpenAI 호환 URL)이고 예산이 `unlimited`(auto 는 로컬 LLM 이면 자동 unlimited)일 때는 **진짜 no-cap 모드**로, OpenAI 호환 `/v1/chat/completions` 에 `max_tokens` 를 아예 보내지 않거나 Ollama 네이티브 `/api` 는 `options.num_predict = -1` 로 출력 토큰 상한을 없애고 프롬프트도 12,000자로 자르지 않습니다. 실제 한계는 모델 컨텍스트 창(num_ctx)과 내 PC RAM/VRAM 이라, 넘기면 HTTP 400 `CONTEXT_LIMIT_EXCEEDED` 로 정직하게 멈춥니다. 유료/클라우드 API 는 auto 에서 기존처럼 유한 상한(max_tokens 8192 · 프롬프트 6,000자)을 유지합니다.",
     steps: [
       "로컬 AI 자동 수정은 **PC에서** `mod_converter.py`·`sandbox_builder.py`·`ModConverterPlugin`(같은 PC)으로 실행합니다.",
       "`.io` 웹 AI 탭은 실행 명령어를 만들어 복사하고, 실제 변환은 PC 콘솔에서 실행합니다.",
       "PC 메모리가 작으면 더 작은 모델(7B~8B급)을 고르거나 유료 API 키를 쓰는 것이 빠릅니다.",
       "폰만으로 변환할 수는 없으니, 미리 변환한 `output/<모드ID>/` 결과 ZIP을 받아 쓰는 방법을 씁니다 (항목 22).",
+      "토큰 제한 없이 끝까지(로컬 LLM no-cap): 로컬 LLM + `--ai-budget auto` 만으로 기본 적용되며, 재시도까지 무제한으로 두려면 `--ai-max-retries 0`(같은 오류 3회 연속이면 `STALLED_IDENTICAL_ERROR` 로 안전 중단) · 프롬프트 무제한 `--ai-prompt-limit 0` · 상한 생략 `--ai-max-tokens 0` · 타임아웃 `--ai-timeout 1800` 을 붙입니다.",
     ],
     commands: [
+      { label: "로컬 LLM no-cap — 끝까지 (Ollama · PC)", code: "python mod_converter.py --ai-rebuild --no-prompt --ai-provider ollama --ai-budget auto --ai-prompt-limit 0 --ai-max-retries 0 --ai-output-mode full" },
+      { label: "샌드박스 빌더 no-cap (Ollama · 재시도 무제한)", code: "python sandbox_builder.py --source ./paper_bridge --ai-provider ollama --max-rounds 0 --ai-prompt-limit 0" },
+      { label: "프롬프트만 늘리기 (예: 30,000자)", code: "python mod_converter.py --ai-rebuild --no-prompt --ai-provider ollama --ai-prompt-limit 30000" },
     ],
-    keywords: ["로컬 llm", "api 키", "무료", "ollama", "lm studio", "localhost", "웹", ".io", "폰 앱", "안되는 이유", "ram", "vram", "브라우저", "정적"],
+    keywords: ["로컬 llm", "api 키", "무료", "ollama", "lm studio", "localhost", "웹", ".io", "폰 앱", "안되는 이유", "ram", "vram", "브라우저", "정적", "no-cap", "노캡", "토큰 제한", "토큰제한", "max_tokens", "무제한", "num_predict", "stalled_identical_error", "context_limit_exceeded", "컨텍스트", "ai-max-retries", "ai-prompt-limit"],
   },
   {
     id: "stage1-why",
@@ -478,8 +482,9 @@ export const HELP_TOPICS: HelpTopic[] = [
     commands: [
       { label: "다시 시도 — 강한 모델·무제한 예산 (PC)", code: "python mod_converter.py --ai-rebuild --no-prompt --ai-budget unlimited --ai-strong-provider claude --ai-strong-model claude-sonnet-4-5" },
       { label: "플러그인에서 다시 시도 예시", code: "/mc ai-rebuild my-mod-1.0.0.jar claude - unlimited full" },
+      { label: "로컬 LLM no-cap으로 다시 시도 (PC)", code: "python mod_converter.py --ai-rebuild --no-prompt --ai-provider ollama --ai-budget unlimited --ai-prompt-limit 0 --ai-max-retries 0 --ai-output-mode full" },
     ],
-    keywords: ["unconvertible_stop", "unconvertible", "무거운 모드", "mixin", "믹스인", "3d", "렌더링", "실패", "변환 불가", "다시 시도", "수동 전환", "포기", "parity_score"],
+    keywords: ["unconvertible_stop", "unconvertible", "무거운 모드", "mixin", "믹스인", "3d", "렌더링", "실패", "변환 불가", "다시 시도", "수동 전환", "포기", "parity_score", "no-cap", "무제한", "ai-max-retries"],
   },
   {
     id: "share-output",
@@ -510,15 +515,16 @@ export const HELP_TOPICS: HelpTopic[] = [
     steps: [
       "압축을 푼 `sandbox_builder` 폴더에서 `python sandbox_builder.py --help`로 옵션을 확인합니다.",
       "샘플로 연습: `python sandbox_builder.py --source ./paper_bridge` → `sandbox_out\\PaperBridge-1.0.0\\dist\\PaperBridge-1.0.0.jar`와 `빌드_검증리포트.txt`가 생깁니다.",
-      "내 플러그인: `plugin.yml`이 있는 내 폴더를 `--source ./내플러그인폴더`로 지정합니다. 컴파일 오류는 `--max-rounds`(기본 5)까지 AI가 고쳐 다시 컴파일합니다.",
+      "내 플러그인: `plugin.yml`이 있는 내 폴더를 `--source ./내플러그인폴더`로 지정합니다. 컴파일 오류는 `--max-rounds`(기본 5)까지 AI가 고쳐 다시 컴파일합니다. `--max-rounds 0` 은 오류가 바뀌면 계속 재시도하고 같은 컴파일 오류가 3회 연속이면 `STALLED_IDENTICAL_ERROR` 로 안전 중단합니다.",
       "실제 Paper 서버 로드까지 확인하려면 `--smoke-server <paper.jar 경로>`를 붙입니다. 결과 `dist\\`의 jar를 서버 `plugins\\`에 넣으면 됩니다.",
     ],
     commands: [
       { label: "옵션 확인", code: "python sandbox_builder.py --help" },
       { label: "샘플 빌드", code: "python sandbox_builder.py --source ./paper_bridge" },
       { label: "Paper 로드 스모크까지", code: "python sandbox_builder.py --source ./paper_bridge --smoke-server <paper.jar 경로>" },
+      { label: "로컬 LLM no-cap (재시도 무제한)", code: "python sandbox_builder.py --source ./paper_bridge --ai-provider ollama --max-rounds 0 --ai-prompt-limit 0" },
     ],
-    keywords: ["sandbox_builder", "샌드박스", "javac", "컴파일", "자동 수정", "빌드", "러너", "jdk", "jar", "plugin.yml", "재수정"],
+    keywords: ["sandbox_builder", "샌드박스", "javac", "컴파일", "자동 수정", "빌드", "러너", "jdk", "jar", "plugin.yml", "재수정", "max-rounds", "no-cap", "무제한", "stalled_identical_error"],
   },
   {
     id: "remote-apk",

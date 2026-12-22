@@ -461,6 +461,13 @@ export function AiModConverterView() {
             </label>
           </div>
           <p className="break-words text-[12px] leading-relaxed text-slate-500">{providerNote}</p>
+          <p className="break-words text-[12px] leading-relaxed text-slate-500">
+            로컬 LLM(ollama · lmstudio · 로컬 OpenAI 호환) + 예산 <code className="font-mono text-[11px]">auto</code>(자동 unlimited)면{' '}
+            <b>no-cap</b>으로 동작합니다 — 출력 토큰 상한(<code className="font-mono text-[11px]">max_tokens</code>) 생략 · 프롬프트 12,000자 절단 없음 · 타임아웃 1800초.
+            실제 한계는 모델 컨텍스트 창/VRAM이며, 넘기면 <code className="font-mono text-[11px]">CONTEXT_LIMIT_EXCEEDED</code>로 안내합니다.
+            무제한 재시도는 <code className="font-mono text-[11px]">--ai-max-retries 0</code>(같은 오류 3회 연속이면{' '}
+            <code className="font-mono text-[11px]">STALLED_IDENTICAL_ERROR</code> 안전 중단) · 프롬프트 <code className="font-mono text-[11px]">--ai-prompt-limit 0</code> · 상한 생략 <code className="font-mono text-[11px]">--ai-max-tokens 0</code>.
+          </p>
 
           {env === 'plugin' && (
             <label className="block min-w-0">

@@ -10,12 +10,26 @@ CrossPlay Forge / PaperMC Crossplay 패키지의 주요 변경 사항을 버전�
 
 ## [v12.3] — 2026-12-22 (2026-12-23 필터 확장 · 모던 UI · 부가 기능 ZIP/모달 갱신)
 
+### Added — 🔥 2026-12-23 로컬 LLM 진짜 no-cap 모드（mod_converter.py · sandbox_builder.py） + APK `알림` 탭·AI 오류 진단 (139/139)
+
+- **로컬 LLM no-cap 모드** — `provider` 가 로컬 LLM(`ollama` · `lmstudio` · 로컬 loopback OpenAI 호환 URL)이고 예산이 `unlimited`(`--ai-budget auto` 가 로컬 LLM 이면 자동 선택)일 때:
+  - **출력 토큰 상한 제거** — OpenAI 호환 `/v1/chat/completions`(deepseek/openai/ollama/lmstudio)은 `max_tokens` 를 **아예 보내지 않고**, Ollama 네이티브(`…/api`) 주소는 `options.num_predict = -1` 로 무제한 생성합니다. `--ai-max-tokens 0` 으로 명시 요청 시 유료 chat 도 상한을 생략합니다(Anthropic `max_tokens` 는 API 필수라 8192 유지, Gemini `maxOutputTokens` 는 유한 8192 유지).
+  - **프롬프트 미절단** — `--ai-prompt-limit 0` 지원. `unlimited` 프로필 `prompt_chars = 0`(무제한)이라 블루프린트·현재 파일 원문·재수정 프롬프트를 12,000자로 조용히 자르지 않습니다(레거시 단일 호출·`_build_chunk_prompt`·`_build_repair_prompt`·`sandbox_builder.build_repair_prompt`·`extract_signatures` 모두 무제한 처리).
+  - **무제한 재시도 + 안전 정지장치** — `--ai-max-retries 0`(mod_converter) · `--max-rounds 0`(sandbox_builder) = 오류가 바뀌면 계속 재시도. 같은 오류 지문이 3회 연속이면 `STALLED_IDENTICAL_ERROR` 로, HTTP 400/413 컨텍스트 초과는 `CONTEXT_LIMIT_EXCEEDED` + 한국어 해결 안내(`--ai-prompt-limit` · `num_ctx`)로 정직하게 중단합니다. `--no-stall-stop` 으로 안전 정지 해제(비권장).
+  - **타임아웃·기타** — no-cap 이면 `--ai-timeout` 미지정 시 1800초(일반 120초 · sandbox 90초). Ollama 루트 주소(`http://localhost:11434`)만 적어도 `/v1/chat/completions` 로 자동 보정(기존 404 버그 수정), Ollama 네이티브 `/api/chat` 응답(`message.content`) 파싱, HTTP 413 안내 추가.
+  - **유료/클라우드 회귀 유지** — `claude` · `gemini` · `deepseek` · `openai`(클라우드 URL)는 `auto` 에서 기존처럼 `medium`(프롬프트 6,000자)과 유한 `max_tokens 8192`(sandbox 4096)를 유지합니다.
+- **설명서 반영** — `1순위 설명서.txt` · `필수_준비물_및_유의점_가이드.txt` · `주제별 정리.html` · `PaperMC_AutoServer_Guide.html` · `sandbox_builder/사용법_왕초보.txt` · `faq_topics.py`→`src/data/helpTopics.ts`(주제 19·21·23) · `public/guides/*` 에 no-cap 안내와 복사-붙여넣기 명령을 추가했습니다.
+- **새 `PaperMC_Remote_v12.3.apk`** — `9,353,068 B` · SHA-256 `baf3d967f2f30470dcd0319b6404fe5d8b1fc04405fff7704d9dd7fca290e1ed`(같은 v2 서명 키 · 덮어 설치 가능). `알림` 탭(서버/포트/백업/로그 오류 자동 기록 · 배지 · 필터 · 최대 100건) + 연결된 AI/LLM 오류 자동 진단(7종 프로바이더 · 오류 로그 40줄 · 원인 + 해결 단계 1→2→3 · PIN/키/IPv4 마스킹) + 10가지 개선(성능·메모리·지수 백오프·배터리·보안·오류 처리·상태 복원·접근성·UI 일관성·빌드 무결성). 단위 테스트 **139/139** 통과.
+- **ZIP 3종 재포장 & Release 자산 갱신** — `PaperMC_PC_AllInOne_v12.3.zip` **1,858,162 B** `3ba839e2d8f592e1f660cf60a51538caced63293fdd5588e38a9f925e89a2f10` (server-pack 40개 파일 바이트 동일) · `crossplay-server-pack.zip` **1,859,368 B** `6a9e718dc0a1925eae57056231203410ff3d136d59e0c72ba3d1d8509a81b918` · `CrossPlay_Extras_v12.3.zip` **11,027,207 B** `a88397243cd3ec0a92c1143d0456f2f913b02f1ba499b6a4c4c5eb3406f8fed4` (34개 파일, sandbox_builder 최신 no-cap 반영 · `private-feedback-app/` 없음) · `guide_1st_ko.txt` **83,874 B** `a00252a2291a932f79eeda794b80373a5a2449e9abf0ba7d81cec9749b450619` · `guide_by_topic_ko.html` **1,257,569 B** `820038ecbfb543978db95c9758a80e4d7ee5bb1c6b4cc8d1c7b4bb2ed948bcfd` · `PaperMC_Remote_v12.3.apk` **9,353,068 B** `baf3d967f2f30470dcd0319b6404fe5d8b1fc04405fff7704d9dd7fca290e1ed`
+- **검증** — no-cap 전용 테스트 `mod_converter` **131/131** · `sandbox_builder` **100/100** · PC 파이프라인 회귀 **234/234** · `sandbox_builder` 기존 10/10(Paper 1.20.4 스모크 포함) · `pyflakes` 0 · `py_compile` OK.
+
+
 ### Added — 🧭 2026-12-23 후속 통합: ☰ 28주제 실시간 검색 메뉴 · HTML 뷰어(.io/guides) · sandbox_builder 포함 재포장
 
 - **☰ 전체 도움말·문제 해결 메뉴** — `src/components/HelpMenuDrawer.tsx` · `src/data/helpTopics.ts` · `src/utils/helpSearch.ts` · `TopBar.tsx`·`App.tsx` 연결. 44px `☰` 버튼 → 슬라이드 드로어, 실시간 검색(부분검색 · 동의어 · 에러 코드 · 유사매칭) + 카테고리 칩 8개 + **28개 미세 주제**(1줄 뜻풀이 · 원인/파일 경로 · 1→2→3 해결 순서 · 1클릭 복사). `server-pack/주제별 정리.html` · `PaperMC_AutoServer_Guide.html` 에 동일한 오프라인 ☰ 드로어 주입.
 - **GitHub Pages HTML 뷰어** — `public/guides/topic-guide.html` · `public/guides/auto-server-guide.html` (ASCII 파일명) + `icon-192.png` · `TopBar`·`ReleaseDownload`·`AiModConverterView` 에 바로 열기 버튼 · 설명서 여백/행간/제목 위계 정돈 · Pages에서 `dashboard.html` 링크를 홈으로 자동 전환.
 - **Extras ZIP에 sandbox_builder 포함** — `sandbox_builder/sandbox_builder.py` · `사용법_왕초보.txt` · `paper_bridge/` 샘플(8개 항목) → `CrossPlay_Extras_v12.3.zip` **34개 파일**. `부가기능_구성안내.txt` "예정" → "포함됨!" 갱신.
-- **ZIP 3종 재포장** — `PaperMC_PC_AllInOne_v12.3.zip` **1,845,826 B** `254f5ec5c9b6818e291fc0844f691ff9a81bee54eda671d27784967972d513b7` · `crossplay-server-pack.zip` **1,847,032 B** `aef5b4a1adba4daaaade2d2abd419f0d2abc0176a55b624a5af6dde22e8c8b81` · `CrossPlay_Extras_v12.3.zip` **11,010,641 B** `ced7f6e9631d2c63984eb5bbada159f020ffb753f35cbc4f033b457b78a031ad` · `guide_by_topic_ko.html` **1,252,712 B** `a55fee3e3a2e9de1d16f996ba092586985657d64a9807e3be0bf6189a66232df`.
+- **ZIP 3종 재포장** — `PaperMC_PC_AllInOne_v12.3.zip` **1,858,162 B** `3ba839e2d8f592e1f660cf60a51538caced63293fdd5588e38a9f925e89a2f10` · `crossplay-server-pack.zip` **1,859,368 B** `6a9e718dc0a1925eae57056231203410ff3d136d59e0c72ba3d1d8509a81b918` · `CrossPlay_Extras_v12.3.zip` **11,027,207 B** `a88397243cd3ec0a92c1143d0456f2f913b02f1ba499b6a4c4c5eb3406f8fed4` · `guide_by_topic_ko.html` **1,257,569 B** `820038ecbfb543978db95c9758a80e4d7ee5bb1c6b4cc8d1c7b4bb2ed948bcfd`.
 - **Release v12.3 자산 4개 교체 + 본문 해시 갱신** — 비로그인 GET 13/13 HTTP 200 · SHA-256 일치. `.github/workflows/*` 무변경 · 바이너리 git 커밋 0 · `private-feedback-app/` 포함 0.
 - **검증** — `tsc --noEmit` 0 · `vite build --base=/crossplay-forge/` 성공 · 로컬 FAQ 102/102 · `docs_check.py` 60/60 · 라이브 Playwright(PC 1280×900 + 모바일 390×844) 통과.
 
@@ -24,19 +38,19 @@ CrossPlay Forge / PaperMC Crossplay 패키지의 주요 변경 사항을 버전�
 - **Chunk E Geyser Extension 스캐폴드 (mod_converter.py · ModConverterPlugin 공통)** — `geyser_ext/extension.yml` + `geyser_ext/src/main/java/com/geonhu/geyserext/*BridgeExtension.java`. 공식 Geyser API `GeyserDefineCustomItemsEvent` + `NonVanillaCustomItemDefinition` 기반(비-바닐라 모드 아이템 등록, Geyser API 2.9.3+/권장 2.11.0+) · extension.yml 스키마(id/name/main/api/version) 검증 · Java 정적 검증(`implements Extension` · `@Subscribe` · `GeyserDefineCustomItemsEvent` · `Identifier.of`) · 통합 교차 검증에 extension main↔Java↔블루프린트 아이템 등록 확인 추가
 - **출력 모드 5종** — `full`(A~E 전체 통합, 기본) · `rp-mapping`(A,B) · `bedrock-addon`(C) · `paper-plugin`(D) · `geyser-extension`(E). PC `--ai-output-mode` · 플러그인 `/mc ai-rebuild <jar> [provider] [model] [budget] [mode]`(모델 자동은 `-`) · `config.yml ai.output-mode`. parity_score 를 모드 기준으로 정규화(모드가 만들 수 없는 구성요소는 분모 제외)
 - **BedrockBundler 연동 안내** — Nexo/ItemsAdder 사용 시 요구 사항(Java 21+ · Paper 1.21.4+ · Geyser 2.11.0+ · Nexo 1.29+/ItemsAdder 4.0.x)과 4단계 안내를 리포트(`bedrockbundler_guide` · `파이프라인_검증리포트.txt`) · `analysis_blueprint.json > integrations.bedrockbundler` · 설명서 · 웹 UI · 플러그인 사용법에 추가
-- **설명서 왕초보 개편** — `1순위 설명서.txt`(+8,481 B) · `필수_준비물_및_유의점_가이드.txt` · `주제별 정리.html`(1,252,712 B) · `PaperMC_AutoServer_Guide.html`(1,111,215 B) · `PaperMC_v12.2_QuickStart.html`(522,927 B) · `ModConverterPlugin_설치및사용법.txt`(41,161 B): 필수 vs 선택 체크리스트 · 로컬 LLM 2줄 안내 · 용어 풀이 · 복사-붙여넣기 4단계 + 복사 버튼 · 비교 예시 도식 인라인(base64) · 5단계 파이프라인/복합 라우팅/토큰 예산/90% 기준선/UNCONVERTIBLE_STOP · Stage 1 이유 · 결과물 공유 · 무거운 모드 판별
+- **설명서 왕초보 개편** — `1순위 설명서.txt`(+8,481 B) · `필수_준비물_및_유의점_가이드.txt` · `주제별 정리.html`(1,257,569 B) · `PaperMC_AutoServer_Guide.html`(1,111,215 B) · `PaperMC_v12.2_QuickStart.html`(522,927 B) · `ModConverterPlugin_설치및사용법.txt`(41,161 B): 필수 vs 선택 체크리스트 · 로컬 LLM 2줄 안내 · 용어 풀이 · 복사-붙여넣기 4단계 + 복사 버튼 · 비교 예시 도식 인라인(base64) · 5단계 파이프라인/복합 라우팅/토큰 예산/90% 기준선/UNCONVERTIBLE_STOP · Stage 1 이유 · 결과물 공유 · 무거운 모드 판별
 - **비교 예시 도식 PNG** — `public/images/java-vs-bedrock-flow.png` (Playwright HTML→PNG 2880px, "이해용 구조 비교 예시 도식 (실제 게임 캡처 아님)")
 - **GitHub Pages `AI 모드 변환기` 탭** — `src/components/AiModConverterView.tsx`, `TopBar.tsx`·`App.tsx`·`types/server.ts` 연결. 대화형 명령어 생성기(실행 환경 2 · 출력 모드 5 · 프로바이더 7 · 복합 라우팅 토글 · 예산 6 → 정확한 명령어 + 1클릭 복사 · 재시도 프리셋 high/unlimited) · 필수/선택 체크리스트 · 웹 가능 vs 설치 필요 표 · 90% 기준선/무거운 모드 판별 카드 · Stage 1 이유/공유 · BedrockBundler · 다운로드 링크 6종·Release 링크 · 기존 탭/2단계 모달/비속어 필터 813개/DownloadModeGuide/SmartAppControlNotice 100% 보존
-- **ZIP 3종 재포장** — `PaperMC_PC_AllInOne_v12.3.zip` 1,845,826 B `254f5ec5c9b6818e291fc0844f691ff9a81bee54eda671d27784967972d513b7` (server-pack 40개 파일 바이트 동일) · `crossplay-server-pack.zip` 1,847,032 B `aef5b4a1adba4daaaade2d2abd419f0d2abc0176a55b624a5af6dde22e8c8b81` · `CrossPlay_Extras_v12.3.zip` 11,010,641 B `ced7f6e9631d2c63984eb5bbada159f020ffb753f35cbc4f033b457b78a031ad` (34개 파일 — 최신 `mod_converter.py`·`ModConverterPlugin-1.0.0.jar`·`ModConverterPlugin_설치및사용법.txt`·`1순위 설명서.txt`·`주제별 정리.html`·`필수_준비물_및_유의점_가이드.txt`·`PaperMC_AutoServer_Guide.html`·`PaperMC_Remote_v12.3.apk`·`부가기능_구성안내.txt`(향후 로컬 샌드박스 `javac` 빌더 `sandbox_builder.py` 1줄 안내))
+- **ZIP 3종 재포장** — `PaperMC_PC_AllInOne_v12.3.zip` 1,858,162 B `3ba839e2d8f592e1f660cf60a51538caced63293fdd5588e38a9f925e89a2f10` (server-pack 40개 파일 바이트 동일) · `crossplay-server-pack.zip` 1,859,368 B `6a9e718dc0a1925eae57056231203410ff3d136d59e0c72ba3d1d8509a81b918` · `CrossPlay_Extras_v12.3.zip` 11,027,207 B `a88397243cd3ec0a92c1143d0456f2f913b02f1ba499b6a4c4c5eb3406f8fed4` (34개 파일 — 최신 `mod_converter.py`·`ModConverterPlugin-1.0.0.jar`·`ModConverterPlugin_설치및사용법.txt`·`1순위 설명서.txt`·`주제별 정리.html`·`필수_준비물_및_유의점_가이드.txt`·`PaperMC_AutoServer_Guide.html`·`PaperMC_Remote_v12.3.apk`·`부가기능_구성안내.txt`(향후 로컬 샌드박스 `javac` 빌더 `sandbox_builder.py` 1줄 안내))
 - **플러그인·변환기 빌드** — `ModConverterPlugin-1.0.0.jar` 205,893 B `7eb38d01d4bafbd6db22eb1d3a937d139cca5f86714be96ddffe766a6a7694e8` (클래스 51개 · major 61) · `ModConverterPlugin-1.0.0-source.zip` 2,511,856 B `a50014b14b32954da1085240f175c0a1289ff501de325dc43ab3483794d3c0c6` (`JAVA_HOME` 미지정 재빌드·재테스트 530/530)
-- **Release `v12.3` 자산 13개 교체** — 크기·SHA-256 반영, 비로그인 GET HTTP 200 및 SHA-256 일치 확인. `guide_1st_ko.txt` 80,479 B `39c2c9b7…a571` · `guide_by_topic_ko.html` 1,252,712 B `a55fee3e…32df` · `modconverter_guide_ko.txt` 41,161 B `0f596951…2aa5`
+- **Release `v12.3` 자산 13개 교체** — 크기·SHA-256 반영, 비로그인 GET HTTP 200 및 SHA-256 일치 확인. `guide_1st_ko.txt` 83,874 B `a00252a2…0619` · `guide_by_topic_ko.html` 1,257,569 B `820038ec…bcfd` · `modconverter_guide_ko.txt` 41,161 B `0f596951…2aa5`
 - **Tests** — `pyflakes` 0 · Python 회귀 165/165 · PC 파이프라인 233/233 · Java 530/530 · PC↔플러그인 패리티 15/15(청크 A~E) · Paper 1.20.4 E2E(청크 A~E PASSED·통합 PASSED_2X) · `tsc --noEmit` 0 · `vite build --base=/crossplay-forge/` 성공 · 로컬 UI Playwright 50/50 · 설명서 HTML 3종 60/60 · 라이브 Playwright(PC 1280×900 + 모바일 390×844)
 - **저장소 위생** — `.gitignore` 에 `*.jar` · `*.zip` · `*.apk` 추가
 
 
 ### Added — 🧩 `CrossPlay_Extras_v12.3.zip` (부가 기능 전용 ZIP) + 다운로드 2단계 안내 모달 (2026-12-23)
 
-- **Release `v12.3` 자산 13번째 추가** — `CrossPlay_Extras_v12.3.zip` **11,010,641 B** (약 10.5 MB) · SHA-256 `ced7f6e9631d2c63984eb5bbada159f020ffb753f35cbc4f033b457b78a031ad` · 34개 파일. 기본 서버 팩(`start_server.ps1` · `start-server.bat` · `server.properties` 등)은 빼고 대시보드(`viewer.py` · `dashboard.html` · `error_advisor.py`) · 모바일 리모컨(`PaperMC_Remote_v12.3.apk` · `mobile_bridge.py` · `mobile_app.html` · `bluetooth_bridge.py`) · 모드·리소스팩 변환(`mod_converter.py` · `PC모드_베드락변환_분석기.bat` · `resource_pack_converter.py` · `리소스팩_자동변환.bat` · `ModConverterPlugin-1.0.0.jar` · `ModConverterPlugin_설치및사용법.txt`) · 오라클 클라우드(`oracle_cloud/` 3개) · 설명서(`1순위 설명서.txt` · `주제별 정리.html` · `PaperMC_AutoServer_Guide.html` · `필수_준비물_및_유의점_가이드.txt` · 새 `부가기능_구성안내.txt`) · 편의 `.bat` 5개. 비로그인 재다운로드 크기·SHA-256 일치 확인
+- **Release `v12.3` 자산 13번째 추가** — `CrossPlay_Extras_v12.3.zip` **11,027,207 B** (약 10.5 MB) · SHA-256 `a88397243cd3ec0a92c1143d0456f2f913b02f1ba499b6a4c4c5eb3406f8fed4` · 34개 파일. 기본 서버 팩(`start_server.ps1` · `start-server.bat` · `server.properties` 등)은 빼고 대시보드(`viewer.py` · `dashboard.html` · `error_advisor.py`) · 모바일 리모컨(`PaperMC_Remote_v12.3.apk` · `mobile_bridge.py` · `mobile_app.html` · `bluetooth_bridge.py`) · 모드·리소스팩 변환(`mod_converter.py` · `PC모드_베드락변환_분석기.bat` · `resource_pack_converter.py` · `리소스팩_자동변환.bat` · `ModConverterPlugin-1.0.0.jar` · `ModConverterPlugin_설치및사용법.txt`) · 오라클 클라우드(`oracle_cloud/` 3개) · 설명서(`1순위 설명서.txt` · `주제별 정리.html` · `PaperMC_AutoServer_Guide.html` · `필수_준비물_및_유의점_가이드.txt` · 새 `부가기능_구성안내.txt`) · 편의 `.bat` 5개. 비로그인 재다운로드 크기·SHA-256 일치 확인
 - **다운로드 2단계 안내 모달 (`src/components/DownloadFlowModal.tsx`)** — 상단 `서버 팩 다운로드` · 빌더 `빠른 설치 팩 (.zip)` 클릭 시 먼저 비속어 검사를 통과해야 모달이 열림(비속어면 기존 빨간 오류 배너로 즉시 차단). 1단계 `맞춤 설정 ZIP 안내`(제목 "내 설정대로 맞춤 ZIP을 만들어요!" · 현재 선택 요약 배지 · 주 버튼 `맞춤 설정 ZIP 다운로드`) → 다운로드 시작 즉시 2단계 `부가 기능 추가 다운로드`("맞춤 설정 ZIP 다운로드를 시작했어요!" · `나머지 부가 기능 ZIP 다운로드 (CrossPlay_Extras_v12.3.zip)` 직링크 · `전체 통합 패키지 보기 (Release v12.3)` · `닫기`). 우상단 `X`(44px 터치 타겟) · `ESC` · 바깥 딤 클릭으로 닫힘. v12.3 매트 에메랄드 디자인 톤 유지
 - `src/utils/releaseInfo.ts` — `PC_EXTRAS_ZIP_URL` · 크기 · SHA-256 · 역할 추가, `RELEASE_ASSETS` 에 `pc-extras` 자산 추가(기존 4개 자산의 오래된 크기 표기 70,856 / 703,524 / 26,510 / 2,439,354 B 로 정정)
 - `README.md` · `CHANGELOG.md` · `PaperMC_v12.2_QuickStart.html` · Release `v12.3` 본문에 `CrossPlay_Extras_v12.3.zip` 크기·SHA-256·역할 반영
@@ -48,7 +62,7 @@ CrossPlay Forge / PaperMC Crossplay 패키지의 주요 변경 사항을 버전�
 - 우회 표기 보강: 초성/자모(ㅁㅊ·ㅅㅅ·ㅂㅈ·ㅈㅈ), 음절+자모 약어(섹ㅅ·보ㅈ·자ㅈ), 자모 사이 숫자/기호(ㅅ1발·ㅆ1발·ㅅ|발), 자모 공백(ㅅ ㅣ ㅂ ㅏ ㄹ), 두벌식 영문 타자(tlqkf→시발), 영문 leet(p0rn·s3x·b1tch), 토큰 분리(f.u.c.k·p u s s y)
 - 오탐 방지: 경계 제한 항목(보지·자지·후장·야동 등은 단어 시작/끝에서만), 허용어(노모드·시발점·보지마·자지러·섹션·등신대 등), 영문 단어 정확 일치 + 토큰 경계를 가로지르는 경우만 부분 일치(scunthorpe·assess·class·passion·grape·analysis·cocktail 등 통과)
 - TS `profanityFilter.ts` ↔ Python `viewer.py` ↔ `dashboard.html` 동일 기준 유지 · 3자 동작 일치 401/401 · 단위 테스트 197/197(차단 154 · 정상 통과 43)
-- Release 자산 교체: `PaperMC_PC_AllInOne_v12.3.zip` 1,068,227 B `47a2207ae5620654cf6e42f34096b9b52f844b510998b489018f4f5678cc3269` · `crossplay-server-pack.zip` 1,847,032 B `aef5b4a1adba4daaaade2d2abd419f0d2abc0176a55b624a5af6dde22e8c8b81` (40개 파일 server-pack/ 과 바이트 동일)
+- Release 자산 교체: `PaperMC_PC_AllInOne_v12.3.zip` (당시값) · `crossplay-server-pack.zip` (당시값) — 최신 값은 위 자산 목록 및 Release 본문 참고 (40개 파일 server-pack/ 과 바이트 동일)
 
 ### Changed — ✨ 모던 UI 개편 (웹 앱 · Android APK, 2026-12-23)
 
@@ -57,17 +71,17 @@ CrossPlay Forge / PaperMC Crossplay 패키지의 주요 변경 사항을 버전�
 - Release 자산 교체: `PaperMC_Remote_v12.3.apk` **9,590,053 B**, SHA-256 `224bebe46913202947742cae40d0603fd241d8183442ac53ee5c727810a5a0bb`
 
 Release: `PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)`
-자산(2026-12-23 갱신): `PaperMC_PC_AllInOne_v12.3.zip` (1,068,227 B, SHA-256 `47a2207a…cc3269`) ·
-`PaperMC_Remote_v12.3.apk` (9,590,053 B, SHA-256 `224bebe4…10a5a0bb`) ·
-`ModConverterPlugin-1.0.0.jar` (130,850 B, SHA-256 `770aee96…80792fe9`) ·
-`modconverter_guide_ko.txt` (26,510 B, `ModConverterPlugin_설치및사용법.txt`) ·
-`ModConverterPlugin-1.0.0-source.zip` (2,439,354 B, SHA-256 `377c1f8b…52b4ddb`) ·
-`guide_1st_ko.txt` (70,856 B, `1순위 설명서.txt`, SHA-256 `60fda885…14beef`) ·
-`guide_by_topic_ko.html` (703,524 B, `주제별 정리.html`, SHA-256 `e4ae15d4…15c89`) ·
-`mobile_manual_ko.txt` (8,958 B, `휴대폰용_사용설명서.txt`) ·
-`CrossPlay_Extras_v12.3.zip` (11,010,641 B, SHA-256 `ced7f6e9…31ad`, 부가 기능 전용 ZIP 34개 파일, 2026-12-23 추가)
+자산(2026-12-23 no-cap 통합 갱신): `PaperMC_PC_AllInOne_v12.3.zip` (1,858,162 B, SHA-256 `3ba839e2d8f592e1f660cf60a51538caced63293fdd5588e38a9f925e89a2f10`) ·
+`PaperMC_Remote_v12.3.apk` (9,353,068 B, SHA-256 `baf3d967f2f30470dcd0319b6404fe5d8b1fc04405fff7704d9dd7fca290e1ed`) ·
+`ModConverterPlugin-1.0.0.jar` (205,893 B, SHA-256 `7eb38d01d4bafbd6db22eb1d3a937d139cca5f86714be96ddffe766a6a7694e8`) ·
+`modconverter_guide_ko.txt` (41,161 B, `ModConverterPlugin_설치및사용법.txt`, SHA-256 `0f596951ece6eabd9af6bfe8e7f0a75ca5487252a1a6630c86b51458759a2aa5`) ·
+`ModConverterPlugin-1.0.0-source.zip` (2,511,856 B, SHA-256 `a50014b14b32954da1085240f175c0a1289ff501de325dc43ab3483794d3c0c6`) ·
+`guide_1st_ko.txt` (83,874 B, `1순위 설명서.txt`, SHA-256 `a00252a2291a932f79eeda794b80373a5a2449e9abf0ba7d81cec9749b450619`) ·
+`guide_by_topic_ko.html` (1,257,569 B, `주제별 정리.html`, SHA-256 `820038ecbfb543978db95c9758a80e4d7ee5bb1c6b4cc8d1c7b4bb2ed948bcfd`) ·
+`mobile_manual_ko.txt` (8,958 B, `휴대폰용_사용설명서.txt`, SHA-256 `bb966c23349fd111a402192a6f3016ca42e1e5b306b1a08c070df7d46150f998`) ·
+`CrossPlay_Extras_v12.3.zip` (11,027,207 B, SHA-256 `a88397243cd3ec0a92c1143d0456f2f913b02f1ba499b6a4c4c5eb3406f8fed4`, 부가 기능 전용 ZIP 34개 파일)
 자동 첨부(Actions): `papermc-bridge-windows-x86_64.exe` (396,288 B) · `papermc-bridge-linux-x86_64` (572,128 B) ·
-`papermc-bridge-linux-aarch64` (594,912 B) · `crossplay-server-pack.zip` (1,847,032 B, 갱신본, SHA-256 `aef5b4a1…8b81`)
+`papermc-bridge-linux-aarch64` (594,912 B) · `crossplay-server-pack.zip` (1,859,368 B, SHA-256 `6a9e718dc0a1925eae57056231203410ff3d136d59e0c72ba3d1d8509a81b918`)
 (옛 `pc_manual_ko.txt` = `컴퓨터용_사용설명서.txt` 자산은 삭제)
 
 ### Added — 🧩 `ModConverterPlugin-1.0.0.jar` (단독 Paper 모드 변환 플러그인 v1.0.0)

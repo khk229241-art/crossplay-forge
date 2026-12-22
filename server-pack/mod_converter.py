@@ -2320,6 +2320,25 @@ AI_MAX_TOTAL_CHARS = 1_000_000
 AI_MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 AI_PROMPT_CHAR_LIMIT = 12_000
 AI_MAX_PATH_DEPTH = 8
+# ── 로컬 LLM no-cap 모드 (2026-12-23) ─────────────────────────────────────
+# 로컬 LLM(ollama/lmstudio 또는 로컬 OpenAI 호환 URL) + unlimited 예산(자동 선택)이면
+#  · 출력 토큰 상한을 강제하지 않습니다: OpenAI 호환 엔드포인트는 max_tokens 생략,
+#    Ollama 네이티브(/api)는 options.num_predict = -1.
+#  · 프롬프트를 12,000자로 조용히 자르지 않습니다(0 = 무제한).
+#  · 실제 한계는 모델의 컨텍스트 창(num_ctx)과 RAM/VRAM 입니다.
+# 유료/클라우드 API 는 auto 예산(medium)에서 기존처럼 안전한 유한 상한을 유지합니다.
+AI_DEFAULT_MAX_TOKENS = {"gemini": 8192, "claude": 8192, "deepseek": 8192, "openai": 8192,
+                         "ollama": 8192, "lmstudio": 8192}
+AI_TIMEOUT_DEFAULT_SEC = 120
+AI_TIMEOUT_UNLIMITED_SEC = 1800
+AI_STALL_IDENTICAL_LIMIT = 3
+AI_LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1", "0.0.0.0")
+AI_CONTEXT_OVERFLOW_MARKERS = (
+    "context length", "context window", "context_length", "maximum context", "max context",
+    "too many tokens", "token limit", "exceeds the context", "exceeds context", "prompt is too long",
+    "prompt too long", "input is too long", "n_ctx", "num_ctx", "context size", "request too large",
+    "context exceed", "exceeds maximum",
+)
 AI_ALLOWED_EXTS = {
     ".java", ".kt", ".kts", ".gradle", ".groovy", ".yml", ".yaml", ".json", ".md", ".txt",
     ".properties", ".toml", ".xml", ".mcfunction", ".lang", ".js", ".ts", ".css", ".html",
@@ -2354,10 +2373,111 @@ Hard rules:
 
 
 class AiApiError(RuntimeError):
-    def __init__(self, message, status=None, provider=None):
+    def __init__(self, message, status=None, provider=None, code=None):
         super().__init__(message)
         self.status = status
         self.provider = provider
+        self.code = code  # 예: CONTEXT_LIMIT_EXCEEDED
+
+
+def _ai_url_is_local(base):
+    try:
+        h = (urlparse(str(base or "")).hostname or "").lower()
+    except ValueError:
+        return False
+    return h in AI_LOCAL_HOSTS or h.startswith("127.")
+
+
+def _is_local_ai(provider, base=None):
+    """로컬 LLM 여부: ollama/lmstudio, 또는 loopback OpenAI 호환 URL 을 쓰는 openai/deepseek."""
+    p = (provider or "").strip().lower()
+    if p in ("ollama", "lmstudio"):
+        return True
+    if p in ("openai", "deepseek") and base and _ai_url_is_local(base):
+        return True
+    return False
+
+
+def _ai_no_cap(provider, effective_budget, base=None):
+    """로컬 LLM + unlimited 예산 → 진짜 no-cap(출력 토큰 상한 생략, 프롬프트 무제한)."""
+    return _is_local_ai(provider, base) and (effective_budget or "").strip().lower() == "unlimited"
+
+
+def _cfg_no_cap(cfg):
+    if not isinstance(cfg, dict):
+        return False
+    if cfg.get("nocap") is not None:
+        return bool(cfg.get("nocap"))
+    eff = cfg.get("budget_effective")
+    if not eff:
+        eff, _reason = _resolve_budget_mode(cfg.get("budget") or "auto", cfg.get("provider"), cfg.get("base"))
+    return _ai_no_cap(cfg.get("provider"), eff, cfg.get("base"))
+
+
+def _cfg_max_tokens(cfg):
+    """요청당 출력 토큰 상한. None=상한 생략(로컬 no-cap 또는 명시 0), int=유한 상한."""
+    try:
+        mt = int((cfg or {}).get("max_tokens", -1))
+    except (TypeError, ValueError):
+        mt = -1
+    if mt == 0:
+        return None
+    if mt > 0:
+        return mt
+    if _cfg_no_cap(cfg):
+        return None
+    return AI_DEFAULT_MAX_TOKENS.get((cfg or {}).get("provider"), 8192)
+
+
+def _cfg_prompt_limit(cfg):
+    """프롬프트 글자 상한. 0=무제한."""
+    if not isinstance(cfg, dict):
+        return AI_PROMPT_CHAR_LIMIT
+    try:
+        pl = int(cfg.get("prompt_limit", -1))
+    except (TypeError, ValueError):
+        pl = -1
+    if pl >= 0:
+        return pl
+    if _cfg_no_cap(cfg):
+        return 0
+    eff = cfg.get("budget_effective")
+    if not eff:
+        eff, _reason = _resolve_budget_mode(cfg.get("budget") or "auto", cfg.get("provider"), cfg.get("base"))
+    prof = AI_BUDGET_PROFILES.get(eff) if eff else None
+    if prof is None:
+        return AI_PROMPT_CHAR_LIMIT
+    return int(prof.get("prompt_chars", AI_PROMPT_CHAR_LIMIT))
+
+
+def _resolve_ai_timeout(timeout, nocap):
+    """AI 타임아웃(초). 미지정 시 일반 120초, 로컬 LLM no-cap 1800초(긴 생성 대비)."""
+    if timeout is None:
+        return AI_TIMEOUT_UNLIMITED_SEC if nocap else AI_TIMEOUT_DEFAULT_SEC
+    return max(5, int(timeout))
+
+
+def _retry_cap_reached(attempts, max_retries):
+    """max_retries<=0 이면 무제한(끝나지 않음)."""
+    try:
+        mr = int(max_retries)
+    except (TypeError, ValueError):
+        mr = 0
+    return mr > 0 and attempts >= mr
+
+
+def _context_overflow_detail(status, snippet):
+    """HTTP 400/413/422 응답 본문이 컨텍스트(토큰) 한도 초과인지 판별."""
+    if status not in (400, 413, 422):
+        return False
+    low = (snippet or "").lower()
+    return any(m in low for m in AI_CONTEXT_OVERFLOW_MARKERS)
+
+
+def _stall_fingerprint(parts):
+    """같은 오류가 연속 반복되는지 비교하기 위한 안정 해시."""
+    raw = "\n".join(sorted(str(p) for p in (parts or [])))
+    return hashlib.sha256(raw.encode("utf-8", errors="replace")).hexdigest()[:24]
 
 
 def _redact_secret(text, secret):
@@ -2370,7 +2490,8 @@ def _redact_secret(text, secret):
 
 def _http_error_guidance(status, provider, env_key):
     table = {
-        400: "AI API 요청 형식이 거부되었습니다(400). 모델 이름/요청 설정을 확인하세요.",
+        400: "AI API 요청 형식이 거부되었습니다(400). 모델 이름/요청 설정/컨텍스트 길이를 확인하세요.",
+        413: "AI API 요청이 너무 큽니다(413). 프롬프트를 줄이거나 더 큰 컨텍스트 모델을 쓰세요.",
         401: "API 키가 올바르지 않거나 만료되었습니다(401). 키 설정을 확인하세요.",
         402: "API 크레딧/결제가 필요합니다(402). 제공자 콘솔의 결제·크레딧 상태를 확인하세요.",
         403: "API 접근이 거부되었습니다(403). 키 권한/지역 제한/프로젝트 설정을 확인하세요.",
@@ -2425,10 +2546,19 @@ def _post_ai_json(url, headers, payload, timeout, api_key, provider, env_key):
             detail = b""
         except ValueError:
             detail = b""
-        snippet = _redact_secret(detail.decode("utf-8", errors="replace").strip(), api_key)[:240]
+        snippet = _redact_secret(detail.decode("utf-8", errors="replace").strip(), api_key)[:400]
+        if _context_overflow_detail(status, snippet):
+            raise AiApiError(
+                f"[{provider}] 모델 컨텍스트 한도를 초과했습니다(CONTEXT_LIMIT_EXCEEDED). "
+                "프롬프트가 모델의 최대 컨텍스트보다 큽니다. 해결: ① --ai-prompt-limit 로 프롬프트 글자 수를 줄이거나 "
+                "② 더 큰 컨텍스트의 모델을 --ai-model 로 지정하거나 ③ Ollama 라면 OLLAMA_CONTEXT_LENGTH(또는 모델 num_ctx)를 늘리세요. "
+                "(같은 프롬프트로 다시 시도해도 해결되지 않습니다) "
+                f"| 응답: {snippet[:240]}",
+                status=status, provider=provider, code="CONTEXT_LIMIT_EXCEEDED",
+            )
         msg = _http_error_guidance(status, provider, env_key)
         if snippet:
-            msg += f" | 응답: {snippet}"
+            msg += f" | 응답: {snippet[:240]}"
         raise AiApiError(msg, status=status, provider=provider)
     except (urllib.error.URLError, TimeoutError, socket.timeout, OSError) as ue:
         reason = getattr(ue, "reason", ue)
@@ -2492,6 +2622,8 @@ def _extract_chat_text(data, provider, model):
     if isinstance(data.get("error"), dict):
         emsg = _redact_secret(str(data["error"].get("message", ""))[:200], "")
         raise AiApiError(f"[{provider}] API 오류 응답: {emsg}", provider=provider)
+    if isinstance(data.get("error"), str) and data["error"].strip():
+        raise AiApiError(f"[{provider}] API 오류 응답: {_redact_secret(data['error'][:200], '')}", provider=provider)
     choices = data.get("choices")
     text = ""
     if isinstance(choices, list) and choices:
@@ -2506,6 +2638,9 @@ def _extract_chat_text(data, provider, model):
                     text = "".join(
                         p.get("text", "") for p in content if isinstance(p, dict) and isinstance(p.get("text"), str)
                     )
+    # Ollama 네이티브 /api/chat 응답: {"message": {"role": "assistant", "content": "..."}}
+    if not text and isinstance(data.get("message"), dict) and isinstance(data["message"].get("content"), str):
+        text = data["message"]["content"]
     text = (text or "").strip()
     if not text:
         raise AiApiError(
@@ -2514,7 +2649,7 @@ def _extract_chat_text(data, provider, model):
     return text
 
 
-def _call_gemini(api_key, prompt, model, base, timeout):
+def _call_gemini(api_key, prompt, model, base, timeout, max_tokens=None):
     cfg = AI_PROVIDERS["gemini"]
     base = (base or cfg["default_base"]).rstrip("/")
     root = base if base.endswith("/v1beta") else base + "/v1beta"
@@ -2524,16 +2659,25 @@ def _call_gemini(api_key, prompt, model, base, timeout):
             candidates.append(m)
     attempts = []
     last_err = None
+    # Gemini 는 유료/클라우드 API: 안전한 유한 maxOutputTokens 기본값(8192) 유지.
+    # 명시 --ai-max-tokens 0 이면 상한을 생략한다.
+    try:
+        mt = int(max_tokens) if max_tokens is not None else AI_DEFAULT_MAX_TOKENS["gemini"]
+    except (TypeError, ValueError):
+        mt = AI_DEFAULT_MAX_TOKENS["gemini"]
     for idx, m in enumerate(candidates):
         if not isinstance(m, str) or not re.match(r"^[A-Za-z0-9._:/@-]+$", m):
             attempts.append({"model": str(m)[:60], "status": "invalid"})
             last_err = AiApiError(f"[gemini] 모델 이름에 허용되지 않은 문자가 있습니다: {str(m)[:60]}", provider="gemini")
             continue
         url = f"{root}/models/{quote(m, safe='')}:generateContent"
+        gen_cfg = {"temperature": 0.2}
+        if mt > 0:
+            gen_cfg["maxOutputTokens"] = mt
         payload = {
             "systemInstruction": {"parts": [{"text": AI_SYSTEM_PROMPT}]},
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.2, "maxOutputTokens": 8192},
+            "generationConfig": gen_cfg,
         }
         headers = {"x-goog-api-key": api_key}
         try:
@@ -2577,15 +2721,22 @@ def _extract_claude_text(data, model):
     return text
 
 
-def _call_claude(api_key, prompt, model, base, timeout, system_prompt=None):
+def _call_claude(api_key, prompt, model, base, timeout, system_prompt=None, max_tokens=None):
     """Anthropic Messages API 호출: POST {base}/v1/messages, x-api-key 헤더, anthropic-version 고정."""
     cfg = AI_PROVIDERS["claude"]
     base = (base or cfg["default_base"]).rstrip("/")
     root = base if base.endswith("/v1") else base + "/v1"
     url = root + "/messages"
+    # Anthropic Messages API 는 max_tokens 가 필수라서 유한 기본값(8192)을 유지한다.
+    try:
+        mt = int(max_tokens) if max_tokens is not None else 0
+    except (TypeError, ValueError):
+        mt = 0
+    if mt <= 0:
+        mt = AI_DEFAULT_MAX_TOKENS["claude"]
     payload = {
         "model": model,
-        "max_tokens": 8192,
+        "max_tokens": mt,
         "system": system_prompt or AI_SYSTEM_PROMPT,
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.2,
@@ -2596,10 +2747,61 @@ def _call_claude(api_key, prompt, model, base, timeout, system_prompt=None):
     return text, model, [{"model": model, "status": "ok"}]
 
 
-def _call_chat_provider(provider, api_key, prompt, model, base, timeout, system_prompt=None):
+def _ollama_native_base(base):
+    """Ollama 네이티브 API(/api/chat) 주소인지: 예 http://localhost:11434/api"""
+    try:
+        u = urlparse(str(base or ""))
+    except ValueError:
+        return False
+    return (u.path or "").rstrip("/").lower().endswith("/api")
+
+
+def _chat_completions_url(provider, base):
+    """OpenAI 호환 /chat/completions 주소 보정(로컬 루트만 적은 경우 /v1 자동 보충)."""
+    b = (base or "").rstrip("/")
+    if b.endswith("/chat/completions"):
+        return b
+    if b.endswith("/v1"):
+        return b + "/chat/completions"
+    if provider in ("ollama", "lmstudio"):
+        return b + "/v1/chat/completions"
+    return b + "/chat/completions"
+
+
+def _call_ollama_native(api_key, prompt, model, base, timeout, system_prompt=None, max_tokens=None):
+    """Ollama 네이티브 /api/chat. no-cap 이면 options.num_predict = -1(출력 토큰 무제한)."""
+    url = (base or "").rstrip("/") + "/chat"
+    options = {"temperature": 0.2}
+    if max_tokens is None:
+        options["num_predict"] = -1  # 로컬 LLM no-cap: 상한 없음
+    else:
+        try:
+            mt = int(max_tokens)
+        except (TypeError, ValueError):
+            mt = 0
+        options["num_predict"] = mt if mt > 0 else -1
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": system_prompt or AI_SYSTEM_PROMPT},
+            {"role": "user", "content": prompt},
+        ],
+        "stream": False,
+        "options": options,
+    }
+    headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+    cfg = AI_PROVIDERS["ollama"]
+    data = _post_ai_json(url, headers, payload, timeout, api_key, "ollama", cfg["env_key"])
+    text = _extract_chat_text(data, "ollama", model)
+    return text, model, [{"model": model, "status": "ok"}]
+
+
+def _call_chat_provider(provider, api_key, prompt, model, base, timeout, system_prompt=None, max_tokens=None):
     cfg = AI_PROVIDERS[provider]
     base = (base or cfg["default_base"]).rstrip("/")
-    url = base + "/chat/completions"
+    if provider == "ollama" and _ollama_native_base(base):
+        return _call_ollama_native(api_key, prompt, model, base, timeout, system_prompt, max_tokens)
+    url = _chat_completions_url(provider, base)
     payload = {
         "model": model,
         "messages": [
@@ -2609,6 +2811,15 @@ def _call_chat_provider(provider, api_key, prompt, model, base, timeout, system_
         "temperature": 0.2,
         "stream": False,
     }
+    # max_tokens=None(로컬 LLM no-cap 또는 명시 0) 이면 필드를 아예 보내지 않아 상한을 두지 않는다.
+    # 유료 API 는 안전한 유한 상한(기본 8192)을 유지한다.
+    if max_tokens is not None:
+        try:
+            mt = int(max_tokens)
+        except (TypeError, ValueError):
+            mt = 0
+        if mt > 0:
+            payload["max_tokens"] = mt
     headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
     data = _post_ai_json(url, headers, payload, timeout, api_key, provider, cfg["env_key"])
     text = _extract_chat_text(data, provider, model)
@@ -2617,12 +2828,13 @@ def _call_chat_provider(provider, api_key, prompt, model, base, timeout, system_
 
 def _call_ai_provider(ai_cfg, prompt, system_prompt=None):
     provider = ai_cfg["provider"]
+    mt = _cfg_max_tokens(ai_cfg)
     if provider == "gemini":
-        return _call_gemini(ai_cfg["api_key"], prompt, ai_cfg["model"], ai_cfg.get("base"), ai_cfg["timeout"])
+        return _call_gemini(ai_cfg["api_key"], prompt, ai_cfg["model"], ai_cfg.get("base"), ai_cfg["timeout"], mt)
     if provider == "claude":
-        return _call_claude(ai_cfg["api_key"], prompt, ai_cfg["model"], ai_cfg.get("base"), ai_cfg["timeout"], system_prompt)
+        return _call_claude(ai_cfg["api_key"], prompt, ai_cfg["model"], ai_cfg.get("base"), ai_cfg["timeout"], system_prompt, mt)
     if provider in ("deepseek", "openai", "ollama", "lmstudio"):
-        return _call_chat_provider(provider, ai_cfg["api_key"], prompt, ai_cfg["model"], ai_cfg.get("base"), ai_cfg["timeout"], system_prompt)
+        return _call_chat_provider(provider, ai_cfg["api_key"], prompt, ai_cfg["model"], ai_cfg.get("base"), ai_cfg["timeout"], system_prompt, mt)
     raise AiApiError(
         f"지원하지 않는 AI 제공자: {provider} (지원: gemini, deepseek, openai, claude, ollama, lmstudio)", provider=provider
     )
@@ -2891,42 +3103,48 @@ def _build_mod_ai_summary(mod):
     }
 
 
-def _build_ai_prompt(summary):
+def _build_ai_prompt(summary, char_limit=None):
+    """char_limit: None=기본 12,000자, 0=무제한(자르지 않음), >0=지정 글자 수."""
     import copy as _copy
     data = _copy.deepcopy(summary)
+    limit = AI_PROMPT_CHAR_LIMIT if char_limit is None else int(char_limit)
     drop_order = ["class_string_clues", "class_samples", "packages"]
 
     def _size(obj):
         return len(json.dumps(obj, ensure_ascii=False, indent=1))
 
-    # 1) 단서 제거 순서로 크기 줄이기
-    for key in drop_order:
-        if _size(data) <= AI_PROMPT_CHAR_LIMIT:
-            break
-        data["code_structure"].pop(key, None)
-    # 2) 목록 절반씩 줄이기
-    list_paths = [
-        ("code_structure", "class_samples"), ("code_structure", "packages"), ("code_structure", "class_string_clues"),
-        ("assets_extracted", "item_texture_keys"), ("assets_extracted", "terrain_texture_keys"),
-        ("assets_extracted", "model_list"), ("assets_extracted", "block_model_list"),
-        ("assets_extracted", "sound_event_names"), ("recipes", "converted"), ("recipes", "skipped"),
-    ]
-    guard = 0
-    while _size(data) > AI_PROMPT_CHAR_LIMIT and guard < 40:
-        guard += 1
-        shrunk = False
-        for sect, key in list_paths:
-            val = data.get(sect, {}).get(key)
-            if isinstance(val, list) and len(val) > 1:
-                data[sect][key] = val[: max(1, len(val) // 2)]
-                shrunk = True
-                if _size(data) <= AI_PROMPT_CHAR_LIMIT:
-                    break
-        if not shrunk:
-            break
-    summary_json = json.dumps(data, ensure_ascii=False, indent=1)
-    if len(summary_json) > AI_PROMPT_CHAR_LIMIT:
-        summary_json = summary_json[:AI_PROMPT_CHAR_LIMIT]
+    if limit > 0:
+        # 1) 단서 제거 순서로 크기 줄이기
+        for key in drop_order:
+            if _size(data) <= limit:
+                break
+            data["code_structure"].pop(key, None)
+        # 2) 목록 절반씩 줄이기
+        list_paths = [
+            ("code_structure", "class_samples"), ("code_structure", "packages"), ("code_structure", "class_string_clues"),
+            ("assets_extracted", "item_texture_keys"), ("assets_extracted", "terrain_texture_keys"),
+            ("assets_extracted", "model_list"), ("assets_extracted", "block_model_list"),
+            ("assets_extracted", "sound_event_names"), ("recipes", "converted"), ("recipes", "skipped"),
+        ]
+        guard = 0
+        while _size(data) > limit and guard < 40:
+            guard += 1
+            shrunk = False
+            for sect, key in list_paths:
+                val = data.get(sect, {}).get(key)
+                if isinstance(val, list) and len(val) > 1:
+                    data[sect][key] = val[: max(1, len(val) // 2)]
+                    shrunk = True
+                    if _size(data) <= limit:
+                        break
+            if not shrunk:
+                break
+        summary_json = json.dumps(data, ensure_ascii=False, indent=1)
+        if len(summary_json) > limit:
+            summary_json = summary_json[:limit]
+    else:
+        # 0 = 무제한: 어떤 목록도 줄이거나 자르지 않고 전체 분석 요약을 그대로 쓰낸다.
+        summary_json = json.dumps(data, ensure_ascii=False, indent=1)
     prompt = (
         "아래는 PC 모드(.jar)를 분석한 구조·메타데이터·추출 자산 요약입니다. "
         "(*.class 바이트코드 원본은 전송하지 않았고, 문자열 단서 일부만 포함됩니다.)\n"
@@ -2934,7 +3152,9 @@ def _build_ai_prompt(summary):
         "위 시스템 지시의 스키마에 맞는 fenced ```json 코드 블록 하나로만 반환하세요.\n\n"
         "=== 모드 분석 요약 (JSON) ===\n" + summary_json + "\n=== 끝 ===\n"
     )
-    return prompt[: AI_PROMPT_CHAR_LIMIT + 1500]
+    if limit <= 0:
+        return prompt
+    return prompt[: limit + 1500]
 
 
 _AI_FENCE_RE = re.compile(r"```([A-Za-z0-9_+\-]*)[ \t]*([^\n]*)\n(.*?)```", re.DOTALL)
@@ -3274,7 +3494,7 @@ def _run_ai_for_mod_legacy(base, mod, ai_cfg):
     draft_rel = (mod["outputs"]["folder"].rstrip("/") + "/ai_rebuild_draft")
     draft_dir = os.path.join(base, *draft_rel.split("/"))
     summary = _build_mod_ai_summary(mod)
-    prompt = _build_ai_prompt(summary)
+    prompt = _build_ai_prompt(summary, _cfg_prompt_limit(ai_cfg))
     api_key = ai_cfg.get("api_key") or ""
     result = {
         "status": "error",
@@ -3377,9 +3597,9 @@ AI_BUDGET_PROFILES = {
         "label": "high(정밀: 상세 분석, max_retries=3, 강화 검증)",
     },
     "unlimited": {
-        "max_retries": 5, "prompt_chars": 12000, "gate_checks": 2,
+        "max_retries": 5, "prompt_chars": 0, "gate_checks": 2,
         "integrated_required": 2, "integrated_max_repairs": 5, "detail": "full", "max_full_rounds": 4,
-        "label": "unlimited(무제한: 최대 상세도, max_retries=5, 통합 반복 재검사)",
+        "label": "unlimited(무제한: 최대 상세도, max_retries=5, 프롬프트 무제한(0), 로컬 LLM은 출력 토큰 상한 생략)",
     },
 }
 AI_BUDGET_ADAPTIVE_ORDER = ("low", "medium", "high")
@@ -3516,11 +3736,11 @@ Hard rules:
 """
 
 
-def _resolve_budget_mode(requested, provider):
+def _resolve_budget_mode(requested, provider, base=None):
     """(effective_mode, reason) 반환. auto: 로컬 LLM 은 unlimited, 유료 API 는 medium."""
     r = (requested or "auto").strip().lower()
     if r in ("", "auto"):
-        if provider in ("ollama", "lmstudio"):
+        if _is_local_ai(provider, base):
             return "unlimited", "auto 규칙: 로컬 LLM(" + str(provider) + ") → unlimited"
         return "medium", "auto 규칙: 유료 API(" + str(provider) + ") → medium"
     if r in AI_BUDGET_PROFILES or r == "adaptive":
@@ -3528,8 +3748,8 @@ def _resolve_budget_mode(requested, provider):
     return None, f"알 수 없는 예산 모드 '{r}' (지원: auto, low, medium, high, adaptive, unlimited)"
 
 
-def _budget_state(requested, provider):
-    eff, reason = _resolve_budget_mode(requested, provider)
+def _budget_state(requested, provider, base=None):
+    eff, reason = _resolve_budget_mode(requested, provider, base)
     state = {
         "requested": (requested or "auto").strip().lower() or "auto",
         "effective": eff,
@@ -3865,10 +4085,16 @@ def _validate_blueprint_file(path):
 
 
 def _blueprint_prompt_json(bp, max_chars):
-    """프롬프트용 축약 블루프린트 JSON. max_chars 를 넘으면 목록을 줄여 토큰을 절약합니다."""
+    """프롬프트용 축약 블루프린트 JSON. max_chars<=0 이면 자르지 않고 전체를 그대로 쓴다."""
     import copy as _copy
     data = _copy.deepcopy(bp)
     data.pop("validation", None)
+    try:
+        max_chars = int(max_chars)
+    except (TypeError, ValueError):
+        max_chars = AI_PROMPT_CHAR_LIMIT
+    if max_chars <= 0:
+        return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
     def size():
         return len(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
@@ -3924,7 +4150,13 @@ def _blueprint_context(bp):
 
 
 def _build_chunk_prompt(bp, chunk, prompt_chars):
-    bp_json = _blueprint_prompt_json(bp, max(1200, prompt_chars - 1200))
+    # prompt_chars == 0 이면 무제한: 블루프린트를 줄이거나 자르지 않는다.
+    try:
+        pchars = int(prompt_chars)
+    except (TypeError, ValueError):
+        pchars = AI_PROMPT_CHAR_LIMIT
+    bp_limit = 0 if pchars <= 0 else max(1200, pchars - 1200)
+    bp_json = _blueprint_prompt_json(bp, bp_limit)
     return (
         f"[STAGE2-CHUNK-{chunk['id']}] Bedrock/Paper 재구현 초안 생성 — {chunk['title']}\n"
         "아래 analysis_blueprint.json 요약을 근거로 이 청크가 담당하는 파일만 생성하세요.\n"
@@ -4756,12 +4988,15 @@ def _build_repair_prompt(chunk, failing, errors_by_path, prompt_chars):
         '{"summary":"수정 요약","warnings":[],"files":[{"path":"...","content":"..."}]}',
         f"허용 경로 접두사: {', '.join(chunk['prefixes'])}",
     ]
-    budget = max(1500, prompt_chars - 500)
+    budget = None if (not prompt_chars or int(prompt_chars) <= 0) else max(1500, int(prompt_chars) - 500)
     for item in errors_by_path:
         path = item["path"]
         content = item.get("content", "")
         parts.append(f"\n--- 파일: {path} ---\n[정확한 오류 로그]\n" + "\n".join("- " + e for e in item["errors"][:12]))
-        snippet = content[:budget] + ("\n...(생략)" if len(content) > budget else "")
+        if budget is None:
+            snippet = content
+        else:
+            snippet = content[:budget] + ("\n...(생략)" if len(content) > budget else "")
         parts.append("--- 현재 파일 내용 ---\n" + snippet)
     parts.append("\n규칙: 오류가 지적된 파일만 같은 경로로 반환하세요. content 는 파일 전체 내용이어야 합니다.")
     return "\n".join(parts)
@@ -4954,7 +5189,19 @@ def _pipeline_write_reports(draft_dir, result, report):
     ap(f"출력 모드        : {om.get('label')} ({om.get('id')}) — 청크 {', '.join(om.get('chunks') or [])}")
     bud = report.get("budget") or {}
     ap(f"토큰 예산 모드   : 요청={bud.get('requested')} → 적용={bud.get('effective')} ({bud.get('reason')})")
-    ap(f"  · 최대 재시도(max_retries): {bud.get('max_retries')} / 프롬프트 한도: {bud.get('prompt_chars')}자")
+    _mr_txt = "무제한(--ai-max-retries 0)" if bud.get("max_retries") == 0 else str(bud.get("max_retries"))
+    _pc_txt = "무제한(자르지 않음)" if not bud.get("prompt_chars") else f"{bud.get('prompt_chars')}자"
+    ap(f"  · 최대 재시도(max_retries): {_mr_txt} / 프롬프트 한도: {_pc_txt}")
+    if bud.get("no_cap"):
+        ap("  · 로컬 LLM no-cap: 켜짐 — 출력 토큰 상한 생략(OpenAI 호환 max_tokens 미전송 / Ollama 네이티브 options.num_predict=-1), "
+           "프롬프트 미절단. 실제 한계는 모델 컨텍스트 창(num_ctx)과 RAM/VRAM 입니다.")
+    else:
+        _mt = bud.get("max_tokens")
+        ap("  · 출력 토큰 상한: " + ("상한 생략(명시 0)" if _mt is None else str(_mt)))
+    if bud.get("uncapped_retries"):
+        ap("  · 재시도: 무제한(--ai-max-retries 0) — 오류가 바뀌면 계속"
+           + (" · 동일 오류 3회 연속 → STALLED_IDENTICAL_ERROR 안전 정지"
+              if bud.get("stall_breaker") else " · 안전 정지장치 꺼짐(--no-stall-stop)"))
     if bud.get("adaptive_history"):
         ap("  · adaptive 전환 이력:")
         for h in bud["adaptive_history"]:
@@ -5342,7 +5589,39 @@ def _run_pipeline_for_mod(base, mod, ai_cfg, skip_reason=None, requested_budget_
 
     # ---------- AI 사용 가능 여부 + 예산 모드 ----------
     ai_ok = ai_cfg is not None
-    budget_state = _budget_state(requested_budget, (ai_cfg or {}).get("provider"))
+    provider_eff = (ai_cfg or {}).get("provider")
+    base_eff = (ai_cfg or {}).get("base")
+    budget_state = _budget_state(requested_budget, provider_eff, base_eff)
+    nocap = _ai_no_cap(provider_eff, budget_state.get("effective"), base_eff) if ai_ok else False
+    if ai_ok and isinstance(ai_cfg, dict):
+        ai_cfg["budget_effective"] = budget_state.get("effective")
+        ai_cfg["nocap"] = nocap
+
+    def _profile_limits():
+        """현재 예산 프로필 + CLI 오버라이드(--ai-prompt-limit / --ai-max-retries)."""
+        p = _budget_profile_for(budget_state)
+        try:
+            pl_ov = int((ai_cfg or {}).get("prompt_limit", -1))
+        except (TypeError, ValueError):
+            pl_ov = -1
+        p["prompt_chars"] = pl_ov if pl_ov >= 0 else int(p.get("prompt_chars", 0))
+        try:
+            mr_ov = int((ai_cfg or {}).get("max_retries", -1))
+        except (TypeError, ValueError):
+            mr_ov = -1
+        if mr_ov == 0:
+            p["max_retries"] = 0  # 0 = 무제한(동일 오류 3회 연속 안전 정지장치 동반)
+        elif mr_ov > 0:
+            p["max_retries"] = mr_ov
+        if int(p.get("max_retries", 0)) == 0:
+            p["integrated_max_repairs"] = 10 ** 6
+            p["max_full_rounds"] = 10 ** 6
+        p["_uncapped_retries"] = int(p.get("max_retries", 0)) == 0
+        return p
+
+    def _stall_breaker_on(prof_now):
+        return bool(prof_now.get("_uncapped_retries")) and not bool((ai_cfg or {}).get("no_stall_stop"))
+
     if not ai_ok:
         budget_reason = "AI 미사용(키/제공자 없음): 예산 모드와 무관하게 비-AI 기본 스캐폴드만 생성"
         ai_skip_note = result.get("error") or (ai_cfg or {}).get("skip_reason") or skip_reason or "AI 제공자/키 없음"
@@ -5362,6 +5641,9 @@ def _run_pipeline_for_mod(base, mod, ai_cfg, skip_reason=None, requested_budget_
                 text, _mu, _att = _ai_call(ai_cfg, "light", gate_prompt, AI_PIPELINE_SYSTEM_PROMPT, calls, routing, "gate0")
             except AiApiError as exc:
                 gate0["note"] = _redact_secret(str(exc), api_key)[:300]
+                if getattr(exc, "code", None) == "CONTEXT_LIMIT_EXCEEDED":
+                    gate0["note"] = "CONTEXT_LIMIT_EXCEEDED: " + gate0["note"]
+                    break
                 if attempt == 1:
                     gate_prompt = (AI_GATE0_PROMPT + "\n중요: 이전 응답이 실패했습니다. 오직 JSON 객체 {\"ok\": true, \"skill\": \"mod-rebuild-v1\"} 만 출력하세요.")
                     continue
@@ -5422,11 +5704,13 @@ def _run_pipeline_for_mod(base, mod, ai_cfg, skip_reason=None, requested_budget_
             chunk_rec["status"] = "SKIPPED_GATE0_FAILED"
             chunk_rec["error"] = "Gate 0 사전 AI 역량/포맷 체크 실패로 Stage 2 AI 생성을 중단했습니다."
         else:
-            prof = _budget_profile_for(budget_state)
+            prof = _profile_limits()
             result["prompt_chars"] = max(result["prompt_chars"], len(_build_chunk_prompt(bp, ch, prof["prompt_chars"])))
             prompt = _build_chunk_prompt(bp, ch, prof["prompt_chars"])
             attempts = 0
             chunk_ai_map = {}
+            stall_fp = None
+            stall_count = 0
             while True:
                 calls["stage2" if attempts == 0 else "repair"] += 1
                 call_role = ch["role"] if attempts == 0 else "strong"
@@ -5436,21 +5720,37 @@ def _run_pipeline_for_mod(base, mod, ai_cfg, skip_reason=None, requested_budget_
                 except AiApiError as exc:
                     chunk_rec["error"] = _redact_secret(str(exc), api_key)[:400]
                     budget_state["consecutive_passes"] = 0
-                    if attempts == 0:
+                    if getattr(exc, "code", None) == "CONTEXT_LIMIT_EXCEEDED":
+                        chunk_rec["status"] = "CONTEXT_LIMIT_EXCEEDED"
+                    elif attempts == 0:
                         chunk_rec["status"] = "API_ERROR"
                     break
                 parsed, perr = _parse_chunk_files(text)
                 if parsed is None:
                     check = {"attempt": attempts, "errors": 1, "validator": "json-response", "error": perr}
                     chunk_rec["gate"]["checks"].append(check)
-                    if attempts >= prof["max_retries"]:
+                    if _stall_breaker_on(prof):
+                        fp_now = _stall_fingerprint(["json-response", perr])
+                        if fp_now == stall_fp:
+                            stall_count += 1
+                        else:
+                            stall_fp, stall_count = fp_now, 1
+                        if stall_count >= AI_STALL_IDENTICAL_LIMIT:
+                            budget_state["consecutive_passes"] = 0
+                            chunk_rec["status"] = "STALLED_IDENTICAL_ERROR"
+                            chunk_rec["error"] = (
+                                f"동일한 오류가 {AI_STALL_IDENTICAL_LIMIT}회 연속 반복되어 무제한 재시도를 안전하게 중단했습니다"
+                                f"(STALLED_IDENTICAL_ERROR): {perr} — 모델/프롬프트를 바꾸거나 수동 검토가 필요합니다."
+                            )
+                            break
+                    if _retry_cap_reached(attempts, prof["max_retries"]):
                         chunk_rec["status"] = "FAILED_NEEDS_MANUAL_REVIEW"
                         chunk_rec["error"] = perr
                         break
                     attempts += 1
                     calls["retries_total"] += 1
                     _adaptive_escalate(budget_state, f"chunk-{ch['id']}", "AI 응답 JSON 파싱 실패")
-                    prof = _budget_profile_for(budget_state)
+                    prof = _profile_limits()
                     chunk_rec["gate"]["retries"] += 1
                     prompt = (f"[REPAIR-CHUNK-{ch['id']}] 이전 응답에서 JSON 파일 배열을 찾지 못했습니다.\n"
                               f"[정확한 오류 로그]\n- {perr}\n응답 원문 일부: {str(text)[:300]}\n"
@@ -5494,7 +5794,29 @@ def _run_pipeline_for_mod(base, mod, ai_cfg, skip_reason=None, requested_budget_
                     _adaptive_relax(budget_state, f"chunk-{ch['id']}")
                     break
                 # 오류 -> 재수정 요청 (해당 파일 + 정확한 오류 로그만)
-                if attempts >= prof["max_retries"]:
+                if _stall_breaker_on(prof):
+                    fp_now = _stall_fingerprint(
+                        [f"cfg_path_out:{b.get('path')}" for b in blocked_this if not failing]
+                        + [f"{r['path']}:{e}" for r in failing for e in (r.get("errors") or [])]
+                    )
+                    if fp_now == stall_fp:
+                        stall_count += 1
+                    else:
+                        stall_fp, stall_count = fp_now, 1
+                    if stall_count >= AI_STALL_IDENTICAL_LIMIT:
+                        budget_state["consecutive_passes"] = 0
+                        chunk_rec["status"] = "STALLED_IDENTICAL_ERROR"
+                        chunk_rec["error"] = (
+                            f"동일한 검증 오류가 {AI_STALL_IDENTICAL_LIMIT}회 연속 반복되어 무제한 재시도를 안전하게 중단했습니다"
+                            "(STALLED_IDENTICAL_ERROR). 다른 모델/프롬프트 또는 수동 검토가 필요합니다."
+                        )
+                        for r in failing:
+                            if r.get("path") in all_files_meta:
+                                all_files_meta[r["path"]]["status"] = "manual_check"
+                            chunk_rec["files"].append({"path": r["path"], "status": "manual_check", "source": all_files_meta.get(r["path"], {}).get("source", "ai"),
+                                                       "validator": r["validator"], "errors": r["errors"][:10]})
+                        break
+                if _retry_cap_reached(attempts, prof["max_retries"]):
                     budget_state["consecutive_passes"] = 0
                     chunk_rec["status"] = "FAILED_NEEDS_MANUAL_REVIEW"
                     chunk_rec["error"] = f"검증 오류가 재시도 한도(max_retries={prof['max_retries']}) 안에 해결되지 않았습니다."
@@ -5507,7 +5829,7 @@ def _run_pipeline_for_mod(base, mod, ai_cfg, skip_reason=None, requested_budget_
                 attempts += 1
                 calls["retries_total"] += 1
                 _adaptive_escalate(budget_state, f"chunk-{ch['id']}", f"검증 오류 {total_errs}건 → 수정/재검사")
-                prof = _budget_profile_for(budget_state)
+                prof = _profile_limits()
                 chunk_rec["gate"]["retries"] += 1
                 prompt = _build_repair_prompt(ch, None, failing, prof["prompt_chars"])
             chunk_rec["gate"]["passed"] = chunk_rec["status"] in ("PASSED", "PASSED_AFTER_REPAIR")
@@ -5569,14 +5891,18 @@ def _run_pipeline_for_mod(base, mod, ai_cfg, skip_reason=None, requested_budget_
     }
 
     # ---------- Stage 4: 통합 2회 연속 교차 검증 + 재수정 루프 ----------
-    prof = _budget_profile_for(budget_state) if ai_ok else _budget_profile_for(None, "low")
+    prof = _profile_limits() if ai_ok else _budget_profile_for(None, "low")
     required_clean = 2
     max_int_repairs = prof["integrated_max_repairs"] if ai_ok else 0
     int_history = []
     int_repairs = 0
     consecutive = 0
     check_no = 0
-    while check_no < 12:
+    int_abort_status = None
+    int_stall_fp = None
+    int_stall_count = 0
+    int_max_checks = 60 if int(prof.get("max_retries", 0)) == 0 else 12
+    while check_no < int_max_checks:
         check_no += 1
         errs = _integrated_cross_check(files_root, bp, info)
         detail = [{"path": e["path"], "errors": e["errors"][:6]} for e in errs[:20]]
@@ -5584,17 +5910,32 @@ def _run_pipeline_for_mod(base, mod, ai_cfg, skip_reason=None, requested_budget_
                             "note": "통합 교차 검증(구문+UUID+의존성+텍스처+참조)"})
         if not errs:
             consecutive += 1
+            int_stall_fp, int_stall_count = None, 0
             if consecutive >= required_clean:
                 break
             continue
         consecutive = 0
+        int_fp = _stall_fingerprint([f"{e['path']}:{'|'.join(str(x) for x in (e.get('errors') or []))}" for e in errs])
+        if _stall_breaker_on(prof):
+            if int_fp == int_stall_fp:
+                int_stall_count += 1
+            else:
+                int_stall_fp, int_stall_count = int_fp, 1
+            if int_stall_count >= AI_STALL_IDENTICAL_LIMIT:
+                int_abort_status = "STALLED_IDENTICAL_ERROR"
+                int_history[-1]["note"] += (
+                    f" / 동일한 통합 오류 {AI_STALL_IDENTICAL_LIMIT}회 연속 → STALLED_IDENTICAL_ERROR 안전 중단"
+                )
+                break
+        else:
+            int_stall_fp, int_stall_count = int_fp, 1
         if not ai_ok or gate0["status"] != "PASSED" or int_repairs >= max_int_repairs:
             break
         int_repairs += 1
         calls["integrated_repair"] += 1
         calls["retries_total"] += 1
         _adaptive_escalate(budget_state, f"integrated-check-{check_no}", f"통합 교차 검증 오류 {len(errs)}건 → 문제 파일 재수정")
-        prof = _budget_profile_for(budget_state)
+        prof = _profile_limits()
         max_int_repairs = prof["integrated_max_repairs"]
         # 문제 파일만 재수정 요청
         failing = []
@@ -5629,6 +5970,9 @@ def _run_pipeline_for_mod(base, mod, ai_cfg, skip_reason=None, requested_budget_
             text, _mu, _att = _ai_call(ai_cfg, "strong", prompt, AI_PIPELINE_SYSTEM_PROMPT, calls, routing, f"integrated.repair-{int_repairs}")
         except AiApiError as exc:
             int_history[-1]["note"] += " / 수정 호출 오류: " + _redact_secret(str(exc), api_key)[:160]
+            if getattr(exc, "code", None) == "CONTEXT_LIMIT_EXCEEDED":
+                int_abort_status = "CONTEXT_LIMIT_EXCEEDED"
+                int_history[-1]["note"] += " (CONTEXT_LIMIT_EXCEEDED)"
             break
         parsed, perr = _parse_chunk_files(text)
         if parsed is None:
@@ -5648,6 +5992,8 @@ def _run_pipeline_for_mod(base, mod, ai_cfg, skip_reason=None, requested_budget_
             all_files_meta[wp]["status"] = "repaired"
     if consecutive >= required_clean:
         int_status = "PASSED_2X" if int_repairs == 0 else "PASSED_AFTER_REPAIR_2X"
+    elif int_abort_status:
+        int_status = int_abort_status
     else:
         int_status = "FAILED_NEEDS_MANUAL_REVIEW"
     # 최종 상태 기준 파일 분류
@@ -5700,7 +6046,10 @@ def _run_pipeline_for_mod(base, mod, ai_cfg, skip_reason=None, requested_budget_
     elif any_chunk_ai_ok or int_status.startswith("PASSED"):
         overall = "partial"
         failed = [c["id"] for c in chunks_report if c["status"] not in ("PASSED", "PASSED_AFTER_REPAIR")]
-        result["error"] = f"일부 청크/검증이 재시도 한도 내 통과하지 못했습니다(수동 확인 필요): 청크 {','.join(failed) or '-'} / 통합 {int_status}"
+        special = [f"{c['id']}={c['status']}" for c in chunks_report
+                   if c["status"] in ("STALLED_IDENTICAL_ERROR", "CONTEXT_LIMIT_EXCEEDED")]
+        result["error"] = (f"일부 청크/검증이 재시도 한도 내 통과하지 못했습니다(수동 확인 필요): 청크 {','.join(failed) or '-'} / 통합 {int_status}"
+                           + (f" [{' '.join(special)}]" if special else ""))
     else:
         overall = "error"
         result["error"] = "모든 AI 청크가 실패했습니다: " + (chunks_report[0].get("error") or "원인 미상")
@@ -5731,6 +6080,8 @@ def _run_pipeline_for_mod(base, mod, ai_cfg, skip_reason=None, requested_budget_
     result["verdict"] = parity["verdict"]
     result["parity"] = parity
     result["routing"] = routing_report
+    if ai_ok:
+        prof = _profile_limits()
     budget_report = {
         "requested": budget_state["requested"],
         "effective": (budget_state["effective"] if ai_ok else "unused(no_ai_key)"),
@@ -5738,6 +6089,12 @@ def _run_pipeline_for_mod(base, mod, ai_cfg, skip_reason=None, requested_budget_
         "adaptive_history": budget_state.get("history") or [],
         "label": prof.get("label", ""), "max_full_rounds": parity["max_full_rounds"],
         "full_rounds_used": full_rounds_used,
+        "no_cap": bool(nocap),
+        "uncapped_retries": bool(int(prof.get("max_retries", 0)) == 0),
+        "stall_breaker": bool(int(prof.get("max_retries", 0)) == 0 and not bool((ai_cfg or {}).get("no_stall_stop"))),
+        "max_tokens": (_cfg_max_tokens(ai_cfg) if ai_cfg else None),
+        "prompt_limit_flag": (ai_cfg or {}).get("prompt_limit", -1),
+        "max_retries_flag": (ai_cfg or {}).get("max_retries", -1),
     }
     if budget_state.get("adaptive"):
         budget_report["adaptive_final_level"] = budget_state.get("level")
@@ -5816,9 +6173,10 @@ def _resolve_ai_role_cfg(role_label, provider, model, timeout=120, interactive=F
 # main
 # ---------------------------------------------------------------------------
 def main(base_dir=None, sync_geyser=False, interactive=False, ai_rebuild=False,
-         ai_provider=None, ai_model=None, ai_api_key=None, ai_timeout=120,
+         ai_provider=None, ai_model=None, ai_api_key=None, ai_timeout=None,
          ai_pipeline=True, ai_budget="auto", ai_light_provider=None, ai_light_model=None,
-         ai_strong_provider=None, ai_strong_model=None, ai_output_mode="full"):
+         ai_strong_provider=None, ai_strong_model=None, ai_output_mode="full",
+         ai_prompt_limit=-1, ai_max_retries=-1, ai_max_tokens=-1, no_stall_stop=False):
     base = base_dir or BASE_DIR
     p = _paths(base)
     try:
@@ -5927,8 +6285,25 @@ def main(base_dir=None, sync_geyser=False, interactive=False, ai_rebuild=False,
                 if base_url_problem:
                     no_key_reason = base_url_problem
                 else:
+                    # 로컬 LLM + unlimited(auto 가 선택) → 진짜 no-cap 모드.
+                    #  · 출력 토큰 상한 생략 / 프롬프트 미절단 / 타임아웃 기본 1800초.
+                    eff_budget, _eff_reason = _resolve_budget_mode(ai_budget or "auto", provider, base_url)
+                    nocap = _ai_no_cap(provider, eff_budget, base_url)
+                    timeout_val = _resolve_ai_timeout(ai_timeout, nocap)
+                    try:
+                        pl_flag = int(ai_prompt_limit)
+                    except (TypeError, ValueError):
+                        pl_flag = -1
+                    try:
+                        mr_flag = int(ai_max_retries)
+                    except (TypeError, ValueError):
+                        mr_flag = -1
+                    try:
+                        mt_flag = int(ai_max_tokens)
+                    except (TypeError, ValueError):
+                        mt_flag = -1
                     if provider in ("ollama", "lmstudio"):
-                        local = _resolve_local_model(base_url, ai_timeout, interactive, explicit_model,
+                        local = _resolve_local_model(base_url, timeout_val, interactive, explicit_model,
                                                      default_model=cfg_p["default_model"])
                         model = local["model"]
                         ai_model_source = local["source"]
@@ -5943,16 +6318,29 @@ def main(base_dir=None, sync_geyser=False, interactive=False, ai_rebuild=False,
                         model = explicit_model or cfg_p["default_model"]
                         ai_model_source = "직접 지정(--ai-model/환경변수)" if explicit_model else "제공자 기본 모델"
                     ai_cfg = {"provider": provider, "api_key": api_key, "model": model, "base": base_url,
-                              "timeout": ai_timeout, "pipeline": pipeline_enabled, "budget": (ai_budget or "auto"),
-                              "output_mode": (ai_output_mode or "full")}
+                              "timeout": timeout_val, "pipeline": pipeline_enabled, "budget": (ai_budget or "auto"),
+                              "output_mode": (ai_output_mode or "full"),
+                              "budget_effective": eff_budget, "nocap": nocap,
+                              "prompt_limit": pl_flag, "max_retries": mr_flag, "max_tokens": mt_flag,
+                              "no_stall_stop": bool(no_stall_stop)}
+                    if nocap:
+                        print(f"[AI] 로컬 LLM no-cap 모드: 출력 토큰 상한 생략 · 프롬프트 무제한 · 타임아웃 기본 {timeout_val}초 "
+                              "(실제 한계는 모델 컨텍스트 창/VRAM)")
                     # 복합 라우팅: light(가벼운 단계) / strong(어려운 단계). 미지정 시 위 단일 설정으로 폴백합니다.
+                    def _role_policy(rcfg):
+                        r_eff, _r_reason = _resolve_budget_mode(ai_budget or "auto", rcfg["provider"], rcfg.get("base"))
+                        rcfg.update({"budget_effective": r_eff,
+                                     "nocap": _ai_no_cap(rcfg["provider"], r_eff, rcfg.get("base")),
+                                     "prompt_limit": pl_flag, "max_retries": mr_flag,
+                                     "max_tokens": mt_flag, "no_stall_stop": bool(no_stall_stop)})
+                        return rcfg
                     if ai_light_provider or ai_light_model:
                         lcfg, lnote = _resolve_ai_role_cfg(
                             "light", ai_light_provider or provider,
                             ai_light_model if ai_light_model else (model if not ai_light_provider else ""),
-                            timeout=ai_timeout, interactive=interactive)
+                            timeout=timeout_val, interactive=interactive)
                         if lcfg is not None:
-                            ai_cfg["light"] = lcfg
+                            ai_cfg["light"] = _role_policy(lcfg)
                             print(f"[AI] light 모델: {lcfg['provider']} / {lcfg['model']}")
                         else:
                             print("[AI] " + lnote)
@@ -5960,9 +6348,9 @@ def main(base_dir=None, sync_geyser=False, interactive=False, ai_rebuild=False,
                         scfg, snote = _resolve_ai_role_cfg(
                             "strong", ai_strong_provider or provider,
                             ai_strong_model if ai_strong_model else (model if not ai_strong_provider else ""),
-                            timeout=ai_timeout, interactive=interactive)
+                            timeout=timeout_val, interactive=interactive)
                         if scfg is not None:
-                            ai_cfg["strong"] = scfg
+                            ai_cfg["strong"] = _role_policy(scfg)
                             print(f"[AI] strong 모델: {scfg['provider']} / {scfg['model']}")
                         else:
                             print("[AI] " + snote)
@@ -6046,6 +6434,17 @@ def main(base_dir=None, sync_geyser=False, interactive=False, ai_rebuild=False,
                     lines.append(f"· [{m['folder_name']}] 5단계 파이프라인: Gate0={ps.get('gate0')} / 통합={ps.get('integrated')} / 청크={ps.get('chunks')}")
                     lines.append(f"    - 출력 모드: {omv.get('label')} ({omv.get('id')})")
                     lines.append(f"    - 예산 모드: {budx.get('requested')} → {budx.get('effective')} ({budx.get('reason')})")
+                    if budx.get("no_cap"):
+                        lines.append("    - 로컬 LLM no-cap: 출력 토큰 상한 생략(OpenAI 호환 max_tokens 미전송 / Ollama 네이티브 options.num_predict=-1) · 프롬프트 미절단 — 실제 한계는 모델 컨텍스트 창/VRAM")
+                    else:
+                        _mtx = budx.get("max_tokens")
+                        _pcx = budx.get("prompt_chars")
+                        lines.append("    - 출력 토큰 상한: " + ("상한 생략(명시 0)" if _mtx is None else str(_mtx))
+                                     + " / 프롬프트 한도: " + ("무제한" if not _pcx else f"{_pcx}자"))
+                    if budx.get("uncapped_retries"):
+                        lines.append("    - 재시도: 무제한(--ai-max-retries 0)"
+                                     + (" · 동일 오류 3회 연속 → STALLED_IDENTICAL_ERROR 안전 중단"
+                                        if budx.get("stall_breaker") else " · 안전 정지장치 꺼짐(--no-stall-stop)"))
                     lines.append(f"    - parity_score: {ps.get('parity_score')}% → 판정 {ps.get('verdict')}")
                     if ps.get("guidance"):
                         lines.append(f"    - 안내: {ps.get('guidance')}")
@@ -6231,7 +6630,16 @@ def _cli(argv=None):
     parser.add_argument("--ai-provider", choices=["gemini", "deepseek", "openai", "claude", "ollama", "lmstudio"], default=None,
                         help="AI 제공자 (ollama/lmstudio: 로컬 LLM, 키 불필요 / claude: ANTHROPIC_API_KEY)")
     parser.add_argument("--ai-model", default=None, help="AI 모델 이름 (기본값은 제공자별 기본 모델)")
-    parser.add_argument("--ai-timeout", type=int, default=120, help="AI API 타임아웃(초)")
+    parser.add_argument("--ai-timeout", type=int, default=None,
+                        help="AI API 타임아웃(초). 미지정 시 일반 120초, 로컬 LLM no-cap 1800초(긴 생성 대비)")
+    parser.add_argument("--ai-prompt-limit", type=int, default=-1,
+                        help="AI 프롬프트 최대 글자 수. 0=무제한(자르지 않음), -1=자동(로컬 LLM no-cap=무제한 · 유료=예산별)")
+    parser.add_argument("--ai-max-retries", type=int, default=-1,
+                        help="검증 실패 재시도 상한. 0=무제한(오류가 바뀌면 계속, 동일 오류 3회 연속이면 STALLED_IDENTICAL_ERROR 로 안전 중단), -1=예산별 기본")
+    parser.add_argument("--ai-max-tokens", type=int, default=-1,
+                        help="출력 토큰 상한. 0=상한 생략(로컬 OpenAI 호환 권장), -1=자동(로컬 no-cap=생략 · 유료=8192)")
+    parser.add_argument("--no-stall-stop", action="store_true",
+                        help="무제한 재시도의 동일 오류 3회 연속 안전 정지(STALLED_IDENTICAL_ERROR)를 끔(권장하지 않음)")
     parser.add_argument("--ai-pipeline", dest="ai_pipeline", action="store_true", default=True,
                         help="5단계 분할 파이프라인 실행 (기본값: 켜짐)")
     parser.add_argument("--no-ai-pipeline", dest="ai_pipeline", action="store_false",
@@ -6289,7 +6697,7 @@ def _cli(argv=None):
         ai_rebuild=ai,
         ai_provider=provider,
         ai_model=args.ai_model,
-        ai_timeout=max(5, int(args.ai_timeout or 120)),
+        ai_timeout=args.ai_timeout,
         ai_pipeline=bool(args.ai_pipeline),
         ai_budget=args.ai_budget,
         ai_light_provider=args.ai_light_provider,
@@ -6297,6 +6705,10 @@ def _cli(argv=None):
         ai_strong_provider=args.ai_strong_provider,
         ai_strong_model=args.ai_strong_model,
         ai_output_mode=args.ai_output_mode,
+        ai_prompt_limit=args.ai_prompt_limit,
+        ai_max_retries=args.ai_max_retries,
+        ai_max_tokens=args.ai_max_tokens,
+        no_stall_stop=bool(args.no_stall_stop),
     )
 
 

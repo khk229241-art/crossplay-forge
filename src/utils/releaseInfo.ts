@@ -18,10 +18,10 @@ export const PC_ALLINONE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne
  */
 export const PC_EXTRAS_ZIP_FILE = 'CrossPlay_Extras_v12.3.zip';
 export const PC_EXTRAS_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/${PC_EXTRAS_ZIP_FILE}`;
-export const PC_EXTRAS_ZIP_SIZE_BYTES = 11010641;
+export const PC_EXTRAS_ZIP_SIZE_BYTES = 11027207;
 export const PC_EXTRAS_ZIP_SIZE_LABEL = '10.5 MB';
 export const PC_EXTRAS_ZIP_SHA256 =
-  'ced7f6e9631d2c63984eb5bbada159f020ffb753f35cbc4f033b457b78a031ad';
+  'a88397243cd3ec0a92c1143d0456f2f913b02f1ba499b6a4c4c5eb3406f8fed4';
 export const PC_EXTRAS_ZIP_ROLE =
   '대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 5단계 AI 파이프라인·Geyser Extension 스캐폴드 · 로컬 샌드박스 빌더(sandbox_builder) · 오라클 연동 · ☰ 28주제 도움말 메뉴 설명서까지 모은 34개 파일';
 
@@ -76,11 +76,11 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     id: 'pc-allinone',
     displayName: 'PaperMC_PC_AllInOne_v12.3.zip',
     fileName: 'PaperMC_PC_AllInOne_v12.3.zip',
-    sizeLabel: '1,803 KB',
-    sizeBytes: 1845826,
-    sha256: '254f5ec5c9b6818e291fc0844f691ff9a81bee54eda671d27784967972d513b7',
+    sizeLabel: '1,815 KB',
+    sizeBytes: 1858162,
+    sha256: '3ba839e2d8f592e1f660cf60a51538caced63293fdd5588e38a9f925e89a2f10',
     description:
-      'PC 통합 패키지 v12.3 (2026-12-23 ☰ 도움말 메뉴 갱신) — mod_converter.py v12.3 5단계 AI 파이프라인(청크 A~E · Geyser Extension 스캐폴드 · 출력 모드 5종 · BedrockBundler 안내) · ☰ 28개 미세 주제 실시간 검색 설명서 주입 · 왕초보 개편 설명서(필수/선택 체크리스트 · 비교 예시 도식 인라인 · 복사 버튼) · 비속어/패드립 차단 필터 · 스마트 앱 컨트롤 안내 · Fill v3 자동 다운로드(SHA-256 검증)',
+      'PC 통합 패키지 v12.3 (2026-12-23 로컬 LLM no-cap · ☰ 도움말 메뉴 갱신) — mod_converter.py v12.3 5단계 AI 파이프라인(청크 A~E · Geyser Extension 스캐폴드 · 출력 모드 5종 · BedrockBundler 안내) · ☰ 28개 미세 주제 실시간 검색 설명서 주입 · 왕초보 개편 설명서(필수/선택 체크리스트 · 비교 예시 도식 인라인 · 복사 버튼) · 비속어/패드립 차단 필터 · 스마트 앱 컨트롤 안내 · Fill v3 자동 다운로드(SHA-256 검증) · 로컬 LLM no-cap(출력 토큰 상한 생략 · 프롬프트 무제한 · --ai-max-retries 0)',
     url: `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne_v12.3.zip`,
     kind: 'pc-zip',
   },
@@ -100,11 +100,11 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     id: 'android-remote',
     displayName: 'PaperMC_Remote_v12.3.apk',
     fileName: 'PaperMC_Remote_v12.3.apk',
-    sizeLabel: '9.1 MB',
-    sizeBytes: 9590053,
-    sha256: '224bebe46913202947742cae40d0603fd241d8183442ac53ee5c727810a5a0bb',
+    sizeLabel: '8.9 MB',
+    sizeBytes: 9353068,
+    sha256: 'baf3d967f2f30470dcd0319b6404fe5d8b1fc04405fff7704d9dd7fca290e1ed',
     description:
-      '선택용 안드로이드 리모컨 앱 v1.2.0 (versionCode 3 · 모던 UI 개편) — 게임 접속 앱 아님(마크는 공식 앱으로 접속, 이 APK는 폰에서 PC 서버 상태·접속자·백업을 원격 관리) · Material 3 Compose 매트 UI(상태 칩 · 2×2 지표 타일 · 다크 로그 콘솔 · 연결 설정 바텀시트 · 밤/낮 테마 자동 전환) · InFlightGuard 중복 요청 방지 · 백그라운드 배터리 보호 · HTTP 1MB 상한 · BT 소켓 Mutex · PIN 마스킹 · 최근 연결 PC 3개 · 로그 키워드 필터 · ConnectionBanner 원클릭 재시도 · 같은 서명이라 덮어 설치 가능',
+      '선택용 안드로이드 리모컨 앱 v1.2.0 (versionCode 3 · 모던 UI + 알림 탭 + AI/LLM 오류 자동 진단 · 139/139) — 게임 접속 앱 아님(마크는 공식 앱으로 접속, 이 APK는 폰에서 PC 서버 상태·접속자·백업을 원격 관리) · 알림 탭(서버 열림/꺼짐 · 연결 끊김/재연결 · 포트 닫힘 · 백업 성공/실패 · 로그 ERROR 자동 기록 · 배지 · 필터 전체/오류/연결/백업 · 최근 100건) · AI/LLM 오류 자동 진단(Claude·Gemini·DeepSeek·OpenAI·Ollama·LM Studio·OpenAI 호환 7종 · 오류 로그 40줄 · 원인 + 해결 단계 1→2→3 · PIN/API 키/IPv4 마스킹 · 자동 요청 10분 1회) · 10가지 개선(LazyColumn/remember 캐시 · 지수 백오프 10→60초 · inForeground 배터리 보호 · 48dp 터치 타겟 · WCAG 대비) · 같은 서명이라 덮어 설치 가능',
     url: `${RELEASE_DOWNLOAD_BASE}/PaperMC_Remote_v12.3.apk`,
     kind: 'android-apk',
   },
@@ -148,11 +148,11 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     id: 'pc-manual',
     displayName: '1순위 설명서.txt',
     fileName: 'guide_1st_ko.txt',
-    sizeLabel: '79 KB',
-    sizeBytes: 80479,
-    sha256: '39c2c9b74b2cbce067a67cffded01752cb1dfa35436214cbcd936175c344a571',
+    sizeLabel: '82 KB',
+    sizeBytes: 83874,
+    sha256: 'a00252a2291a932f79eeda794b80373a5a2449e9abf0ba7d81cec9749b450619',
     description:
-      '맨 먼저 읽는 총괄 길잡이 — 3줄 요약 · 왕초보 필수/선택 설치 체크리스트 · 처음 시작 5단계 체크리스트 · [8] AI 모드 변환기(5단계 파이프라인 · Geyser Extension · BedrockBundler · 무거운 모드 판별 · 결과물 공유) · FAQ (zip 안의 1순위 설명서.txt 와 같은 파일)',
+      '맨 먼저 읽는 총괄 길잡이 — 3줄 요약 · 왕초보 필수/선택 설치 체크리스트 · 처음 시작 5단계 체크리스트 · [8] AI 모드 변환기(5단계 파이프라인 · Geyser Extension · BedrockBundler · 로컬 LLM no-cap · 무거운 모드 판별 · 결과물 공유) · FAQ (zip 안의 1순위 설명서.txt 와 같은 파일)',
     url: `${RELEASE_DOWNLOAD_BASE}/guide_1st_ko.txt`,
     kind: 'pc-manual',
   },
@@ -161,10 +161,10 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     displayName: '주제별 정리.html',
     fileName: 'guide_by_topic_ko.html',
     sizeLabel: '1.2 MB',
-    sizeBytes: 1252712,
-    sha256: 'a55fee3e3a2e9de1d16f996ba092586985657d64a9807e3be0bf6189a66232df',
+    sizeBytes: 1257569,
+    sha256: '820038ecbfb543978db95c9758a80e4d7ee5bb1c6b4cc8d1c7b4bb2ed948bcfd',
     description:
-      '브라우저용 왕초보 상세 매뉴얼 v12.3 — ☰ 전체 도움말·문제 해결 메뉴(28개 미세 주제 실시간 검색 · 동의어 · 1클릭 복사 · 오프라인 동작) · 2026-12-23 최종 통합 섹션(필수/선택 체크리스트 · 비교 예시 도식 인라인 · 5단계 AI 파이프라인/복합 라우팅/토큰 예산/90% 기준선 · 복사 버튼) · 주제별 아코디언 · 검색 (zip 안의 주제별 정리.html 과 같은 파일)',
+      '브라우저용 왕초보 상세 매뉴얼 v12.3 — ☰ 전체 도움말·문제 해결 메뉴(28개 미세 주제 실시간 검색 · 동의어 · 1클릭 복사 · 오프라인 동작) · 2026-12-23 로컬 LLM no-cap 섹션 · 2026-12-23 최종 통합 섹션(필수/선택 체크리스트 · 비교 예시 도식 인라인 · 5단계 AI 파이프라인/복합 라우팅/토큰 예산/90% 기준선 · 복사 버튼) · 주제별 아코디언 · 검색 (zip 안의 주제별 정리.html 과 같은 파일)',
     url: `${RELEASE_DOWNLOAD_BASE}/guide_by_topic_ko.html`,
     kind: 'topic-html',
   },
@@ -199,7 +199,8 @@ export const RELEASE_HIGHLIGHTS: string[] = [
   '🧩 CrossPlay_Extras_v12.3.zip (신규 · 10.5 MB) — 기본 서버 팩은 빼고 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 상세 설명서 · sandbox_builder 로컬 빌드 러너만 모은 부가 기능 ZIP(34개 파일). 웹 앱에서 맞춤 설정 ZIP을 받은 뒤 안내 모달 2단계에서 바로 받을 수 있습니다',
   '📄 PC 패키지 v12.3 갱신 — 설명서를 1순위 설명서.txt(총괄 길잡이) + 주제별 정리.html(브라우저 상세 매뉴얼)로 개편, 대시보드·런처·viewer.py 라우팅을 새 파일명에 맞춤 (zip 40개 파일 = server-pack/ 과 바이트 동일)',
   '🧩 mod_converter.py v12.3 — Zip-bomb 방어(15,000 엔트리·단일 64MB·누적 256MB·압축률 100x) · 경로 탈출 차단 · quilt.mod.json / 멀티라인 TOML / blockstates / 레시피 7종 · Geyser v2 식별자 정규화 · 손상·0바이트 자산 제외 (165/165 + 교차 패리티 112/112)',
-  '📱 PaperMC_Remote_v12.3.apk (v1.2.0 · versionCode 3) — 게임 접속 앱이 아닌 선택용 원격 관리 앱 · InFlightGuard 중복 요청 방지 · 백그라운드 배터리 보호 · HTTP 1MB 상한 · BT Mutex · PIN 마스킹 · 최근 연결 PC 3개 · 로그 키워드 필터 · ConnectionBanner 원클릭 재시도 · 모던 UI 개편 (105/105 통과)',
+  '📱 PaperMC_Remote_v12.3.apk (v1.2.0 · versionCode 3 · 9,353,068 B · 139/139) — 게임 접속 앱이 아닌 선택용 원격 관리 앱 · 🆕 알림 탭(서버/포트/백업/로그 오류 자동 기록 · 배지 · 필터 · 100건) · 🆕 연결된 AI/LLM 오류 자동 진단(7종 · 오류 로그 40줄 · 원인+해결 단계 · 마스킹) · 지수 백오프 재시도 · 배터리 보호 · InFlightGuard · 48dp 터치 타겟 · WCAG 대비',
+  '🔥 로컬 LLM 진짜 no-cap — ollama/lmstudio/로컬 OpenAI 호환 + 예산 auto(unlimited)에서 출력 토큰 상한(max_tokens) 생략(Ollama 네이티브 options.num_predict=-1) · 프롬프트 12,000자 절단 해제 · --ai-max-retries 0/--max-rounds 0(오류가 바뀌면 계속, 같은 오류 3회 연속이면 STALLED_IDENTICAL_ERROR 안전 중단) · HTTP 400 컨텍스트 초과는 CONTEXT_LIMIT_EXCEEDED 로 정직 실패 · 유료 API 는 유한 상한 유지',
   '🛡️ 보안 점검 — Rust zip 9.10.0 · apps/desktop electron 45.8.2 + overrides · 로컬/OSV 취약점 0건 · Rust 브리지 3종 & Desktop Setup EXE Actions 빌드 성공',
   '🌐 GitHub Pages 라이브 — https://khk229241-art.github.io/crossplay-forge/ 에서 웹 앱과 빠른 시작 페이지를 바로 사용할 수 있습니다',
 ];
