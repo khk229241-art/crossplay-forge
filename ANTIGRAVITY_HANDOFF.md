@@ -1,0 +1,223 @@
+# CrossPlay Forge v12.3 — Google Antigravity 인수인계 문서
+
+> 목적: 이 저장소를 클론한 직후 **Google Antigravity** 가 바로 이어서 작업할 수 있도록 현재 상태·규칙·빌드/테스트 명령을 정리한 문서입니다.
+> 이 파일은 공개 저장소 루트에 함께 커밋되는 인수인계 문서입니다(비밀값·토큰·개인 경로 없음).
+
+---
+
+## 1. 저장소 개요 · 디렉터리 지도
+
+- 저장소: <https://github.com/khk229241-art/crossplay-forge> (공개, `main` 브랜치)
+- 목적: PC(Java Edition · PaperMC) 서버에 모바일(Bedrock) 유저가 함께 접속하는 **크로스플레이 환경**을 만들고 관리하는 도구 모음
+- 구성: React + Vite 웹 앱(서버 설정 ZIP 생성기) + PaperMC PC 통합 패키지(`server-pack/`) + 단독 Paper 플러그인 + Rust 리모컨 브리지 + Electron 데스크톱 앱
+
+| 경로 | 내용 |
+| --- | --- |
+| `src/` | 웹 앱 소스 (React 19 + TypeScript + Vite 8 + Tailwind 4). 주요 파일: `App.tsx`, `components/`(서버 빌더·설치 가이드·`AiModConverterView.tsx`·`ReleaseDownload.tsx`·`HelpMenuDrawer.tsx`·`DownloadFlowModal.tsx` 등), `data/helpTopics.ts`(☰ 도움말 28개 주제 데이터), `utils/`(`releaseInfo.ts` = Release v12.3 자산 크기·SHA-256 단일 출처, `configGenerator.ts`, `bundleBuilder.ts`, `profanityFilter.ts`, `helpSearch.ts` 등) |
+| `server.ts` · `index.html` · `metadata.json` · `package.json` | Express 서버(로컬 개발·임베드용) · 진입 HTML · 앱 메타데이터(`crossplay-forge@12.3.0`) |
+| `server-pack/` | **PC 통합 패키지 v12.3 정본 40개 파일** — `mod_converter.py`(PC 모드 .jar → Bedrock/Paper 재구현 5단계 AI 파이프라인), `viewer.py`(대시보드, 기본 포트 8787), `dashboard.html`, `error_advisor.py`, `resource_pack_converter.py`, `mobile_bridge.py`(HTTP 8765 · UDP 8766), `bluetooth_bridge.py`(RFCOMM 4), `mobile_app.html`, `start_server.ps1`, `start-server.bat`, `*.bat` 런처, `oracle_cloud/`, `bedrock_packs/`, `java_mods/`, `server/` 자리표시자, 설명서(`1순위 설명서.txt`(CRLF) · `주제별 정리.html` · `PaperMC_AutoServer_Guide.html` · `필수_준비물_및_유의점_가이드.txt`(CRLF)), `PaperMC_v12.2_QuickStart.html`(파일명은 v12.2 고정, 내용은 v12.3) |
+| `modconverter-plugin/` | 단독 Paper 플러그인 **`ModConverterPlugin-1.0.0.jar`** 소스(Java 17, Paper API 1.20.4). `build.sh` · `test.sh` · `libs/`(컴파일용 paper-api/adventure jar) · `src/main/java` · `src/test/java` · `test-fixtures/`. 명령어 `/modconvert`(=`/mc`) `analyze·convert·install·ai-rebuild·status` |
+| `papermc-bridge-rs/` | Rust 版 리모컨 브리지(`mobile_bridge.py` 와 HTTP 8765 / UDP 8766 프로토콜 호환, Bluetooth 제외). `Cargo.toml`, `src/`, `tests/`, `ci-templates/build.yml`. GitHub Actions `papermc-bridge-build.yml` 가 Windows `.exe` / Linux x86_64 / Linux aarch64(정적 musl)를 빌드 |
+| `public/guides/` | GitHub Pages에서 여는 HTML 설명서 뷰어: `topic-guide.html`(= `주제별 정리.html`), `auto-server-guide.html`(= `PaperMC_AutoServer_Guide.html`), `icon-192.png` |
+| `apps/desktop/` | Electron 45 메뉴얼·서버팩 런처(`main.js`, `preload.js`, `electron-builder`로 Windows NSIS EXE 빌드). `npm run dist` |
+| `apps/android/` | 안드로이드 컴패니언 앱 문서만 있음(README). 실제 리모컨 APK(`com.geonhu.mcremote`, Kotlin + Jetpack Compose) 소스는 이 저장소에 커밋되어 있지 않음 |
+| `legacy/` | 초기 버전 산출물 참고용 |
+| `.github/workflows/` | `pages.yml`(Pages 배포), `build-exe.yml`(Windows Server EXE 빌드), `build-apps.yml`(Desktop EXE + Android), `papermc-bridge-build.yml`(Rust 브리지), `release-assets.yml`, `codacy.yml` |
+| `README.md` · `CHANGELOG.md` | 배포 안내(맨 위 "딱 2개만 받으세요" · 자산 표 · 검증표) · 변경 이력 |
+
+**배포 원칙**: `.zip` · `.apk` · `.jar` · `.exe` 같은 바이너리는 **git 에 커밋하지 않고** GitHub Release 자산으로만 배포합니다(`.gitignore` 에 `*.jar`, `*.zip`, `*.apk`).
+
+---
+
+## 2. 현재 배포 상태 (2026-12-23)
+
+- `main` 최신 커밋: **`06ca3c8ad782df6fd1121a2c52e90856ffe671d6`** — "로컬 LLM 진짜 no-cap 모드(mod_converter·sandbox_builder) + 새 APK 알림 탭·AI/LLM 오류 진단(139/139) + 설명서·Release 문서 동기화"
+- GitHub Pages: <https://khk229241-art.github.io/crossplay-forge/> — workflow **Deploy GitHub Pages** run `51188773706` **success**
+  - <https://khk229241-art.github.io/crossplay-forge/guides/topic-guide.html>
+  - <https://khk229241-art.github.io/crossplay-forge/guides/auto-server-guide.html>
+  - QuickStart: <https://khk229241-art.github.io/crossplay-forge/PaperMC_v12.2_QuickStart.html>
+- GitHub Release **`v12.3`** (id `492755734`, 태그 `v12.3`): <https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.3>
+
+### Release `v12.3` 자산 13개 (2026-12-23 no-cap 통합 갱신 · 전부 비로그인 GET HTTP 200 · 크기·SHA-256 일치 확인)
+
+| 자산 파일명 (Release) | 크기 (B) | SHA-256 |
+| --- | ---: | --- |
+| `PaperMC_PC_AllInOne_v12.3.zip` | 1,858,162 | `3ba839e2d8f592e1f660cf60a51538caced63293fdd5588e38a9f925e89a2f10` |
+| `crossplay-server-pack.zip` | 1,859,368 | `6a9e718dc0a1925eae57056231203410ff3d136d59e0c72ba3d1d8509a81b918` |
+| `CrossPlay_Extras_v12.3.zip` | 11,027,207 | `a88397243cd3ec0a92c1143d0456f2f913b02f1ba499b6a4c4c5eb3406f8fed4` |
+| `PaperMC_Remote_v12.3.apk` | 9,353,068 | `baf3d967f2f30470dcd0319b6404fe5d8b1fc04405fff7704d9dd7fca290e1ed` |
+| `guide_1st_ko.txt` (표시명 `1순위 설명서.txt`) | 83,874 | `a00252a2291a932f79eeda794b80373a5a2449e9abf0ba7d81cec9749b450619` |
+| `guide_by_topic_ko.html` (표시명 `주제별 정리.html`) | 1,257,569 | `820038ecbfb543978db95c9758a80e4d7ee5bb1c6b4cc8d1c7b4bb2ed948bcfd` |
+| `ModConverterPlugin-1.0.0.jar` | 205,893 | `7eb38d01d4bafbd6db22eb1d3a937d139cca5f86714be96ddffe766a6a7694e8` |
+| `ModConverterPlugin-1.0.0-source.zip` | 2,511,856 | `a50014b14b32954da1085240f175c0a1289ff501de325dc43ab3483794d3c0c6` |
+| `modconverter_guide_ko.txt` (표시명 `ModConverterPlugin_설치및사용법.txt`) | 41,161 | `0f596951ece6eabd9af6bfe8e7f0a75ca5487252a1a6630c86b51458759a2aa5` |
+| `mobile_manual_ko.txt` (표시명 `휴대폰용_사용설명서.txt`) | 8,958 | `bb966c23349fd111a402192a6f3016ca42e1e5b306b1a08c070df7d46150f998` |
+| `papermc-bridge-windows-x86_64.exe` | 396,288 | `83b5b2916354fc383ed12ac2d59279ac5fb29ef93f586b66678cc7882ea06d79` |
+| `papermc-bridge-linux-x86_64` | 572,128 | `dfc62ebf21ecbc70778585a7df28f132ab333d393a40e86c92bb1f1c04b1c866` |
+| `papermc-bridge-linux-aarch64` | 594,912 | `94ee08722ab5ee950522fe73778eedcb8d86fecd59dc9e8a182baf4079ad21d0` |
+
+> ZIP 3종은 서로 같은 40개 파일을 담고 있습니다(AllInOne = `server-pack/` 과 40/40 바이트 동일, Extras = 부가 기능 34개 파일 + `sandbox_builder/`). Rust 브리지 3개는 Actions 가 태그 빌드로 자동 첨부합니다.
+
+### 이번 갱신의 핵심 (커밋 `06ca3c8`)
+
+1. **로컬 LLM 진짜 no-cap 모드** — `server-pack/mod_converter.py` 와 `sandbox_builder.py`
+   - 대상: provider 가 로컬 LLM(`ollama` · `lmstudio` · 로컬 loopback OpenAI 호환 URL)이고 예산이 `unlimited`(`--ai-budget auto` 가 로컬 LLM 이면 자동 선택)일 때
+   - 출력 토큰 상한 제거: OpenAI 호환 `/v1/chat/completions` 는 `max_tokens` 미전송, Ollama 네이티브(`…/api`)는 `options.num_predict = -1`
+   - 프롬프트 미절단: `--ai-prompt-limit 0`, `unlimited` 프로필 `prompt_chars = 0`
+   - 재시도: `--ai-max-retries 0`(mod_converter) · `--max-rounds 0`(sandbox_builder) = 오류가 바뀌면 계속. 같은 오류 3회 연속 → `STALLED_IDENTICAL_ERROR` 안전 중단, HTTP 400/413 컨텍스트 초과 → `CONTEXT_LIMIT_EXCEEDED` + 한국어 해결 안내. `--no-stall-stop` 로 정지 해제(비권장)
+   - 타임아웃 기본값: no-cap 1800초 · 일반 120초(mod_converter) / 90초(sandbox)
+   - 유료/클라우드(`claude`·`gemini`·`deepseek`·`openai`, 클라우드 URL)는 `auto` 에서 기존 유한 상한 유지(프롬프트 6,000자 · `max_tokens` 8192 / sandbox 4096)
+2. **새 `PaperMC_Remote_v12.3.apk`** (v1.2.0 · versionCode 3 · 같은 v2 서명 키 · 덮어 설치 가능)
+   - `알림` 탭(서버/포트/백업/로그 오류 자동 기록 · 배지 · 필터 · 최대 100건)
+   - 연결된 AI/LLM 오류 자동 진단(프로바이더 7종: Claude · Gemini · DeepSeek · OpenAI · Ollama · LM Studio · OpenAI 호환, 오류 로그 40줄 → `원인` + `해결 단계 1→2→3`, PIN/API 키/IPv4 마스킹)
+   - 10가지 관점 개선(성능·메모리·지수 백오프 10→60초·배터리·보안·오류 처리·상태 복원·48dp 접근성·WCAG 대비·빌드 무결성) · 단위 테스트 **139/139**
+3. **설명서·웹 반영** — `1순위 설명서.txt`, `필수_준비물_및_유의점_가이드.txt`, `주제별 정리.html`, `PaperMC_AutoServer_Guide.html`, `sandbox_builder/사용법_왕초보.txt`, `faq_topics`(→ `src/data/helpTopics.ts`), `public/guides/*`, `AiModConverterView.tsx`(no-cap 안내 문단), `README.md`, `CHANGELOG.md`, `PaperMC_v12.2_QuickStart.html`, `src/utils/releaseInfo.ts`, Release 본문
+
+---
+
+## 3. 프로젝트 고정 규칙 (반드시 지킬 것)
+
+1. **버전·파일명 고정** — 모든 버전 표기와 파일명은 **`v12.3`** 그대로 유지합니다. 새 버전 번호(`v12.4` 등)나 파일명 변경 금지(사용자 지시: "12.3버전에서 이름변경하지마"). `PaperMC_v12.2_QuickStart.html` 도 **파일명은 그대로** 두고 내용만 갱신합니다(`pages.yml` 에 파일명이 박혀 있음).
+2. **바이너리 git 커밋 금지** — `.zip` · `.apk` · `.jar` · `.exe` 는 저장소에 커밋하지 않고 GitHub Release `v12.3` 자산으로만 올립니다.
+3. **`.github/workflows/*` 무단 수정 금지** — 워크플로 파일은 사용자 리뷰 없이 바꾸지 않습니다(GitHub App 에 workflows 쓰기 권한이 없어 푸시가 거절될 수 있음).
+4. **한국어 `.txt` 설명서는 CRLF 유지** — `1순위 설명서.txt`, `필수_준비물_및_유의점_가이드.txt`, `sandbox_builder/사용법_왕초보.txt`, `ModConverterPlugin_설치및사용법.txt` 등은 UTF-8 + **CRLF** 줄바꿈. HTML/TS/MD 는 LF.
+5. **푸시 전 검증** — `pyflakes`(Python) · `tsc --noEmit` · `vite build --base=/crossplay-forge/` · 관련 테스트를 모두 통과시킨 뒤 푸시합니다.
+6. **비밀값** — API 키는 환경 변수(`ANTHROPIC_API_KEY` · `GEMINI_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY` 또는 `OLLAMA_BASE_URL`/`LMSTUDIO_BASE_URL`)로만 다루고, 코드·리포트·로그·문서·커밋에 절대 남기지 않습니다. 도구는 로그에서 키를 마스킹합니다.
+7. **ZIP 재포장 시** — `server-pack/` 변경 후에는 `PaperMC_PC_AllInOne_v12.3.zip`(server-pack 40개 파일과 바이트 동일), `crossplay-server-pack.zip`(같은 내용 + 디렉터리 엔트리), `CrossPlay_Extras_v12.3.zip`(부가 기능 34개 파일 + 최신 `sandbox_builder/`)을 다시 만들고, `src/utils/releaseInfo.ts` · `README.md` · `CHANGELOG.md` · `PaperMC_v12.2_QuickStart.html` · Release 본문의 **크기·SHA-256 을 실제 값으로 동기화**합니다. `zipfile.testzip()` 과 `__pycache__`/`sandbox_out` 미포함도 확인합니다.
+8. **GitHub Pages** — `main` 에 푸시하면 `pages.yml` 이 `dist/` 를 배포합니다. `public/guides/*.html` 은 `server-pack/주제별 정리.html`·`PaperMC_AutoServer_Guide.html` 의 사본이므로 설명서를 고치면 함께 복사합니다.
+9. **사용자 소통** — 사용자는 짧고 직관적인 한국어 설명과 "뭘 받아야 하는지 딱 짚어 주는" 안내를 선호합니다. 과장·빈말을 빼고 검증하지 못한 것은 못했다고 정직하게 말합니다.
+
+---
+
+## 4. 로컬 빌드 · 테스트 명령 (저장소 루트 기준)
+
+### 4.1 웹 앱 (`src/`, React + Vite)
+
+```bash
+npm ci                                   # 또는 npm install
+npx tsc --noEmit                         # 타입체크 (오류 0 기대)
+npx vite build --base=/crossplay-forge/  # 프로덕션 빌드 → dist/
+npm run dev                              # 로컬 개발 (tsx server.ts)
+```
+
+- Playwright 로 라이브/로컬 UI 를 점검할 때: `pageerror 0`, 가로 넘침 `0px`, AI 모드 변환기 탭·☰ 도움말 메뉴(28주제)·다운로드 2단계 모달이 핵심 회귀 포인트입니다.
+- `src/data/helpTopics.ts` 는 28개 주제 도움말의 단일 출처를 생성해 넣은 파일입니다. 주제 문구를 바꿀 때는 `helpTopics.ts` 와 `server-pack/주제별 정리.html` · `PaperMC_AutoServer_Guide.html` 안의 `cfFaqData` JSON 을 함께 맞춥니다.
+
+### 4.2 `mod_converter.py` (PC 모드 변환기 · 5단계 AI 파이프라인)
+
+```bash
+python3 -m py_compile server-pack/mod_converter.py
+python3 -m pyflakes  server-pack/mod_converter.py
+python3 server-pack/mod_converter.py --help
+```
+
+```bash
+# (server-pack 폴더를 압축 해제한 위치에서) 기본 분석
+python mod_converter.py --sync-geyser --no-prompt
+
+# 로컬 LLM(Ollama) no-cap — 출력 토큰 상한 없음 · 프롬프트 무제한 · 재시도 무제한(안전 정지장치 포함)
+python mod_converter.py --ai-rebuild --no-prompt --ai-provider ollama --ai-budget auto \
+  --ai-prompt-limit 0 --ai-max-retries 0 --ai-output-mode full
+
+# 유료 API 예시(자동 medium: 프롬프트 6,000자 · max_tokens 8192)
+set GEMINI_API_KEY=...        # Windows CMD (PowerShell: $env:GEMINI_API_KEY="...")
+python mod_converter.py --ai-rebuild --no-prompt --ai-provider gemini
+```
+
+- 주요 옵션: `--ai-provider`, `--ai-model`, `--ai-timeout`(미지정 시 일반 120초 · no-cap 1800초), `--ai-budget auto|low|medium|high|adaptive|unlimited`, `--ai-output-mode full|rp-mapping|bedrock-addon|paper-plugin|geyser-extension`, `--ai-light-provider/--ai-light-model`, `--ai-strong-provider/--ai-strong-model`, `--ai-prompt-limit`(0=무제한), `--ai-max-retries`(0=무제한), `--ai-max-tokens`(0=상한 생략), `--no-stall-stop`
+- 결과: `server-pack/bedrock_addons_out/<모드ID>/ai_rebuild_draft/` (`analysis_blueprint.json` · `pipeline_report.json` · `파이프라인_검증리포트.txt` · `files/`)
+- 보고서 상태값: `PASSED` · `PASSED_AFTER_REPAIR` · `FAILED_NEEDS_MANUAL_REVIEW` · `STALLED_IDENTICAL_ERROR` · `CONTEXT_LIMIT_EXCEEDED` · `API_ERROR`
+
+### 4.3 `sandbox_builder.py` (로컬 javac 빌드·AI 재수정 러너)
+
+- 이 파일은 저장소가 아니라 **`CrossPlay_Extras_v12.3.zip`** 안의 `sandbox_builder/sandbox_builder.py` 로 배포됩니다. Release 에서 Extras ZIP 을 받아 압축을 풀어 사용합니다.
+
+```bash
+cd sandbox_builder
+python3 sandbox_builder.py --help
+python3 sandbox_builder.py --source ./paper_bridge                      # 샘플 빌드 (JDK 17+ 필요)
+python3 sandbox_builder.py --source ./paper_bridge --smoke-server <paper.jar 경로>   # Paper 1.20.4 로드 스모크
+python3 sandbox_builder.py --source ./내플러그인 --ai-provider ollama --max-rounds 0 --ai-prompt-limit 0   # 로컬 LLM no-cap
+```
+
+- 주요 옵션: `--max-rounds`(기본 5 · 0=무제한), `--ai-provider auto|claude|gemini|deepseek|openai|ollama|lmstudio|none`, `--ai-model`, `--ai-base-url`, `--ai-budget`, `--ai-timeout`(미지정 시 일반 90초 · no-cap 1800초), `--ai-prompt-limit`(0=무제한), `--ai-max-tokens`(0=상한 생략), `--no-stall-stop`, `--smoke-server`, `--smoke-timeout`
+- 필요물: JDK 17+ (PATH 또는 `--jdk`), Paper API jar(자동 탐색 또는 `--paper-api`). Python 표준 라이브러리만 사용(`pip install` 불필요).
+
+### 4.4 `ModConverterPlugin` (Java 17 · Paper API 1.20.4)
+
+```bash
+cd modconverter-plugin
+./build.sh      # 컴파일 + ../ModConverterPlugin-1.0.0.jar 생성 (JAVA_HOME 미지정 시 PATH의 JDK 17+ 사용)
+./test.sh       # 핵심 E2E + AI mock 통합 + 5단계 파이프라인 자체 테스트
+```
+
+- `libs/` 에 `paper-api-1.20.4.jar` 와 adventure 관련 jar 가 들어 있어야 합니다(저장소에 포함 / Release `ModConverterPlugin-1.0.0-source.zip` 에도 포함).
+- 서버 반영: `server/plugins/` 에 `ModConverterPlugin-1.0.0.jar` 를 넣고 재시작 → `/modconvert`(=`/mc`) 명령.
+- 참고: 이 플러그인(Java)은 PC용 `mod_converter.py` 와 별개 코드베이스이며, 이번 no-cap 패치는 Python 두 파일(`mod_converter.py` · `sandbox_builder.py`)에만 적용되었습니다.
+
+### 4.5 `papermc-bridge-rs` (Rust)
+
+```bash
+cd papermc-bridge-rs
+cargo test
+cargo build --release                                         # 호스트 타깃
+# 크로스 빌드 예시(CI: .github/workflows/papermc-bridge-build.yml, ci-templates/build.yml 참고)
+cargo build --release --target x86_64-unknown-linux-musl
+cargo build --release --target aarch64-unknown-linux-musl
+cargo build --release --target x86_64-pc-windows-gnu
+```
+
+### 4.6 Android 리모컨 앱 `PaperMC_Remote_v12.3.apk`
+
+- 패키지 `com.geonhu.mcremote` · `versionCode 3` · `versionName "1.2.0"` · minSdk 26 / targetSdk 36 · Kotlin + Jetpack Compose(Material 3)
+- **소스 프로젝트는 이 저장소에 커밋되어 있지 않습니다**(`apps/android/README.md` 만 존재). 별도 Android Gradle 프로젝트에서 빌드합니다:
+
+```bash
+./gradlew :app:testDebugUnitTest          # 단위 테스트 139개 (알림 19 · AI 진단 14 · 팔레트 10 포함)
+./gradlew :app:assembleDebug              # 또는 assembleRelease → APK
+apksigner verify --print-certs app/build/outputs/apk/.../app-debug.apk   # 기존 v2 서명 키와 같은지 확인
+```
+
+- 기존 앱 위에 덮어 설치하려면 **서명 키가 이전 APK 와 같아야** 합니다. 다르면 삭제 후 설치해야 하며 설정이 초기화됩니다.
+- 앱은 PC 의 `mobile_bridge.py`(HTTP 8765 · UDP 8766 · `X-PIN`) 또는 `bluetooth_bridge.py`(RFCOMM 4)에 연결합니다.
+
+### 4.7 Electron 데스크톱 앱 (`apps/desktop`)
+
+```bash
+cd apps/desktop
+npm ci
+npm start        # electron .
+npm run dist     # electron-builder --win nsis (Windows 타깃)
+```
+
+---
+
+## 5. 완료된 것 vs. 아직 실기기·실서비스에서 확인하지 못한 것
+
+### ✅ 완료·검증됨 (2026-12-23)
+
+- 로컬 LLM no-cap 패치: `mod_converter.py` · `sandbox_builder.py` (코드 + 설명서 + 웹 안내)
+- 자동 테스트(모의 HTTP 서버 · 실제 javac)
+  - no-cap 전용: `mod_converter` **131/131** · `sandbox_builder` **100/100**
+  - 기존 회귀: PC 파이프라인 **234/234** · `sandbox_builder` 기존 **10/10**(Paper 1.20.4 실제 스모크 포함) · `pyflakes` 0 · `py_compile` OK
+- 웹: `tsc --noEmit` 0 · `vite build --base=/crossplay-forge/` 성공 · 로컬 UI Playwright **50/50** · 설명서 HTML 3종 **60/60** · ☰ FAQ **102/102**
+- 배포: `main` @ `06ca3c8` 푸시 · Deploy GitHub Pages run `51188773706` **success** · Release `v12.3` 자산 13개 교체 및 본문 갱신 · 비로그인 GET **13/13 HTTP 200 + 크기·SHA-256 일치** · 라이브 Playwright 스모크 **26/26**(PC 1280×900 · 모바일 390×844, pageerror 0 · 가로 넘침 0px)
+- 새 APK: 단위 테스트 **139/139**, v2 서명 인증서 동일(덮어 설치 가능), `apksigner` 검증 완료
+
+### ⚠️ 미확인 (실제 환경에서만 알 수 있음)
+
+- **실제 Ollama / LM Studio** 서버에서의 장시간 무제한 생성(모델이 컨텍스트 창/VRAM 한계에 닿는 동작, `num_ctx` 설정, `CONTEXT_LIMIT_EXCEEDED` 실제 문구)·`--ai-timeout 1800` 동작 — 테스트는 모의 HTTP 서버 기준
+- **유료 AI API 실호출** (Claude · Gemini · DeepSeek · OpenAI): 실제 키로 과금·모델명·응답 형식 확인은 미실시(모의 서버로 요청 JSON/헤더만 검증)
+- **Windows 실기기**: `.bat` · PowerShell 5.1 · UAC · `build_exe.bat`/`PaperMC_PC_Server_v12.3.exe` · 스마트 앱 컨트롤 안내 · 한국어 콘솔 인코딩
+- **Android 실기기**(Android 16 / HyperOS 3): `PaperMC_Remote_v12.3.apk` 실제 화면·알림 탭 동작·백그라운드 전환·Wi-Fi/Bluetooth 연결·AI 진단 실호출
+- **Bedrock 인게임**: Geyser 커스텀 아이템/리소스팩/Extension 이 실제 모바일 클라이언트에서 어떻게 보이는지, `enable-custom-content: true` · `packs/` · `custom_mappings/` 적용 결과
+- **오라클 클라우드 VM** 실설치(해외결제 카드 본인인증이 필요해 사용자가 직접 해야 함), 실제 상용 대형 모드 `.jar` 변환 품질
+- **GitHub Actions Codacy Security Scan**: 시크릿(`CODACY_PROJECT_TOKEN`) 미설정 시 결과가 `in_progress` 로 남거나 실패할 수 있음
+
+---
+
+## 6. 이어서 물어보면 좋은 첫 프롬프트 3개 (Google Antigravity 에 붙여넣기용)
+
+1. **"저장소 클론했어. `README.md` 와 `server-pack/1순위 설명서.txt` 를 읽고, `npm ci && npx tsc --noEmit && npx vite build --base=/crossplay-forge/` 와 `python -m pyflakes server-pack/mod_converter.py` 까지 돌려서 현재 상태가 깨끗한지 확인해 줘. 실패한 게 있으면 원인과 최소 수정안을 알려 줘."**
+2. **"`server-pack/mod_converter.py` 의 로컬 LLM no-cap 모드(`--ai-provider ollama --ai-budget auto --ai-prompt-limit 0 --ai-max-retries 0`)가 실제로 어떻게 동작하는지 코드 기준으로 다시 점검해 줘. 특히 출력 토큰 상한 생략, 프롬프트 미절단, `STALLED_IDENTICAL_ERROR`/`CONTEXT_LIMIT_EXCEEDED` 안전 중단, 유료 API 유한 상한 유지가 유지되는지 확인하고, 빠진 설명이 있으면 `1순위 설명서.txt`(CRLF 유지)와 `주제별 정리.html` 에 반영해 줘."**
+3. **"Release `v12.3` 자산의 크기·SHA-256 을 `src/utils/releaseInfo.ts` · `README.md` · `CHANGELOG.md` · Release 본문과 하나하나 대조해서 불일치가 있으면 정정해 줘. `CrossPlay_Extras_v12.3.zip` 안의 `sandbox_builder/sandbox_builder.py` 로 `./paper_bridge` 샘플 빌드와 `--ai-provider ollama --max-rounds 0 --ai-prompt-limit 0` 경로도 실제로 한 번 돌려서 리포트를 보여 줘."**
