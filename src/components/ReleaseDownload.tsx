@@ -138,7 +138,7 @@ export function ReleaseDownload() {
                 className="mt-[7px] h-1.5 w-1.5 shrink-0 rotate-45 rounded-[2px] bg-emerald-500"
                 aria-hidden="true"
               />
-              <span>{highlight}</span>
+              <span className="min-w-0 break-words">{highlight}</span>
             </li>
           ))}
         </ul>

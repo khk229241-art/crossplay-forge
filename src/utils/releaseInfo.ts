@@ -184,7 +184,7 @@ export const RELEASE_PORTS: Array<{ port: string; proto: string; label: string }
 
 export const RELEASE_HIGHLIGHTS: string[] = [
   '🤖 AI 모드 변환기 탭 (신규) — 왕초보 명령어 생성기(실행 환경·출력 모드 5종·프로바이더·복합 라우팅·예산 6종) + 1클릭 복사 · 필수 vs 선택 체크리스트 · Java(PC) vs Bedrock(모바일) 비교 예시 도식 · 5단계 AI 파이프라인/90% 기준선/무거운 모드 판별(UNCONVERTIBLE_STOP) 안내 · 설명서·플러그인 다운로드 링크',
-  '🧩 Chunk E Geyser Extension 스캐폴드 + 출력 모드 선택 (mod_converter.py · ModConverterPlugin 공통) — geyser_ext/extension.yml + GeyserDefineCustomItemsEvent/NonVanillaCustomItemDefinition Java 초안(비-바닐라 모드 아이템 등록, Geyser API 2.9.3+/2.11.0+) · BedrockBundler(Nexo/ItemsAdder, Java 21+·Paper 1.21.4+·Geyser 2.11.0+) 안내',
+  '🧩 Chunk E Geyser Extension 스캐폴드 + 출력 모드 선택 (mod_converter.py · ModConverterPlugin 공통) — geyser_ext/extension.yml + GeyserDefineCustomItemsEvent · NonVanillaCustomItemDefinition Java 초안(비-바닐라 모드 아이템 등록, Geyser API 2.9.3+/2.11.0+) · BedrockBundler(Nexo/ItemsAdder, Java 21+·Paper 1.21.4+·Geyser 2.11.0+) 안내',
   '📚 설명서 왕초보 개편 — 1순위 설명서.txt · 필수_준비물_및_유의점_가이드.txt · 주제별 정리.html · PaperMC_AutoServer_Guide.html · QuickStart · 플러그인 사용법에 필수/선택 체크리스트, 용어 풀이, 복사-붙여넣기 4단계, 비교 도식 이미지 인라인',
   '🧩 ModConverterPlugin-1.0.0.jar (신규) — plugins/ 에 jar 하나만 넣으면 파이썬 없이 /modconvert analyze·convert·install·ai-rebuild · 모드 .jar 안전 분석(상한 15,000 엔트리·64MB·256MB·압축률 100x) · RP/BP 초안 · Geyser v2 매핑 · 한국어 호환성 리포트',
   '🧩 CrossPlay_Extras_v12.3.zip (신규 · 9.5 MB) — 기본 서버 팩은 빼고 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 상세 설명서만 모은 부가 기능 ZIP(26개 파일). 웹 앱에서 맞춤 설정 ZIP을 받은 뒤 안내 모달 2단계에서 바로 받을 수 있습니다',
