@@ -82,7 +82,7 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
 | 자산 (Release 파일명) | 표시 이름 | 크기 | SHA-256 | 다운로드 |
 | --- | --- | ---: | --- | --- |
 | `PaperMC_PC_AllInOne_v12.3.zip` | PC 통합 패키지 (갱신) | 1,068,227 B (약 1,043 KB) | `47a2207ae5620654cf6e42f34096b9b52f844b510998b489018f4f5678cc3269` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_PC_AllInOne_v12.3.zip) |
-| `PaperMC_Remote_v12.3.apk` | 안드로이드 리모컨 앱 v1.2.0 | 9,172,504 B (약 8.7 MB) | `18831cf197f12f8b92eef8af2f531421074ddf36d1b23e303d595fc0ad7afdfd` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_Remote_v12.3.apk) |
+| `PaperMC_Remote_v12.3.apk` | 안드로이드 리모컨 앱 v1.2.0 (모던 UI) | 9,590,053 B (약 9.1 MB) | `224bebe46913202947742cae40d0603fd241d8183442ac53ee5c727810a5a0bb` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_Remote_v12.3.apk) |
 | `ModConverterPlugin-1.0.0.jar` | 단독 모드 변환 플러그인 v1.0.0 | 130,850 B (약 128 KB) | `770aee96b4f00a1c6cee69ea817f2a0f971eb972211f878398b7f8df80792fe9` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/ModConverterPlugin-1.0.0.jar) |
 | `modconverter_guide_ko.txt` | ModConverterPlugin_설치및사용법.txt | 26,510 B (약 26 KB) | `4200c636f36f708c096b0018ca87e66cb6e3eba9e8651ab04bfa79aabc4ff520` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/modconverter_guide_ko.txt) |
 | `ModConverterPlugin-1.0.0-source.zip` | 플러그인 전체 소스 + libs | 2,439,354 B (약 2.3 MB) | `377c1f8b54ce118795fd9aa51429a40c46b3fcf7ff55c4426454b3b8c52b4ddb` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/ModConverterPlugin-1.0.0-source.zip) |
@@ -139,8 +139,9 @@ PC 통합 패키지의 파이썬 변환기(`mod_converter.py` v12.3)를 **서버
 - 프로토콜 100% 유지: HTTP `8765` · `X-PIN` · `GET /api/status` 6필드 · `POST /api/backup` · UDP `8766` · `mcremote://connect` · Bluetooth SPP RFCOMM 채널 4
 - **안정화** — 중복 요청 방지(`InFlightGuard`) · 백그라운드 배터리 보호(`ON_START`/`ON_STOP`) · HTTP 응답 1 MB 상한과 스트림 누수 방지 · BT 소켓 `Mutex` 직렬화 · IPv6/포트 범위 딥링크 강화
 - **보안** — PIN 입력 마스킹(보기/숨기기 토글) · 로그/오류 문구 PIN redaction · `allowBackup=false`
+- **모던 UI 개편** — Material 3 · Jetpack Compose 매트 UI: `MC` 모노그램 헤더 · 상태 칩(온라인/대기/오프라인) · 2×2 지표 타일 · 다크 로그 콘솔(테마 무관) · `ModalBottomSheet` 연결 설정(Wi-Fi/블루투스 세그먼트 · 최근 PC 칩 · PIN 보기/숨김) · 밤/낮 테마에 따른 상태바·내비게이션 바 명도 자동 전환
 - **최적화 · 편의** — 최근 연결 PC 3개 칩 · 로그 키워드 필터 / 200줄 상한 · 상단 `ConnectionBanner` 원클릭 재시도
-- **단위 테스트 96 / 96 통과** (v12.2의 63개 → 96개)
+- **단위 테스트 105 / 105 통과** (v12.2의 63개 → v12.3 96개 + 모던 UI `UiPaletteTest` 9개, WCAG 대비 포함)
 
 ### 🛡️ 보안 · 취약점 점검
 
@@ -172,6 +173,7 @@ PC 통합 패키지의 파이썬 변환기(`mod_converter.py` v12.3)를 **서버
 ### 🌐 CrossPlay Forge 웹 앱 v12.3
 
 - `src/utils/releaseInfo.ts` · `src/components/ReleaseDownload.tsx` — Release **`v12.3`** 링크·크기·**SHA-256** 반영(직접 첨부 자산 8개: PC zip · APK · `ModConverterPlugin-1.0.0.jar` · 플러그인 설명서 · 플러그인 소스 zip · `1순위 설명서.txt` · `주제별 정리.html` · 휴대폰 설명서)
+- **모던 UI 개편** — 웹 앱은 스티키 글래스 헤더 · pill 탭 · 헤어라인 카드 · 다크 터미널 미리보기로(UI 리디자인 29/29 · 회귀 46/46), Android APK는 Material 3 Compose 매트 UI로 개편(단위 테스트 105/105)
 - `PaperMC_v12.2_QuickStart.html` — 다운로드 목록 해시·파일명을 갱신본으로 교체
 - `index.html` · `metadata.json` · `package.json`(`crossplay-forge@12.3.0`) · `package-lock.json` → `v12.3` 표기 통일
 - 제품 화면 미리보기(`ProductPreview`) — 캡처 이미지는 v12.2 실행 화면 그대로 사용(대시보드 UI가 v12.3과 동일하기 때문이며, 캡처 출처를 화면에 v12.2로 명시)
@@ -323,7 +325,7 @@ Node.js 22 이상을 권장합니다. 외부 API 없이도 내장 표준 카탈�
 | `mod_converter.py` v12.3 단위 테스트 | **165 / 165 통과** |
 | `mod_converter.py` v12.3 교차 패리티 테스트 | **112 / 112 통과** |
 | `ModConverterPlugin` v1.0.0 자체 테스트 (`modconverter-plugin/test.sh`, JDK 17) | 핵심 E2E **188 / 188** · AI mock 통합 **134 / 134** 통과 |
-| APK 단위 테스트 (Kotlin/Gradle) | **96 / 96 통과** |
+| APK 단위 테스트 (Kotlin/Gradle, 모던 UI `UiPaletteTest` 9개 포함) | **105 / 105 통과** |
 | 보안 점검 (로컬 `npm audit` · `cargo audit` · OSV) | **취약점 0건** (Rust `zip 9.10.0`, `apps/desktop` `electron 45.8.2` + `overrides`) |
 | GitHub Actions Rust 브리지 3종 · Desktop Setup EXE 빌드 | **성공** |
 | 웹 앱 타입체크 `tsc --noEmit` | **오류 0건** |

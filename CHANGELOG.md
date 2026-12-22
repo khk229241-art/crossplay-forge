@@ -8,7 +8,7 @@ CrossPlay Forge / PaperMC Crossplay 패키지의 주요 변경 사항을 버전�
 
 ---
 
-## [v12.3] — 2026-12-22 (2026-12-23 필터 확장 갱신)
+## [v12.3] — 2026-12-22 (2026-12-23 필터 확장 · 모던 UI 갱신)
 
 ### Added — 🛡️ 비속어·커뮤니티 은어·성드립 차단 필터 대폭 확장 (2026-12-23)
 
@@ -18,9 +18,15 @@ CrossPlay Forge / PaperMC Crossplay 패키지의 주요 변경 사항을 버전�
 - TS `profanityFilter.ts` ↔ Python `viewer.py` ↔ `dashboard.html` 동일 기준 유지 · 3자 동작 일치 401/401 · 단위 테스트 197/197(차단 154 · 정상 통과 43)
 - Release 자산 교체: `PaperMC_PC_AllInOne_v12.3.zip` 1,068,227 B `47a2207ae5620654cf6e42f34096b9b52f844b510998b489018f4f5678cc3269` · `crossplay-server-pack.zip` 1,069,433 B `1ffb445c59453160b567b6512b03b4cec920519509c9c85228ba8d62f599ac57` (40개 파일 server-pack/ 과 바이트 동일)
 
+### Changed — ✨ 모던 UI 개편 (웹 앱 · Android APK, 2026-12-23)
+
+- **웹 앱 모던 리디자인** — 스티키 글래스 헤더 · pill 탭 · 헤어라인 카드 · 다크 터미널 미리보기(`src/App.tsx` · `src/index.css` · `src/components/*`)로 개편, 회귀 46/46 · 다운로드 안내 34/34 · UI 리디자인 29/29 통과(PC 1280px · 모바일 390px 가로 넘침 0)
+- **Android APK 모던 UI** — `PaperMC_Remote_v12.3.apk`(v1.2.0 · `versionCode 3` · 같은 서명 키라 덮어 설치 가능)를 Material 3 · Jetpack Compose 매트 UI로 개편(2×2 지표 타일 · 다크 로그 콘솔 · `ModalBottomSheet` 연결 설정 · 밤/낮 테마 자동 전환), 단위 테스트 **105 / 105** 통과(기존 96 + `UiPaletteTest` 9)
+- Release 자산 교체: `PaperMC_Remote_v12.3.apk` **9,590,053 B**, SHA-256 `224bebe46913202947742cae40d0603fd241d8183442ac53ee5c727810a5a0bb`
+
 Release: `PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)`
 자산(2026-12-23 갱신): `PaperMC_PC_AllInOne_v12.3.zip` (1,068,227 B, SHA-256 `47a2207a…cc3269`) ·
-`PaperMC_Remote_v12.3.apk` (9,172,504 B, SHA-256 `18831cf1…0ad7afdfd`) ·
+`PaperMC_Remote_v12.3.apk` (9,590,053 B, SHA-256 `224bebe4…10a5a0bb`) ·
 `ModConverterPlugin-1.0.0.jar` (130,850 B, SHA-256 `770aee96…80792fe9`) ·
 `modconverter_guide_ko.txt` (26,510 B, `ModConverterPlugin_설치및사용법.txt`) ·
 `ModConverterPlugin-1.0.0-source.zip` (2,439,354 B, SHA-256 `377c1f8b…52b4ddb`) ·
@@ -67,6 +73,7 @@ Release: `PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)
 - 중복 요청 방지(`InFlightGuard`) · 백그라운드 배터리 보호(`ON_START`/`ON_STOP`) · HTTP 1 MB 상한과 스트림 누수 방지 · BT 소켓 `Mutex` 직렬화 · IPv6/포트 범위 딥링크 강화
 - PIN 입력 마스킹(보기/숨기기 토글) · 로그/오류 PIN redaction · `allowBackup=false`
 - 최근 연결 PC 3개 칩 · 로그 키워드 필터 / 200줄 상한 · 상단 `ConnectionBanner` 원클릭 재시도
+- **모던 UI 개편(2026-12-23)** — Material 3 · Jetpack Compose 매트 UI(헤더 모노그램 · 상태 칩 · 2×2 지표 타일 · 다크 로그 콘솔 · `ModalBottomSheet` 연결 설정 · 밤/낮 테마 상태바 명도 전환), `:app:testDebugUnitTest` **105 / 105** 통과(기존 96 + `UiPaletteTest` 9) → Release 자산 교체(9,590,053 B, SHA-256 `224bebe46913202947742cae40d0603fd241d8183442ac53ee5c727810a5a0bb`)
 
 ### Changed — 🛡️ 보안 · Actions
 
@@ -88,7 +95,7 @@ Release: `PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)
 ### Tests
 
 - `mod_converter.py` v12.3 **165 / 165** + 교차 패리티 **112 / 112**
-- APK 단위 테스트 **96 / 96** (Kotlin/Gradle)
+- APK 단위 테스트 **105 / 105** (Kotlin/Gradle, 기존 96 + 모던 UI `UiPaletteTest` 9)
 - 보안 점검 로컬/OSV **0건**, Rust 3종 · Desktop Setup EXE Actions 빌드 성공
 - 웹 앱 `tsc --noEmit` 0건, `vite build` 성공
 - Release `v12.3` 자산 12개 URL 비로그인 GET HTTP 200 (직접 첨부 8개 크기·SHA-256 일치 — 같은 날 갱신 후 재검증)
