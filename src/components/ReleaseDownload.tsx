@@ -3,6 +3,7 @@ import {
   AUTO_SERVER_GUIDE_HTML_URL,
   PC_EXTRAS_ZIP_SIZE_LABEL,
   RELEASE_ASSETS,
+  RELEASE_AUX_ASSETS,
   RELEASE_HIGHLIGHTS,
   RELEASE_PORTS,
   RELEASE_TAG,
@@ -161,6 +162,50 @@ export function ReleaseDownload() {
           </a>
         ))}
       </div>
+
+      <details className="overflow-hidden rounded-xl border border-hairline bg-slate-50/50">
+        <summary className="cursor-pointer select-none px-4 py-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100/70">
+          Rust 리모컨 브리지 3종 · Actions 자동 생성 서버팩 ZIP 보기 (선택 {RELEASE_AUX_ASSETS.length}개)
+        </summary>
+        <div className="divide-y divide-slate-100 border-t border-hairline bg-white">
+          {RELEASE_AUX_ASSETS.map((asset) => (
+            <a
+              key={asset.id}
+              href={asset.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex flex-col gap-2 px-4 py-3 transition-colors hover:bg-slate-50/80 sm:flex-row sm:items-center sm:gap-4"
+            >
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-colors group-hover:bg-emerald-50 group-hover:text-emerald-700">
+                <AssetIcon kind={asset.kind} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block break-all font-mono text-xs font-semibold text-slate-900">
+                  {asset.displayName}
+                </span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-slate-600">
+                  {asset.description}
+                </span>
+                <span
+                  className="mt-0.5 block break-all font-mono text-[10px] leading-relaxed text-slate-400"
+                  title="SHA-256"
+                >
+                  SHA-256 {asset.sha256}
+                </span>
+              </span>
+              <span className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
+                <span className="font-mono text-xs tabular-nums text-slate-500">
+                  {asset.sizeLabel}
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 group-hover:underline">
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  다운로드
+                </span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </details>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <ul className="space-y-2 text-xs leading-relaxed text-slate-600 lg:col-span-7">

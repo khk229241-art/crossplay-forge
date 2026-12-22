@@ -3,7 +3,7 @@
 
 export const RELEASE_TAG = 'v12.3';
 export const RELEASE_NAME = 'PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)';
-export const RELEASE_DATE = '2026-12-22';
+export const RELEASE_DATE = '2026-12-23';
 export const RELEASE_URL = 'https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.3';
 const RELEASE_DOWNLOAD_BASE =
   'https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3';
@@ -54,7 +54,9 @@ export type ReleaseAssetKind =
   | 'source-zip'
   | 'pc-manual'
   | 'topic-html'
-  | 'mobile-manual';
+  | 'mobile-manual'
+  | 'bridge-bin'
+  | 'server-pack-zip';
 
 export interface ReleaseAssetInfo {
   id: string;
@@ -178,6 +180,57 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     description: '휴대폰(리모컨 APK)용 연결 설명서 — 포트 8787(PC 대시보드) · 8765(리모컨) 구분 안내 (v12.2와 같은 파일)',
     url: `${RELEASE_DOWNLOAD_BASE}/mobile_manual_ko.txt`,
     kind: 'mobile-manual',
+  },
+];
+
+/**
+ * GitHub Actions 자동 첨부 보조 자산 4종 (Rust 리모컨 브리지 3종 + 서버팩 ZIP 사본).
+ * 기본 다운로드 목록(9종)은 단순하게 유지하되, 단일 출처 정합성을 위해 크기·SHA-256을 함께 관리합니다.
+ */
+export const RELEASE_AUX_ASSETS: ReleaseAssetInfo[] = [
+  {
+    id: 'bridge-windows',
+    displayName: 'papermc-bridge-windows-x86_64.exe',
+    fileName: 'papermc-bridge-windows-x86_64.exe',
+    sizeLabel: '387 KB',
+    sizeBytes: 396288,
+    sha256: '83b5b2916354fc383ed12ac2d59279ac5fb29ef93f586b66678cc7882ea06d79',
+    description: 'Python 없이 단독 실행하는 Rust 리모컨 브리지 (Windows x86_64 · HTTP 8765 · UDP 8766, Bluetooth 제외)',
+    url: `${RELEASE_DOWNLOAD_BASE}/papermc-bridge-windows-x86_64.exe`,
+    kind: 'bridge-bin',
+  },
+  {
+    id: 'bridge-linux-x86_64',
+    displayName: 'papermc-bridge-linux-x86_64',
+    fileName: 'papermc-bridge-linux-x86_64',
+    sizeLabel: '559 KB',
+    sizeBytes: 572128,
+    sha256: 'dfc62ebf21ecbc70778585a7df28f132ab333d393a40e86c92bb1f1c04b1c866',
+    description: 'Rust 리모컨 브리지 (Linux x86_64 정적 musl · HTTP 8765 · UDP 8766)',
+    url: `${RELEASE_DOWNLOAD_BASE}/papermc-bridge-linux-x86_64`,
+    kind: 'bridge-bin',
+  },
+  {
+    id: 'bridge-linux-aarch64',
+    displayName: 'papermc-bridge-linux-aarch64',
+    fileName: 'papermc-bridge-linux-aarch64',
+    sizeLabel: '581 KB',
+    sizeBytes: 594912,
+    sha256: '94ee08722ab5ee950522fe73778eedcb8d86fecd59dc9e8a182baf4079ad21d0',
+    description: 'Rust 리모컨 브리지 (Linux ARM64 정적 musl · 오라클 클라우드 Always Free용)',
+    url: `${RELEASE_DOWNLOAD_BASE}/papermc-bridge-linux-aarch64`,
+    kind: 'bridge-bin',
+  },
+  {
+    id: 'actions-server-pack',
+    displayName: 'crossplay-server-pack.zip',
+    fileName: 'crossplay-server-pack.zip',
+    sizeLabel: '1,816 KB',
+    sizeBytes: 1859368,
+    sha256: '6a9e718dc0a1925eae57056231203410ff3d136d59e0c72ba3d1d8509a81b918',
+    description: 'GitHub Actions 자동 생성 서버팩 (PaperMC_PC_AllInOne_v12.3.zip과 같은 40개 파일 · 이미 통합 ZIP을 받았다면 무시)',
+    url: `${RELEASE_DOWNLOAD_BASE}/crossplay-server-pack.zip`,
+    kind: 'server-pack-zip',
   },
 ];
 

@@ -16,7 +16,7 @@
 | `src/` | 웹 앱 소스 (React 19 + TypeScript + Vite 8 + Tailwind 4). 주요 파일: `App.tsx`, `components/`(서버 빌더·설치 가이드·`AiModConverterView.tsx`·`ReleaseDownload.tsx`·`HelpMenuDrawer.tsx`·`DownloadFlowModal.tsx` 등), `data/helpTopics.ts`(☰ 도움말 28개 주제 데이터), `utils/`(`releaseInfo.ts` = Release v12.3 자산 크기·SHA-256 단일 출처, `configGenerator.ts`, `bundleBuilder.ts`, `profanityFilter.ts`, `helpSearch.ts` 등) |
 | `server.ts` · `index.html` · `metadata.json` · `package.json` | Express 서버(로컬 개발·임베드용) · 진입 HTML · 앱 메타데이터(`crossplay-forge@12.3.0`) |
 | `server-pack/` | **PC 통합 패키지 v12.3 정본 40개 파일** — `mod_converter.py`(PC 모드 .jar → Bedrock/Paper 재구현 5단계 AI 파이프라인), `viewer.py`(대시보드, 기본 포트 8787), `dashboard.html`, `error_advisor.py`, `resource_pack_converter.py`, `mobile_bridge.py`(HTTP 8765 · UDP 8766), `bluetooth_bridge.py`(RFCOMM 4), `mobile_app.html`, `start_server.ps1`, `start-server.bat`, `*.bat` 런처, `oracle_cloud/`, `bedrock_packs/`, `java_mods/`, `server/` 자리표시자, 설명서(`1순위 설명서.txt`(CRLF) · `주제별 정리.html` · `PaperMC_AutoServer_Guide.html` · `필수_준비물_및_유의점_가이드.txt`(CRLF)), `PaperMC_v12.2_QuickStart.html`(파일명은 v12.2 고정, 내용은 v12.3) |
-| `modconverter-plugin/` | 단독 Paper 플러그인 **`ModConverterPlugin-1.0.0.jar`** 소스(Java 17, Paper API 1.20.4). `build.sh` · `test.sh` · `libs/`(컴파일용 paper-api/adventure jar) · `src/main/java` · `src/test/java` · `test-fixtures/`. 명령어 `/modconvert`(=`/mc`) `analyze·convert·install·ai-rebuild·status` |
+| `modconverter-plugin/` | 단독 Paper 플러그인 **`ModConverterPlugin-1.0.0.jar`** 소스(Java 17, Paper API 1.20.4). `build.sh` · `test.sh` · `src/main/java` · `src/test/java` · `test-fixtures/` (컴파일용 `libs/` jar 는 git 제외, Release `ModConverterPlugin-1.0.0-source.zip` 에 포함). 명령어 `/modconvert`(=`/mc`) `analyze·convert·install·ai-rebuild·status` |
 | `papermc-bridge-rs/` | Rust 版 리모컨 브리지(`mobile_bridge.py` 와 HTTP 8765 / UDP 8766 프로토콜 호환, Bluetooth 제외). `Cargo.toml`, `src/`, `tests/`, `ci-templates/build.yml`. GitHub Actions `papermc-bridge-build.yml` 가 Windows `.exe` / Linux x86_64 / Linux aarch64(정적 musl)를 빌드 |
 | `public/guides/` | GitHub Pages에서 여는 HTML 설명서 뷰어: `topic-guide.html`(= `주제별 정리.html`), `auto-server-guide.html`(= `PaperMC_AutoServer_Guide.html`), `icon-192.png` |
 | `apps/desktop/` | Electron 45 메뉴얼·서버팩 런처(`main.js`, `preload.js`, `electron-builder`로 Windows NSIS EXE 빌드). `npm run dist` |
@@ -31,7 +31,7 @@
 
 ## 2. 현재 배포 상태 (2026-12-23)
 
-- `main` 최신 커밋: **`06ca3c8ad782df6fd1121a2c52e90856ffe671d6`** — "로컬 LLM 진짜 no-cap 모드(mod_converter·sandbox_builder) + 새 APK 알림 탭·AI/LLM 오류 진단(139/139) + 설명서·Release 문서 동기화"
+- 기준 기능·배포 커밋: **`06ca3c8ad782df6fd1121a2c52e90856ffe671d6`** — "로컬 LLM 진짜 no-cap 모드(mod_converter·sandbox_builder) + 새 APK 알림 탭·AI/LLM 오류 진단(139/139) + 설명서·Release 문서 동기화" (이 문서 추가 커밋: `1dc099b`)
 - GitHub Pages: <https://khk229241-art.github.io/crossplay-forge/> — workflow **Deploy GitHub Pages** run `51188773706` **success**
   - <https://khk229241-art.github.io/crossplay-forge/guides/topic-guide.html>
   - <https://khk229241-art.github.io/crossplay-forge/guides/auto-server-guide.html>
@@ -151,7 +151,7 @@ cd modconverter-plugin
 ./test.sh       # 핵심 E2E + AI mock 통합 + 5단계 파이프라인 자체 테스트
 ```
 
-- `libs/` 에 `paper-api-1.20.4.jar` 와 adventure 관련 jar 가 들어 있어야 합니다(저장소에 포함 / Release `ModConverterPlugin-1.0.0-source.zip` 에도 포함).
+- `libs/` 에 `paper-api-1.20.4.jar` 와 adventure 관련 jar 가 들어 있어야 합니다(바이너리 커밋 금지 규칙상 **git 저장소에는 미포함** · Release `ModConverterPlugin-1.0.0-source.zip` 에 포함).
 - 서버 반영: `server/plugins/` 에 `ModConverterPlugin-1.0.0.jar` 를 넣고 재시작 → `/modconvert`(=`/mc`) 명령.
 - 참고: 이 플러그인(Java)은 PC용 `mod_converter.py` 와 별개 코드베이스이며, 이번 no-cap 패치는 Python 두 파일(`mod_converter.py` · `sandbox_builder.py`)에만 적용되었습니다.
 

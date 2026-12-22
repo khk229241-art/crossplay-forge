@@ -80,8 +80,8 @@ Release: `PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)
 `guide_by_topic_ko.html` (1,257,569 B, `주제별 정리.html`, SHA-256 `820038ecbfb543978db95c9758a80e4d7ee5bb1c6b4cc8d1c7b4bb2ed948bcfd`) ·
 `mobile_manual_ko.txt` (8,958 B, `휴대폰용_사용설명서.txt`, SHA-256 `bb966c23349fd111a402192a6f3016ca42e1e5b306b1a08c070df7d46150f998`) ·
 `CrossPlay_Extras_v12.3.zip` (11,027,207 B, SHA-256 `a88397243cd3ec0a92c1143d0456f2f913b02f1ba499b6a4c4c5eb3406f8fed4`, 부가 기능 전용 ZIP 34개 파일)
-자동 첨부(Actions): `papermc-bridge-windows-x86_64.exe` (396,288 B) · `papermc-bridge-linux-x86_64` (572,128 B) ·
-`papermc-bridge-linux-aarch64` (594,912 B) · `crossplay-server-pack.zip` (1,859,368 B, SHA-256 `6a9e718dc0a1925eae57056231203410ff3d136d59e0c72ba3d1d8509a81b918`)
+자동 첨부(Actions): `papermc-bridge-windows-x86_64.exe` (396,288 B, SHA-256 `83b5b2916354fc383ed12ac2d59279ac5fb29ef93f586b66678cc7882ea06d79`) · `papermc-bridge-linux-x86_64` (572,128 B, SHA-256 `dfc62ebf21ecbc70778585a7df28f132ab333d393a40e86c92bb1f1c04b1c866`) ·
+`papermc-bridge-linux-aarch64` (594,912 B, SHA-256 `94ee08722ab5ee950522fe73778eedcb8d86fecd59dc9e8a182baf4079ad21d0`) · `crossplay-server-pack.zip` (1,859,368 B, SHA-256 `6a9e718dc0a1925eae57056231203410ff3d136d59e0c72ba3d1d8509a81b918`)
 (옛 `pc_manual_ko.txt` = `컴퓨터용_사용설명서.txt` 자산은 삭제)
 
 ### Added — 🧩 `ModConverterPlugin-1.0.0.jar` (단독 Paper 모드 변환 플러그인 v1.0.0)
