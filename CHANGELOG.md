@@ -8,10 +8,18 @@ CrossPlay Forge / PaperMC Crossplay 패키지의 주요 변경 사항을 버전�
 
 ---
 
-## [v12.3] — 2026-12-22
+## [v12.3] — 2026-12-22 (2026-12-23 필터 확장 갱신)
+
+### Added — 🛡️ 비속어·커뮤니티 은어·성드립 차단 필터 대폭 확장 (2026-12-23)
+
+- 결정론적(규칙 기반) 차단 사전 확장 — 공개 오픈소스 금칙어 목록(LDNOOBW ko·en, korean-profanity-resources 등)과 알려진 커뮤니티 은어·성드립·우회 표기를 정리(디시·레딧·펨코 직접 크롤링/학습 없음): 한글 비속어 190 · 커뮤니티 은어 19 · 혐오표현 43 · 가족 지칭/패드립 43 · 성적 표현 114 · 영문 404
+- 우회 표기 보강: 초성/자모(ㅁㅊ·ㅅㅅ·ㅂㅈ·ㅈㅈ), 음절+자모 약어(섹ㅅ·보ㅈ·자ㅈ), 자모 사이 숫자/기호(ㅅ1발·ㅆ1발·ㅅ|발), 자모 공백(ㅅ ㅣ ㅂ ㅏ ㄹ), 두벌식 영문 타자(tlqkf→시발), 영문 leet(p0rn·s3x·b1tch), 토큰 분리(f.u.c.k·p u s s y)
+- 오탐 방지: 경계 제한 항목(보지·자지·후장·야동 등은 단어 시작/끝에서만), 허용어(노모드·시발점·보지마·자지러·섹션·등신대 등), 영문 단어 정확 일치 + 토큰 경계를 가로지르는 경우만 부분 일치(scunthorpe·assess·class·passion·grape·analysis·cocktail 등 통과)
+- TS `profanityFilter.ts` ↔ Python `viewer.py` ↔ `dashboard.html` 동일 기준 유지 · 3자 동작 일치 401/401 · 단위 테스트 197/197(차단 154 · 정상 통과 43)
+- Release 자산 교체: `PaperMC_PC_AllInOne_v12.3.zip` 1,068,227 B `47a2207ae5620654cf6e42f34096b9b52f844b510998b489018f4f5678cc3269` · `crossplay-server-pack.zip` 1,069,433 B `1ffb445c59453160b567b6512b03b4cec920519509c9c85228ba8d62f599ac57` (40개 파일 server-pack/ 과 바이트 동일)
 
 Release: `PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)`
-자산(2026-12-22 갱신): `PaperMC_PC_AllInOne_v12.3.zip` (1,058,270 B, SHA-256 `a59e6382…87b224f2`) ·
+자산(2026-12-23 갱신): `PaperMC_PC_AllInOne_v12.3.zip` (1,068,227 B, SHA-256 `47a2207a…cc3269`) ·
 `PaperMC_Remote_v12.3.apk` (9,172,504 B, SHA-256 `18831cf1…0ad7afdfd`) ·
 `ModConverterPlugin-1.0.0.jar` (130,850 B, SHA-256 `770aee96…80792fe9`) ·
 `modconverter_guide_ko.txt` (26,510 B, `ModConverterPlugin_설치및사용법.txt`) ·
@@ -20,7 +28,7 @@ Release: `PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)
 `guide_by_topic_ko.html` (703,524 B, `주제별 정리.html`, SHA-256 `e4ae15d4…15c89`) ·
 `mobile_manual_ko.txt` (8,958 B, `휴대폰용_사용설명서.txt`)
 자동 첨부(Actions): `papermc-bridge-windows-x86_64.exe` (396,288 B) · `papermc-bridge-linux-x86_64` (572,128 B) ·
-`papermc-bridge-linux-aarch64` (594,912 B) · `crossplay-server-pack.zip` (1,059,476 B, 갱신본, SHA-256 `4b0ba870…a875ccd`)
+`papermc-bridge-linux-aarch64` (594,912 B) · `crossplay-server-pack.zip` (1,069,433 B, 갱신본, SHA-256 `1ffb445c…f599ac57`)
 (옛 `pc_manual_ko.txt` = `컴퓨터용_사용설명서.txt` 자산은 삭제)
 
 ### Added — 🧩 `ModConverterPlugin-1.0.0.jar` (단독 Paper 모드 변환 플러그인 v1.0.0)
@@ -42,7 +50,7 @@ Release: `PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)
 - `server-pack/` 을 새 zip 40개 파일과 바이트 단위 동기화, `crossplay-server-pack.zip` 자산도 새 40개 파일로 교체
 - `src/utils/releaseInfo.ts` · `src/components/ReleaseDownload.tsx` · `PaperMC_v12.2_QuickStart.html` — 자산 8개·SHA-256·파일명 갱신, `ModConverterPlugin-1.0.0.jar` 안내 추가
 - **v12.3 통합 패치(같은 날)** — R1 업그레이드 탭 ZIP 즉시 다운로드 · R2 플러그인 소스 zip `JAVA_HOME` 독립 스크립트 재패키징 · 비속어/혐오/가족 지칭(패드립) 자동 차단 필터(웹·`server.ts`·PC `viewer.py`·`dashboard.html`) · Windows 11 스마트 앱 컨트롤(GUI+CMD) 강조 안내(웹·README·Release·PC 설명서) · 모바일 초대 UX 개선 · 생성 런처 TLS 1.2/Chunky/spark 정직 안내 · `defaultCatalog.ts`·`bundleBuilder.ts` 트리 반영 · 파비콘 404 제거 · 복사 버튼 예외 처리 · `PaperMC_Remote_v12.3.apk` 역할 명확화
-- Release 자산 갱신(통합 패치): `PaperMC_PC_AllInOne_v12.3.zip` `1,058,270 B (약 1,034 KB)` ``a59e63822844b9e450c68db20251810ba0eb907a6abf2af57ad8285a87b224f2`` · `guide_1st_ko.txt` `70,856 B (약 69 KB)` ``60fda885a4d7612ee4605e635dfaf75c296efca120ef72a8877057b95214beef`` · `guide_by_topic_ko.html` `703,524 B (약 687 KB)` ``e4ae15d4edb60961a1915cae123e7d8f22dc3c590e4b846897907c3b2cc15c89`` · `ModConverterPlugin-1.0.0-source.zip` `2,439,354 B (약 2.3 MB)` ``377c1f8b54ce118795fd9aa51429a40c46b3fcf7ff55c4426454b3b8c52b4ddb`` · `modconverter_guide_ko.txt` `26,510 B (약 26 KB)` ``4200c636f36f708c096b0018ca87e66cb6e3eba9e8651ab04bfa79aabc4ff520`` · `crossplay-server-pack.zip` `1,059,476 B` ``4b0ba8700faafaaf57f08794071031b9acbbba7528c76cd4830ba2ab4a875ccd``
+- Release 자산 갱신(통합 패치, 2026-12-22 — 최신 값은 맨 위 2026-12-23 갱신 참고): `PaperMC_PC_AllInOne_v12.3.zip` `1,058,270 B (약 1,034 KB)` ``a59e63822844b9e450c68db20251810ba0eb907a6abf2af57ad8285a87b224f2`` · `guide_1st_ko.txt` `70,856 B (약 69 KB)` ``60fda885a4d7612ee4605e635dfaf75c296efca120ef72a8877057b95214beef`` · `guide_by_topic_ko.html` `703,524 B (약 687 KB)` ``e4ae15d4edb60961a1915cae123e7d8f22dc3c590e4b846897907c3b2cc15c89`` · `ModConverterPlugin-1.0.0-source.zip` `2,439,354 B (약 2.3 MB)` ``377c1f8b54ce118795fd9aa51429a40c46b3fcf7ff55c4426454b3b8c52b4ddb`` · `modconverter_guide_ko.txt` `26,510 B (약 26 KB)` ``4200c636f36f708c096b0018ca87e66cb6e3eba9e8651ab04bfa79aabc4ff520`` · `crossplay-server-pack.zip` `1,059,476 B` ``4b0ba8700faafaaf57f08794071031b9acbbba7528c76cd4830ba2ab4a875ccd``
 - README 맨 위 "딱 2개만 받으세요" 아래에 새 단독 플러그인(`ModConverterPlugin-1.0.0.jar`) 1줄 안내 + 자산 용도 표 14개로 확장
 
 ### Changed — 🧩 `mod_converter.py` v12.3

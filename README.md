@@ -81,7 +81,7 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
 
 | 자산 (Release 파일명) | 표시 이름 | 크기 | SHA-256 | 다운로드 |
 | --- | --- | ---: | --- | --- |
-| `PaperMC_PC_AllInOne_v12.3.zip` | PC 통합 패키지 (갱신) | 1,058,270 B (약 1,034 KB) | `a59e63822844b9e450c68db20251810ba0eb907a6abf2af57ad8285a87b224f2` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_PC_AllInOne_v12.3.zip) |
+| `PaperMC_PC_AllInOne_v12.3.zip` | PC 통합 패키지 (갱신) | 1,068,227 B (약 1,043 KB) | `47a2207ae5620654cf6e42f34096b9b52f844b510998b489018f4f5678cc3269` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_PC_AllInOne_v12.3.zip) |
 | `PaperMC_Remote_v12.3.apk` | 안드로이드 리모컨 앱 v1.2.0 | 9,172,504 B (약 8.7 MB) | `18831cf197f12f8b92eef8af2f531421074ddf36d1b23e303d595fc0ad7afdfd` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_Remote_v12.3.apk) |
 | `ModConverterPlugin-1.0.0.jar` | 단독 모드 변환 플러그인 v1.0.0 | 130,850 B (약 128 KB) | `770aee96b4f00a1c6cee69ea817f2a0f971eb972211f878398b7f8df80792fe9` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/ModConverterPlugin-1.0.0.jar) |
 | `modconverter_guide_ko.txt` | ModConverterPlugin_설치및사용법.txt | 26,510 B (약 26 KB) | `4200c636f36f708c096b0018ca87e66cb6e3eba9e8651ab04bfa79aabc4ff520` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/modconverter_guide_ko.txt) |
@@ -105,7 +105,7 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
 | `papermc-bridge-windows-x86_64.exe` | 396,288 B | `83b5b2916354fc383ed12ac2d59279ac5fb29ef93f586b66678cc7882ea06d79` | Rust 휴대폰 리모컨 브리지 — Windows x86_64 단독 실행 파일 |
 | `papermc-bridge-linux-x86_64` | 572,128 B | `dfc62ebf21ecbc70778585a7df28f132ab333d393a40e86c92bb1f1c04b1c866` | Rust 브리지 — Linux x86_64 |
 | `papermc-bridge-linux-aarch64` | 594,912 B | `94ee08722ab5ee950522fe73778eedcb8d86fecd59dc9e8a182baf4079ad21d0` | Rust 브리지 — Linux ARM64 (오라클 클라우드 Always Free) |
-| `crossplay-server-pack.zip` | 1,059,476 B | `4b0ba8700faafaaf57f08794071031b9acbbba7528c76cd4830ba2ab4a875ccd` | `server-pack/` 폴더 zip (갱신) — 위 통합 zip과 **같은 40개 파일**(내용 동일, 압축 껍데기만 다름) |
+| `crossplay-server-pack.zip` | 1,069,433 B | `1ffb445c59453160b567b6512b03b4cec920519509c9c85228ba8d62f599ac57` | `server-pack/` 폴더 zip (갱신) — 위 통합 zip과 **같은 40개 파일**(내용 동일, 압축 껍데기만 다름) |
 
 ### 🧩 새로 추가된 단독 플러그인 — `ModConverterPlugin-1.0.0.jar`
 
@@ -285,7 +285,7 @@ v12.3 반영 사항 (웹 앱):
 - `index.html` · `metadata.json` · `package.json`(`crossplay-forge@12.3.0`) · `package-lock.json` 모두 `v12.3` 표기
 - **제품 화면 미리보기** (`ProductPreview`) — 실제 캡처는 v12.2 화면(`src/assets/v12.2/`)을 그대로 사용 (v12.3에서 PC 대시보드 UI 변경 없음). 화면에는 캡처 출처를 v12.2로 표시하고, 휴대폰 캡션의 APK 이름만 v12.3·v1.2.0으로 맞췄습니다.
 - `ScrollProgressBar` — 상단 차오르는 스크롤 진행 바 유지
-- **비속어 자동 차단 필터** (`src/utils/profanityFilter.ts`) — `serverName`·`motd` 입력 즉시 빨간 경고 + ZIP 생성 강제 차단(웹 · `server.ts` · PC `viewer.py` · `dashboard.html` 동일 기준). 한글/영문 비속어·혐오표현 + 가족 지칭(패드립: 어머니·엄마·느금마·ㄴㄱㅁ 등) + 공백·특수문자·숫자·제로폭·반복 자모·초성 우회 정규화 검사
+- **비속어 자동 차단 필터** (`src/utils/profanityFilter.ts`) — `serverName`·`motd` 입력 즉시 빨간 경고 + ZIP 생성 강제 차단(웹 · `server.ts` · PC `viewer.py` · `dashboard.html` 동일 기준). 한글/영문 비속어·커뮤니티 은어·성드립/성적 비하·혐오표현 + 가족 지칭(패드립: 어머니·엄마·느금마·ㄴㄱㅁ 등) + 공백·특수문자·숫자·제로폭·반복 자모·초성·자모 약어(보ㅈ·섹ㅅ)·영문 leet(p0rn·s3x)·토큰 분리(f.u.c.k)·두벌식 영문 타자(tlqkf→시발) 우회 검사
 - **스마트 앱 컨트롤 안내** (`SmartAppControlNotice.tsx`) — 코드 서명 미적용에 따른 Windows 11 차단 안내(GUI + CMD)를 다운로드 섹션에 강조 표시, `PaperMC_v12.2_QuickStart.html` 링크를 앱 UI에도 연결
 - **리모컨 앱 역할 명확화** — `PaperMC_Remote_v12.3.apk`는 게임 접속 앱이 아닌 선택용 원격 관리 앱임을 ReleaseDownload 에 명시
 - **모바일 초대 개선** — `minecraft://` 채팅 앱 한계 안내 · 한글 도메인 경고 · 서버 주소/포트/초대 문구 복사 버튼 강화 · 포트 줄바꿈 방지
@@ -327,11 +327,11 @@ Node.js 22 이상을 권장합니다. 외부 API 없이도 내장 표준 카탈�
 | 보안 점검 (로컬 `npm audit` · `cargo audit` · OSV) | **취약점 0건** (Rust `zip 9.10.0`, `apps/desktop` `electron 45.8.2` + `overrides`) |
 | GitHub Actions Rust 브리지 3종 · Desktop Setup EXE 빌드 | **성공** |
 | 웹 앱 타입체크 `tsc --noEmit` | **오류 0건** |
-| 비속어·가족 지칭(패드립) 차단 필터 단위 테스트 (웹 TS + PC `viewer.py`) | 정상 이름 통과 · 비속어/초성 우회/패드립 차단 **통과** |
+| 비속어·은어·성드립·혐오표현 차단 필터 단위 테스트 (웹 TS + PC `viewer.py` + `dashboard.html`) | 차단 154건 · 정상 이름 통과 43건 **197/197 통과** · TS/Python/JS 3자 동작 일치 401/401 |
 | `ModConverterPlugin-1.0.0-source.zip` `JAVA_HOME` 미지정 `./build.sh` · `./test.sh` | 핵심 E2E 188/188 · AI mock 134/134 **통과** |
 | 웹 앱 프로덕션 빌드 `vite build` | **성공** |
 | GitHub Release `v12.3` 자산 12개 URL (비로그인 GET) | **HTTP 200** · 직접 첨부 8개 크기·SHA-256 일치 |
-| `server-pack/` ↔ `PaperMC_PC_AllInOne_v12.3.zip` | 40개 파일 **바이트 단위 일치** (SHA-256 `a59e6382…224f2`) |
+| `server-pack/` ↔ `PaperMC_PC_AllInOne_v12.3.zip` | 40개 파일 **바이트 단위 일치** (SHA-256 `47a2207a…cc3269`) |
 | GitHub Pages <https://khk229241-art.github.io/crossplay-forge/> | **HTTP 200** |
 | PC 패키지 회귀 (v12.2 기준 — v12.2 zip 40개와 비교해 v12.3 갱신본은 변경 26개 · 삭제 2개(`manual.html`·`사용설명서.txt`) · 추가 2개(`1순위 설명서.txt`·`주제별 정리.html`), 바이트 동일 12개) | `v12_test.py` 247 / 247 · `v122_extra.py` 45 / 45 · `converters_e2e.py` 292 / 292 · Chromium `verify_v122.py` 124 / 124 |
 | Rust 브리지 (v12.2 기준, `papermc-bridge-rs/` 변경 없음) | `cargo test` 57 / 57 · 정적 musl 빌드 성공 · E2E 61 / 61 |

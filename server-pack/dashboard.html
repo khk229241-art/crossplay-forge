@@ -937,20 +937,157 @@ async function sendCmd(cmd) {
 }
 window.sendCmd = sendCmd;
 
-/* ---------- 서버 이름·MOTD 비속어/가족 지칭(패드립) 자동 차단 필터 ---------- */
+/* ---------- 서버 이름·MOTD 비속어/은어/성적 표현/혐오·가족 지칭(패드립) 자동 차단 필터 ---------- */
 /* viewer.py · src/utils/profanityFilter.ts 와 같은 목록·같은 정규화 규칙을 사용합니다. */
 const PROFANITY_BLOCK_MESSAGE = '부적절한 표현(비속어·가족 지칭/패드립 표현)은 서버 이름·소개 문구에 사용할 수 없습니다.';
-const PF_KOREAN_PROFANITY = ['시발','씨발','시팔','씨팔','씨빨','시빨','슈발','슈벌','쉬발','쉬벌','씹','씹할','씹년','씹새','씹창','씹덕','좆','좆같','좆나','좆만','좆밥','개좆','개씨발','개시발','병신','빙신','븅신','또라이','지랄','지랄년','개새끼','새끼','개년','개놈','개같','개소리','미친놈','미친년','미친새','엿먹','엿같','염병','옘병','니미럴','니미','뻐큐','빡대가리','대가리','호로새끼','후레자식','개쌍놈','쌍놈','쌍년','개또라이','또라이년','꺼져','닥쳐','죽어라','귀하신','닭쳐','존나','존맛','존잘','졸라'];
-const PF_KOREAN_HATE = ['김치녀','김치남','한남충','한녀충','메갈','워마드','틀딱','급식충','맘충','충청','짱깨','쪽바리','양놈','흑형','장애인새끼','정신병자','페미년','페미충'];
-const PF_KOREAN_FAMILY = ['어머니','엄마','애미','애비','엠창','엠생','엄창','느금마','느금','느개비','니엄마','니엄','니애미','니애비','노애미','노모','모친','부친','엄빠','아빠','아버지','부모님'];
-const PF_FAMILY_PREFIXES = ['누구','니네','너네','너희','니','네','쟤','걔','그놈','이놈'];
-const PF_FAMILY_TARGETS = ['어머니','엄마','애미','애비','모친','부친','아빠','아버지','부모'];
-const PF_JAMO_BLOCKED = ['ㄴㄱㅁ','ㄴㄱㅂ','ㄴㅇㅁ','ㄱㅅㄲ','ㅅㅂ','ㅆㅂ','ㅅㅍ','ㅆㅍ','ㅂㅅ','ㅈㄹ','ㅅㄲ','ㅈㄴ','ㅈ같','ㄲㅈ','ㅇㅊ','ㅇㅅ','ㅇㅁ','ㅄ','ㅆㅅ','ㄴㅁ'];
-const PF_ENGLISH_WORDS = ['fuck','fucking','fucker','fucked','motherfucker','motherfuck','fck','fuk','shit','shitty','bullshit','shithole','bitch','bitches','bitching','sonofabitch','bastard','bastards','asshole','assholes','dumbass','jackass','dick','dickhead','cock','cunt','pussy','whore','slut','twat','wanker','bollocks','prick','nigger','nigga','niggers','faggot','fag','fags','retard','retarded','porn','rape','nazi','hitler','kkk','sexy','sex','boobs','penis','vagina'];
+const PF_KOREAN_PROFANITY = [
+  '시발','씨발','시팔','씨팔','씨빨','시빨','슈발','슈벌','쉬발','쉬벌',
+  '씹','씹할','씹년','씹새','씹창','씹덕','좆','좆같','좆나','좆만',
+  '좆밥','개좆','개씨발','개시발','병신','빙신','븅신','또라이','지랄','지랄년',
+  '개새끼','새끼','개년','개놈','개같','개소리','미친놈','미친년','미친새','엿먹',
+  '엿같','염병','옘병','니미럴','니미','뻐큐','빡대가리','대가리','호로새끼','후레자식',
+  '개쌍놈','쌍놈','쌍년','개또라이','또라이년','꺼져','닥쳐','죽어라','귀하신','닭쳐',
+  '존나','존맛','존잘','졸라','미친','좃','개좃','개죷','개자식','개차반',
+  '개쓰레기','개등신','개병신','개지랄','개잡년','개걸레','개십','개십새','개십세','개시키',
+  '개호로','개쌍년','병쉰','병싄','벵신','뱅신','붕신','븅딱','븅따','빙쉰',
+  '븅새끼','도라이','똘아이','떠라이','돌대가리','돌머리','돌아이','머저리','등신','등쉰',
+  '덩신','덩쉰','닭대가리','닭대갈','새대가리','쇠대가리','대갈통','대갈빡','뒤져라','뒈져',
+  '뒈져라','뒤질래','뒈질래','디져라','디질래','자살해','뒤지고싶','닥처','닥쵸','닥춰',
+  '닦처','닦쳐','꺼져라','조낸','존내','존만','존나게','쌔끼','쌔키','쉐끼',
+  '쉑끼','쉑','새꺄','쌔꺄','쉐꺄','쌍넘','쌍뇬','호로자식','후레아들','지랄병',
+  '지랄맞','미친뇬','미친련','시벌','시블','시볼','시불','시부랄','시부럴','시브랄',
+  '시펄','시뻘','시뽈','시뿔','씨뻘','씨블','씨볼','씨불','씨부랄','씨부럴',
+  '씨브랄','씨펄','씨뽈','씨뿔','씨뱅','쉬팔','쉬펄','쉽발','쉽팔','쉽빨',
+  '쉽새','쉽창','쉽질','쉽알','슈팔','슈펄','스발','스벌','스팔','쓰발',
+  '쓰벌','쓰팔','쒸발','쒸벌','쒸팔','쒸빨','싯발','싯팔','싀발','싀팔',
+];
+const PF_KOREAN_SLANG = [
+  '찐따','찐따새끼','찐따년','찐따놈','꼬라지','꼴통','꼴값','꼴갑','양아치','양아치새끼',
+  '인간쓰레기','인간말종','똥꼬','싸이코','사이코','버러지','썩을놈','썩을년','잡종새끼',
+];
+const PF_KOREAN_HATE = [
+  '김치녀','김치남','한남충','한녀충','메갈','워마드','틀딱','급식충','맘충','충청',
+  '짱깨','쪽바리','양놈','흑형','장애인새끼','정신병자','페미년','페미충','된장녀','김치년',
+  '김치충','메갈년','메갈충','워마녀','틀딱충','애자년','애자놈','애자새끼','찐빠','깜둥이',
+  '검둥이','짱개','쪽발이','조센징','홍어년','홍어놈','홍어충','전라디언','장애년','장애놈',
+  '장애충','일본놈','일본년',
+];
+const PF_KOREAN_FAMILY = [
+  '어머니','엄마','애미','애비','엠창','엠생','엄창','느금마','느금','느개비',
+  '니엄마','니엄','니애미','니애비','노애미','노모','모친','부친','엄빠','아빠',
+  '아버지','부모님','느그엄마','느그애미','느그애비','느그에미','느그에비','너거애미','너거애비','너거어마이',
+  '너거에미','너거에비','뉘미랄','뉘미럴','니머럴','니매럴','니매랄','니미랄','니미롤','애미년',
+  '애비년','애미새','애비새',
+];
+const PF_FAMILY_PREFIXES = [
+  '누구','니네','너네','너희','느그','너거','니','네','쟤','걔',
+  '그놈','이놈',
+];
+const PF_FAMILY_TARGETS = [
+  '어머니','엄마','애미','애비','모친','부친','아빠','아버지','부모',
+];
+const PF_KOREAN_SEXUAL = [
+  '섹스','섹쓰','섹쑤','섹녀','섹걸','섹기','섹끼','섹보지','섹파트너','섹하자',
+  '섹하장','섹티쉬','섹남','섹마','섹수','야애니','야설','음란','음란물','음담패설',
+  '포르노','뽀르노','뻐르노','헨타이','성인물','성인방송','성인용품','성욕','성폭행','성폭력',
+  '성관계','성경험','성체위','강간','윤간','근친','근친상간','수간섹스','스와핑','난교',
+  '매춘','사창가','룸섹스','조건만남','성매매','원조교제','몸파는','몸파라','창녀','창부',
+  '갈보','잡년','걸레년','화냥년','계집년','암캐','변태','변녀','변섹','색녀',
+  '색마','색걸','색골','색귀','색뀌','보쥐','뽀지','뽀쥐','보오지','뽀져',
+  '보져','자쥐','딸딸이','딸따리','딸치','딸순이','딸녀','자위행위','자위질','자위기구',
+  '사까시','사까쉬','사카시','사카씨','빠구리','빠꾸리','빠구뤼','젖탱이','젖탱','가슴빨아',
+  '가슴핥아','가슴빨어','가슴만져','몰카','오나홀','펠라치오','커닐링구스','오르가즘','로리타','로리콘',
+  '쇼타콘','로리물','핸드잡','풋잡','누드사진','누드화보','알몸사진','개보지','니조개','쌍보지',
+  '백보지','굿보지','보지털','자지털',
+];
+const PF_BOUNDARY_TERMS = [
+  { term: '보지', category: 'sexual' },
+  { term: '자지', category: 'sexual' },
+  { term: '후장', category: 'sexual' },
+  { term: '거유', category: 'sexual' },
+  { term: '빈유', category: 'sexual' },
+  { term: '야동', category: 'sexual' },
+  { term: '색스', category: 'sexual' },
+  { term: '색쓰', category: 'sexual' },
+  { term: '새키', category: 'profanity' },
+  { term: '새킈', category: 'profanity' },
+  { term: '상년', category: 'profanity' },
+  { term: '상놈', category: 'profanity' },
+  { term: '니어미', category: 'family' },
+  { term: '니에미', category: 'family' },
+  { term: '니에비', category: 'family' },
+  { term: '폐급', category: 'slang' },
+  { term: '존예', category: 'slang' },
+  { term: '존멋', category: 'slang' },
+  { term: '존좋', category: 'slang' },
+  { term: '존못', category: 'slang' },
+  { term: '존웃', category: 'slang' },
+];
+const PF_SAFE_WORDS = [
+  '노모드','시발점','보지마','보지않','보지못','보지도','자지러','자지않','자지못','자지마',
+  '섹션','섹터','등신대','애자일','폐급수','수간호사','유모차',
+];
+const PF_JAMO_BLOCKED = [
+  'ㄴㄱㅁ','ㄴㄱㅂ','ㄴㅇㅁ','ㄱㅅㄲ','ㅅㅂ','ㅆㅂ','ㅅㅍ','ㅆㅍ','ㅂㅅ','ㅈㄹ',
+  'ㅅㄲ','ㅈㄴ','ㅈ같','ㄲㅈ','ㅇㅊ','ㅇㅅ','ㅇㅁ','ㅄ','ㅆㅅ','ㄴㅁ',
+  'ㅁㅊ','ㅅㅅ','ㅂㅈ','ㅈㅈ',
+];
+const PF_MIXED_BLOCKED = [
+  { pattern: '섹ㅅ', category: 'sexual' },
+  { pattern: '섹ㅆ', category: 'sexual' },
+  { pattern: '보ㅈ', category: 'sexual' },
+  { pattern: '자ㅈ', category: 'sexual' },
+];
+const PF_ENGLISH_WORDS = [
+  'fuck','fucking','fucker','fucked','motherfucker','motherfuck','fck','fuk','shit','shitty',
+  'bullshit','shithole','bitch','bitches','bitching','sonofabitch','bastard','bastards','asshole','assholes',
+  'dumbass','jackass','dick','dickhead','cock','cunt','pussy','whore','slut','twat',
+  'wanker','bollocks','prick','nigger','nigga','niggers','faggot','fag','fags','retard',
+  'retarded','porn','rape','nazi','hitler','kkk','sexy','sex','boobs','penis',
+  'vagina','fucks','fuckers','fuckin','fukin','fuks','fuking','fcking','fcuk','fcuking',
+  'phuck','fux','motherfuckers','motherfucking','clusterfuck','fuckface','fuckhead','fuckboy','fuckwit','fucktard',
+  'fucktards','fuckstick','fuckoff','fuckyou','fucku','fuckme','fuckall','fuckery','shits','shittier',
+  'shittest','shithead','shitheads','shitface','shitbag','shitbags','shitholes','shitting','bullshitting','bullshitter',
+  'horseshit','dipshit','dipshits','batshit','apeshit','pieceofshit','shitstain','shitlord','bitchy','bitched',
+  'bitchass','bitchface','sonofabitches','bitchslap','ass','asses','arse','arses','arsehole','arseholes',
+  'asshat','asshats','asswipe','asswipes','asslick','asslicker','assfuck','assfucker','assclown','asscrack',
+  'assmunch','smartass','dumbasses','jackasses','fatass','hardass','lardass','kissass','dicks','dickheads',
+  'dickface','dickwad','dickweed','dickhole','dickless','bigdick','cockhead','cocks','cocksucker','cocksuckers',
+  'cockface','cockbite','blackcock','bigcock','dildo','dildos','schlong','pricks','prickface','twats',
+  'twatface','wank','wanks','wanking','wankers','knobhead','bellend','bollock','cunts','cuntface',
+  'cunthead','cuntlicker','cuntshit','pussies','pussylicker','pussylover','pussyfucker','pussydestroyer','whorehouse','whores',
+  'whoring','sluts','slutty','slutting','slutbag','twatwaffle','skank','skanks','skanky','sexual',
+  'sexually','sexuality','sexcam','sexting','sext','sexts','sexo','sexgod','sextoy','sextoys',
+  'sexshop','sexvideo','sexvideos','sexporn','porno','pornography','pornhub','pornstar','pornstars','pornographic',
+  'nsfw','xxx','hentai','ecchi','yaoi','yiff','yiffy','fap','faps','fapping',
+  'fapped','fapper','fappers','cum','cums','cumming','cumshot','cumshots','cumslut','cumdump',
+  'cumstain','cumface','cumdumpster','jizz','jizzes','jizzed','orgasm','orgasms','orgasmic','masturbate',
+  'masturbates','masturbating','masturbation','masturbator','blowjob','blowjobs','handjob','handjobs','footjob','rimjob',
+  'rimjobs','deepthroat','threesome','foursome','gangbang','gangbangs','gangrape','rapes','raped','raping',
+  'rapist','rapists','molest','molester','molested','incest','pedophile','pedophilia','paedophile','pedophiles',
+  'pedo','pedos','lolicon','shotacon','bdsm','bondage','fetish','fetishes','swinger','swingers',
+  'orgy','orgies','creampie','creampies','bukkake','fellatio','cunnilingus','anilingus','anal','anus',
+  'semen','sperm','horny','hornier','nude','nudes','nudity','doggystyle','milf','milfs',
+  'bbw','gilf','dilf','clit','clits','clitoris','vulva','vulvas','labia','nipple',
+  'nipples','boob','boobies','booby','tits','titties','titty','tittie','bigtits','bigboobs',
+  'areola','areolae','ballsack','ballsacks','shemale','shemales','tranny','trannies','futanari','pegging',
+  'rimming','sodomy','sodomize','bestiality','zoophilia','necrophilia','niggas','nigglet','nigglets','faggots',
+  'faggotry','fagot','fagots','retards','retardedly','retarding','trannies','dyke','dykes','kike',
+  'kikes','spic','spics','chink','chinks','wetback','wetbacks','beaner','beaners','coon',
+  'coons','darkie','darkies','towelhead','towelheads','raghead','ragheads','honky','honkies','gook',
+  'gooks','paki','pakis','spaz','spazz','spastic','mongoloid','mongoloids','neonazi','neonazis',
+  'nazis','swastika','whitepower','whitesupremacy','heilhitler','kys','sibal','sipal','ssibal','ssipal',
+  'shibal','siball','sibalnom','byungsin','byeongsin','byungshin','byeongshin','jiral','jirall','jiralnom',
+  'jotgat','jot','jotna','jonna','jondda','gaesaekki','gaesekki','gaeseggi','gaesakki','gyesaekki',
+  'aemi','eomma','appa','ssibalnom',
+];
+const PF_ENGLISH_CROSS_MIN_LEN = 3;
 const PF_CHOSEONG = Array.from('ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ');
 const PF_JUNGSEONG = Array.from('ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ');
 const PF_JONGSEONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 const PF_INVISIBLE_RE = /[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\u00AD\u180E]/g;
+const PF_HANGUL_JAMO_RE = /[가-힣ㄱ-ㅎㅏ-ㅣ]/;
+const PF_QWERTY_TO_JAMO = { q:'ㅂ', w:'ㅈ', e:'ㄷ', r:'ㄱ', t:'ㅅ', y:'ㅛ', u:'ㅕ', i:'ㅑ', o:'ㅐ', p:'ㅔ', a:'ㅁ', s:'ㄴ', d:'ㅇ', f:'ㄹ', g:'ㅎ', h:'ㅗ', j:'ㅓ', k:'ㅏ', l:'ㅣ', z:'ㅋ', x:'ㅌ', c:'ㅊ', v:'ㅍ', b:'ㅠ', n:'ㅜ', m:'ㅡ' };
 
 function pfRestoreCompatJamo(text) {
   let out = '';
@@ -1021,43 +1158,128 @@ function pfStripFillerSyllables(text) {
 function pfLeet(text) {
   return text.replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s').replace(/7/g,'t').replace(/8/g,'b').replace(/9/g,'g').replace(/@/g,'a').replace(/\$/g,'s').replace(/!/g,'i').replace(/€/g,'e');
 }
+function pfStripSafeWords(text) {
+  let out = text;
+  for (const safe of PF_SAFE_WORDS) if (out.includes(safe)) out = out.split(safe).join('');
+  return out;
+}
+function pfQwertyToHangul(text) {
+  let mapped = '';
+  for (const ch of text) {
+    const jamo = PF_QWERTY_TO_JAMO[ch];
+    if (jamo) mapped += jamo;
+  }
+  return pfComposeJamo(mapped);
+}
+function pfLooseStripSafeWords(text) {
+  let out = text;
+  for (const safe of PF_SAFE_WORDS) {
+    const pattern = Array.from(safe).join('[^가-힣ㄱ-ㅎㅏ-ㅣ]*');
+    out = out.replace(new RegExp(pattern, 'g'), '');
+  }
+  return out;
+}
+function pfBoundaryTokensFrom(cleaned) {
+  const rawTokens = pfLooseStripSafeWords(cleaned).match(/[가-힣]+/g) || [];
+  const tokens = [];
+  let i = 0;
+  while (i < rawTokens.length) {
+    if (rawTokens[i].length === 1) {
+      let j = i;
+      while (j < rawTokens.length && rawTokens[j].length === 1) j += 1;
+      if (j - i >= 2) {
+        for (let a = i; a < j; a += 1) {
+          for (let b = a + 2; b <= j; b += 1) tokens.push(rawTokens.slice(a, b).join(''));
+        }
+        i = j;
+        continue;
+      }
+    }
+    tokens.push(rawTokens[i]);
+    i += 1;
+  }
+  return tokens;
+}
+function pfUnique(items) { return Array.from(new Set(items)); }
+function pfKoreanCandidatesFrom(cleaned) {
+  const hangul = (cleaned.match(/[가-힣]+/g) || []).join('');
+  if (!hangul) return [];
+  const compact = pfCollapseRepeats(hangul);
+  const noFiller = pfCollapseRepeats(pfStripFillerSyllables(compact));
+  const rawNoFiller = pfStripFillerSyllables(hangul);
+  const out = [];
+  for (const c of [hangul, compact, noFiller, rawNoFiller]) {
+    const s = pfStripSafeWords(c);
+    if (s && out.indexOf(s) < 0) out.push(s);
+  }
+  return out;
+}
+function pfHangulTokensFrom(cleaned) {
+  return (cleaned.match(/[가-힣]+/g) || []).map(pfStripSafeWords);
+}
 function detectProfanity(value) {
   const raw = (value == null ? '' : String(value));
   if (!raw.trim()) return { blocked: false, matches: [], reason: null };
   let cleaned;
   try { cleaned = pfRestoreCompatJamo(raw.normalize('NFKC')); } catch { cleaned = raw; }
   cleaned = pfComposeJamo(cleaned.replace(PF_INVISIBLE_RE, '').toLowerCase());
+  const cleanedEvasion = pfComposeJamo(
+    cleaned.replace(/\^/g, 'ㅅ').replace(/人/g, 'ㅅ').replace(/\|/g, 'ㅣ').replace(/1/g, 'ㅣ')
+  );
+  const cleanedTight = pfComposeJamo(cleanedEvasion.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ]/g, ''));
+  const qwertyHangul = pfQwertyToHangul(cleaned);
   const matches = [];
   const seen = new Set();
   const add = (term, category) => { const k = category + ':' + term; if (!seen.has(k)) { seen.add(k); matches.push({ term, category }); } };
 
-  const jamoRuns = cleaned.match(/[ㄱ-ㅎ]+/g) || [];
-  for (const run of jamoRuns) {
-    const collapsedRun = pfCollapseRepeats(run);
-    for (const bad of PF_JAMO_BLOCKED) if (collapsedRun.includes(bad)) add(bad, 'jamo');
+  for (const source of pfUnique([cleaned, cleanedEvasion, cleanedTight])) {
+    const jamoRuns = source.match(/[ㄱ-ㅎ]+/g) || [];
+    for (const run of jamoRuns) {
+      const collapsedRun = pfCollapseRepeats(run);
+      for (const bad of PF_JAMO_BLOCKED) if (run.includes(bad) || collapsedRun.includes(bad)) add(bad, 'jamo');
+    }
   }
-  const hangul = (cleaned.match(/[가-힣]+/g) || []).join('');
-  const compact = pfCollapseRepeats(hangul);
-  const compactNoFiller = pfCollapseRepeats(pfStripFillerSyllables(compact));
-  const candidates = compact === compactNoFiller ? [compact] : [compact, compactNoFiller];
-  const checkList = (list, category) => {
+  const hangulCandidates = pfUnique(pfKoreanCandidatesFrom(cleaned).concat(pfKoreanCandidatesFrom(cleanedEvasion)).concat(pfKoreanCandidatesFrom(cleanedTight)));
+  const checkList = (list, category, candidates) => {
     for (const term of list) {
       for (const cand of candidates) {
-        let from = 0;
-        while (true) {
-          const at = cand.indexOf(term, from);
-          if (at < 0) break;
-          if (term === '노모' && cand[at + term.length] === '드') { from = at + 1; continue; }
-          add(term, category);
-          break;
-        }
+        if (cand.includes(term)) { add(term, category); break; }
       }
     }
   };
-  checkList(PF_KOREAN_PROFANITY, 'profanity');
-  checkList(PF_KOREAN_HATE, 'hate');
-  checkList(PF_KOREAN_FAMILY, 'family');
-  for (const cand of candidates) {
+  checkList(PF_KOREAN_PROFANITY, 'profanity', hangulCandidates);
+  checkList(PF_KOREAN_SLANG, 'slang', hangulCandidates);
+  checkList(PF_KOREAN_HATE, 'hate', hangulCandidates);
+  checkList(PF_KOREAN_FAMILY, 'family', hangulCandidates);
+  checkList(PF_KOREAN_SEXUAL, 'sexual', hangulCandidates);
+
+  const qwertyCandidates = pfUnique(pfKoreanCandidatesFrom(qwertyHangul));
+  if (qwertyCandidates.length) {
+    checkList(PF_KOREAN_PROFANITY, 'profanity', qwertyCandidates);
+    checkList(PF_KOREAN_SLANG, 'slang', qwertyCandidates);
+    checkList(PF_KOREAN_HATE, 'hate', qwertyCandidates);
+    checkList(PF_KOREAN_FAMILY, 'family', qwertyCandidates);
+    checkList(PF_KOREAN_SEXUAL, 'sexual', qwertyCandidates);
+  }
+
+  const hasHangul = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(cleaned);
+  const boundaryTokens = pfUnique(
+    pfBoundaryTokensFrom(cleaned).concat(pfBoundaryTokensFrom(cleanedEvasion))
+      .concat(hasHangul ? [] : pfBoundaryTokensFrom(qwertyHangul))
+  );
+  for (const token of boundaryTokens) {
+    if (!token) continue;
+    for (const item of PF_BOUNDARY_TERMS) {
+      if (token.startsWith(item.term) || token.endsWith(item.term)) add(item.term, item.category);
+    }
+  }
+
+  for (const source of pfUnique([cleanedEvasion, qwertyHangul])) {
+    const mixed = pfCollapseRepeats(source.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ]/g, ''));
+    for (const item of PF_MIXED_BLOCKED) if (mixed.includes(item.pattern)) add(item.pattern, item.category);
+  }
+
+  for (const cand of hangulCandidates) {
     for (const prefix of PF_FAMILY_PREFIXES) {
       let from = 0;
       while (true) {
@@ -1070,18 +1292,50 @@ function detectProfanity(value) {
       }
     }
   }
+
   const leet = pfLeet(cleaned);
-  const tokens = (leet.match(/[a-z]+/g) || []).map(t => pfCollapseRepeats(t));
   const wordSet = new Set(PF_ENGLISH_WORDS);
-  for (const tok of tokens) if (wordSet.has(tok)) add(tok, 'latin');
-  const latinCompact = pfCollapseRepeats(tokens.join(''));
-  if (latinCompact.length >= 4) {
-    for (const word of PF_ENGLISH_WORDS) if (word.length >= 4 && latinCompact.includes(word)) add(word, 'latin');
+  const tokenizeLatin = (text) => (text.match(/[a-z]+/g) || []).filter(t => t.length > 0);
+  for (const source of [cleaned, leet]) {
+    for (const tok of tokenizeLatin(source)) {
+      if (wordSet.has(tok)) add(tok, 'latin');
+      const collapsedTok = pfCollapseRepeats(tok);
+      if (wordSet.has(collapsedTok)) add(collapsedTok, 'latin');
+    }
   }
+  const checkCrossToken = (tokens) => {
+    if (tokens.length < 2) return;
+    let compact = '';
+    const boundaries = [];
+    for (const tok of tokens) { boundaries.push(compact.length); compact += tok; }
+    const boundarySet = new Set(boundaries);
+    boundarySet.add(compact.length);
+    for (const word of PF_ENGLISH_WORDS) {
+      if (word.length < PF_ENGLISH_CROSS_MIN_LEN) continue;
+      let from = 0;
+      while (true) {
+        const at = compact.indexOf(word, from);
+        if (at < 0) break;
+        const end = at + word.length;
+        const crosses = boundaries.some(b => b > at && b < end);
+        const aligned = boundarySet.has(at) || boundarySet.has(end);
+        if (crosses && aligned) add(word, 'latin');
+        from = at + 1;
+      }
+    }
+  };
+  for (const source of [cleaned, leet]) {
+    const rawTokens = tokenizeLatin(source);
+    checkCrossToken(rawTokens);
+    const collapsedTokens = rawTokens.map(pfCollapseRepeats);
+    if (collapsedTokens.some((t, i) => t !== rawTokens[i])) checkCrossToken(collapsedTokens);
+  }
+
   return { blocked: matches.length > 0, matches, reason: matches.length > 0 ? PROFANITY_BLOCK_MESSAGE : null };
 }
 function pfFormatMatches(matches) {
-  return (matches || []).slice(0, 4).map(m => m.category === 'family' ? '가족 지칭(' + m.term + ')' : m.category === 'jamo' ? '초성 우회(' + m.term + ')' : m.term).join(', ');
+  const labels = { family: '가족 지칭', jamo: '초성/우회', slang: '커뮤니티 은어', sexual: '성적 표현', hate: '혐오 표현' };
+  return (matches || []).slice(0, 4).map(m => labels[m.category] ? labels[m.category] + '(' + m.term + ')' : m.term).join(', ');
 }
 
 
