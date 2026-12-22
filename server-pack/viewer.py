@@ -15,6 +15,7 @@ import sys
 import threading
 import time
 import traceback
+import unicodedata
 import urllib.parse
 import urllib.request
 import webbrowser
@@ -101,6 +102,8 @@ recent_diagnoses = deque(maxlen=25)
 _srv_context_buf = deque(maxlen=15)
 _diag_seq = 0
 webhook_url = ""
+server_name = ""
+server_motd = ""
 mode = "auto"  # auto | eco | balanced | lowlat
 applied_profile = "balanced"
 metrics = {"cpu": 0, "ram": 0, "ping": -1, "java_ok": False, "java_version": "미확인"}
@@ -167,6 +170,204 @@ DEFAULT_PROPS = {
     "white-list": "false",
     "spawn-protection": "0",
 }
+
+
+# ── 서버 이름·MOTD 비속어/가족 지칭(패드립) 자동 차단 필터 ──────────────────
+# 웹 앱(src/utils/profanityFilter.ts)과 같은 목록·같은 정규화 규칙을 사용합니다.
+PROFANITY_BLOCK_MESSAGE = "부적절한 표현(비속어·가족 지칭/패드립 표현)은 서버 이름·소개 문구에 사용할 수 없습니다."
+
+KOREAN_PROFANITY = [
+    "시발", "씨발", "시팔", "씨팔", "씨빨", "시빨", "슈발", "슈벌", "쉬발", "쉬벌",
+    "씹", "씹할", "씹년", "씹새", "씹창", "씹덕", "좆", "좆같", "좆나", "좆만", "좆밥",
+    "개좆", "개씨발", "개시발", "병신", "빙신", "븅신", "또라이", "지랄", "지랄년",
+    "개새끼", "새끼", "개년", "개놈", "개같", "개소리", "미친놈", "미친년", "미친새",
+    "엿먹", "엿같", "염병", "옘병", "니미럴", "니미", "뻐큐", "빡대가리", "대가리",
+    "호로새끼", "후레자식", "개쌍놈", "쌍놈", "쌍년", "개또라이", "또라이년",
+    "꺼져", "닥쳐", "죽어라", "귀하신", "닭쳐", "존나", "존맛", "존잘", "졸라",
+]
+KOREAN_HATE = [
+    "김치녀", "김치남", "한남충", "한녀충", "메갈", "워마드", "틀딱", "급식충", "맘충",
+    "충청", "짱깨", "쪽바리", "양놈", "흑형", "장애인새끼", "정신병자", "페미년", "페미충",
+]
+KOREAN_FAMILY = [
+    "어머니", "엄마", "애미", "애비", "엠창", "엠생", "엄창", "느금마", "느금", "느개비",
+    "니엄마", "니엄", "니애미", "니애비", "노애미", "노모", "모친", "부친", "엄빠", "아빠",
+    "아버지", "부모님",
+]
+FAMILY_PREFIXES = ["누구", "니네", "너네", "너희", "니", "네", "쟤", "걔", "그놈", "이놈"]
+FAMILY_TARGETS = ["어머니", "엄마", "애미", "애비", "모친", "부친", "아빠", "아버지", "부모"]
+JAMO_BLOCKED = [
+    "ㄴㄱㅁ", "ㄴㄱㅂ", "ㄴㅇㅁ", "ㄱㅅㄲ", "ㅅㅂ", "ㅆㅂ", "ㅅㅍ", "ㅆㅍ", "ㅂㅅ", "ㅈㄹ",
+    "ㅅㄲ", "ㅈㄴ", "ㅈ같", "ㄲㅈ", "ㅇㅊ", "ㅇㅅ", "ㅇㅁ", "ㅄ", "ㅆㅅ", "ㄴㅁ",
+]
+ENGLISH_WORDS = [
+    "fuck", "fucking", "fucker", "fucked", "motherfucker", "motherfuck", "fck", "fuk",
+    "shit", "shitty", "bullshit", "shithole", "bitch", "bitches", "bitching", "sonofabitch",
+    "bastard", "bastards", "asshole", "assholes", "dumbass", "jackass", "dick", "dickhead",
+    "cock", "cunt", "pussy", "whore", "slut", "twat", "wanker", "bollocks", "prick",
+    "nigger", "nigga", "niggers", "faggot", "fag", "fags", "retard", "retarded",
+    "porn", "rape", "nazi", "hitler", "kkk", "sexy", "sex", "boobs", "penis", "vagina",
+]
+ENGLISH_SUBSTRING_MIN_LEN = 4
+_CHOSEONG = list("ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ")
+_JUNGSEONG = list("ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ")
+_JONGSEONG = ["", "ㄱ", "ㄲ", "ㄳ", "ㄴ", "ㄵ", "ㄶ", "ㄷ", "ㄹ", "ㄺ", "ㄻ", "ㄼ", "ㄽ", "ㄾ", "ㄿ", "ㅀ", "ㅁ", "ㅂ", "ㅄ", "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"]
+_INVISIBLE_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff\u00ad\u180e]")
+
+
+def _restore_compat_jamo(text):
+    out = []
+    for ch in text:
+        cp = ord(ch)
+        if 0x1100 <= cp <= 0x1112:
+            out.append(_CHOSEONG[cp - 0x1100])
+        elif 0x1161 <= cp <= 0x1175:
+            out.append(_JUNGSEONG[cp - 0x1161])
+        elif 0x11A8 <= cp <= 0x11C2:
+            out.append(_JONGSEONG[cp - 0x11A8 + 1])
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def _compose_jamo(text):
+    chars = list(text)
+    out = []
+    i = 0
+    n = len(chars)
+    while i < n:
+        c = chars[i]
+        cho_idx = _CHOSEONG.index(c) if c in _CHOSEONG else -1
+        jung_idx = _JUNGSEONG.index(chars[i + 1]) if cho_idx >= 0 and i + 1 < n and chars[i + 1] in _JUNGSEONG else -1
+        if cho_idx >= 0 and jung_idx >= 0:
+            jong_idx = 0
+            if i + 2 < n and chars[i + 2] in _JONGSEONG[1:]:
+                cand = _JONGSEONG.index(chars[i + 2])
+                if cand > 0:
+                    next_is_vowel = i + 3 < n and chars[i + 3] in _JUNGSEONG
+                    if not next_is_vowel:
+                        jong_idx = cand
+            code = 0xAC00 + (cho_idx * 21 + jung_idx) * 28 + jong_idx
+            out.append(chr(code))
+            i += 3 if jong_idx > 0 else 2
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+def _collapse_repeats(text):
+    out = []
+    prev = ""
+    for ch in text:
+        if ch != prev:
+            out.append(ch)
+        prev = ch
+    return "".join(out)
+
+
+def _strip_filler_syllables(text):
+    out = []
+    for ch in text:
+        code = ord(ch)
+        if 0xAC00 <= code <= 0xD7A3:
+            idx = code - 0xAC00
+            cho = idx // 588
+            jung = (idx % 588) // 28
+            if cho == 11 and out:
+                prev_code = ord(out[-1])
+                if 0xAC00 <= prev_code <= 0xD7A3:
+                    prev_jung = ((prev_code - 0xAC00) % 588) // 28
+                    if prev_jung == jung:
+                        continue
+        out.append(ch)
+    return "".join(out)
+
+
+def _leet_to_letters(text):
+    for a, b in (("0", "o"), ("1", "i"), ("3", "e"), ("4", "a"), ("5", "s"), ("7", "t"), ("8", "b"), ("9", "g"), ("@", "a"), ("$", "s"), ("!", "i"), ("€", "e")):
+        text = text.replace(a, b)
+    return text
+
+
+def detect_profanity(value):
+    """서버 이름·MOTD 비속어/가족 지칭(패드립) 감지. {'blocked': bool, 'matches': [{'term','category'}], 'reason': str|None}"""
+    raw = "" if value is None else str(value)
+    if not raw.strip():
+        return {"blocked": False, "matches": [], "reason": None}
+    cleaned = _compose_jamo(_INVISIBLE_RE.sub("", _restore_compat_jamo(unicodedata.normalize("NFKC", raw)).lower()))
+    matches = []
+    seen = set()
+
+    def add(term, category):
+        key = (category, term)
+        if key not in seen:
+            seen.add(key)
+            matches.append({"term": term, "category": category})
+
+    # 1) 초성/자모 우회 (완성된 한글 음절 제외)
+    for run in re.findall(r"[ㄱ-ㅎ]+", cleaned):
+        collapsed = _collapse_repeats(run)
+        for bad in JAMO_BLOCKED:
+            if bad in collapsed:
+                add(bad, "jamo")
+
+    # 2) 한글 정규화
+    hangul = "".join(re.findall(r"[가-힣]+", cleaned))
+    compact = _collapse_repeats(hangul)
+    compact_no_filler = _collapse_repeats(_strip_filler_syllables(compact))
+    candidates = [compact] if compact == compact_no_filler else [compact, compact_no_filler]
+
+    def check_list(words, category):
+        for term in words:
+            for cand in candidates:
+                start = 0
+                while True:
+                    at = cand.find(term, start)
+                    if at < 0:
+                        break
+                    if term == "노모" and cand[at + len(term):at + len(term) + 1] == "드":
+                        start = at + 1
+                        continue
+                    add(term, category)
+                    break
+
+    check_list(KOREAN_PROFANITY, "profanity")
+    check_list(KOREAN_HATE, "hate")
+    check_list(KOREAN_FAMILY, "family")
+
+    # 3) 패드립 조합 패턴
+    for cand in candidates:
+        for prefix in FAMILY_PREFIXES:
+            start = 0
+            while True:
+                at = cand.find(prefix, start)
+                if at < 0:
+                    break
+                rest = cand[at + len(prefix):at + len(prefix) + 8]
+                if any(t in rest for t in FAMILY_TARGETS):
+                    add(prefix + "+" + next(t for t in FAMILY_TARGETS if t in rest), "family")
+                    break
+                start = at + 1
+
+    # 4) 영문 비속어 (leet 복원, 토큰 정확 일치 + 긴 단어 부분 일치)
+    leet = _leet_to_letters(cleaned)
+    tokens = [_collapse_repeats(t) for t in re.findall(r"[a-z]+", leet)]
+    word_set = set(ENGLISH_WORDS)
+    for tok in tokens:
+        if tok in word_set:
+            add(tok, "latin")
+    latin_compact = _collapse_repeats("".join(tokens))
+    if len(latin_compact) >= ENGLISH_SUBSTRING_MIN_LEN:
+        for word in ENGLISH_WORDS:
+            if len(word) >= ENGLISH_SUBSTRING_MIN_LEN and word in latin_compact:
+                add(word, "latin")
+
+    return {
+        "blocked": bool(matches),
+        "matches": matches,
+        "reason": PROFANITY_BLOCK_MESSAGE if matches else None,
+    }
 
 SERVER_ERROR_RE = re.compile(
     r"(?i)(\b(?:ERROR|FATAL|SEVERE)\b"
@@ -598,7 +799,7 @@ def export_combined_log_file(tag="manual"):
 
 
 def load_config():
-    global webhook_url, watchdog_enabled, mode, auto_error_save
+    global webhook_url, watchdog_enabled, mode, auto_error_save, server_name, server_motd
     if not os.path.exists(CONFIG_FILE):
         return
     try:
@@ -606,6 +807,8 @@ def load_config():
             c = json.load(f)
         with state_lock:
             webhook_url = str(c.get("webhook_url", "")).strip()
+            server_name = str(c.get("server_name", "")).strip()
+            server_motd = str(c.get("server_motd", "")).strip()
             watchdog_enabled = bool(c.get("watchdog_enabled", True))
             auto_error_save = bool(c.get("auto_error_save", True))
             m = str(c.get("mode", "auto")).lower()
@@ -623,13 +826,117 @@ def save_config():
                 "webhook_url": webhook_url,
                 "watchdog_enabled": watchdog_enabled,
                 "auto_error_save": auto_error_save,
-                "mode": mode
+                "mode": mode,
+                "server_name": server_name,
+                "server_motd": server_motd
             }
         with file_lock:
             atomic_write_text(CONFIG_FILE, json.dumps(payload, ensure_ascii=False, indent=2))
     except Exception as e:
         add_log(f"[설정 오류] panel_config.json 저장 실패: {e}", level="ERROR")
         save_error_report("config_save", f"panel_config.json 저장 실패: {e}", exc=e)
+
+
+def _current_server_identity():
+    """현재 서버 이름·MOTD 를 돌려준다 (panel_config.json → Geyser config.yml → server.properties 순)."""
+    with state_lock:
+        name = server_name
+        motd = server_motd
+    if not name:
+        if os.path.exists(GEYSER_CONFIG_FILE):
+            try:
+                with open(GEYSER_CONFIG_FILE, "r", encoding="utf-8", errors="ignore") as f:
+                    gtxt = f.read()
+                m = re.search(r"(?m)^\s*server-name\s*:\s*(.*)$", gtxt)
+                if not m:
+                    m = re.search(r"(?m)^\s*motd1\s*:\s*(.*)$", gtxt)
+                if m and m.group(1).strip().strip('"').strip("'"):
+                    name = m.group(1).strip().strip('"').strip("'")
+            except Exception:
+                pass
+    if not name:
+        name = "My Crossplay Server"
+    if not motd:
+        if os.path.exists(PROPS_FILE):
+            try:
+                with open(PROPS_FILE, "r", encoding="utf-8", errors="ignore") as f:
+                    for line in f:
+                        if line.strip().startswith("motd="):
+                            motd = line.strip().split("=", 1)[1].strip()
+                            break
+            except Exception:
+                pass
+    if not motd:
+        motd = DEFAULT_PROPS.get("motd", "My Crossplay Server v12.3")
+    return name, motd
+
+
+def _update_properties_motd(motd_value):
+    lines = []
+    found = False
+    if os.path.exists(PROPS_FILE):
+        with open(PROPS_FILE, "r", encoding="utf-8", errors="ignore") as f:
+            for raw in f:
+                stripped = raw.strip()
+                if stripped and not stripped.startswith("#") and "=" in stripped and stripped.split("=", 1)[0].strip() == "motd":
+                    lines.append(f"motd={motd_value}\n")
+                    found = True
+                else:
+                    lines.append(raw if raw.endswith("\n") else raw + "\n")
+    else:
+        lines.append(f"# Minecraft server properties (managed by MC Crossplay Panel {APP_VERSION})\n")
+        for k, v in DEFAULT_PROPS.items():
+            if k == "motd":
+                continue
+            lines.append(f"{k}={v}\n")
+    if not found:
+        lines.append(f"motd={motd_value}\n")
+    os.makedirs(SERVER_DIR, exist_ok=True)
+    atomic_write_text(PROPS_FILE, "".join(lines))
+
+
+def _update_geyser_identity(name_value, motd_value):
+    if not os.path.exists(GEYSER_CONFIG_FILE):
+        return
+    with open(GEYSER_CONFIG_FILE, "r", encoding="utf-8", errors="ignore") as f:
+        gtxt = f.read()
+
+    def esc(v):
+        return str(v).replace("\\", "\\\\").replace('"', '\\"')
+
+    def repl_key(text, key, val):
+        pat = re.compile(r"(?m)^(\s*" + re.escape(key) + r"\s*:\s*).*$")
+        if pat.search(text):
+            return pat.sub(lambda m: m.group(1) + f'"{esc(val)}"', text, count=1)
+        return text
+
+    new = gtxt
+    new = repl_key(new, "server-name", name_value)
+    new = repl_key(new, "motd1", name_value)
+    new = repl_key(new, "motd2", motd_value)
+    if new != gtxt:
+        atomic_write_text(GEYSER_CONFIG_FILE, new)
+
+
+def save_server_identity(name_value, motd_value):
+    """서버 이름·MOTD 를 panel_config.json · server.properties · Geyser config.yml 에 저장한다."""
+    global server_name, server_motd
+    clean_name = " ".join(str(name_value).split())[:64]
+    clean_motd = " ".join(str(motd_value).split())[:128]
+    try:
+        with file_lock:
+            _update_properties_motd(clean_motd)
+            _update_geyser_identity(clean_name, clean_motd)
+        with state_lock:
+            server_name = clean_name
+            server_motd = clean_motd
+        save_config()
+        add_log(f"[서버 설정] 서버 이름·MOTD 저장: {clean_name} / {clean_motd}", level="ACTION")
+        return True
+    except Exception as e:
+        add_log(f"[서버 설정 오류] 서버 이름·MOTD 저장 실패: {e}", level="ERROR")
+        save_error_report("server_identity", f"서버 이름·MOTD 저장 실패: {e}", exc=e)
+        return False
 
 
 def check_java():
@@ -1541,6 +1848,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     payload = {
                         "app": "papermc-panel",
                         "version": APP_VERSION,
+                        "server_name": _current_server_identity()[0],
+                        "motd": _current_server_identity()[1],
                         "panel_port": PORT,
                         "bridge_port": BRIDGE_HTTP_PORT,
                         "bridge_discovery_port": BRIDGE_DISCOVERY_PORT,
@@ -1570,6 +1879,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                         "bedrock_addons_out": list_folder_preview(os.path.join(BASE_DIR, "bedrock_addons_out")),
                     }
                 return self.send_json(payload)
+            if p.path == "/api/server-identity":
+                cname, cmotd = _current_server_identity()
+                return self.send_json({"ok": True, "server_name": cname, "motd": cmotd})
             if p.path == "/api/backups":
                 return self.send_json({"backups": list_backups()})
             if p.path == "/api/logs/list":
@@ -1678,6 +1990,39 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.send_json({"ok": False, "message": "요청 검사 오류"}, 400)
 
         try:
+            if self.path == "/api/server-identity":
+                raw_name = body.get("serverName", body.get("server_name", ""))
+                raw_motd = body.get("motd", "")
+                if not isinstance(raw_name, str) or not isinstance(raw_motd, str):
+                    return self.send_json({"ok": False, "message": "서버 이름과 MOTD 는 문자열이어야 합니다."}, 400)
+                name_val = " ".join(raw_name.split())
+                motd_val = " ".join(raw_motd.split())
+                if not name_val:
+                    return self.send_json({"ok": False, "message": "서버 이름을 입력하세요."}, 400)
+                if len(name_val) > 64:
+                    return self.send_json({"ok": False, "message": "서버 이름은 64자 이하로 입력하세요."}, 400)
+                if len(motd_val) > 128:
+                    return self.send_json({"ok": False, "message": "소개 문구(MOTD)는 128자 이하로 입력하세요."}, 400)
+                for field, val in (("serverName", name_val), ("motd", motd_val)):
+                    result = detect_profanity(val)
+                    if result["blocked"]:
+                        return self.send_json({
+                            "ok": False,
+                            "code": "PROFANITY_BLOCKED",
+                            "field": field,
+                            "message": PROFANITY_BLOCK_MESSAGE,
+                            "matches": result["matches"]
+                        }, 400)
+                ok = save_server_identity(name_val, motd_val)
+                if not ok:
+                    return self.send_json({"ok": False, "message": "서버 이름·MOTD 저장에 실패했습니다."}, 500)
+                return self.send_json({
+                    "ok": True,
+                    "message": "서버 이름과 소개 문구(MOTD)를 저장했습니다.",
+                    "server_name": name_val,
+                    "motd": motd_val
+                })
+
             if self.path == "/api/mode":
                 m = str(body.get("mode", "auto")).lower()
                 if m not in ("auto", "eco", "balanced", "lowlat"):

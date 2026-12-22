@@ -1,5 +1,6 @@
 import JSZip from 'jszip';
 import type { CatalogPayload, ServerConfig } from '../types/server';
+import { detectProfanityInBundleFields, PROFANITY_BLOCK_MESSAGE } from './profanityFilter';
 
 /**
  * 브라우저에서 바로 생성하는 CrossPlay Forge "빠른 설치 팩" ZIP 빌더.
@@ -8,6 +9,13 @@ import type { CatalogPayload, ServerConfig } from '../types/server';
  * server.ts 의 build-bundle 핸들러와 같은 파일 구성·같은 내용을 JSZip 으로 만든다.
  * (플러그인 JAR 동봉 풀 패키지는 브라우저에서 무겁게 받지 않고 GitHub Release ZIP 으로 안내한다)
  */
+export class ProfanityBlockedError extends Error {
+  constructor() {
+    super(PROFANITY_BLOCK_MESSAGE);
+    this.name = 'ProfanityBlockedError';
+  }
+}
+
 export interface BundleRequestPayload extends ServerConfig {
   customServerProperties?: string;
   customGeyserConfig?: string;
@@ -137,13 +145,28 @@ config-version: 2
 `;
 }
 
-function buildStartBat(cfg: BundleRequestPayload, catalog: CatalogPayload): string {
+/** Windows PowerShell 5.1(구 .NET)에서도 HTTPS 다운로드가 되도록 TLS 1.2를 강제한다. */
+function psDownload(url: string, outFile: string): string {
+  return `powershell -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri '${url}' -OutFile '${outFile}'"`;
+}
+
+/** 선택한 PaperMC 버전의 권장 Java 버전 (카탈로그 값 우선, 없으면 버전 문자열로 판정) */
+function recommendedJavaFor(cfg: BundleRequestPayload, catalog: CatalogPayload): number {
+  const paper = catalog.paperVersions.find((v) => v.version === cfg.mcVersion);
+  if (paper?.recommendedJava) return paper.recommendedJava;
+  // 카탈로그에 없는 버전(예: 1.20.4)은 버전 문자열 규칙으로 판정한다.
+  return cfg.mcVersion.startsWith('1.20.4') || cfg.mcVersion.startsWith('1.20.1') || cfg.mcVersion.startsWith('1.19')
+    ? 17
+    : 21;
+}
+
+export function buildStartBat(cfg: BundleRequestPayload, catalog: CatalogPayload): string {
   const paper = catalog.paperVersions.find((v) => v.version === cfg.mcVersion) || catalog.paperVersions[0];
   const ramMb = Math.max(2, cfg.ramGb) * 1024;
   const pluginDownloads: string[] = [
     `if not exist "plugins\\${catalog.geyser.fileName}" (` +
       `\n  echo [CrossPlay] Downloading ${catalog.geyser.fileName}...` +
-      `\n  powershell -Command "Invoke-WebRequest -Uri '${catalog.geyser.downloadUrl}' -OutFile 'plugins\\${catalog.geyser.fileName}'"` +
+      `\n  ${psDownload(catalog.geyser.downloadUrl, `plugins\\${catalog.geyser.fileName}`)}` +
       `\n)`,
   ];
 
@@ -151,7 +174,7 @@ function buildStartBat(cfg: BundleRequestPayload, catalog: CatalogPayload): stri
     pluginDownloads.push(
       `if not exist "plugins\\${catalog.floodgate.fileName}" (` +
         `\n  echo [CrossPlay] Downloading ${catalog.floodgate.fileName}...` +
-        `\n  powershell -Command "Invoke-WebRequest -Uri '${catalog.floodgate.downloadUrl}' -OutFile 'plugins\\${catalog.floodgate.fileName}'"` +
+        `\n  ${psDownload(catalog.floodgate.downloadUrl, `plugins\\${catalog.floodgate.fileName}`)}` +
         `\n)`
     );
   }
@@ -159,7 +182,7 @@ function buildStartBat(cfg: BundleRequestPayload, catalog: CatalogPayload): stri
     pluginDownloads.push(
       `if not exist "plugins\\ViaVersion.jar" (` +
         `\n  echo [CrossPlay] Downloading ViaVersion...` +
-        `\n  powershell -Command "Invoke-WebRequest -Uri '${catalog.viaversion.downloadUrl}' -OutFile 'plugins\\ViaVersion.jar'"` +
+        `\n  ${psDownload(catalog.viaversion.downloadUrl, 'plugins\\ViaVersion.jar')}` +
         `\n)`
     );
   }
@@ -167,7 +190,7 @@ function buildStartBat(cfg: BundleRequestPayload, catalog: CatalogPayload): stri
     pluginDownloads.push(
       `if not exist "plugins\\ViaBackwards.jar" (` +
         `\n  echo [CrossPlay] Downloading ViaBackwards...` +
-        `\n  powershell -Command "Invoke-WebRequest -Uri '${catalog.viabackwards.downloadUrl}' -OutFile 'plugins\\ViaBackwards.jar'"` +
+        `\n  ${psDownload(catalog.viabackwards.downloadUrl, 'plugins\\ViaBackwards.jar')}` +
         `\n)`
     );
   }
@@ -175,7 +198,7 @@ function buildStartBat(cfg: BundleRequestPayload, catalog: CatalogPayload): stri
     pluginDownloads.push(
       `if not exist "plugins\\SkinsRestorer.jar" (` +
         `\n  echo [CrossPlay] Downloading SkinsRestorer...` +
-        `\n  powershell -Command "Invoke-WebRequest -Uri '${catalog.skinsrestorer.downloadUrl}' -OutFile 'plugins\\SkinsRestorer.jar'"` +
+        `\n  ${psDownload(catalog.skinsrestorer.downloadUrl, 'plugins\\SkinsRestorer.jar')}` +
         `\n)`
     );
   }
@@ -183,16 +206,16 @@ function buildStartBat(cfg: BundleRequestPayload, catalog: CatalogPayload): stri
     pluginDownloads.push(
       `if not exist "plugins\\Chunky.jar" (` +
         `\n  echo [CrossPlay] Downloading Chunky...` +
-        `\n  powershell -Command "Invoke-WebRequest -Uri '${catalog.chunky.downloadUrl}' -OutFile 'plugins\\Chunky.jar'"` +
+        `\n  ${psDownload(catalog.chunky.downloadUrl, 'plugins\\Chunky.jar')}` +
         `\n)`
     );
   }
-  if (cfg.includeSpark && catalog.spark.downloadUrl.endsWith('.jar')) {
+  if (cfg.includeSpark) {
+    // spark 는 Modrinth 에 paper/spigot 빌드가 제공되지 않아 자동 다운로드하지 않는다.
+    // (거짓 다운로드 대신 정직하게 직접 설치 안내만 남긴다)
     pluginDownloads.push(
-      `if not exist "plugins\\spark.jar" (` +
-        `\n  echo [CrossPlay] Downloading spark...` +
-        `\n  powershell -Command "Invoke-WebRequest -Uri '${catalog.spark.downloadUrl}' -OutFile 'plugins\\spark.jar'"` +
-        `\n)`
+      `echo [CrossPlay] spark: Modrinth 에 Paper/Spigot 빌드가 없어 자동 다운로드하지 않습니다.` +
+        `\n echo          https://modrinth.com/plugin/spark 에서 직접 받아 plugins\\ 폴더에 넣어 주세요.`
     );
   }
 
@@ -209,7 +232,7 @@ if not exist "plugins" mkdir plugins
 
 if not exist "server.jar" (
   echo [CrossPlay] Downloading PaperMC ${paper.version} Build #${paper.latestBuild}...
-  powershell -Command "Invoke-WebRequest -Uri '${paper.downloadUrl}' -OutFile 'server.jar'"
+  ${psDownload(paper.downloadUrl, 'server.jar')}
 )
 
 ${pluginDownloads.join('\n\n')}
@@ -270,6 +293,19 @@ function buildStartSh(cfg: BundleRequestPayload, catalog: CatalogPayload): strin
       `fi`
     );
   }
+  if (cfg.includeChunky && catalog.chunky.downloadUrl.endsWith('.jar')) {
+    lines.push(
+      `if [ ! -f "plugins/Chunky.jar" ]; then`,
+      `  echo "[CrossPlay] Downloading Chunky..."`,
+      `  curl -fsSL "${catalog.chunky.downloadUrl}" -o "plugins/Chunky.jar"`,
+      `fi`
+    );
+  }
+  if (cfg.includeSpark) {
+    lines.push(
+      `# spark: Modrinth 에 Paper/Spigot 빌드가 없어 자동 다운로드하지 않습니다. https://modrinth.com/plugin/spark 에서 직접 받아 plugins/ 에 넣어 주세요.`
+    );
+  }
 
   lines.push(
     `exec java -Xms${ramMb}M -Xmx${ramMb}M -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -jar server.jar nogui`
@@ -277,7 +313,8 @@ function buildStartSh(cfg: BundleRequestPayload, catalog: CatalogPayload): strin
   return lines.join('\n') + '\n';
 }
 
-function buildReadmeGuide(cfg: BundleRequestPayload): string {
+function buildReadmeGuide(cfg: BundleRequestPayload, catalog: CatalogPayload): string {
+  const javaVer = recommendedJavaFor(cfg, catalog);
   return `=======================================================
   ${cfg.serverName} - PC(Java) + 모바일(Bedrock) 접속 가이드
 =======================================================
@@ -285,7 +322,7 @@ function buildReadmeGuide(cfg: BundleRequestPayload): string {
 1. 실행 방법
 - Windows: start-server.bat 더블 클릭 (최초 실행 시 필요한 서버/플러그인 자동 다운로드)
 - macOS / Linux: chmod +x start-server.sh && ./start-server.sh
-- 주의: Java ${cfg.mcVersion.startsWith('1.19') ? '17' : '21'} 이상이 설치되어 있어야 합니다.
+- 주의: PaperMC ${cfg.mcVersion} 은 Java ${javaVer} 이상이 필요합니다. (최신 버전은 Java 21 권장)
 
 2. 포트 안내 (가장 중요!)
 - PC(자바 에디션) 접속 포트: ${cfg.javaPort} (반드시 TCP)
@@ -489,6 +526,10 @@ export async function buildClientBundleZip(
   cfg: BundleRequestPayload,
   catalog: CatalogPayload
 ): Promise<Blob> {
+  const profanity = detectProfanityInBundleFields(cfg);
+  if (profanity.blocked) {
+    throw new ProfanityBlockedError();
+  }
   const zip = new JSZip();
 
   zip.file('server.properties', buildServerProperties(cfg));
@@ -504,7 +545,7 @@ export async function buildClientBundleZip(
   zip.file('spigot.yml', buildSpigotYml(cfg.optimizationPreset || 'balanced'));
   zip.file('start-server.bat', buildStartBat(cfg, catalog));
   zip.file('start-server.sh', buildStartSh(cfg, catalog));
-  zip.file('모바일-접속-가이드.txt', buildReadmeGuide(cfg));
+  zip.file('모바일-접속-가이드.txt', buildReadmeGuide(cfg, catalog));
   zip.file('안정화-최적화-전력절감-설명서.txt', buildOptimizationReadme(cfg));
 
   return zip.generateAsync({

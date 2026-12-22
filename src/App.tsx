@@ -14,6 +14,11 @@ import { FALLBACK_CATALOG, fetchBrowserCatalog } from './utils/defaultCatalog';
 import { buildClientBundleZip, type BundleRequestPayload } from './utils/bundleBuilder';
 import { PRESET_CATALOG } from './utils/optimizationGenerator';
 import { PC_ALLINONE_ZIP_URL, RELEASE_TAG, RELEASE_URL } from './utils/releaseInfo';
+import {
+  detectProfanityInBundleFields,
+  formatProfanityMatches,
+  PROFANITY_BLOCK_MESSAGE,
+} from './utils/profanityFilter';
 
 const STORAGE_KEY = 'crossplay_forge_config_v1';
 
@@ -61,6 +66,7 @@ export default function App() {
   const [catalogLoading, setCatalogLoading] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
+  const [noticeTone, setNoticeTone] = useState<'success' | 'error'>('success');
   const [customOverrides, setCustomOverrides] = useState<{
     properties?: string;
     geyser?: string;
@@ -130,24 +136,50 @@ export default function App() {
     fetchCatalog();
   }, []);
 
-  const showNotice = (msg: string) => {
+  const showNotice = (msg: string, tone: 'success' | 'error' = 'success') => {
+    setNoticeTone(tone);
     setNoticeMessage(msg);
     setTimeout(() => {
       setNoticeMessage((current) => (current === msg ? null : current));
-    }, 4500);
+    }, tone === 'error' ? 6500 : 4500);
   };
 
-  const handleDownloadBundle = async (includeJarsOverride?: boolean) => {
+  const handleDownloadBundle = async (
+    includeJarsOverride?: boolean,
+    opts?: {
+      configOverride?: ServerConfig;
+      customOverridesOverride?: { properties?: string; geyser?: string; floodgate?: string };
+      successNotice?: string;
+    }
+  ) => {
+    const effectiveConfig = opts?.configOverride ?? config;
+    const effectiveOverrides = opts?.customOverridesOverride ?? customOverrides;
+
+    // 비속어·가족 지칭/패드립 필터 (강제 차단) — 서버 이름·MOTD 및 업그레이드 override 포함
+    const profanity = detectProfanityInBundleFields({
+      serverName: effectiveConfig.serverName,
+      motd: effectiveConfig.motd,
+      customServerProperties: effectiveOverrides.properties,
+      customGeyserConfig: effectiveOverrides.geyser,
+    });
+    if (profanity.blocked) {
+      showNotice(
+        `${PROFANITY_BLOCK_MESSAGE} (감지: ${formatProfanityMatches(profanity.matches)})`,
+        'error'
+      );
+      return;
+    }
+
     setIsDownloading(true);
-    const includeJars = includeJarsOverride ?? config.includeJars;
-    const slug = (config.serverName || 'crossplay-server').replace(/[^a-zA-Z0-9가-힣_-]/g, '-');
+    const includeJars = includeJarsOverride ?? effectiveConfig.includeJars;
+    const slug = (effectiveConfig.serverName || 'crossplay-server').replace(/[^a-zA-Z0-9가-힣_-]/g, '-');
     const zipFileName = `${slug}-crossplay-pack.zip`;
     const payload: BundleRequestPayload = {
-      ...config,
+      ...effectiveConfig,
       includeJars,
-      customServerProperties: customOverrides.properties,
-      customGeyserConfig: customOverrides.geyser,
-      customFloodgateConfig: customOverrides.floodgate,
+      customServerProperties: effectiveOverrides.properties,
+      customGeyserConfig: effectiveOverrides.geyser,
+      customFloodgateConfig: effectiveOverrides.floodgate,
     };
 
     try {
@@ -160,6 +192,13 @@ export default function App() {
           body: JSON.stringify(payload),
         });
         const contentType = res.headers.get('content-type') || '';
+        if (res.status === 400 && contentType.includes('json')) {
+          const errData = (await res.json().catch(() => null)) as { code?: string; message?: string } | null;
+          if (errData?.code === 'PROFANITY_BLOCKED' || errData?.message) {
+            showNotice(errData.message || PROFANITY_BLOCK_MESSAGE, 'error');
+            return;
+          }
+        }
         if (res.ok && !contentType.includes('text/html')) {
           const blob = await res.blob();
           if (blob.size > 0) {
@@ -173,9 +212,10 @@ export default function App() {
 
       if (backendServed) {
         showNotice(
-          includeJars
-            ? 'GeyserMC·Floodgate·ViaVersion JAR이 포함된 풀 패키지가 다운로드되었습니다.'
-            : '서버 설정 및 자동 설치 런처(.zip)가 다운로드되었습니다. 압축을 풀고 start-server.bat을 실행하세요.'
+          opts?.successNotice ||
+            (includeJars
+              ? 'GeyserMC·Floodgate·ViaVersion JAR이 포함된 풀 패키지가 다운로드되었습니다.'
+              : '서버 설정 및 자동 설치 런처(.zip)가 다운로드되었습니다. 압축을 풀고 start-server.bat을 실행하세요.')
         );
         return;
       }
@@ -193,12 +233,18 @@ export default function App() {
       const blob = await buildClientBundleZip(payload, catalog ?? FALLBACK_CATALOG);
       downloadBlobFile(blob, zipFileName);
       showNotice(
-        '현재 설정으로 서버 설정 및 자동 설치 런처(.zip)를 생성해 다운로드했습니다. 압축을 풀고 start-server.bat을 실행하세요.'
+        opts?.successNotice ||
+          '현재 설정으로 서버 설정 및 자동 설치 런처(.zip)를 생성해 다운로드했습니다. 압축을 풀고 start-server.bat을 실행하세요.'
       );
-    } catch {
-      showNotice(
-        '패키지를 생성하지 못했습니다. 잠시 후 다시 시도하거나 GitHub Release에서 PC 통합 패키지(PaperMC_PC_AllInOne_v12.3.zip)를 내려받아 주세요.'
-      );
+    } catch (err) {
+      if (err instanceof Error && err.message === PROFANITY_BLOCK_MESSAGE) {
+        showNotice(PROFANITY_BLOCK_MESSAGE, 'error');
+      } else {
+        showNotice(
+          '패키지를 생성하지 못했습니다. 잠시 후 다시 시도하거나 GitHub Release에서 PC 통합 패키지(PaperMC_PC_AllInOne_v12.3.zip)를 내려받아 주세요.',
+          'error'
+        );
+      }
     } finally {
       setIsDownloading(false);
     }
@@ -210,14 +256,23 @@ export default function App() {
     upgradedGeyser?: string,
     upgradedFloodgate?: string
   ) => {
-    setConfig((prev) => ({ ...prev, ...patch }));
-    setCustomOverrides({
+    const nextConfig: ServerConfig = { ...config, ...patch };
+    const nextOverrides = {
       properties: upgradedProperties,
       geyser: upgradedGeyser,
       floodgate: upgradedFloodgate,
-    });
+    };
+    setConfig((prev) => ({ ...prev, ...patch }));
+    setCustomOverrides(nextOverrides);
     setActiveTab('builder');
-    showNotice('기존 서버 설정이 크로스플레이 최신 규격으로 업그레이드되어 빌더에 적용되었습니다.');
+    // R1: 버튼 라벨('업그레이드 패치 적용 및 ZIP 받기')대로, 업그레이드 override 가 반영된
+    // ZIP 을 상태 갱신 직후 즉시 생성·다운로드한다 (state 반영을 기다리지 않도록 override 전달).
+    void handleDownloadBundle(false, {
+      configOverride: nextConfig,
+      customOverridesOverride: nextOverrides,
+      successNotice:
+        '기존 서버 설정이 크로스플레이 최신 규격으로 업그레이드되어 빌더에 적용되었고, 업그레이드 패치가 반영된 ZIP 을 다운로드했습니다.',
+    });
   };
 
   const handleApplyOptimizationPreset = (
@@ -247,7 +302,15 @@ export default function App() {
       />
 
       {noticeMessage && (
-        <div className="border-b border-emerald-200 bg-emerald-50 px-6 py-2.5 text-center text-xs font-medium text-emerald-900">
+        <div
+          role="status"
+          data-notice-tone={noticeTone}
+          className={`border-b px-6 py-2.5 text-center text-xs font-medium ${
+            noticeTone === 'error'
+              ? 'border-red-200 bg-red-50 text-red-900'
+              : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+          }`}
+        >
           {noticeMessage}
         </div>
       )}
@@ -256,6 +319,7 @@ export default function App() {
         {activeTab === 'builder' && (
           <ServerBuilderView
             config={config}
+            customOverrides={customOverrides}
             onChange={(updater) => {
               setCustomOverrides({});
               setConfig(updater);

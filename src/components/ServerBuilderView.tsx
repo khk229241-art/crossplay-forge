@@ -8,11 +8,18 @@ import {
   generateStartBatPreview,
 } from '../utils/configGenerator';
 import { PRESET_CATALOG, generatePaperWorldOptimization } from '../utils/optimizationGenerator';
+import {
+  detectProfanity,
+  formatProfanityMatches,
+  PROFANITY_BLOCK_MESSAGE,
+} from '../utils/profanityFilter';
+import { copyTextToClipboard } from '../utils/clipboard';
 import { ReleaseDownload } from './ReleaseDownload';
 import { ProductPreview } from './ProductPreview';
 
 interface ServerBuilderViewProps {
   config: ServerConfig;
+  customOverrides?: { properties?: string; geyser?: string; floodgate?: string };
   onChange: (updater: (prev: ServerConfig) => ServerConfig) => void;
   catalog: CatalogPayload | null;
   catalogLoading: boolean;
@@ -27,6 +34,7 @@ type PreviewTab = 'properties' | 'geyser' | 'floodgate' | 'launcher' | 'optimiza
 
 export function ServerBuilderView({
   config,
+  customOverrides,
   onChange,
   catalog,
   catalogLoading,
@@ -38,12 +46,26 @@ export function ServerBuilderView({
 }: ServerBuilderViewProps) {
   const [previewTab, setPreviewTab] = useState<PreviewTab>('properties');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [copyFailedKey, setCopyFailedKey] = useState<string | null>(null);
 
   const selectedPaper =
     catalog?.paperVersions.find((v) => v.version === config.mcVersion) || catalog?.paperVersions[0];
 
-  const previewContent =
+  const nameProfanity = detectProfanity(config.serverName);
+  const motdProfanity = detectProfanity(config.motd);
+
+  const overrideText =
     previewTab === 'properties'
+      ? customOverrides?.properties
+      : previewTab === 'geyser'
+      ? customOverrides?.geyser
+      : previewTab === 'floodgate'
+      ? customOverrides?.floodgate
+      : undefined;
+  const previewContent =
+    overrideText && overrideText.trim().length > 0
+      ? overrideText
+      : previewTab === 'properties'
       ? generateServerPropertiesPreview(config)
       : previewTab === 'geyser'
       ? generateGeyserYamlPreview(config)
@@ -52,9 +74,16 @@ export function ServerBuilderView({
       : generateStartBatPreview(config, catalog);
 
   const handleCopyPreview = async () => {
-    await navigator.clipboard.writeText(previewContent);
-    setCopiedKey(previewTab);
-    setTimeout(() => setCopiedKey(null), 1800);
+    const ok = await copyTextToClipboard(previewContent);
+    if (ok) {
+      setCopyFailedKey(null);
+      setCopiedKey(previewTab);
+      setTimeout(() => setCopiedKey(null), 1800);
+    } else {
+      setCopiedKey(null);
+      setCopyFailedKey(previewTab);
+      setTimeout(() => setCopyFailedKey(null), 2600);
+    }
   };
 
   return (
@@ -189,8 +218,24 @@ export function ServerBuilderView({
                   type="text"
                   value={config.serverName}
                   onChange={(e) => onChange((prev) => ({ ...prev, serverName: e.target.value }))}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                  aria-invalid={nameProfanity.blocked}
+                  aria-describedby={nameProfanity.blocked ? 'serverNameWarning' : undefined}
+                  className={`w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 ${
+                    nameProfanity.blocked
+                      ? 'border-red-500 focus:border-red-600 focus:ring-red-600/20'
+                      : 'border-slate-300 focus:border-emerald-600 focus:ring-emerald-600/20'
+                  }`}
                 />
+                {nameProfanity.blocked && (
+                  <p id="serverNameWarning" role="alert" className="mt-1.5 text-xs font-semibold leading-relaxed text-red-600">
+                    ⚠ {PROFANITY_BLOCK_MESSAGE}
+                    {nameProfanity.matches.length > 0 && (
+                      <span className="ml-1 font-normal text-red-500">
+                        (감지: {formatProfanityMatches(nameProfanity.matches)})
+                      </span>
+                    )}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -221,8 +266,24 @@ export function ServerBuilderView({
                 type="text"
                 value={config.motd}
                 onChange={(e) => onChange((prev) => ({ ...prev, motd: e.target.value }))}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                aria-invalid={motdProfanity.blocked}
+                aria-describedby={motdProfanity.blocked ? 'motdWarning' : undefined}
+                className={`w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 ${
+                  motdProfanity.blocked
+                    ? 'border-red-500 focus:border-red-600 focus:ring-red-600/20'
+                    : 'border-slate-300 focus:border-emerald-600 focus:ring-emerald-600/20'
+                }`}
               />
+              {motdProfanity.blocked && (
+                <p id="motdWarning" role="alert" className="mt-1.5 text-xs font-semibold leading-relaxed text-red-600">
+                  ⚠ {PROFANITY_BLOCK_MESSAGE}
+                  {motdProfanity.matches.length > 0 && (
+                    <span className="ml-1 font-normal text-red-500">
+                      (감지: {formatProfanityMatches(motdProfanity.matches)})
+                    </span>
+                  )}
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -602,6 +663,11 @@ export function ServerBuilderView({
                   <>
                     <Check className="h-3.5 w-3.5 text-emerald-600" />
                     <span>복사됨</span>
+                  </>
+                ) : copyFailedKey === previewTab ? (
+                  <>
+                    <Copy className="h-3.5 w-3.5 text-red-500" />
+                    <span className="text-red-600">복사 실패</span>
                   </>
                 ) : (
                   <>

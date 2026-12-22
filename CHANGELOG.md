@@ -11,16 +11,16 @@ CrossPlay Forge / PaperMC Crossplay 패키지의 주요 변경 사항을 버전�
 ## [v12.3] — 2026-12-22
 
 Release: `PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)`
-자산(2026-12-22 갱신): `PaperMC_PC_AllInOne_v12.3.zip` (1,043,844 B, SHA-256 `615664ce…f8af391`) ·
+자산(2026-12-22 갱신): `PaperMC_PC_AllInOne_v12.3.zip` (1,058,270 B, SHA-256 `a59e6382…87b224f2`) ·
 `PaperMC_Remote_v12.3.apk` (9,172,504 B, SHA-256 `18831cf1…0ad7afdfd`) ·
 `ModConverterPlugin-1.0.0.jar` (130,850 B, SHA-256 `770aee96…80792fe9`) ·
-`modconverter_guide_ko.txt` (24,540 B, `ModConverterPlugin_설치및사용법.txt`) ·
-`ModConverterPlugin-1.0.0-source.zip` (2,439,065 B, SHA-256 `51bc1497…7c0b795`) ·
-`guide_1st_ko.txt` (69,007 B, `1순위 설명서.txt`, SHA-256 `65535da8…3e8a3ed`) ·
-`guide_by_topic_ko.html` (700,400 B, `주제별 정리.html`, SHA-256 `e36f3940…1d9de52`) ·
+`modconverter_guide_ko.txt` (26,510 B, `ModConverterPlugin_설치및사용법.txt`) ·
+`ModConverterPlugin-1.0.0-source.zip` (2,439,354 B, SHA-256 `377c1f8b…52b4ddb`) ·
+`guide_1st_ko.txt` (70,856 B, `1순위 설명서.txt`, SHA-256 `60fda885…14beef`) ·
+`guide_by_topic_ko.html` (703,524 B, `주제별 정리.html`, SHA-256 `e4ae15d4…15c89`) ·
 `mobile_manual_ko.txt` (8,958 B, `휴대폰용_사용설명서.txt`)
 자동 첨부(Actions): `papermc-bridge-windows-x86_64.exe` (396,288 B) · `papermc-bridge-linux-x86_64` (572,128 B) ·
-`papermc-bridge-linux-aarch64` (594,912 B) · `crossplay-server-pack.zip` (1,046,447 B, 갱신본, SHA-256 `dedecc59…9cca55e5`)
+`papermc-bridge-linux-aarch64` (594,912 B) · `crossplay-server-pack.zip` (1,059,476 B, 갱신본, SHA-256 `4b0ba870…a875ccd`)
 (옛 `pc_manual_ko.txt` = `컴퓨터용_사용설명서.txt` 자산은 삭제)
 
 ### Added — 🧩 `ModConverterPlugin-1.0.0.jar` (단독 Paper 모드 변환 플러그인 v1.0.0)
@@ -36,11 +36,13 @@ Release: `PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)
 
 ### Added — 📄 PC 패키지 v12.3 갱신본 (`1순위 설명서.txt` · `주제별 정리.html`)
 
-- 옛 `사용설명서.txt` · `manual.html` 제거 → **`1순위 설명서.txt`**(69,007 B, 총괄 길잡이) · **`주제별 정리.html`**(700,400 B, 브라우저용 주제별 매뉴얼 v12.3) 추가
+- 옛 `사용설명서.txt` · `manual.html` 제거 → **`1순위 설명서.txt`**(70,856 B, 총괄 길잡이) · **`주제별 정리.html`**(703,524 B, 브라우저용 주제별 매뉴얼 v12.3) 추가
 - `viewer.py` 정적 허용 목록 `/주제별 정리.html` + 한글 퍼센트 인코딩 경로를 `urllib.parse.unquote` 로 맞춤, `dashboard.html` · `start_all.bat` [10] · `설명서_바로열기.bat` · `필수_준비물_및_유의점_가이드.txt` · `PaperMC_AutoServer_Guide.html` 새 파일명 반영
 - 버전 표기 v12.3 통일: `viewer.py` · `error_advisor.py` · `dashboard.html` · `mobile_app.html` · `bluetooth_bridge.py` · `mobile_bridge.py` · `resource_pack_converter.py` · 실행 `.bat` · `start_server.ps1` · `oracle_cloud/*` · `build_exe.bat`(EXE 이름 `PaperMC_PC_Server_v12.3.exe`)
 - `server-pack/` 을 새 zip 40개 파일과 바이트 단위 동기화, `crossplay-server-pack.zip` 자산도 새 40개 파일로 교체
 - `src/utils/releaseInfo.ts` · `src/components/ReleaseDownload.tsx` · `PaperMC_v12.2_QuickStart.html` — 자산 8개·SHA-256·파일명 갱신, `ModConverterPlugin-1.0.0.jar` 안내 추가
+- **v12.3 통합 패치(같은 날)** — R1 업그레이드 탭 ZIP 즉시 다운로드 · R2 플러그인 소스 zip `JAVA_HOME` 독립 스크립트 재패키징 · 비속어/혐오/가족 지칭(패드립) 자동 차단 필터(웹·`server.ts`·PC `viewer.py`·`dashboard.html`) · Windows 11 스마트 앱 컨트롤(GUI+CMD) 강조 안내(웹·README·Release·PC 설명서) · 모바일 초대 UX 개선 · 생성 런처 TLS 1.2/Chunky/spark 정직 안내 · `defaultCatalog.ts`·`bundleBuilder.ts` 트리 반영 · 파비콘 404 제거 · 복사 버튼 예외 처리 · `PaperMC_Remote_v12.3.apk` 역할 명확화
+- Release 자산 갱신(통합 패치): `PaperMC_PC_AllInOne_v12.3.zip` `1,058,270 B (약 1,034 KB)` ``a59e63822844b9e450c68db20251810ba0eb907a6abf2af57ad8285a87b224f2`` · `guide_1st_ko.txt` `70,856 B (약 69 KB)` ``60fda885a4d7612ee4605e635dfaf75c296efca120ef72a8877057b95214beef`` · `guide_by_topic_ko.html` `703,524 B (약 687 KB)` ``e4ae15d4edb60961a1915cae123e7d8f22dc3c590e4b846897907c3b2cc15c89`` · `ModConverterPlugin-1.0.0-source.zip` `2,439,354 B (약 2.3 MB)` ``377c1f8b54ce118795fd9aa51429a40c46b3fcf7ff55c4426454b3b8c52b4ddb`` · `modconverter_guide_ko.txt` `26,510 B (약 26 KB)` ``4200c636f36f708c096b0018ca87e66cb6e3eba9e8651ab04bfa79aabc4ff520`` · `crossplay-server-pack.zip` `1,059,476 B` ``4b0ba8700faafaaf57f08794071031b9acbbba7528c76cd4830ba2ab4a875ccd``
 - README 맨 위 "딱 2개만 받으세요" 아래에 새 단독 플러그인(`ModConverterPlugin-1.0.0.jar`) 1줄 안내 + 자산 용도 표 14개로 확장
 
 ### Changed — 🧩 `mod_converter.py` v12.3
@@ -49,7 +51,7 @@ Release: `PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)
 - **경로 탈출 차단** — `..`, `C:\`, `\0`, Windows 예약명, 심볼릭 링크 거부
 - **변환 지원 확장** — `quilt.mod.json`, 멀티라인 TOML(`${file.jarVersion}` 치환), `blockstates/*.json`, 레시피 7종(stonecutting 포함)
 - **Geyser 호환** — v2 식별자 정규화, `custom_model_data` 충돌 해결, 손상·0바이트 자산 제외
-- PC 패키지 v12.3은 v12.2와 비교해 `mod_converter.py` **1개 파일만** 변경(132,268 B → 170,666 B), 나머지 39개 파일은 바이트 단위 동일
+- PC 패키지 v12.3은 v12.2 zip(40개)과 비교해 **변경 26개 · 삭제 2개**(`manual.html` · `사용설명서.txt`) · **추가 2개**(`1순위 설명서.txt` · `주제별 정리.html`), 바이트 동일 12개이며 `mod_converter.py` 는 132,268 B → 170,666 B 로 변경됨(이전 "1개 파일만 변경, 39개 동일" 표기가 사실과 달라 정정)
 
 ### Changed — 📱 `PaperMC_Remote_v12.3.apk` (앱 v1.2.0 · `versionCode 3`)
 
@@ -61,9 +63,10 @@ Release: `PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)
 ### Changed — 🛡️ 보안 · Actions
 
 - Rust `zip 9.10.0`, `apps/desktop` `electron 45.8.2` + `overrides` — 로컬 · OSV 취약점 **0건**
-- Rust 브리지 3종(Windows `.exe` · Linux x86_64 · Linux aarch64)과 데스크톱 Setup EXE GitHub Actions 빌드 성공
+- Rust 브리지 3종(Windows `.exe` · Linux x86_64 · Linux aarch64)과 **Desktop Setup EXE**(`apps/desktop` Electron 앱, Actions 아티팩트 `crossplay-forge-windows`) 빌드 성공
+- **Server EXE** `PaperMC_PC_Server_v12.3.exe`(PyInstaller, `build-exe.yml`)는 Actions 아티팩트 `PaperMC_PC_Server_v12.3_exe`(GitHub 로그인 필요)에만 있고 Release 자산에는 포함되지 않음
 - 루트 `.github/workflows/`에 `build-exe.yml`(Windows EXE) · `pages.yml`(GitHub Pages) 추가 — Pages 라이브 <https://khk229241-art.github.io/crossplay-forge/> (HTTP 200)
-- `codacy.yml` 은 `CODACY_PROJECT_TOKEN` 시크릿 미설정으로 실패 상태
+- `codacy.yml` 은 `CODACY_PROJECT_TOKEN` 시크릿 미설정 상태이며 최근 실행은 `in_progress` 지속
 
 ### Changed — 🌐 웹 앱 · README · 빠른 시작 페이지
 
@@ -82,7 +85,7 @@ Release: `PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)
 - 웹 앱 `tsc --noEmit` 0건, `vite build` 성공
 - Release `v12.3` 자산 12개 URL 비로그인 GET HTTP 200 (직접 첨부 8개 크기·SHA-256 일치 — 같은 날 갱신 후 재검증)
 - GitHub Pages <https://khk229241-art.github.io/crossplay-forge/> HTTP 200
-- PC 패키지 회귀(v12.2 기준, 변경 없는 39개 파일): `v12_test.py` 247 / 247 · `v122_extra.py` 45 / 45 · `converters_e2e.py` 292 / 292 · Chromium 124 / 124
+- PC 패키지 회귀(v12.2 기준 — v12.2 zip 대비 v12.3 갱신본은 변경 26 · 삭제 2 · 추가 2 · 바이트 동일 12): `v12_test.py` 247 / 247 · `v122_extra.py` 45 / 45 · `converters_e2e.py` 292 / 292 · Chromium 124 / 124
 
 ### Unverified
 

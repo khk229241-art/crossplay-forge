@@ -403,10 +403,20 @@
     <div class="card">
       <h2>서버 접속 정보 &amp; 모바일 QR 초대</h2>
       <div class="grid">
-        <div><label for="srvName">서버 이름</label><input type="text" id="srvName" value="MyCrossplayServer"></div>
-        <div><label for="srvIp">서버 IP / 도메인</label><input type="text" id="srvIp" value="127.0.0.1"></div>
+        <div><label for="srvName">서버 이름</label><input type="text" id="srvName" maxlength="64" value="MyCrossplayServer" autocomplete="off"></div>
+        <div><label for="srvIp">서버 IP / 도메인</label><input type="text" id="srvIp" value="127.0.0.1" autocomplete="off"></div>
         <div><label for="jPort">PC(Java) 포트 (TCP)</label><input type="number" id="jPort" value="25565"></div>
         <div><label for="bPort">모바일(Bedrock) 포트 (UDP)</label><input type="number" id="bPort" value="19132"></div>
+      </div>
+      <div style="margin-top:10px;">
+        <label for="srvMotd">서버 소개 문구 (MOTD)</label>
+        <input type="text" id="srvMotd" maxlength="128" placeholder="PC 자바 + 모바일 베드락 통합 서버" autocomplete="off">
+      </div>
+      <p class="hint" id="identityWarn" role="alert" aria-live="polite" style="display:none; margin-top:8px; color:#dc2626; font-weight:700;"></p>
+      <p class="hint" id="addrWarn" role="alert" aria-live="polite" style="display:none; margin-top:6px; color:#b45309; font-weight:700;"></p>
+      <div class="btn-row">
+        <button class="btn btn-blue" id="btnSaveIdentity">서버 이름 · MOTD 저장</button>
+        <span class="hint" id="identitySavedHint" style="margin:0; align-self:center;"></span>
       </div>
       <div class="btn-row">
         <button class="btn" id="btnAutoIp">내 PC 내부 IP 자동 채우기</button>
@@ -927,6 +937,214 @@ async function sendCmd(cmd) {
 }
 window.sendCmd = sendCmd;
 
+/* ---------- 서버 이름·MOTD 비속어/가족 지칭(패드립) 자동 차단 필터 ---------- */
+/* viewer.py · src/utils/profanityFilter.ts 와 같은 목록·같은 정규화 규칙을 사용합니다. */
+const PROFANITY_BLOCK_MESSAGE = '부적절한 표현(비속어·가족 지칭/패드립 표현)은 서버 이름·소개 문구에 사용할 수 없습니다.';
+const PF_KOREAN_PROFANITY = ['시발','씨발','시팔','씨팔','씨빨','시빨','슈발','슈벌','쉬발','쉬벌','씹','씹할','씹년','씹새','씹창','씹덕','좆','좆같','좆나','좆만','좆밥','개좆','개씨발','개시발','병신','빙신','븅신','또라이','지랄','지랄년','개새끼','새끼','개년','개놈','개같','개소리','미친놈','미친년','미친새','엿먹','엿같','염병','옘병','니미럴','니미','뻐큐','빡대가리','대가리','호로새끼','후레자식','개쌍놈','쌍놈','쌍년','개또라이','또라이년','꺼져','닥쳐','죽어라','귀하신','닭쳐','존나','존맛','존잘','졸라'];
+const PF_KOREAN_HATE = ['김치녀','김치남','한남충','한녀충','메갈','워마드','틀딱','급식충','맘충','충청','짱깨','쪽바리','양놈','흑형','장애인새끼','정신병자','페미년','페미충'];
+const PF_KOREAN_FAMILY = ['어머니','엄마','애미','애비','엠창','엠생','엄창','느금마','느금','느개비','니엄마','니엄','니애미','니애비','노애미','노모','모친','부친','엄빠','아빠','아버지','부모님'];
+const PF_FAMILY_PREFIXES = ['누구','니네','너네','너희','니','네','쟤','걔','그놈','이놈'];
+const PF_FAMILY_TARGETS = ['어머니','엄마','애미','애비','모친','부친','아빠','아버지','부모'];
+const PF_JAMO_BLOCKED = ['ㄴㄱㅁ','ㄴㄱㅂ','ㄴㅇㅁ','ㄱㅅㄲ','ㅅㅂ','ㅆㅂ','ㅅㅍ','ㅆㅍ','ㅂㅅ','ㅈㄹ','ㅅㄲ','ㅈㄴ','ㅈ같','ㄲㅈ','ㅇㅊ','ㅇㅅ','ㅇㅁ','ㅄ','ㅆㅅ','ㄴㅁ'];
+const PF_ENGLISH_WORDS = ['fuck','fucking','fucker','fucked','motherfucker','motherfuck','fck','fuk','shit','shitty','bullshit','shithole','bitch','bitches','bitching','sonofabitch','bastard','bastards','asshole','assholes','dumbass','jackass','dick','dickhead','cock','cunt','pussy','whore','slut','twat','wanker','bollocks','prick','nigger','nigga','niggers','faggot','fag','fags','retard','retarded','porn','rape','nazi','hitler','kkk','sexy','sex','boobs','penis','vagina'];
+const PF_CHOSEONG = Array.from('ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ');
+const PF_JUNGSEONG = Array.from('ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ');
+const PF_JONGSEONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const PF_INVISIBLE_RE = /[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\u00AD\u180E]/g;
+
+function pfRestoreCompatJamo(text) {
+  let out = '';
+  for (const ch of text) {
+    const cp = ch.charCodeAt(0);
+    if (cp >= 0x1100 && cp <= 0x1112) out += PF_CHOSEONG[cp - 0x1100] || ch;
+    else if (cp >= 0x1161 && cp <= 0x1175) out += PF_JUNGSEONG[cp - 0x1161] || ch;
+    else if (cp >= 0x11A8 && cp <= 0x11C2) out += PF_JONGSEONG[cp - 0x11A8 + 1] || ch;
+    else out += ch;
+  }
+  return out;
+}
+function pfComposeJamo(text) {
+  const chars = Array.from(text);
+  let out = '';
+  let i = 0;
+  while (i < chars.length) {
+    const c = chars[i];
+    const choIdx = PF_CHOSEONG.indexOf(c);
+    const jungIdx = choIdx >= 0 && i + 1 < chars.length ? PF_JUNGSEONG.indexOf(chars[i + 1]) : -1;
+    if (choIdx >= 0 && jungIdx >= 0) {
+      let jongIdx = 0;
+      if (i + 2 < chars.length) {
+        const cand = PF_JONGSEONG.indexOf(chars[i + 2]);
+        if (cand > 0) {
+          const nextIsVowel = i + 3 < chars.length && PF_JUNGSEONG.indexOf(chars[i + 3]) >= 0;
+          if (!nextIsVowel) jongIdx = cand;
+        }
+      }
+      out += String.fromCharCode(0xAC00 + (choIdx * 21 + jungIdx) * 28 + jongIdx);
+      i += jongIdx > 0 ? 3 : 2;
+    } else {
+      out += c;
+      i += 1;
+    }
+  }
+  return out;
+}
+function pfCollapseRepeats(text) {
+  let prev = '';
+  let out = '';
+  for (const ch of text) {
+    if (ch !== prev) out += ch;
+    prev = ch;
+  }
+  return out;
+}
+function pfStripFillerSyllables(text) {
+  const out = [];
+  for (const ch of text) {
+    const code = ch.charCodeAt(0);
+    if (code >= 0xAC00 && code <= 0xD7A3) {
+      const idx = code - 0xAC00;
+      const cho = Math.floor(idx / 588);
+      const jung = Math.floor((idx % 588) / 28);
+      if (cho === 11 && out.length > 0) {
+        const prevCode = out[out.length - 1].charCodeAt(0);
+        if (prevCode >= 0xAC00 && prevCode <= 0xD7A3) {
+          const prevJung = Math.floor(((prevCode - 0xAC00) % 588) / 28);
+          if (prevJung === jung) continue;
+        }
+      }
+    }
+    out.push(ch);
+  }
+  return out.join('');
+}
+function pfLeet(text) {
+  return text.replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s').replace(/7/g,'t').replace(/8/g,'b').replace(/9/g,'g').replace(/@/g,'a').replace(/\$/g,'s').replace(/!/g,'i').replace(/€/g,'e');
+}
+function detectProfanity(value) {
+  const raw = (value == null ? '' : String(value));
+  if (!raw.trim()) return { blocked: false, matches: [], reason: null };
+  let cleaned;
+  try { cleaned = pfRestoreCompatJamo(raw.normalize('NFKC')); } catch { cleaned = raw; }
+  cleaned = pfComposeJamo(cleaned.replace(PF_INVISIBLE_RE, '').toLowerCase());
+  const matches = [];
+  const seen = new Set();
+  const add = (term, category) => { const k = category + ':' + term; if (!seen.has(k)) { seen.add(k); matches.push({ term, category }); } };
+
+  const jamoRuns = cleaned.match(/[ㄱ-ㅎ]+/g) || [];
+  for (const run of jamoRuns) {
+    const collapsedRun = pfCollapseRepeats(run);
+    for (const bad of PF_JAMO_BLOCKED) if (collapsedRun.includes(bad)) add(bad, 'jamo');
+  }
+  const hangul = (cleaned.match(/[가-힣]+/g) || []).join('');
+  const compact = pfCollapseRepeats(hangul);
+  const compactNoFiller = pfCollapseRepeats(pfStripFillerSyllables(compact));
+  const candidates = compact === compactNoFiller ? [compact] : [compact, compactNoFiller];
+  const checkList = (list, category) => {
+    for (const term of list) {
+      for (const cand of candidates) {
+        let from = 0;
+        while (true) {
+          const at = cand.indexOf(term, from);
+          if (at < 0) break;
+          if (term === '노모' && cand[at + term.length] === '드') { from = at + 1; continue; }
+          add(term, category);
+          break;
+        }
+      }
+    }
+  };
+  checkList(PF_KOREAN_PROFANITY, 'profanity');
+  checkList(PF_KOREAN_HATE, 'hate');
+  checkList(PF_KOREAN_FAMILY, 'family');
+  for (const cand of candidates) {
+    for (const prefix of PF_FAMILY_PREFIXES) {
+      let from = 0;
+      while (true) {
+        const at = cand.indexOf(prefix, from);
+        if (at < 0) break;
+        const rest = cand.slice(at + prefix.length, at + prefix.length + 8);
+        const target = PF_FAMILY_TARGETS.find(t => rest.includes(t));
+        if (target) { add(prefix + '+' + target, 'family'); break; }
+        from = at + 1;
+      }
+    }
+  }
+  const leet = pfLeet(cleaned);
+  const tokens = (leet.match(/[a-z]+/g) || []).map(t => pfCollapseRepeats(t));
+  const wordSet = new Set(PF_ENGLISH_WORDS);
+  for (const tok of tokens) if (wordSet.has(tok)) add(tok, 'latin');
+  const latinCompact = pfCollapseRepeats(tokens.join(''));
+  if (latinCompact.length >= 4) {
+    for (const word of PF_ENGLISH_WORDS) if (word.length >= 4 && latinCompact.includes(word)) add(word, 'latin');
+  }
+  return { blocked: matches.length > 0, matches, reason: matches.length > 0 ? PROFANITY_BLOCK_MESSAGE : null };
+}
+function pfFormatMatches(matches) {
+  return (matches || []).slice(0, 4).map(m => m.category === 'family' ? '가족 지칭(' + m.term + ')' : m.category === 'jamo' ? '초성 우회(' + m.term + ')' : m.term).join(', ');
+}
+
+
+function updateIdentityWarning() {
+  const nameRes = detectProfanity($('srvName') ? $('srvName').value : '');
+  const motdRes = detectProfanity($('srvMotd') ? $('srvMotd').value : '');
+  const warn = $('identityWarn');
+  const problems = [];
+  if (nameRes.blocked) problems.push('서버 이름: ' + pfFormatMatches(nameRes.matches));
+  if (motdRes.blocked) problems.push('소개 문구: ' + pfFormatMatches(motdRes.matches));
+  if (warn) {
+    if (problems.length) {
+      warn.textContent = '⚠ ' + PROFANITY_BLOCK_MESSAGE + ' (감지: ' + problems.join(' / ') + ')';
+      warn.style.display = 'block';
+    } else {
+      warn.textContent = '';
+      warn.style.display = 'none';
+    }
+  }
+  if ($('srvName')) $('srvName').style.borderColor = nameRes.blocked ? '#dc2626' : '';
+  if ($('srvMotd')) $('srvMotd').style.borderColor = motdRes.blocked ? '#dc2626' : '';
+  const addrWarn = $('addrWarn');
+  const addr = $('srvIp') ? $('srvIp').value : '';
+  const addrRes = detectProfanity(addr);
+  if (addrWarn) {
+    if (addrRes.blocked) {
+      addrWarn.textContent = '⚠ 서버 주소에 부적절한 표현(비속어·가족 지칭/패드립 표현)이 포함되어 있습니다. 공개 접속 주소에는 사용하지 않는 것을 권장합니다. (감지: ' + pfFormatMatches(addrRes.matches) + ')';
+      addrWarn.style.display = 'block';
+    } else {
+      addrWarn.textContent = '';
+      addrWarn.style.display = 'none';
+    }
+  }
+  return { nameRes, motdRes, addrRes, blocked: problems.length > 0 };
+}
+
+$('btnSaveIdentity').addEventListener('click', async () => {
+  const check = updateIdentityWarning();
+  if (check.blocked) {
+    showToast(PROFANITY_BLOCK_MESSAGE, 'error');
+    return;
+  }
+  const name = ($('srvName').value || '').trim();
+  const motd = ($('srvMotd').value || '').trim();
+  if (!name) { showToast('서버 이름을 입력하세요.', 'error'); return; }
+  const r = await apiPost('/api/server-identity', { serverName: name, motd });
+  if (!r) return;
+  if (r.ok) {
+    showToast(r.message || '서버 이름과 소개 문구(MOTD)를 저장했습니다.', 'success');
+    $('identitySavedHint').textContent = '저장됨: ' + (r.server_name || name);
+    $('identityWarn').style.display = 'none';
+    updateInvite();
+  } else {
+    // 서버가 돌려준 400 오류 메시지를 깔끔하게 표시
+    const msg = r.message || PROFANITY_BLOCK_MESSAGE;
+    showToast(msg, 'error');
+    const w = $('identityWarn');
+    w.textContent = '⚠ ' + msg;
+    w.style.display = 'block';
+  }
+});
+['srvName', 'srvMotd', 'srvIp'].forEach(id => { if ($(id)) $(id).addEventListener('input', updateIdentityWarning); });
+
 /* ---------- 초대 ---------- */
 function getBedrockLink() {
   const name = encodeURIComponent(($('srvName').value || 'MCServer').trim());
@@ -1024,6 +1242,9 @@ async function refreshStatus() {
   $('stWatchdog').className = 'v ' + (d.watchdog ? 'green' : 'red');
   $('stIp').textContent = d.ip || '127.0.0.1';
   if (d.ip && $('srvIp').value === '127.0.0.1') { $('srvIp').value = d.ip; updateInvite(); }
+  if (typeof d.server_name === 'string' && document.activeElement !== $('srvName')) { $('srvName').value = d.server_name; updateInvite(); }
+  if (typeof d.motd === 'string' && document.activeElement !== $('srvMotd')) { $('srvMotd').value = d.motd; }
+  updateIdentityWarning();
   if (d.last_backup) $('stBackup').textContent = d.last_backup;
   updateWebhookDisplay(d, true);
   if (d.panel_port) $('panelPortText').textContent = `127.0.0.1:${d.panel_port}`;

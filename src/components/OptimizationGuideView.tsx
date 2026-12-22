@@ -12,6 +12,7 @@ import {
   Zap,
 } from 'lucide-react';
 import type { OptimizationPreset, ServerConfig } from '../types/server';
+import { copyTextToClipboard } from '../utils/clipboard';
 import {
   PRESET_CATALOG,
   generateChunkyGuide,
@@ -42,14 +43,22 @@ export function OptimizationGuideView({
   const [guideTab, setGuideTab] = useState<GuideTab>('latency');
   const [codeTab, setCodeTab] = useState<CodeTab>('paper');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [copyFailedKey, setCopyFailedKey] = useState<string | null>(null);
 
   const presetInfo = PRESET_CATALOG[selectedPreset];
   const chunkyGuide = generateChunkyGuide();
 
   const handleCopy = async (key: string, text: string) => {
-    await navigator.clipboard.writeText(text);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 1800);
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
+      setCopyFailedKey(null);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey((cur) => (cur === key ? null : cur)), 1800);
+    } else {
+      setCopiedKey(null);
+      setCopyFailedKey(key);
+      setTimeout(() => setCopyFailedKey((cur) => (cur === key ? null : cur)), 2600);
+    }
   };
 
   const handleApplyCurrentPreset = () => {
@@ -363,7 +372,7 @@ export function OptimizationGuideView({
                     className="inline-flex items-center gap-1.5 rounded bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-100 hover:bg-slate-700 cursor-pointer"
                   >
                     {copiedKey === 'power-script' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-                    <span>{copiedKey === 'power-script' ? '복사 완료' : '명령어 복사'}</span>
+                    <span>{copiedKey === 'power-script' ? '복사 완료' : copyFailedKey === 'power-script' ? '복사 실패 — 직접 선택해 복사하세요' : '명령어 복사'}</span>
                   </button>
                 </div>
                 <pre className="overflow-x-auto rounded bg-slate-950 p-3 font-mono text-xs text-emerald-300 leading-relaxed">
@@ -452,6 +461,11 @@ export function OptimizationGuideView({
                 <>
                   <Check className="h-3.5 w-3.5 text-emerald-600" />
                   <span>복사됨</span>
+                </>
+              ) : copyFailedKey === 'current-code' ? (
+                <>
+                  <Copy className="h-3.5 w-3.5 text-red-500" />
+                  <span className="text-red-600">복사 실패 — 직접 선택해 복사하세요</span>
                 </>
               ) : (
                 <>

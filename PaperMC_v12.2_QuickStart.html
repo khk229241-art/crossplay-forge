@@ -368,6 +368,15 @@
     html { scroll-behavior: auto; }
     .chev, .btn, .toast { transition: none; }
   }
+
+  /* ── Windows 11 스마트 앱 컨트롤(Smart App Control) 강조 박스 ── */
+  .sac-notice { background: rgba(251,191,36,0.14); border: 2px solid var(--amber, #f59e0b); border-left-width: 7px; border-radius: 14px; padding: 16px 18px; margin: 14px 0 18px; color: var(--text-2, #1e293b); font-size: 0.93rem; line-height: 1.7; }
+  .sac-notice h3 { margin: 0 0 8px; font-size: 1.03rem; color: var(--amber, #b45309); }
+  .sac-notice p { margin: 6px 0; }
+  .sac-notice ol, .sac-notice ul { padding-left: 20px; margin: 6px 0; }
+  .sac-notice li { margin-bottom: 4px; }
+  .sac-notice .sac-cmd { background: #050a14; color: #fef3c7; border: 1px solid var(--border, #cbd5e1); border-radius: 10px; padding: 10px 12px; font-family: Consolas, monospace; font-size: 0.82rem; white-space: pre-wrap; word-break: break-all; overflow-x: auto; margin: 8px 0; }
+  .sac-notice .sac-warn { border-top: 1px dashed var(--border, #cbd5e1); margin-top: 10px; padding-top: 8px; }
 </style>
 </head>
 <body>
@@ -385,6 +394,27 @@
       <button class="btn" id="themeBtn" type="button" aria-label="테마 전환">테마</button>
     </div>
   </header>
+
+  <section class="sac-notice" id="smartAppControlNotice" aria-labelledby="sacTitle">
+  <h3 id="sacTitle">⚠ Windows 11 스마트 앱 컨트롤(Smart App Control) 차단 안내 — 꼭 읽어 주세요!</h3>
+  <p><b>왜 뜨나요?</b> 유료 <b>코드 서명 인증서(서명키/라이선스)</b>가 적용되지 않은 개인 배포용 <code>.exe</code>/<code>.bat</code> 파일이라, Windows 11의 <b>스마트 앱 컨트롤(Smart App Control)</b>이 "신뢰할 수 없는 앱"으로 차단할 수 있습니다. (바이러스가 아니더라도 서명이 없으면 차단됩니다.)</p>
+  <p><b>방법 1 — 설정에서 직접 끄기 (GUI)</b></p>
+  <ol>
+    <li><code>시작</code> 메뉴 → <b>Windows 보안</b> 실행</li>
+    <li><b>앱 및 브라우저 컨트롤</b> 선택</li>
+    <li><b>스마트 앱 컨트롤 설정</b> → <b>끄기(Off)</b> 선택 → UAC 창에서 <b>예</b></li>
+  </ol>
+  <p><b>방법 2 — CMD(관리자 권한)로 끄기</b></p>
+  <pre class="sac-cmd"><code>reg add "HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy" /v VerifiedAndReputablePolicyState /t REG_DWORD /d 0 /f &amp;&amp; CiTool.exe -r</code></pre>
+  <p><i>(Enter 또는 재부팅으로 즉시 반영. 다시 켤 때는 <code>/d 0</code> 대신 <code>/d 1</code> 실행)</i></p>
+  <div class="sac-warn">
+    <p><b>꼭 확인하세요 (주의사항)</b></p>
+    <ul>
+      <li><b>Windows 11 2026년 4월 업데이트(KB5083769, 24H2/25H2) 및 26H2 이상</b>은 초기화 없이 설정에서 다시 <b>켬</b>으로 돌릴 수 있습니다. 그 이전 구버전 Windows 11에서는 한 번 끄면 <b>초기화 전까지 다시 켜기 어려울 수 있습니다.</b></li>
+      <li>스마트 앱 컨트롤을 꺼도 <b>Microsoft Defender 기본 실시간 보호는 유지</b>되지만, 출처를 알 수 없는 다른 파일은 주의해서 실행하세요. (단일 파일만 막힌 경우 파일 <b>우클릭 → 속성 → 차단 해제</b> 또는 <b>추가 정보 → 실행</b>을 먼저 시도해 보세요.)</li>
+    </ul>
+  </div>
+</section>
 
   <div class="toolbar">
     <input class="search-input" id="searchInput" type="search" placeholder="키워드 검색 (예: Java, 8787, Geyser, APK, 오류, Fill v3)">
@@ -446,7 +476,7 @@
         <summary><span class="num">6</span><span class="row-title">휴대폰 리모컨 연결 (APK 또는 브라우저)</span><span class="row-hint">8765</span><span class="chev">▾</span></summary>
         <div class="row-body">
           <p><code>모바일앱_실행.bat</code>을 켜고 검은 창에 뜬 <strong>PIN(6자리) / 주소</strong>를 <code>PaperMC_Remote_v12.3.apk</code>(v1.2.0)나 휴대폰 브라우저(<code>http://내PC아이피:8765</code>)에 입력하세요.</p>
-          <p>Python 없이 쓰고 싶으면 Rust <code>papermc-bridge</code> 단일 바이너리를 같은 옵션으로 돌려도 100% 동일 프로토콜로 동작합니다.</p>
+          <p>Python 없이 쓰고 싶으면 Rust <code>papermc-bridge</code> 단일 바이너리를 같은 옵션으로 돌려도 Wi-Fi 리모컨(HTTP 8765 · UDP 8766 자동 탐색)은 같은 프로토콜로 동작합니다. 단, <b>Bluetooth(RFCOMM 채널 4) 리모컨은 Rust 브리지에 포함되어 있지 않습니다</b>(<code>bluetooth_bridge.py</code> 전용).</p>
         </div>
       </details>
     </div>
@@ -457,13 +487,13 @@
     <p class="sec-note">ZIP과 APK는 Git 저장소가 아니라 GitHub Release 자산으로만 배포됩니다.</p>
     <div class="list">
       <details class="row">
-        <summary><span class="num ok">Z</span><span class="row-title">PaperMC_PC_AllInOne_v12.3.zip</span><span class="row-hint">약 1,019 KB</span><span class="chev">▾</span></summary>
+        <summary><span class="num ok">Z</span><span class="row-title">PaperMC_PC_AllInOne_v12.3.zip</span><span class="row-hint">약 1,034 KB</span><span class="chev">▾</span></summary>
         <div class="row-body">
           <p>PC 통합 패키지 전체 (대시보드 · 리모컨 브리지 · PC 모드 변환기 · 리소스팩 변환기 · 오라클 클라우드 연동 · <code>1순위 설명서.txt</code> · <code>주제별 정리.html</code>, 40개 파일).</p>
-          <p>SHA-256: <code>615664ce930665aec16313e1836fd77fdc9c72bfeefd1e12bed439933f8af391</code></p>
+          <p>SHA-256: <code>a59e63822844b9e450c68db20251810ba0eb907a6abf2af57ad8285a87b224f2</code></p>
           <div class="kv">
             <a class="mini-btn primary" href="https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_PC_AllInOne_v12.3.zip" target="_blank" rel="noopener">다운로드 ↗</a>
-            <button class="mini-btn" type="button" data-copy="615664ce930665aec16313e1836fd77fdc9c72bfeefd1e12bed439933f8af391">SHA-256 복사</button>
+            <button class="mini-btn" type="button" data-copy="a59e63822844b9e450c68db20251810ba0eb907a6abf2af57ad8285a87b224f2">SHA-256 복사</button>
           </div>
         </div>
       </details>
@@ -472,6 +502,7 @@
         <summary><span class="num ok">A</span><span class="row-title">PaperMC_Remote_v12.3.apk (앱 v1.2.0)</span><span class="row-hint">약 8.7 MB</span><span class="chev">▾</span></summary>
         <div class="row-body">
           <p>안드로이드 리모컨 앱 v1.2.0 (versionCode 3 · 기존 앱과 같은 서명 키라 덮어 설치 가능 · Wi-Fi HTTP 8765 · UDP 8766 자동 탐색 · Bluetooth RFCOMM 4).</p>
+          <p><b>PaperMC_Remote_v12.3.apk는 게임 접속 앱이 아닙니다.</b> 마인크래프트는 공식 앱으로 접속하고, 이 APK는 <b>폰에서 PC 서버 상태·접속자·백업을 원격으로 보고 관리하는 선택용 앱</b>입니다.</p>
           <p>SHA-256: <code>18831cf197f12f8b92eef8af2f531421074ddf36d1b23e303d595fc0ad7afdfd</code></p>
           <div class="kv">
             <a class="mini-btn primary" href="https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_Remote_v12.3.apk" target="_blank" rel="noopener">다운로드 ↗</a>
@@ -493,37 +524,37 @@
       </details>
 
       <details class="row">
-        <summary><span class="num">T</span><span class="row-title">ModConverterPlugin_설치및사용법.txt (modconverter_guide_ko.txt)</span><span class="row-hint">약 24 KB</span><span class="chev">▾</span></summary>
+        <summary><span class="num">T</span><span class="row-title">ModConverterPlugin_설치및사용법.txt (modconverter_guide_ko.txt)</span><span class="row-hint">약 26 KB</span><span class="chev">▾</span></summary>
         <div class="row-body">
           <p>플러그인 설치·명령어·AI provider·한계 고지 안내입니다. Release 파일명은 <code>modconverter_guide_ko.txt</code> 입니다.</p>
-          <p>SHA-256: <code>353a5d522a749677cf7c7dc3890e38368a98d20219d93671612d2670832ca919</code></p>
+          <p>SHA-256: <code>4200c636f36f708c096b0018ca87e66cb6e3eba9e8651ab04bfa79aabc4ff520</code></p>
           <div class="kv">
             <a class="mini-btn" href="https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/modconverter_guide_ko.txt" target="_blank" rel="noopener">다운로드 ↗</a>
-            <button class="mini-btn" type="button" data-copy="353a5d522a749677cf7c7dc3890e38368a98d20219d93671612d2670832ca919">SHA-256 복사</button>
+            <button class="mini-btn" type="button" data-copy="4200c636f36f708c096b0018ca87e66cb6e3eba9e8651ab04bfa79aabc4ff520">SHA-256 복사</button>
           </div>
         </div>
       </details>
 
       <details class="row">
-        <summary><span class="num">T</span><span class="row-title">1순위 설명서.txt (guide_1st_ko.txt)</span><span class="row-hint">약 67 KB</span><span class="chev">▾</span></summary>
+        <summary><span class="num">T</span><span class="row-title">1순위 설명서.txt (guide_1st_ko.txt)</span><span class="row-hint">약 69 KB</span><span class="chev">▾</span></summary>
         <div class="row-body">
           <p>맨 먼저 읽는 총괄 길잡이 — 3줄 요약 · 시작 5단계 체크리스트 · FAQ (zip 안의 <code>1순위 설명서.txt</code> 와 같은 파일).</p>
-          <p>SHA-256: <code>65535da8e42171a7db035ad9a2c78c7ffce7e69dc576aaf89345c67963e8a3ed</code></p>
+          <p>SHA-256: <code>60fda885a4d7612ee4605e635dfaf75c296efca120ef72a8877057b95214beef</code></p>
           <div class="kv">
             <a class="mini-btn" href="https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/guide_1st_ko.txt" target="_blank" rel="noopener">다운로드 ↗</a>
-            <button class="mini-btn" type="button" data-copy="65535da8e42171a7db035ad9a2c78c7ffce7e69dc576aaf89345c67963e8a3ed">SHA-256 복사</button>
+            <button class="mini-btn" type="button" data-copy="60fda885a4d7612ee4605e635dfaf75c296efca120ef72a8877057b95214beef">SHA-256 복사</button>
           </div>
         </div>
       </details>
 
       <details class="row">
-        <summary><span class="num">T</span><span class="row-title">주제별 정리.html (guide_by_topic_ko.html)</span><span class="row-hint">약 684 KB</span><span class="chev">▾</span></summary>
+        <summary><span class="num">T</span><span class="row-title">주제별 정리.html (guide_by_topic_ko.html)</span><span class="row-hint">약 687 KB</span><span class="chev">▾</span></summary>
         <div class="row-body">
           <p>브라우저용 상세 매뉴얼 v12.3 — 주제별 아코디언 정리 · 검색 (zip 안의 <code>주제별 정리.html</code> 과 같은 파일).</p>
-          <p>SHA-256: <code>e36f394021caae5f785688e24ae6b984ebee2b98b0ef2a32a6281ced41d9de52</code></p>
+          <p>SHA-256: <code>e4ae15d4edb60961a1915cae123e7d8f22dc3c590e4b846897907c3b2cc15c89</code></p>
           <div class="kv">
             <a class="mini-btn" href="https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/guide_by_topic_ko.html" target="_blank" rel="noopener">다운로드 ↗</a>
-            <button class="mini-btn" type="button" data-copy="e36f394021caae5f785688e24ae6b984ebee2b98b0ef2a32a6281ced41d9de52">SHA-256 복사</button>
+            <button class="mini-btn" type="button" data-copy="e4ae15d4edb60961a1915cae123e7d8f22dc3c590e4b846897907c3b2cc15c89">SHA-256 복사</button>
           </div>
         </div>
       </details>
@@ -532,10 +563,10 @@
         <summary><span class="num">T</span><span class="row-title">ModConverterPlugin-1.0.0-source.zip (소스 + libs)</span><span class="row-hint">약 2.3 MB</span><span class="chev">▾</span></summary>
         <div class="row-body">
           <p>플러그인 전체 소스 + 빌드용 <code>libs/</code>(paper-api · adventure · examination · bungeecord-chat) + <code>build.sh</code> · <code>test.sh</code>.</p>
-          <p>SHA-256: <code>51bc1497948be259a8971f04a41024779b776f12b8b45f6d970a26da87c0b795</code></p>
+          <p>SHA-256: <code>377c1f8b54ce118795fd9aa51429a40c46b3fcf7ff55c4426454b3b8c52b4ddb</code></p>
           <div class="kv">
             <a class="mini-btn" href="https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/ModConverterPlugin-1.0.0-source.zip" target="_blank" rel="noopener">다운로드 ↗</a>
-            <button class="mini-btn" type="button" data-copy="51bc1497948be259a8971f04a41024779b776f12b8b45f6d970a26da87c0b795">SHA-256 복사</button>
+            <button class="mini-btn" type="button" data-copy="377c1f8b54ce118795fd9aa51429a40c46b3fcf7ff55c4426454b3b8c52b4ddb">SHA-256 복사</button>
           </div>
         </div>
       </details>
@@ -602,13 +633,20 @@
       </details>
       <details class="row">
         <summary><span class="num warn">+</span><span class="row-title">PC 패키지 v12.3 갱신 — 1순위 설명서.txt · 주제별 정리.html 개편</span><span class="row-hint">2026-12-22 갱신</span><span class="chev">▾</span></summary>
-        <div class="row-body"><p>옛 <code>사용설명서.txt</code> · <code>manual.html</code> 을 빼고 <code>1순위 설명서.txt</code>(총괄 길잡이)와 <code>주제별 정리.html</code>(브라우저용 주제별 매뉴얼)로 교체하고 대시보드·런처·<code>viewer.py</code> 라우팅을 새 파일명에 맞췄습니다. <code>mod_converter.py</code> v12.3과 Fill v3 자동 다운로드 + SHA-256 검증, 로컬 CSRF · DNS 리바인딩 방어 + 웹훅 마스킹, G1 자동 튜닝 플래그 수정, 접두어별 원자적 백업/복원, 아코디언 한 줄 리스트 뷰 설명서가 들어 있으며, 단독 플러그인 <code>ModConverterPlugin-1.0.0.jar</code> 도 새로 추가했습니다.</p></div>
+        <div class="row-body"><p>v12.2 zip(40개)과 비교해 <b>변경 26개 · 삭제 2개(<code>manual.html</code> · <code>사용설명서.txt</code>) · 추가 2개(<code>1순위 설명서.txt</code> · <code>주제별 정리.html</code>)</b>이며(바이트 동일 12개), 옛 <code>사용설명서.txt</code> · <code>manual.html</code> 을 빼고 <code>1순위 설명서.txt</code>(총괄 길잡이)와 <code>주제별 정리.html</code>(브라우저용 주제별 매뉴얼)로 교체하고 대시보드·런처·<code>viewer.py</code> 라우팅을 새 파일명에 맞췄습니다. <code>mod_converter.py</code> v12.3과 Fill v3 자동 다운로드 + SHA-256 검증, 로컬 CSRF · DNS 리바인딩 방어 + 웹훅 마스킹, G1 자동 튜닝 플래그 수정, 접두어별 원자적 백업/복원, 아코디언 한 줄 리스트 뷰 설명서가 들어 있으며, 단독 플러그인 <code>ModConverterPlugin-1.0.0.jar</code> 도 새로 추가했습니다.</p></div>
+      </details>
+      <details class="row">
+        <summary><span class="num red">!</span><span class="row-title">v12.3 통합 패치 — 비속어 차단 · 스마트 앱 컨트롤 안내 · 업그레이드 ZIP 즉시 다운로드</span><span class="row-hint">통합 패치</span><span class="chev">▾</span></summary>
+        <div class="row-body">
+          <p>서버 이름(<code>serverName</code>)·소개 문구(<code>motd</code>)에 비속어·혐오 표현·가족 지칭(패드립) 표현이 있으면 입력 즉시 경고하고 ZIP 생성을 강제 차단합니다(웹 앱 · 서버 · PC 대시보드 <code>viewer.py</code> 동일 기준). <code>서버 업그레이드</code> 탭의 <b>업그레이드 패치 적용 및 ZIP 받기</b> 버튼은 custom override 가 반영된 ZIP 을 즉시 다운로드합니다.</p>
+          <p>Windows 11 스마트 앱 컨트롤(Smart App Control) 차단 안내(GUI + CMD)를 웹 앱 · README · Release 본문 · 이 페이지 · PC 패키지 설명서에 강조 표시했습니다. <code>ModConverterPlugin-1.0.0-source.zip</code> 은 <code>JAVA_HOME</code> 미지정 상태에서도 <code>./build.sh</code> · <code>./test.sh</code> 가 동작하도록 재패키징했습니다.</p>
+        </div>
       </details>
       <details class="row">
         <summary><span class="num ok">✓</span><span class="row-title">GitHub Actions · 보안 점검 · GitHub Pages 라이브</span><span class="row-hint">CI / deps</span><span class="chev">▾</span></summary>
         <div class="row-body">
-          <p>Rust <code>zip 9.10.0</code>, <code>apps/desktop</code> <code>electron 45.8.2</code> + <code>overrides</code> 적용으로 <code>npm audit</code> · OSV 취약점 0건입니다. Rust 브리지 3종(Windows <code>.exe</code> · Linux x86_64 · ARM64)과 데스크톱 Setup EXE 빌드가 통과했고, 루트 <code>.github/workflows/</code>의 <code>build-exe.yml</code>이 <code>PaperMC_PC_Server_v12.3.exe</code>를 빌드하며 <code>pages.yml</code>이 GitHub Pages(<a href="https://khk229241-art.github.io/crossplay-forge/" target="_blank" rel="noopener">khk229241-art.github.io/crossplay-forge</a>)를 자동 배포합니다.</p>
-          <p>Codacy 스캔은 <code>CODACY_PROJECT_TOKEN</code> 시크릿 미설정으로 실패 상태입니다.</p>
+          <p>Rust <code>zip 9.10.0</code>, <code>apps/desktop</code> <code>electron 45.8.2</code> + <code>overrides</code> 적용으로 <code>npm audit</code> · OSV 취약점 0건입니다. Rust 브리지 3종(Windows <code>.exe</code> · Linux x86_64 · ARM64)과 <b>Desktop Setup EXE</b>(<code>apps/desktop</code> Electron 앱, Actions 아티팩트 <code>crossplay-forge-windows</code>) 빌드가 통과했고, 루트 <code>.github/workflows/</code>의 <code>build-exe.yml</code>이 <b>Server EXE</b> <code>PaperMC_PC_Server_v12.3.exe</code>(Actions 아티팩트 <code>PaperMC_PC_Server_v12.3_exe</code>, GitHub 로그인 필요 · Release 자산 아님)를 빌드하며 <code>pages.yml</code>이 GitHub Pages(<a href="https://khk229241-art.github.io/crossplay-forge/" target="_blank" rel="noopener">khk229241-art.github.io/crossplay-forge</a>)를 자동 배포합니다.</p>
+          <p>Codacy 스캔은 <code>CODACY_PROJECT_TOKEN</code> 시크릿 미설정 상태이며, 최근 실행은 결과가 확정되지 않은 <code>in_progress</code> 로 남아 있습니다(실패 확정 아님).</p>
         </div>
       </details>
     </div>

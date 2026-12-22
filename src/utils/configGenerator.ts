@@ -1,4 +1,6 @@
 import type { CatalogPayload, ServerConfig } from '../types/server';
+import { buildStartBat } from './bundleBuilder';
+import { FALLBACK_CATALOG } from './defaultCatalog';
 
 export function createDefaultConfig(): ServerConfig {
   return {
@@ -115,16 +117,9 @@ config-version: 2`;
 }
 
 export function generateStartBatPreview(cfg: ServerConfig, catalog: CatalogPayload | null): string {
-  const paper = catalog?.paperVersions.find((v) => v.version === cfg.mcVersion) || catalog?.paperVersions[0];
-  const ramMb = Math.max(2, cfg.ramGb) * 1024;
-  const paperName = paper ? `PaperMC ${paper.version} (#${paper.latestBuild})` : `PaperMC ${cfg.mcVersion}`;
-  return `@echo off
-chcp 65001 >nul
-title ${cfg.serverName} - CrossPlay Forge
-if not exist "plugins" mkdir plugins
-:: Auto-downloads ${paperName}, GeyserMC${cfg.authMode === 'floodgate' ? ', Floodgate' : ''}${cfg.includeViaVersion ? ', ViaVersion' : ''}
-java -Xms${ramMb}M -Xmx${ramMb}M -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -jar server.jar nogui
-pause`;
+  // 미리보기가 실제 다운로드되는 start-server.bat 과 똑같은 내용이 되도록
+  // bundleBuilder 의 생성 함수를 그대로 사용한다 (카탈로그가 없으면 내장 표준 카탈로그).
+  return buildStartBat(cfg, catalog ?? FALLBACK_CATALOG);
 }
 
 export function buildBedrockDeepLink(serverName: string, host: string, port: number): string {

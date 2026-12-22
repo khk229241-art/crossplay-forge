@@ -7,6 +7,7 @@ import {
   RELEASE_URL,
   type ReleaseAssetKind,
 } from '../utils/releaseInfo';
+import { SmartAppControlNotice } from './SmartAppControlNotice';
 
 function AssetIcon({ kind }: { kind: ReleaseAssetKind }) {
   if (kind === 'pc-zip') return <Package className="h-5 w-5" aria-hidden="true" />;
@@ -46,16 +47,38 @@ export function ReleaseDownload() {
             Release {RELEASE_TAG} 자산으로만 배포합니다.
           </p>
         </div>
-        <a
-          href={RELEASE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-600 bg-white px-3.5 py-2 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-50"
-        >
-          <ExternalLink className="h-4 w-4" aria-hidden="true" />
-          Release 페이지 열기
-        </a>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <a
+            href={RELEASE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-600 bg-white px-3.5 py-2 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-50"
+          >
+            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            Release 페이지 열기
+          </a>
+          <a
+            href={`${import.meta.env.BASE_URL}PaperMC_v12.2_QuickStart.html`}
+            target="_blank"
+            rel="noopener noreferrer"
+            id="quickStartLink"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-sky-600 bg-white px-3.5 py-2 text-sm font-semibold text-sky-800 transition-colors hover:bg-sky-50"
+          >
+            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            빠른 시작 페이지 열기
+          </a>
+        </div>
       </div>
+
+      {/* 리모컨 앱 역할 1줄 명확화 */}
+      <div className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-xs leading-relaxed text-sky-950 sm:text-sm">
+        <strong>PaperMC_Remote_v12.3.apk</strong>는 <strong>게임 접속 앱이 아닙니다.</strong> 마인크래프트는
+        공식 앱으로 접속하고, 이 APK는 <strong>폰에서 PC 서버 상태·접속자·백업을 원격으로 보고 관리하는 선택용
+        앱</strong>입니다.
+      </div>
+
+      {/* Windows 11 스마트 앱 컨트롤(Smart App Control) 강조 안내 — GUI + CMD */}
+      <SmartAppControlNotice />
 
       <div className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white">
         {RELEASE_ASSETS.map((asset) => (

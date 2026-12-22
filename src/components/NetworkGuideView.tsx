@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Copy, Globe, Router, Wifi } from 'lucide-react';
 import type { NetworkMode, ServerConfig } from '../types/server';
+import { copyTextToClipboard } from '../utils/clipboard';
 
 interface NetworkGuideViewProps {
   config: ServerConfig;
@@ -10,13 +11,21 @@ interface NetworkGuideViewProps {
 
 export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: NetworkGuideViewProps) {
   const [copiedCmd, setCopiedCmd] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
 
   const windowsFirewallPs = `New-NetFirewallRule -DisplayName "Minecraft Java TCP" -Direction Inbound -Protocol TCP -LocalPort ${config.javaPort} -Action Allow; New-NetFirewallRule -DisplayName "Minecraft Bedrock UDP" -Direction Inbound -Protocol UDP -LocalPort ${config.bedrockPort} -Action Allow`;
 
   const copyCommand = async () => {
-    await navigator.clipboard.writeText(windowsFirewallPs);
-    setCopiedCmd(true);
-    setTimeout(() => setCopiedCmd(false), 1800);
+    const ok = await copyTextToClipboard(windowsFirewallPs);
+    if (ok) {
+      setCopyFailed(false);
+      setCopiedCmd(true);
+      setTimeout(() => setCopiedCmd(false), 1800);
+    } else {
+      setCopiedCmd(false);
+      setCopyFailed(true);
+      setTimeout(() => setCopyFailed(false), 2600);
+    }
   };
 
   const modes: Array<{
@@ -194,7 +203,7 @@ export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: Networ
                 className="inline-flex items-center gap-1.5 rounded bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700 cursor-pointer"
               >
                 {copiedCmd ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-                <span>{copiedCmd ? '복사됨' : '명령어 복사'}</span>
+                <span>{copiedCmd ? '복사됨' : copyFailed ? '복사 실패 — 직접 선택해 복사하세요' : '명령어 복사'}</span>
               </button>
             </div>
             <pre className="overflow-x-auto font-mono text-xs text-emerald-300 leading-relaxed">
