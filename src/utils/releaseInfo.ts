@@ -8,6 +8,9 @@ export const RELEASE_URL = 'https://github.com/khk229241-art/crossplay-forge/rel
 const RELEASE_DOWNLOAD_BASE =
   'https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3';
 
+/** PC 통합 패키지(ZIP) 직접 다운로드 URL — 정적 GitHub Pages의 '플러그인 JAR 포함 풀 패키지' 버튼이 사용 */
+export const PC_ALLINONE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne_v12.3.zip`;
+
 /** GitHub Pages 라이브 사이트 (메인 화면) */
 export const LIVE_SITE_URL = 'https://khk229241-art.github.io/crossplay-forge/';
 

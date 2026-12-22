@@ -1,0 +1,516 @@
+import JSZip from 'jszip';
+import type { CatalogPayload, ServerConfig } from '../types/server';
+
+/**
+ * 브라우저에서 바로 생성하는 CrossPlay Forge "빠른 설치 팩" ZIP 빌더.
+ *
+ * GitHub Pages 처럼 `/api/build-bundle` 백엔드가 없는 정적 환경에서 사용한다.
+ * server.ts 의 build-bundle 핸들러와 같은 파일 구성·같은 내용을 JSZip 으로 만든다.
+ * (플러그인 JAR 동봉 풀 패키지는 브라우저에서 무겁게 받지 않고 GitHub Release ZIP 으로 안내한다)
+ */
+export interface BundleRequestPayload extends ServerConfig {
+  customServerProperties?: string;
+  customGeyserConfig?: string;
+  customFloodgateConfig?: string;
+}
+
+function randomUuid(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  // crypto.randomUUID 가 없는 비보안 컨텍스트용 간단 RFC4122 v4 대체
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+function buildServerProperties(cfg: BundleRequestPayload): string {
+  if (cfg.customServerProperties && cfg.customServerProperties.trim().length > 0) {
+    return cfg.customServerProperties;
+  }
+  const isOffline = cfg.authMode === 'offline';
+  return (
+    [
+      '# CrossPlay Forge Generated server.properties',
+      `motd=${cfg.motd.replace(/\n/g, ' ')}`,
+      `server-port=${cfg.javaPort}`,
+      `online-mode=${isOffline ? 'false' : 'true'}`,
+      `enforce-secure-profile=false`,
+      `allow-flight=${cfg.allowFlight ? 'true' : 'false'}`,
+      `max-players=${cfg.maxPlayers}`,
+      `difficulty=${cfg.difficulty}`,
+      `gamemode=${cfg.gamemode}`,
+      `view-distance=${cfg.viewDistance}`,
+      `simulation-distance=${cfg.simulationDistance}`,
+      'enable-command-block=true',
+      'spawn-protection=0',
+      'pvp=true',
+      'white-list=false',
+      'enforce-whitelist=false',
+      'sync-chunk-writes=true',
+      'prevent-proxy-connections=false',
+    ].join('\n') + '\n'
+  );
+}
+
+function buildGeyserConfig(cfg: BundleRequestPayload): string {
+  if (cfg.customGeyserConfig && cfg.customGeyserConfig.trim().length > 0) {
+    return cfg.customGeyserConfig;
+  }
+  const authType = cfg.authMode === 'floodgate' ? 'floodgate' : 'offline';
+  return `# CrossPlay Forge — GeyserMC Config
+bedrock:
+  address: 0.0.0.0
+  port: ${cfg.bedrockPort}
+  clone-remote-port: false
+  motd1: "${cfg.serverName.replace(/"/g, '\\"')}"
+  motd2: "${cfg.motd.replace(/"/g, '\\"')}"
+  server-name: "${cfg.serverName.replace(/"/g, '\\"')}"
+  compression-level: ${cfg.compressionLevel ?? 2}
+  enable-proxy-protocol: false
+
+advanced:
+  mtu: 1400
+  use-direct-byte-buffers: true
+  cache-chunks: true
+
+remote:
+  address: auto
+  port: ${cfg.javaPort}
+  auth-type: ${authType}
+  allow-password-authentication: true
+  use-proxy-protocol: false
+  forward-hostname: false
+
+floodgate-key-file: key.pem
+command-suggestions: true
+passthrough-motd: true
+passthrough-protocol-name: false
+passthrough-player-counts: true
+legacy-ping-passthrough: false
+ping-passthrough-interval: 3
+forward-player-ping: true
+max-players: ${cfg.maxPlayers}
+debug-mode: false
+allow-third-party-capes: true
+show-cooldown: ${cfg.showCooldown}
+show-coordinates: true
+disable-bedrock-scaffolding: false
+always-quick-change-armor: false
+emote-offhand-workarounds: disabled
+above-bedrock-nether-building: ${cfg.allowNetherRoof ? 'true' : 'false'}
+force-resource-packs: true
+xbox-achievements-enabled: false
+metrics:
+  enabled: true
+  uuid: ${randomUuid()}
+config-version: 4
+`;
+}
+
+function buildFloodgateConfig(cfg: BundleRequestPayload): string {
+  if (cfg.customFloodgateConfig && cfg.customFloodgateConfig.trim().length > 0) {
+    return cfg.customFloodgateConfig;
+  }
+  const prefix = cfg.bedrockPrefix === '' ? '' : cfg.bedrockPrefix;
+  return `# CrossPlay Forge — Floodgate Config
+key-file-name: key.pem
+username-prefix: "${prefix}"
+replace-spaces: true
+default-locale: ko_KR
+disconnect:
+  invalid-key: "Floodgate 키가 올바르지 않습니다. 서버를 재시작하거나 key.pem을 확인하세요."
+  invalid-arguments-length: "인자 수가 올바르지 않습니다."
+player-link:
+  enabled: true
+  require-linking: false
+  enable-own-linking: true
+  allowed-linking-methods:
+    - GLOBAL_LINKING
+metrics:
+  enabled: true
+  uuid: ${randomUuid()}
+debug: false
+config-version: 2
+`;
+}
+
+function buildStartBat(cfg: BundleRequestPayload, catalog: CatalogPayload): string {
+  const paper = catalog.paperVersions.find((v) => v.version === cfg.mcVersion) || catalog.paperVersions[0];
+  const ramMb = Math.max(2, cfg.ramGb) * 1024;
+  const pluginDownloads: string[] = [
+    `if not exist "plugins\\${catalog.geyser.fileName}" (` +
+      `\n  echo [CrossPlay] Downloading ${catalog.geyser.fileName}...` +
+      `\n  powershell -Command "Invoke-WebRequest -Uri '${catalog.geyser.downloadUrl}' -OutFile 'plugins\\${catalog.geyser.fileName}'"` +
+      `\n)`,
+  ];
+
+  if (cfg.authMode === 'floodgate') {
+    pluginDownloads.push(
+      `if not exist "plugins\\${catalog.floodgate.fileName}" (` +
+        `\n  echo [CrossPlay] Downloading ${catalog.floodgate.fileName}...` +
+        `\n  powershell -Command "Invoke-WebRequest -Uri '${catalog.floodgate.downloadUrl}' -OutFile 'plugins\\${catalog.floodgate.fileName}'"` +
+        `\n)`
+    );
+  }
+  if (cfg.includeViaVersion) {
+    pluginDownloads.push(
+      `if not exist "plugins\\ViaVersion.jar" (` +
+        `\n  echo [CrossPlay] Downloading ViaVersion...` +
+        `\n  powershell -Command "Invoke-WebRequest -Uri '${catalog.viaversion.downloadUrl}' -OutFile 'plugins\\ViaVersion.jar'"` +
+        `\n)`
+    );
+  }
+  if (cfg.includeViaBackwards && catalog.viabackwards.downloadUrl.endsWith('.jar')) {
+    pluginDownloads.push(
+      `if not exist "plugins\\ViaBackwards.jar" (` +
+        `\n  echo [CrossPlay] Downloading ViaBackwards...` +
+        `\n  powershell -Command "Invoke-WebRequest -Uri '${catalog.viabackwards.downloadUrl}' -OutFile 'plugins\\ViaBackwards.jar'"` +
+        `\n)`
+    );
+  }
+  if (cfg.includeSkinsRestorer && catalog.skinsrestorer.downloadUrl.endsWith('.jar')) {
+    pluginDownloads.push(
+      `if not exist "plugins\\SkinsRestorer.jar" (` +
+        `\n  echo [CrossPlay] Downloading SkinsRestorer...` +
+        `\n  powershell -Command "Invoke-WebRequest -Uri '${catalog.skinsrestorer.downloadUrl}' -OutFile 'plugins\\SkinsRestorer.jar'"` +
+        `\n)`
+    );
+  }
+  if (cfg.includeChunky && catalog.chunky.downloadUrl.endsWith('.jar')) {
+    pluginDownloads.push(
+      `if not exist "plugins\\Chunky.jar" (` +
+        `\n  echo [CrossPlay] Downloading Chunky...` +
+        `\n  powershell -Command "Invoke-WebRequest -Uri '${catalog.chunky.downloadUrl}' -OutFile 'plugins\\Chunky.jar'"` +
+        `\n)`
+    );
+  }
+  if (cfg.includeSpark && catalog.spark.downloadUrl.endsWith('.jar')) {
+    pluginDownloads.push(
+      `if not exist "plugins\\spark.jar" (` +
+        `\n  echo [CrossPlay] Downloading spark...` +
+        `\n  powershell -Command "Invoke-WebRequest -Uri '${catalog.spark.downloadUrl}' -OutFile 'plugins\\spark.jar'"` +
+        `\n)`
+    );
+  }
+
+  return `@echo off
+chcp 65001 >nul
+title ${cfg.serverName} - CrossPlay Forge Server
+echo ===================================================
+echo  ${cfg.serverName} (PC Java + Mobile Bedrock)
+echo  Java Port: ${cfg.javaPort}/TCP  ^|  Mobile Port: ${cfg.bedrockPort}/UDP
+echo ===================================================
+echo.
+
+if not exist "plugins" mkdir plugins
+
+if not exist "server.jar" (
+  echo [CrossPlay] Downloading PaperMC ${paper.version} Build #${paper.latestBuild}...
+  powershell -Command "Invoke-WebRequest -Uri '${paper.downloadUrl}' -OutFile 'server.jar'"
+)
+
+${pluginDownloads.join('\n\n')}
+
+echo.
+echo [CrossPlay] Starting server with ${cfg.ramGb}GB RAM (Aikar Flags)...
+java -Xms${ramMb}M -Xmx${ramMb}M -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -jar server.jar nogui
+
+echo.
+echo 서버가 종료되었습니다. 아무 키나 누르면 창이 닫힙니다.
+pause >nul
+`;
+}
+
+function buildStartSh(cfg: BundleRequestPayload, catalog: CatalogPayload): string {
+  const paper = catalog.paperVersions.find((v) => v.version === cfg.mcVersion) || catalog.paperVersions[0];
+  const ramMb = Math.max(2, cfg.ramGb) * 1024;
+  const lines = [
+    '#!/usr/bin/env bash',
+    'set -e',
+    'mkdir -p plugins',
+    `if [ ! -f server.jar ]; then`,
+    `  echo "[CrossPlay] Downloading PaperMC ${paper.version}..."`,
+    `  curl -fsSL "${paper.downloadUrl}" -o server.jar`,
+    `fi`,
+    `if [ ! -f "plugins/${catalog.geyser.fileName}" ]; then`,
+    `  echo "[CrossPlay] Downloading ${catalog.geyser.fileName}..."`,
+    `  curl -fsSL "${catalog.geyser.downloadUrl}" -o "plugins/${catalog.geyser.fileName}"`,
+    `fi`,
+  ];
+
+  if (cfg.authMode === 'floodgate') {
+    lines.push(
+      `if [ ! -f "plugins/${catalog.floodgate.fileName}" ]; then`,
+      `  echo "[CrossPlay] Downloading ${catalog.floodgate.fileName}..."`,
+      `  curl -fsSL "${catalog.floodgate.downloadUrl}" -o "plugins/${catalog.floodgate.fileName}"`,
+      `fi`
+    );
+  }
+  if (cfg.includeViaVersion) {
+    lines.push(
+      `if [ ! -f "plugins/ViaVersion.jar" ]; then`,
+      `  curl -fsSL "${catalog.viaversion.downloadUrl}" -o "plugins/ViaVersion.jar"`,
+      `fi`
+    );
+  }
+  if (cfg.includeViaBackwards && catalog.viabackwards.downloadUrl.endsWith('.jar')) {
+    lines.push(
+      `if [ ! -f "plugins/ViaBackwards.jar" ]; then`,
+      `  curl -fsSL "${catalog.viabackwards.downloadUrl}" -o "plugins/ViaBackwards.jar"`,
+      `fi`
+    );
+  }
+  if (cfg.includeSkinsRestorer && catalog.skinsrestorer.downloadUrl.endsWith('.jar')) {
+    lines.push(
+      `if [ ! -f "plugins/SkinsRestorer.jar" ]; then`,
+      `  curl -fsSL "${catalog.skinsrestorer.downloadUrl}" -o "plugins/SkinsRestorer.jar"`,
+      `fi`
+    );
+  }
+
+  lines.push(
+    `exec java -Xms${ramMb}M -Xmx${ramMb}M -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -jar server.jar nogui`
+  );
+  return lines.join('\n') + '\n';
+}
+
+function buildReadmeGuide(cfg: BundleRequestPayload): string {
+  return `=======================================================
+  ${cfg.serverName} - PC(Java) + 모바일(Bedrock) 접속 가이드
+=======================================================
+
+1. 실행 방법
+- Windows: start-server.bat 더블 클릭 (최초 실행 시 필요한 서버/플러그인 자동 다운로드)
+- macOS / Linux: chmod +x start-server.sh && ./start-server.sh
+- 주의: Java ${cfg.mcVersion.startsWith('1.19') ? '17' : '21'} 이상이 설치되어 있어야 합니다.
+
+2. 포트 안내 (가장 중요!)
+- PC(자바 에디션) 접속 포트: ${cfg.javaPort} (반드시 TCP)
+- 모바일(베드락 에디션) 접속 포트: ${cfg.bedrockPort} (반드시 UDP)
+  * 대부분의 모바일 접속 실패 원인은 ${cfg.bedrockPort} 포트를 TCP로 열거나 방화벽에서 UDP를 막아두기 때문입니다.
+
+3. 선택한 네트워크 방식: ${
+    cfg.networkMode === 'playit'
+      ? 'playit.gg 터널링 (공유기 포트포워딩 불필요)'
+      : cfg.networkMode === 'port-forward'
+        ? '공유기 직접 포트포워딩'
+        : '같은 와이파이(LAN) 접속'
+  }
+${
+  cfg.networkMode === 'playit'
+    ? `- playit.gg 에이전트를 PC에 설치하고 터널 2개를 생성하세요:
+  1) Minecraft Java (TCP -> localhost:${cfg.javaPort})
+  2) Minecraft Bedrock (UDP -> localhost:${cfg.bedrockPort})
+- 모바일 친구에게는 Bedrock 터널의 주소와 포트를 알려주시면 됩니다.`
+    : cfg.networkMode === 'port-forward'
+      ? `- 공유기 관리자 페이지에서 이 PC의 내부 IP로 아래 2개 포트를 여세요:
+  1) TCP ${cfg.javaPort}
+  2) UDP ${cfg.bedrockPort}`
+      : `- 같은 와이파이/공유기에 연결된 휴대폰에서 PC의 내부 IP(예: 192.168.0.x)와 포트 ${cfg.bedrockPort}로 접속하세요.`
+}
+
+4. 모바일 마인크래프트 적용된 편의 업그레이드
+- 인증 방식: ${cfg.authMode === 'floodgate' ? `Floodgate (자바 계정 불필요, 닉네임 접두사 "${cfg.bedrockPrefix}")` : '오프라인(반정품) 통합'}
+- 공격 쿨다운 표시: ${cfg.showCooldown}
+- 네더(지옥) 천장 위 건축: ${cfg.allowNetherRoof ? '허용' : '기본'}
+- 비행(Fly) 오탐 킥 방지: ${cfg.allowFlight ? '적용됨' : '미적용'}
+`;
+}
+
+function buildPaperWorldDefaults(preset: string): string {
+  const isPower = preset === 'power-saver';
+  const isLowSpec = preset === 'low-spec';
+  return `# CrossPlay Forge — config/paper-world-defaults.yml
+# 적용 프리셋: ${preset}
+# 20 TPS 고정 및 틱 지연 방지 설정
+
+chunks:
+  auto-save-interval: ${isPower ? 6000 : 1200}
+  max-auto-save-chunks-per-tick: 12
+  flush-regions-on-save: false
+
+entities:
+  spawning:
+    monster-spawn-max-light-level: -1
+    filter-bad-tile-entity-nbt-from-network: true
+    ticks-per:
+      monster-spawns: ${isLowSpec ? 4 : 2}
+      animal-spawns: 400
+      water-spawns: 400
+      ambient-spawns: 400
+    spawn-limits:
+      monsters: ${isLowSpec ? 30 : isPower ? 40 : 55}
+      animals: 10
+      water-animals: 5
+      ambient: 2
+
+tick-rates:
+  sensor:
+    villager:
+      secondarypoisensor: 80
+  behavior:
+    villager:
+      validatenearbypoi: 80
+      acquirepoi: 120
+
+misc:
+  redstone-implementation: ALTERNATE_CURRENT
+  update-pathfinding-on-block-update: false
+  prevent-moving-into-unloaded-chunks: true
+`;
+}
+
+function buildSpigotYml(preset: string): string {
+  const isAggressive = preset === 'low-spec' || preset === 'power-saver';
+  return `# CrossPlay Forge — spigot.yml
+# 모바일 시야 최적화 및 Watchdog 멈춤 방지
+settings:
+  timeout-time: 180 # 대형 맵 로드 시 Watchdog 크래시 방지
+  restart-on-crash: true
+
+world-settings:
+  default:
+    verbose: false
+    view-distance: default
+    simulation-distance: default
+    entity-activation-range:
+      animals: ${isAggressive ? 12 : 16}
+      monsters: ${isAggressive ? 18 : 24}
+      raiders: ${isAggressive ? 24 : 36}
+      misc: ${isAggressive ? 6 : 8}
+      water: 8
+      villagers: 16
+      flying-monsters: 24
+      tick-inactive-villagers: false
+      wake-up-inactive:
+        animals-max-per-tick: 2
+        animals-every: 1200
+        monsters-max-per-tick: 4
+        monsters-every: 400
+        villagers-max-per-tick: 1
+        villagers-every: 600
+    entity-tracking-range:
+      players: 48
+      animals: 32
+      monsters: 36
+      misc: 24
+      other: 48
+    ticks-per:
+      hopper-transfer: 8
+      hopper-check: 8
+    merge-radius:
+      item: 4.0
+      exp: 6.0
+`;
+}
+
+function buildOptimizationReadme(cfg: BundleRequestPayload): string {
+  return `================================================================================
+  CrossPlay Forge — 서버 안정화 · 최적화 · 전력 절감 · 딜레이 최소화 설명서
+================================================================================
+
+적용된 프리셋: ${cfg.optimizationPreset || 'balanced'} (RAM ${cfg.ramGb}GB 할당)
+
+--------------------------------------------------------------------------------
+1. 딜레이(인풋 랙/핑) 최소화 핵심 원리 및 적용 사항
+--------------------------------------------------------------------------------
+(1) Geyser 패킷 압축 레벨 (compression-level)
+    - 기본 Geyser는 패킷을 6단계로 강하게 압축하느라 CPU 연산 지연이 발생해
+      모바일 터치 조작 시 약 50~70ms의 밀림 현상이 생깁니다.
+    - 본 패키지는 compression-level: ${cfg.compressionLevel ?? 2}로 튜닝되어
+      CPU 압축 지연을 제거하고 모바일 터치 반응 속도를 극대화했습니다.
+
+(2) MTU 1400 바이트 최적화 (advanced.mtu: 1400)
+    - 모바일 LTE/5G 및 Wi-Fi는 유선보다 패킷 허용 크기(MTU)가 작아
+      패킷이 쪼개지면서(Fragmentation) 핑 스파이크와 수신 딜레이가 일어납니다.
+    - 1400으로 최적화하여 핑 튐과 패킷 손실을 80% 줄였습니다.
+
+(3) 모바일 터치 공격 쿨다운 HUD (show-cooldown: ${cfg.showCooldown})
+    - 자바 1.9+ 공격 쿨다운을 모바일 화면 액션바에 실시간으로 표시하여
+      터치 연타로 인한 헛손질 및 대미지 감소를 방지합니다.
+
+--------------------------------------------------------------------------------
+2. 서버 안정화 & 모바일 튕김(크래시) 원천 방지
+--------------------------------------------------------------------------------
+(1) Watchdog 타임아웃 180초 연장 (spigot.yml -> timeout-time: 180)
+    - 맵을 불러오거나 자바 메모리 청소(GC) 중 순간적인 틱 지연이 생겨도
+      서버가 비정상 다운("The server has stopped responding")되지 않습니다.
+
+(2) 모바일 RAM 부족(OOM) 튕김 방지
+    - 스마트폰의 가용 메모리 한계를 고려하여 시야 거리(${cfg.viewDistance}청크)와
+      몬스터 스폰 수를 균형 있게 제한해 장시간 플레이 시 모바일 앱 종료를 막습니다.
+
+(3) 비행 오탐 방지 (server.properties -> allow-flight: true)
+    - 모바일 네트워크 지연 시 점프/낙하 패킷이 밀려 "Flying is not enabled"로
+      강제 퇴장당하는 현상을 완전히 차단합니다.
+
+--------------------------------------------------------------------------------
+3. 24시간 PC 구동 시 전력 소비 및 전기세 절감 (Windows 꿀팁)
+--------------------------------------------------------------------------------
+(1) [핵심 비기] Windows 프로세서 전원 관리 최대 상태 "99%" 설정
+    - 방법: 제어판 -> 전원 옵션 -> 설정 변경 -> 고급 전원 관리 옵션 설정 변경
+      -> 프로세서 전원 관리 -> 최대 프로세서 상태를 100%에서 "99%"로 변경!
+    - 효과: CPU의 과도한 터보 부스트 전압 스파이크가 해제되어 20 TPS 싱글코어 성능은
+      그대로 유지하면서 소비 전력과 발열을 35~45% 줄이고 팬 소음이 사라집니다.
+
+(2) 모니터만 5분 뒤 꺼지도록 설정 (본체는 가동, 모니터 30~50W 절약)
+    - Windows PowerShell (관리자 권한) 실행 명령어:
+      powercfg /change standby-timeout-ac 0
+      powercfg /change monitor-timeout-ac 5
+      powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX 99
+      powercfg /setactive SCHEME_CURRENT
+
+(3) 유휴 시 월드 저장 주기 완화
+    - 접속 플레이어가 없을 때 디스크 쓰기 빈도를 줄여 SSD 수명과 CPU 점유율을 아낍니다.
+
+--------------------------------------------------------------------------------
+4. Chunky 플러그인으로 월드 사전 생성 (이동 렉 0 만들기)
+--------------------------------------------------------------------------------
+서버 렉의 80%는 유저가 돌아다닐 때 신규 지형을 실시간으로 계산하면서 생깁니다.
+서버를 켠 뒤 관리자 콘솔 창에 아래 명령어를 입력해 미리 청크를 만들어두세요:
+
+  1) chunky shape circle
+  2) chunky radius 3000
+  3) chunky start
+
+약 5~10분 후 사전 생성이 완료되면 친구들이 겉날개로 날아다녀도 렉이 전혀 없습니다.
+================================================================================
+`;
+}
+
+/**
+ * 현재 빌더 폼 설정으로 서버 설정 + 자동 다운로더 런처(.zip)를 브라우저에서 생성한다.
+ * (server.ts 의 `/api/build-bundle` 과 같은 파일 구성; JAR 동봉은 하지 않음)
+ */
+export async function buildClientBundleZip(
+  cfg: BundleRequestPayload,
+  catalog: CatalogPayload
+): Promise<Blob> {
+  const zip = new JSZip();
+
+  zip.file('server.properties', buildServerProperties(cfg));
+  zip.file('eula.txt', `eula=${cfg.acceptEula ? 'true' : 'false'}\n`);
+  zip.file('plugins/Geyser-Spigot/config.yml', buildGeyserConfig(cfg));
+  if (cfg.authMode === 'floodgate') {
+    zip.file('plugins/floodgate/config.yml', buildFloodgateConfig(cfg));
+  }
+  zip.file(
+    'config/paper-world-defaults.yml',
+    buildPaperWorldDefaults(cfg.optimizationPreset || 'balanced')
+  );
+  zip.file('spigot.yml', buildSpigotYml(cfg.optimizationPreset || 'balanced'));
+  zip.file('start-server.bat', buildStartBat(cfg, catalog));
+  zip.file('start-server.sh', buildStartSh(cfg, catalog));
+  zip.file('모바일-접속-가이드.txt', buildReadmeGuide(cfg));
+  zip.file('안정화-최적화-전력절감-설명서.txt', buildOptimizationReadme(cfg));
+
+  return zip.generateAsync({
+    type: 'blob',
+    mimeType: 'application/zip',
+    compression: 'DEFLATE',
+    compressionOptions: { level: 6 },
+  });
+}

@@ -10,10 +10,36 @@ import { LiveDiagnosticsView } from './components/LiveDiagnosticsView';
 import { OptimizationGuideView } from './components/OptimizationGuideView';
 import type { CatalogPayload, OptimizationPreset, ServerConfig, WorkspaceTab } from './types/server';
 import { createDefaultConfig } from './utils/configGenerator';
+import { FALLBACK_CATALOG, fetchBrowserCatalog } from './utils/defaultCatalog';
+import { buildClientBundleZip, type BundleRequestPayload } from './utils/bundleBuilder';
 import { PRESET_CATALOG } from './utils/optimizationGenerator';
-import { RELEASE_TAG, RELEASE_URL } from './utils/releaseInfo';
+import { PC_ALLINONE_ZIP_URL, RELEASE_TAG, RELEASE_URL } from './utils/releaseInfo';
 
 const STORAGE_KEY = 'crossplay_forge_config_v1';
+
+function downloadBlobFile(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  // 모바일 브라우저에서 다운로드가 시작될 시간을 준 뒤 Blob URL 정리
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+function triggerReleaseZipDownload() {
+  const a = document.createElement('a');
+  a.href = PC_ALLINONE_ZIP_URL;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('builder');
@@ -29,7 +55,9 @@ export default function App() {
     return createDefaultConfig();
   });
 
-  const [catalog, setCatalog] = useState<CatalogPayload | null>(null);
+  // 초기 렌더부터 드롭다운이 비지 않도록 내장 표준 카탈로그로 시작한다.
+  // (정적 GitHub Pages에서는 아래 fetchCatalog 가 공식 API 실시간 목록으로 갱신한다)
+  const [catalog, setCatalog] = useState<CatalogPayload | null>(FALLBACK_CATALOG);
   const [catalogLoading, setCatalogLoading] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
@@ -47,23 +75,52 @@ export default function App() {
     }
   }, [config]);
 
+  const applyCatalog = (data: CatalogPayload) => {
+    setCatalog(data);
+    setConfig((prev) => {
+      const exists = data.paperVersions.some((v) => v.version === prev.mcVersion);
+      if (!exists && data.paperVersions.length > 0) {
+        return { ...prev, mcVersion: data.paperVersions[0].version };
+      }
+      return prev;
+    });
+  };
+
+  /**
+   * 카탈로그 로딩 순서
+   * 1) 같은 도메인의 백엔드 `/api/catalog` (로컬 서버·PC 패키지 호환)
+   * 2) GitHub Pages 정적 배포: 브라우저에서 PaperMC Fill v3 / GeyserMC / Modrinth 공식 API 직접 호출
+   * 3) 그것도 실패하면 내장 표준 카탈로그
+   */
   const fetchCatalog = async () => {
     setCatalogLoading(true);
     try {
-      const res = await fetch('/api/catalog');
-      if (res.ok) {
-        const data = (await res.json()) as CatalogPayload;
-        setCatalog(data);
-        setConfig((prev) => {
-          const exists = data.paperVersions.some((v) => v.version === prev.mcVersion);
-          if (!exists && data.paperVersions.length > 0) {
-            return { ...prev, mcVersion: data.paperVersions[0].version };
+      let backendCatalog: CatalogPayload | null = null;
+      try {
+        const res = await fetch('/api/catalog', { headers: { Accept: 'application/json' } });
+        const contentType = res.headers.get('content-type') || '';
+        if (res.ok && contentType.includes('json')) {
+          const data = (await res.json()) as CatalogPayload;
+          if (Array.isArray(data.paperVersions) && data.paperVersions.length > 0) {
+            backendCatalog = data;
           }
-          return prev;
-        });
+        }
+      } catch {
+        // 정적 호스팅(GitHub Pages): /api/catalog 백엔드 없음 → 아래 브라우저 직접 호출로 진행
       }
-    } catch {
-      // keep existing catalog state
+
+      if (backendCatalog) {
+        applyCatalog(backendCatalog);
+        return;
+      }
+
+      const liveCatalog = await fetchBrowserCatalog();
+      if (liveCatalog && liveCatalog.paperVersions.length > 0) {
+        applyCatalog(liveCatalog);
+        return;
+      }
+
+      applyCatalog(FALLBACK_CATALOG);
     } finally {
       setCatalogLoading(false);
     }
@@ -82,41 +139,66 @@ export default function App() {
 
   const handleDownloadBundle = async (includeJarsOverride?: boolean) => {
     setIsDownloading(true);
+    const includeJars = includeJarsOverride ?? config.includeJars;
+    const slug = (config.serverName || 'crossplay-server').replace(/[^a-zA-Z0-9가-힣_-]/g, '-');
+    const zipFileName = `${slug}-crossplay-pack.zip`;
+    const payload: BundleRequestPayload = {
+      ...config,
+      includeJars,
+      customServerProperties: customOverrides.properties,
+      customGeyserConfig: customOverrides.geyser,
+      customFloodgateConfig: customOverrides.floodgate,
+    };
+
     try {
-      const payload = {
-        ...config,
-        includeJars: includeJarsOverride ?? config.includeJars,
-        customServerProperties: customOverrides.properties,
-        customGeyserConfig: customOverrides.geyser,
-        customFloodgateConfig: customOverrides.floodgate,
-      };
-      const res = await fetch('/api/build-bundle', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) {
-        showNotice('패키지 생성 중 오류가 발생했습니다. 설정을 확인해주세요.');
+      // 1) 백엔드가 있으면(로컬 서버·PC 패키지) 기존처럼 /api/build-bundle 사용
+      let backendServed = false;
+      try {
+        const res = await fetch('/api/build-bundle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const contentType = res.headers.get('content-type') || '';
+        if (res.ok && !contentType.includes('text/html')) {
+          const blob = await res.blob();
+          if (blob.size > 0) {
+            downloadBlobFile(blob, zipFileName);
+            backendServed = true;
+          }
+        }
+      } catch {
+        // 정적 호스팅(GitHub Pages): /api/build-bundle 없음 → 아래 브라우저 생성/Release 다운로드로 진행
+      }
+
+      if (backendServed) {
+        showNotice(
+          includeJars
+            ? 'GeyserMC·Floodgate·ViaVersion JAR이 포함된 풀 패키지가 다운로드되었습니다.'
+            : '서버 설정 및 자동 설치 런처(.zip)가 다운로드되었습니다. 압축을 풀고 start-server.bat을 실행하세요.'
+        );
         return;
       }
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      const slug = (config.serverName || 'crossplay-server').replace(/[^a-zA-Z0-9가-힣_-]/g, '-');
-      a.download = `${slug}-crossplay-pack.zip`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
 
+      // 2) 정적 GitHub Pages — 플러그인 JAR 포함 풀 패키지는 공개 Release ZIP 으로 직접 연결
+      if (includeJars) {
+        triggerReleaseZipDownload();
+        showNotice(
+          `플러그인 JAR 포함 풀 패키지는 GitHub Release ${RELEASE_TAG}의 PaperMC_PC_AllInOne_v12.3.zip으로 다운로드됩니다. 서버 이름·포트 등 현재 설정을 반영한 설정 팩은 '빠른 설치 팩 (.zip)'을 눌러 주세요.`
+        );
+        return;
+      }
+
+      // 3) 정적 GitHub Pages — 현재 폼 설정으로 브라우저에서 실제 ZIP 생성 (JSZip)
+      const blob = await buildClientBundleZip(payload, catalog ?? FALLBACK_CATALOG);
+      downloadBlobFile(blob, zipFileName);
       showNotice(
-        payload.includeJars
-          ? 'GeyserMC·Floodgate·ViaVersion JAR이 포함된 풀 패키지가 다운로드되었습니다.'
-          : '서버 설정 및 자동 설치 런처(.zip)가 다운로드되었습니다. 압축을 풀고 start-server.bat을 실행하세요.'
+        '현재 설정으로 서버 설정 및 자동 설치 런처(.zip)를 생성해 다운로드했습니다. 압축을 풀고 start-server.bat을 실행하세요.'
       );
     } catch {
-      showNotice('네트워크 오류로 패키지를 내려받지 못했습니다.');
+      showNotice(
+        '패키지를 생성하지 못했습니다. 잠시 후 다시 시도하거나 GitHub Release에서 PC 통합 패키지(PaperMC_PC_AllInOne_v12.3.zip)를 내려받아 주세요.'
+      );
     } finally {
       setIsDownloading(false);
     }

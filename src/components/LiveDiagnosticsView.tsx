@@ -6,6 +6,10 @@ interface LiveDiagnosticsViewProps {
   config: ServerConfig;
 }
 
+/** GitHub Pages(정적 배포)에는 /api/ping-server 백엔드가 없다 — 404 일 때 보여 줄 안내 */
+export const STATIC_PING_UNAVAILABLE_MESSAGE =
+  '정적 웹페이지에서는 실시간 포트 점검 서버를 쓸 수 없습니다. PC 통합 패키지 v12.3의 방화벽·상태 점검을 이용해 주세요.';
+
 export function LiveDiagnosticsView({ config }: LiveDiagnosticsViewProps) {
   const [host, setHost] = useState(
     config.publicHost && config.publicHost !== 'play.example-server.gg' ? config.publicHost : ''
@@ -30,6 +34,13 @@ export function LiveDiagnosticsView({ config }: LiveDiagnosticsViewProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ host: host.trim(), javaPort, bedrockPort }),
       });
+      const contentType = res.headers.get('content-type') || '';
+      // 정적 호스팅(GitHub Pages)은 404 HTML 페이지를 돌려준다 → 혼란스러운 파싱 오류 대신 정직하게 안내
+      if (res.status === 404 || res.status === 405 || res.status === 501 || !contentType.includes('application/json')) {
+        setError(STATIC_PING_UNAVAILABLE_MESSAGE);
+        setResult(null);
+        return;
+      }
       const data = (await res.json()) as ServerPingResponse & { error?: string };
       if (!res.ok) {
         setError(data.error || '진단 요청에 실패했습니다.');
