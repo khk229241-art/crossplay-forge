@@ -95,10 +95,10 @@ export function ServerBuilderView({
         </div>
       </section>
 
-      {/* v12.2 GitHub Release 다운로드 안내 (ZIP·APK는 Release 자산으로만 배포) */}
+      {/* v12.3 GitHub Release 다운로드 안내 (ZIP·APK는 Release 자산으로만 배포) */}
       <ReleaseDownload />
 
-      {/* 제품 화면 미리보기 — 브라우저 창 목업 + 실제 v12.2 화면 캡처 */}
+      {/* 제품 화면 미리보기 — 브라우저 창 목업 + 실제 v12.2 화면 캡처 (PC 대시보드 UI는 v12.3과 동일) */}
       <ProductPreview />
 
       {/* Live Official Component Summary Row (Flat hairline grid, tabular-nums, zero pills) */}

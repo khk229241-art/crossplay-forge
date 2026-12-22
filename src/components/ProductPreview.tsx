@@ -6,6 +6,9 @@ import { RELEASE_TAG, RELEASE_URL } from '../utils/releaseInfo';
 
 type PreviewKey = 'pc' | 'mobile';
 
+/** 화면 캡처를 뜬 시점의 패키지 버전 — v12.3에서는 PC 대시보드 UI가 바뀌지 않아 v12.2 캡처를 그대로 씁니다. */
+const PREVIEW_CAPTURE_TAG = 'v12.2';
+
 interface PreviewPane {
   key: PreviewKey;
   tabLabel: string;
@@ -36,7 +39,7 @@ const PREVIEW_PANES: PreviewPane[] = [
     img: mobileShot,
     alt: '휴대폰 리모컨(모바일) 실제 화면 — 서버 상태와 백업 버튼 (클릭하면 크게 보기)',
     caption:
-      '휴대폰 리모컨 (8765) — 같은 Wi-Fi에서 브라우저나 PaperMC_Remote_v12.2.apk(v1.1.0)로 접속하는 모바일 화면',
+      '휴대폰 리모컨 (8765) — 같은 Wi-Fi에서 브라우저나 PaperMC_Remote_v12.3.apk(v1.2.0)로 접속하는 모바일 화면 (캡처는 v12.2)',
     width: 960,
     height: 1600,
   },
@@ -112,7 +115,7 @@ export function ProductPreview() {
     >
       <div className="max-w-3xl space-y-1.5">
         <p className="text-xs font-medium text-emerald-700">
-          브라우저 창 목업 · 실제 {RELEASE_TAG} 실행 화면 캡처
+          브라우저 창 목업 · 실제 {PREVIEW_CAPTURE_TAG} 실행 화면 캡처 (PC 대시보드 UI는 {RELEASE_TAG}과 동일)
         </p>
         <h2
           id="productPreviewTitle"
@@ -121,7 +124,7 @@ export function ProductPreview() {
           🖥️ 제품 화면 미리보기
         </h2>
         <p className="text-sm leading-relaxed text-slate-600">
-          설치하기 전에 실제 {RELEASE_TAG} 화면부터 구경해 보세요. 아래 탭을 눌러{' '}
+          설치하기 전에 실제 화면부터 구경해 보세요. 아래 탭을 눌러{' '}
           <strong>PC 대시보드(8787)</strong>와 <strong>휴대폰 리모컨(8765)</strong>을 바꿔 볼 수
           있고, 화면을 클릭하면 크게 확대됩니다.
         </p>
@@ -246,8 +249,8 @@ export function ProductPreview() {
       </div>
 
       <p className="text-xs leading-relaxed text-slate-500">
-        🖼 실제 {RELEASE_TAG} 실행 화면을 헤드리스 Chromium으로 캡처했습니다 (2026-12-22, 1440×900 ·
-        480×800) · 화면을 클릭하면 크게 보기 · <span className="text-slate-600">{activePane.caption}</span>
+        🖼 실제 {PREVIEW_CAPTURE_TAG} 실행 화면을 헤드리스 Chromium으로 캡처했습니다 (2026-12-22, 1440×900 ·
+        480×800 · {RELEASE_TAG}에서 PC 대시보드 UI 변경 없음) · 화면을 클릭하면 크게 보기 · <span className="text-slate-600">{activePane.caption}</span>
       </p>
 
       {/* 확대 보기(라이트박스): ESC / 배경 클릭 / ✕ 닫기, ← → 로 PC↔휴대폰 전환 */}

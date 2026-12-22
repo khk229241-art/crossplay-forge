@@ -15,7 +15,7 @@ function AssetIcon({ kind }: { kind: ReleaseAssetKind }) {
 }
 
 /**
- * GitHub Release v12.2 다운로드 안내
+ * GitHub Release v12.3 다운로드 안내
  * - ZIP · APK 실행 파일은 저장소에 커밋하지 않고 Release 자산 링크로만 배포합니다.
  * - 링크는 Release 자산의 실제(ASCII) 파일 이름을 사용합니다.
  */
@@ -37,8 +37,9 @@ export function ReleaseDownload() {
             PaperMC Crossplay {RELEASE_TAG} 바로 내려받기
           </h2>
           <p className="text-sm leading-relaxed text-slate-600">
-            PC 통합 패키지와 안드로이드 리모컨 앱, 설명서는 GitHub Release {RELEASE_TAG} 자산으로
-            배포합니다. ZIP · APK 실행 파일은 저장소에 커밋하지 않고 Release에서만 내려받습니다.
+            뭘 받아야 할지 헷갈리면 딱 2개만 — 컴퓨터는 PaperMC_PC_AllInOne_v12.3.zip, 휴대폰은
+            PaperMC_Remote_v12.3.apk 입니다. 나머지 설명서·브리지는 선택이며, ZIP · APK 실행 파일은
+            저장소에 커밋하지 않고 GitHub Release {RELEASE_TAG} 자산으로만 배포합니다.
           </p>
         </div>
         <a

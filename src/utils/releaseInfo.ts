@@ -1,12 +1,15 @@
-// GitHub Release v12.2 배포 정보 (단일 출처)
+// GitHub Release v12.3 배포 정보 (단일 출처)
 // ZIP · APK 실행 파일은 저장소에 커밋하지 않고 GitHub Release 자산으로만 배포합니다.
 
-export const RELEASE_TAG = 'v12.2';
-export const RELEASE_NAME = 'PaperMC Crossplay v12.2 (PC + Mobile APK v1.1.0)';
+export const RELEASE_TAG = 'v12.3';
+export const RELEASE_NAME = 'PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)';
 export const RELEASE_DATE = '2026-12-22';
-export const RELEASE_URL = 'https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.2';
+export const RELEASE_URL = 'https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.3';
 const RELEASE_DOWNLOAD_BASE =
-  'https://github.com/khk229241-art/crossplay-forge/releases/download/v12.2';
+  'https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3';
+
+/** GitHub Pages 라이브 사이트 (메인 화면) */
+export const LIVE_SITE_URL = 'https://khk229241-art.github.io/crossplay-forge/';
 
 export type ReleaseAssetKind = 'pc-zip' | 'android-apk' | 'pc-manual' | 'mobile-manual';
 
@@ -28,26 +31,26 @@ export interface ReleaseAssetInfo {
 export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
   {
     id: 'pc-allinone',
-    displayName: 'PaperMC_PC_AllInOne_v12.2.zip',
-    fileName: 'PaperMC_PC_AllInOne_v12.2.zip',
-    sizeLabel: '981 KB',
-    sizeBytes: 1004304,
-    sha256: 'd1687dc88d0da253b22b1c99c1e739400620db251c844a8d3f83e457f0cf5f59',
+    displayName: 'PaperMC_PC_AllInOne_v12.3.zip',
+    fileName: 'PaperMC_PC_AllInOne_v12.3.zip',
+    sizeLabel: '991 KB',
+    sizeBytes: 1014377,
+    sha256: '8af07cbf99643da1f7a94f50e4f40864881231c41d18cf09e1674df663be8105',
     description:
-      'PC 통합 패키지 v12.2 — Fill v3 자동 다운로드(무결성 검증) · 로컬 CSRF/DNS 리바인딩 방어 · 원자적 백업/복원 · 아코디언 한 줄 리스트 뷰 설명서 · PC 모드(.jar) 분석기',
-    url: `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne_v12.2.zip`,
+      'PC 통합 패키지 v12.3 — mod_converter.py v12.3 (Zip-bomb·경로 탈출 차단, quilt/TOML/blockstates·레시피 7종 확장) · Fill v3 자동 다운로드(무결성 검증) · 로컬 CSRF/DNS 리바인딩 방어 · 원자적 백업/복원 · 아코디언 설명서',
+    url: `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne_v12.3.zip`,
     kind: 'pc-zip',
   },
   {
     id: 'android-remote',
-    displayName: 'PaperMC_Remote_v12.2.apk',
-    fileName: 'PaperMC_Remote_v12.2.apk',
+    displayName: 'PaperMC_Remote_v12.3.apk',
+    fileName: 'PaperMC_Remote_v12.3.apk',
     sizeLabel: '8.7 MB',
-    sizeBytes: 9139732,
-    sha256: '4422e443d47b2342a0518412b7a50d3789c0b4d3ddc0dec514a5bd779c5b6476',
+    sizeBytes: 9172504,
+    sha256: '18831cf197f12f8b92eef8af2f531421074ddf36d1b23e303d595fc0ad7afdfd',
     description:
-      '안드로이드 리모컨 앱 v1.1.0 (versionCode 2) — 같은 Wi-Fi에서 서버 상태 확인 · 시작/종료 · 백업 · Bluetooth · 기존 v11과 같은 서명이라 덮어 설치 가능',
-    url: `${RELEASE_DOWNLOAD_BASE}/PaperMC_Remote_v12.2.apk`,
+      '안드로이드 리모컨 앱 v1.2.0 (versionCode 3) — InFlightGuard 중복 요청 방지 · 백그라운드 배터리 보호 · HTTP 1MB 상한 · BT 소켓 Mutex · PIN 마스킹 · 최근 연결 PC 3개 · 로그 키워드 필터 · ConnectionBanner 원클릭 재시도 · 기존 앱과 같은 서명이라 덮어 설치 가능',
+    url: `${RELEASE_DOWNLOAD_BASE}/PaperMC_Remote_v12.3.apk`,
     kind: 'android-apk',
   },
   {
@@ -57,7 +60,7 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     sizeLabel: '60 KB',
     sizeBytes: 61689,
     sha256: '9ee16900e2e6427b859cc34548293d8f2ef5b1bfcd0faa13f72bfd32fb4c7f1f',
-    description: 'PC용 초보자 설명서 v12.2 — 3분 빠른 시작 · 파일 역할표 · 자주 묻는 질문 · 수동 다운로드 안내',
+    description: 'PC용 초보자 설명서 — 3분 빠른 시작 · 파일 역할표 · 자주 묻는 질문 · 수동 다운로드 안내 (v12.2와 같은 파일)',
     url: `${RELEASE_DOWNLOAD_BASE}/pc_manual_ko.txt`,
     kind: 'pc-manual',
   },
@@ -68,7 +71,7 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     sizeLabel: '8.7 KB',
     sizeBytes: 8958,
     sha256: 'bb966c23349fd111a402192a6f3016ca42e1e5b306b1a08c070df7d46150f998',
-    description: '휴대폰(리모컨 APK v1.1.0)용 연결 설명서 — 포트 8787(PC 대시보드) · 8765(리모컨) 구분 안내',
+    description: '휴대폰(리모컨 APK)용 연결 설명서 — 포트 8787(PC 대시보드) · 8765(리모컨) 구분 안내 (v12.2와 같은 파일)',
     url: `${RELEASE_DOWNLOAD_BASE}/mobile_manual_ko.txt`,
     kind: 'mobile-manual',
   },
@@ -83,10 +86,9 @@ export const RELEASE_PORTS: Array<{ port: string; proto: string; label: string }
 ];
 
 export const RELEASE_HIGHLIGHTS: string[] = [
-  '🔴 확정 버그 3건 수정 — PaperMC Fill v3 API 교체(sha256 검증) · 로컬 CSRF/DNS 리바인딩 방어+웹훅 마스킹 · G1 튜닝 플래그를 -jar 앞으로 이동',
-  '🟡/🟢 PC 보완 — 미리보기 모바일 탭 403→8765 · v12.2 표기 통일(PaperMC_PC_Server_v12.2.exe) · 접두어별 백업 정리+원자적 백업/복원 · 오프라인 LAN IP 폴백 · PIN 실패 지연',
-  '📑 설명서를 한 줄씩 펼쳐 보는 아코디언 리스트 뷰로 개편 (manual.html 81줄 · PaperMC_AutoServer_Guide.html 33줄) + 브라우저 창 목업·스크롤 진행 바',
-  '📱 PaperMC_Remote_v12.2.apk (v1.1.0) — 활성 접속값 분리 · .imePadding() · 127.0.0.1 폴백 · BT 안정성/자동 갱신 · allowBackup=false · 저장된 연결 정보 지우기',
-  'PC 모드(.jar) 분석기 mod_converter.py · 리소스팩 자동 변환 · 오라클 클라우드 24시간 서버(oracle_cloud/)',
-  '🦀 papermc-bridge-rs — Python 없이 단일 바이너리로 동작하는 Rust 휴대폰 리모컨 브리지 소스가 저장소에 포함됨 (빌드 워크플로는 ci-templates/build.yml)',
+  '🧩 mod_converter.py v12.3 — Zip-bomb 방어(15,000 엔트리·단일 64MB·누적 256MB·압축률 100x) · 경로 탈출 차단 · quilt.mod.json / 멀티라인 TOML / blockstates / 레시피 7종 · Geyser v2 식별자 정규화 · 손상·0바이트 자산 제외 (165/165 + 교차 패리티 112/112)',
+  '📱 PaperMC_Remote_v12.3.apk (v1.2.0 · versionCode 3) — InFlightGuard 중복 요청 방지 · 백그라운드 배터리 보호 · HTTP 1MB 상한 · BT Mutex · PIN 마스킹 · 최근 연결 PC 3개 · 로그 키워드 필터 · ConnectionBanner 원클릭 재시도 (96/96 통과)',
+  '🛡️ 보안 점검 — Rust zip 9.10.0 · apps/desktop electron 45.8.2 + overrides · 로컬/OSV 취약점 0건 · Rust 브리지 3종 & Desktop Setup EXE Actions 빌드 성공',
+  '📦 PC 패키지 v12.3 — v12.2와 비교해 mod_converter.py 1개 파일만 변경(나머지 39개 바이트 동일), v12.2의 Fill v3 · CSRF/DNS 방어 · 원자적 백업/복원 · 아코디언 설명서 그대로 포함',
+  '🌐 GitHub Pages 라이브 — https://khk229241-art.github.io/crossplay-forge/ 에서 웹 앱과 빠른 시작 페이지를 바로 사용할 수 있습니다',
 ];

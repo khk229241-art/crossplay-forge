@@ -8,6 +8,64 @@ CrossPlay Forge / PaperMC Crossplay 패키지의 주요 변경 사항을 버전�
 
 ---
 
+## [v12.3] — 2026-12-22
+
+Release: `PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)`
+자산: `PaperMC_PC_AllInOne_v12.3.zip` (1,014,377 B, SHA-256 `8af07cbf…3be8105`) ·
+`PaperMC_Remote_v12.3.apk` (9,172,504 B, SHA-256 `18831cf1…0ad7afdfd`) ·
+`pc_manual_ko.txt` (61,689 B) · `mobile_manual_ko.txt` (8,958 B)
+자동 첨부(Actions): `papermc-bridge-windows-x86_64.exe` (396,288 B) · `papermc-bridge-linux-x86_64` (572,128 B) ·
+`papermc-bridge-linux-aarch64` (594,912 B) · `crossplay-server-pack.zip` (1,014,999 B)
+
+### Changed — 🧩 `mod_converter.py` v12.3
+
+- **Zip-bomb 방어** — 엔트리 15,000개 / 단일 64 MB / 누적 256 MB / 압축률 100x 초과 차단
+- **경로 탈출 차단** — `..`, `C:\`, `\0`, Windows 예약명, 심볼릭 링크 거부
+- **변환 지원 확장** — `quilt.mod.json`, 멀티라인 TOML(`${file.jarVersion}` 치환), `blockstates/*.json`, 레시피 7종(stonecutting 포함)
+- **Geyser 호환** — v2 식별자 정규화, `custom_model_data` 충돌 해결, 손상·0바이트 자산 제외
+- PC 패키지 v12.3은 v12.2와 비교해 `mod_converter.py` **1개 파일만** 변경(132,268 B → 170,666 B), 나머지 39개 파일은 바이트 단위 동일
+
+### Changed — 📱 `PaperMC_Remote_v12.3.apk` (앱 v1.2.0 · `versionCode 3`)
+
+- 기존 v11·v1.1.0과 **같은 서명 키**라 덮어 설치 가능, 프로토콜(`X-PIN` · `/api/status` 6필드 · `/api/backup` · UDP 8766 · `mcremote://` · Bluetooth RFCOMM 4) 유지
+- 중복 요청 방지(`InFlightGuard`) · 백그라운드 배터리 보호(`ON_START`/`ON_STOP`) · HTTP 1 MB 상한과 스트림 누수 방지 · BT 소켓 `Mutex` 직렬화 · IPv6/포트 범위 딥링크 강화
+- PIN 입력 마스킹(보기/숨기기 토글) · 로그/오류 PIN redaction · `allowBackup=false`
+- 최근 연결 PC 3개 칩 · 로그 키워드 필터 / 200줄 상한 · 상단 `ConnectionBanner` 원클릭 재시도
+
+### Changed — 🛡️ 보안 · Actions
+
+- Rust `zip 9.10.0`, `apps/desktop` `electron 45.8.2` + `overrides` — 로컬 · OSV 취약점 **0건**
+- Rust 브리지 3종(Windows `.exe` · Linux x86_64 · Linux aarch64)과 데스크톱 Setup EXE GitHub Actions 빌드 성공
+- 루트 `.github/workflows/`에 `build-exe.yml`(Windows EXE) · `pages.yml`(GitHub Pages) 추가 — Pages 라이브 <https://khk229241-art.github.io/crossplay-forge/> (HTTP 200)
+- `codacy.yml` 은 `CODACY_PROJECT_TOKEN` 시크릿 미설정으로 실패 상태
+
+### Changed — 🌐 웹 앱 · README · 빠른 시작 페이지
+
+- `README.md` 전면 갱신 — 제목 `CrossPlay Forge — PaperMC Crossplay v12.3`, 맨 위 `📥 뭘 받아야 할지 헷갈리면 딱 2개만 받으세요!` 안내 + 자산 10개 용도 표(필수/선택/무시/서버용), 모든 Release 링크·크기·SHA-256을 `v12.3`으로 갱신, GitHub Pages 라이브 URL 반영
+- `src/utils/releaseInfo.ts` · `src/components/ReleaseDownload.tsx` — Release `v12.3` 자산 4개 링크·크기·SHA-256 반영, "딱 2개" 안내 문구 추가
+- `index.html` · `metadata.json` · `package.json`(`crossplay-forge@12.3.0`) · `package-lock.json` → `v12.3`
+- `ProductPreview.tsx` — 캡처 이미지는 v12.2 화면 그대로 사용하고(대시보드 UI 변경 없음) 화면에 캡처 출처 v12.2를 명시, 휴대폰 캡션 APK 이름을 `PaperMC_Remote_v12.3.apk`(v1.2.0)로 갱신
+- `PaperMC_v12.2_QuickStart.html` — 파일명은 `pages.yml` 호환을 위해 유지하고 내용을 v12.3 기준으로 갱신
+- 설명서 2종(`pc_manual_ko.txt` · `mobile_manual_ko.txt`)은 v12.2 릴리스와 바이트 단위로 같은 파일을 다시 첨부
+
+### Tests
+
+- `mod_converter.py` v12.3 **165 / 165** + 교차 패리티 **112 / 112**
+- APK 단위 테스트 **96 / 96** (Kotlin/Gradle)
+- 보안 점검 로컬/OSV **0건**, Rust 3종 · Desktop Setup EXE Actions 빌드 성공
+- 웹 앱 `tsc --noEmit` 0건, `vite build` 성공
+- Release `v12.3` 자산 8개 URL 비로그인 GET HTTP 200 (직접 첨부 4개 크기·SHA-256 일치)
+- GitHub Pages <https://khk229241-art.github.io/crossplay-forge/> HTTP 200
+- PC 패키지 회귀(v12.2 기준, 변경 없는 39개 파일): `v12_test.py` 247 / 247 · `v122_extra.py` 45 / 45 · `converters_e2e.py` 292 / 292 · Chromium 124 / 124
+
+### Unverified
+
+- Windows 실기기 `.bat` / PowerShell 5.1 / `.exe` / UAC, 실제 Android 16 · HyperOS 3 실기기(화면·백그라운드·Wi-Fi/BT),
+  실제 상용 대형 모드 `.jar` 변환 · Geyser 인게임, 외부 AI/Ollama, Oracle VM 실기기, Rust Windows `.exe` 로컬 링크 검증 · ARM64 실행
+- 화면 미리보기 캡처는 v12.2 시점 이미지(v12.3에서 새로 캡처하지 않음)
+
+---
+
 ## [v12.2] — 2026-12-22
 
 Release: `PaperMC Crossplay v12.2 (PC + Mobile APK v1.1.0)`
