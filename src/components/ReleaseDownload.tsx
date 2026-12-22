@@ -1,0 +1,125 @@
+import { Download, ExternalLink, FileText, Package, Smartphone } from 'lucide-react';
+import {
+  RELEASE_ASSETS,
+  RELEASE_HIGHLIGHTS,
+  RELEASE_PORTS,
+  RELEASE_TAG,
+  RELEASE_URL,
+  type ReleaseAssetKind,
+} from '../utils/releaseInfo';
+
+function AssetIcon({ kind }: { kind: ReleaseAssetKind }) {
+  if (kind === 'pc-zip') return <Package className="h-5 w-5" aria-hidden="true" />;
+  if (kind === 'android-apk') return <Smartphone className="h-5 w-5" aria-hidden="true" />;
+  return <FileText className="h-5 w-5" aria-hidden="true" />;
+}
+
+/**
+ * GitHub Release v12.1 다운로드 안내
+ * - ZIP · APK 실행 파일은 저장소에 커밋하지 않고 Release 자산 링크로만 배포합니다.
+ * - 링크는 Release 자산의 실제(ASCII) 파일 이름을 사용합니다.
+ */
+export function ReleaseDownload() {
+  return (
+    <section
+      className="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-sky-50 p-6 space-y-5"
+      aria-labelledby="releaseDownloadTitle"
+    >
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-3xl space-y-1.5">
+          <p className="text-xs font-semibold text-emerald-700">
+            GitHub Release {RELEASE_TAG} · 최신 공개 배포
+          </p>
+          <h2
+            id="releaseDownloadTitle"
+            className="font-display text-2xl font-bold tracking-tight text-slate-900"
+          >
+            PaperMC Crossplay {RELEASE_TAG} 바로 내려받기
+          </h2>
+          <p className="text-sm leading-relaxed text-slate-600">
+            PC 통합 패키지와 안드로이드 리모컨 앱, 설명서는 GitHub Release {RELEASE_TAG} 자산으로
+            배포합니다. ZIP · APK 실행 파일은 저장소에 커밋하지 않고 Release에서만 내려받습니다.
+          </p>
+        </div>
+        <a
+          href={RELEASE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-600 bg-white px-3.5 py-2 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-50"
+        >
+          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          Release 페이지 열기
+        </a>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {RELEASE_ASSETS.map((asset) => (
+          <a
+            key={asset.id}
+            href={asset.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex flex-col justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4 transition-colors hover:border-emerald-500 hover:bg-emerald-50/40"
+          >
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+                  <AssetIcon kind={asset.kind} />
+                </span>
+                <span className="font-mono text-xs tabular-nums text-slate-500">
+                  {asset.sizeLabel}
+                </span>
+              </div>
+              <p className="break-all font-mono text-xs font-semibold text-slate-900">
+                {asset.displayName}
+              </p>
+              {asset.displayName !== asset.fileName && (
+                <p className="break-all font-mono text-[11px] text-slate-400">
+                  Release 파일명: {asset.fileName}
+                </p>
+              )}
+              <p className="text-xs leading-relaxed text-slate-600">{asset.description}</p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 group-hover:underline">
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              다운로드
+            </span>
+          </a>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <ul className="space-y-1.5 text-xs leading-relaxed text-slate-700 lg:col-span-7">
+          {RELEASE_HIGHLIGHTS.map((highlight) => (
+            <li key={highlight} className="flex gap-2">
+              <span
+                className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"
+                aria-hidden="true"
+              />
+              <span>{highlight}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="rounded-lg border border-slate-200 bg-white p-4 lg:col-span-5">
+          <p className="text-xs font-semibold text-slate-700">
+            포트 안내 — 서로 달라 동시에 켜도 충돌하지 않습니다
+          </p>
+          <dl className="mt-2 grid grid-cols-1 gap-1.5 text-xs">
+            {RELEASE_PORTS.map((item) => (
+              <div key={item.port} className="flex items-center justify-between gap-3">
+                <dt className="min-w-0 truncate text-slate-600">
+                  <span className="font-mono font-semibold tabular-nums text-slate-900">
+                    {item.port}
+                  </span>{' '}
+                  {item.label}
+                </dt>
+                <dd className="shrink-0 font-mono text-[11px] text-slate-500">{item.proto}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </section>
+  );
+}

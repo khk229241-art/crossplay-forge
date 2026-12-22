@@ -24,6 +24,24 @@
   }
 }
 
+/* ── 차오르는 스크롤 진행 바 (v12.1) ── */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 9999;
+  width: 0%;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, #0369a1 0%, #047857 55%, #b45309 100%);
+  box-shadow: 0 0 8px rgba(3, 105, 161, 0.45), 0 1px 3px rgba(4, 120, 87, 0.35);
+  border-radius: 0 3px 3px 0;
+  transition: width 0.06s linear, opacity 0.2s ease;
+  will-change: width;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

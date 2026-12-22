@@ -14,7 +14,7 @@ function createWindow() {
 }
 ipcMain.handle('server:start', () => {
   if (serverProcess) return { running: true };
-  const source = app.isPackaged ? path.join(process.resourcesPath, 'server-pack') : path.resolve(__dirname, '../../server-pack');
+  const source = app.isPackaged ? path.join(process.resourcesPath, 'server-pack') : path.resolve(__dirname, '../../legacy/crossplay-forge-server-pack');
   const pack = path.join(app.getPath('userData'), 'server');
   if (!fs.existsSync(pack)) fs.cpSync(source, pack, { recursive: true });
   serverProcess = spawn('cmd.exe', ['/c', 'start-server.bat'], { cwd: pack, windowsHide: true });

@@ -1,0 +1,519 @@
+"""
+mobile_bridge.py - MC 서버 모바일 리모컨 PC 브리지 (v12, 패키지 v12 포함)
+
+포트 안내:
+- 이 브리지는 휴대폰 앱(PaperMC_Remote_v11.apk)과 약속된 HTTP 8765 / UDP 8766 을
+  그대로 사용합니다. (APK 프로토콜 100% 호환을 위해 포트를 바꾸지 않습니다)
+- PC 대시보드(viewer.py)는 8787 을 사용하므로 둘을 동시에 켜도 충돌하지 않습니다.
+
+같은 Wi-Fi에 연결된 휴대폰 앱(PaperMC_Remote)과 웹 브라우저에서
+마인크래프트 서버 상태 확인, 월드 백업, 최근 로그 조회를 할 수 있게 해 주는
+PC 측 HTTP 브리지 서버입니다.
+
+v12 변경 사항:
+- 보안 PIN을 mobile_config.json에 저장해 다시 실행해도 유지 (--reset-pin 으로 재발급)
+- UDP 8766 포트에서 휴대폰 앱의 'PC 자동 찾기'(MCREMOTE_DISCOVER_V1) 요청에 응답
+- 콘솔에 원클릭 딥링크(mcremote://connect?host=...&port=...&pin=...)와
+  qrcode 패키지가 설치되어 있으면 터미널 QR 코드를 출력
+- 예외 처리를 구체적인 예외 타입으로 좁히고 실패 원인을 출력
+"""
+
+import argparse
+import json
+import os
+import random
+import socket
+import struct
+import sys
+import threading
+import time
+import zipfile
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+SERVER_DIR = BASE_DIR / "server" if (BASE_DIR / "server").exists() else BASE_DIR
+BACKUP_DIR = BASE_DIR / "backups"
+BACKUP_DIR.mkdir(exist_ok=True)
+CONFIG_PATH = BASE_DIR / "mobile_config.json"
+
+PORT = 8765
+DISCOVERY_PORT = 8766
+MAX_BACKUPS = 5
+PIN = ""  # main()에서 mobile_config.json 값으로 채웁니다.
+
+# 휴대폰 앱의 'PC 자동 찾기'와 맞춘 UDP 프로토콜
+DISCOVERY_REQUEST = "MCREMOTE_DISCOVER_V1"
+DISCOVERY_REPLY_PREFIX = "MCREMOTE_HERE"
+DEEP_LINK_PREFIX = "mcremote://connect"
+
+RAKNET_MAGIC = b"\x00\xff\xff\x00\xfe\xfe\xfe\xfe\xfd\xfd\xfd\xfd\x12\x34\x56\x78"
+
+_local_ip_warned = False
+
+
+def get_local_ip() -> str:
+    """같은 Wi-Fi에서 휴대폰이 접속할 PC의 IPv4 주소를 구합니다."""
+    global _local_ip_warned
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            return s.getsockname()[0]
+    except OSError as e:
+        if not _local_ip_warned:
+            _local_ip_warned = True
+            print(f"[경고] 로컬 IP를 확인하지 못해 127.0.0.1을 사용합니다: {e}", file=sys.stderr)
+        return "127.0.0.1"
+
+
+def get_pc_name() -> str:
+    """UDP 자동 탐색 응답에 넣을 PC 이름을 구합니다. '|'는 구분자라 바꿉니다."""
+    try:
+        name = socket.gethostname().strip()
+    except OSError as e:
+        print(f"[경고] PC 이름을 읽지 못해 'PC'로 표시합니다: {e}", file=sys.stderr)
+        name = ""
+    name = name.replace("|", "_").replace("\r", " ").replace("\n", " ").strip()
+    return name or "PC"
+
+
+# ---------------------------------------------------------------------------
+# PIN 저장 / 재사용 (mobile_config.json)
+# ---------------------------------------------------------------------------
+
+def _is_valid_pin(value) -> bool:
+    return isinstance(value, str) and len(value) == 6 and value.isdigit()
+
+
+def generate_pin() -> str:
+    return str(random.SystemRandom().randint(100000, 999999))
+
+
+def load_config() -> dict:
+    if not CONFIG_PATH.exists():
+        return {}
+    try:
+        with CONFIG_PATH.open("r", encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, json.JSONDecodeError) as e:
+        print(f"[경고] mobile_config.json을 읽지 못했습니다({e}). 설정을 새로 만듭니다.", file=sys.stderr)
+        return {}
+    if not isinstance(data, dict):
+        print("[경고] mobile_config.json 내용이 올바른 형식이 아닙니다. 설정을 새로 만듭니다.", file=sys.stderr)
+        return {}
+    return data
+
+
+def save_config(config: dict) -> bool:
+    try:
+        with CONFIG_PATH.open("w", encoding="utf-8") as f:
+            json.dump(config, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        return True
+    except OSError as e:
+        print(f"[오류] mobile_config.json을 저장하지 못했습니다: {e}", file=sys.stderr)
+        return False
+
+
+def get_or_create_pin(reset: bool = False) -> tuple:
+    """PIN을 불러오거나 새로 발급해 mobile_config.json에 저장합니다.
+
+    반환: (pin, status)
+      status == "reused"  : 기존에 저장된 PIN을 그대로 사용
+      status == "created" : 저장된 PIN이 없거나 형식이 잘못되어 새로 발급
+      status == "reset"   : --reset-pin 요청으로 새로 발급
+    """
+    config = load_config()
+    existing = config.get("pin")
+    if not reset and _is_valid_pin(existing):
+        return existing, "reused"
+
+    pin = generate_pin()
+    config["pin"] = pin
+    status = "reset" if reset else "created"
+    save_config(config)
+    return pin, status
+
+
+def build_deep_link(ip: str, port: int, pin: str) -> str:
+    """휴대폰 앱을 바로 여는 원클릭 주소를 만듭니다."""
+    return f"{DEEP_LINK_PREFIX}?host={ip}&port={port}&pin={pin}"
+
+
+def print_deep_link_qr(text: str) -> bool:
+    """qrcode 패키지가 설치되어 있으면 터미널용 ASCII QR 코드를 출력합니다.
+    설치되어 있지 않으면 아무것도 출력하지 않고 False를 돌려줍니다."""
+    try:
+        import qrcode
+    except ImportError:
+        return False
+
+    print("\n  [QR] 휴대폰 앱에서 아래 QR을 스캔하면 바로 연결됩니다.\n")
+    try:
+        qr = qrcode.QRCode(border=1)
+        qr.add_data(text)
+        qr.make(fit=True)
+        qr.print_ascii(invert=True)
+        sys.stdout.flush()
+        return True
+    except (ValueError, OSError) as e:
+        print(f"  [안내] QR 코드를 표시하지 못했습니다: {e}", file=sys.stderr)
+        return False
+
+
+# ---------------------------------------------------------------------------
+# UDP 자동 탐색 응답기 (0.0.0.0:8766)
+# ---------------------------------------------------------------------------
+
+class DiscoveryResponder(threading.Thread):
+    """휴대폰 앱이 보내는 UDP 자동 탐색 요청에 응답하는 데몬 스레드.
+
+    요청: MCREMOTE_DISCOVER_V1
+    응답: MCREMOTE_HERE|port=<HTTP 포트>|name=<PC 이름>
+    """
+
+    def __init__(self, server_port: int, pc_name: str, discovery_port: int = DISCOVERY_PORT):
+        super().__init__(name="mcremote-discovery", daemon=True)
+        self.server_port = server_port
+        self.pc_name = pc_name
+        self.discovery_port = discovery_port
+        self.ready = threading.Event()
+        self.error = None
+        self._stop_event = threading.Event()
+
+    def run(self):
+        sock = None
+        try:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+            sock.bind(("0.0.0.0", self.discovery_port))
+            sock.settimeout(0.5)
+        except OSError as e:
+            self.error = str(e)
+            if sock is not None:
+                try:
+                    sock.close()
+                except OSError:
+                    pass
+            print(f"[경고] UDP 자동 탐색 포트({self.discovery_port})를 열지 못했습니다: {e}", file=sys.stderr)
+            print("       이미 실행 중인 브리지가 있는지 확인하세요. (HTTP 브리지는 계속 동작합니다)", file=sys.stderr)
+            self.ready.set()
+            return
+
+        self.ready.set()
+        try:
+            while not self._stop_event.is_set():
+                try:
+                    data, addr = sock.recvfrom(1024)
+                except socket.timeout:
+                    continue
+                except OSError as e:
+                    if self._stop_event.is_set():
+                        break
+                    print(f"[경고] UDP 자동 탐색 수신 오류: {e}", file=sys.stderr)
+                    break
+
+                message = data.decode("utf-8", errors="replace").strip("\x00 \t\r\n")
+                if message != DISCOVERY_REQUEST:
+                    continue
+
+                reply = f"{DISCOVERY_REPLY_PREFIX}|port={self.server_port}|name={self.pc_name}"
+                try:
+                    sock.sendto(reply.encode("utf-8"), addr)
+                except OSError as e:
+                    print(f"[경고] UDP 자동 탐색 응답을 보내지 못했습니다({addr[0]}): {e}", file=sys.stderr)
+        finally:
+            try:
+                sock.close()
+            except OSError:
+                pass
+
+    def stop(self):
+        self._stop_event.set()
+
+
+# ---------------------------------------------------------------------------
+# 서버 상태 확인 / 백업
+# ---------------------------------------------------------------------------
+
+def check_bedrock_raknet(port: int = 19132, host: str = "127.0.0.1", timeout: float = 0.6) -> bool:
+    """RakNet Unconnected Ping(0x01) 패킷을 보내 Unconnected Pong(0x1c) 응답으로 베드락 서버 생존 여부를 확인합니다."""
+    packet_id = b"\x01"
+    timestamp = struct.pack(">q", int(time.time() * 1000))
+    client_guid = struct.pack(">q", random.randint(1, (1 << 62) - 1))
+    ping_packet = packet_id + timestamp + RAKNET_MAGIC + client_guid
+
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.settimeout(timeout)
+            s.sendto(ping_packet, (host, port))
+            data, _ = s.recvfrom(2048)
+            # 응답 패킷 ID가 0x1c(Unconnected Pong)이고 최소 길이 및 RakNet Magic이 일치하면 정상 열림
+            return len(data) >= 35 and data[0] == 0x1C and data[17:33] == RAKNET_MAGIC
+    except OSError:
+        # 포트가 닫혀 있으면 응답이 없거나(timeout) 연결 거부 오류가 나는 것이 정상입니다.
+        return False
+
+
+def is_port_open(port: int, is_udp: bool = False) -> bool:
+    if is_udp:
+        return check_bedrock_raknet(port=port, host="127.0.0.1", timeout=0.6)
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=0.4):
+            return True
+    except OSError:
+        return False
+
+
+def get_ram_text() -> str:
+    try:
+        import ctypes
+
+        class MEMORYSTATUSEX(ctypes.Structure):
+            _fields_ = [
+                ("dwLength", ctypes.c_ulong),
+                ("dwMemoryLoad", ctypes.c_ulong),
+                ("ullTotalPhys", ctypes.c_ulonglong),
+                ("ullAvailPhys", ctypes.c_ulonglong),
+                ("ullTotalPageFile", ctypes.c_ulonglong),
+                ("ullAvailPageFile", ctypes.c_ulonglong),
+                ("ullTotalVirtual", ctypes.c_ulonglong),
+                ("ullAvailVirtual", ctypes.c_ulonglong),
+                ("sullAvailExtendedVirtual", ctypes.c_ulonglong),
+            ]
+
+        mem = MEMORYSTATUSEX()
+        mem.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(mem)):
+            return f"{mem.dwMemoryLoad}%"
+    except AttributeError:
+        # Windows가 아닌 환경에서는 ctypes.windll이 없습니다.
+        return "-"
+    except (OSError, ValueError) as e:
+        print(f"[경고] RAM 사용률을 확인하지 못했습니다: {e}", file=sys.stderr)
+    return "-"
+
+
+def get_log_tail(max_lines: int = 40) -> str:
+    log_file = SERVER_DIR / "logs" / "latest.log"
+    if not log_file.exists():
+        return "(아직 server/logs/latest.log 파일이 없습니다.)"
+    try:
+        lines = log_file.read_text(encoding="utf-8", errors="replace").splitlines()
+        return "\n".join(lines[-max_lines:])
+    except OSError as e:
+        return f"(로그 읽기 오류: {e})"
+
+
+def create_backup() -> str:
+    world_dir = SERVER_DIR / "world"
+    if not world_dir.exists():
+        return "world 폴더가 없습니다."
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    zip_path = BACKUP_DIR / f"world_mobile_{stamp}.zip"
+    try:
+        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+            for root, _, files in os.walk(world_dir):
+                for fname in files:
+                    fpath = Path(root) / fname
+                    zf.write(fpath, fpath.relative_to(SERVER_DIR))
+    except (OSError, ValueError) as e:
+        print(f"[오류] 월드 백업에 실패했습니다: {e}", file=sys.stderr)
+        return f"백업 실패: {e}"
+
+    # 오래된 모바일 원격 백업 자동 정리 (디스크 용량 보호)
+    old_backups = sorted(
+        BACKUP_DIR.glob("world_mobile_*.zip"),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )[MAX_BACKUPS:]
+    removed = 0
+    for old in old_backups:
+        try:
+            old.unlink()
+            removed += 1
+        except OSError as e:
+            print(f"[경고] 오래된 백업을 지우지 못했습니다({old.name}): {e}", file=sys.stderr)
+    if removed:
+        return f"백업 완료: {zip_path.name} (오래된 백업 {removed}개 정리됨)"
+    return f"백업 완료: {zip_path.name}"
+
+
+# ---------------------------------------------------------------------------
+# HTTP 브리지 서버
+# ---------------------------------------------------------------------------
+
+class BridgeHTTPServer(ThreadingHTTPServer):
+    # Windows에서는 SO_REUSEADDR를 켜면 포트가 이미 사용 중이어도 bind가 성공할 수 있어
+    # 중복 브리지 실행을 막지 못합니다. 그래서 Windows에서는 끕니다.
+    allow_reuse_address = (os.name != "nt")
+    daemon_threads = True
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, format, *args):
+        return
+
+    def _send_json(self, code: int, data: dict):
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        except OSError as e:
+            # 휴대폰이 응답을 받기 전에 연결을 끊은 경우 등
+            print(f"[경고] HTTP 응답을 보내지 못했습니다: {e}", file=sys.stderr)
+
+    def _send_file(self, filename: str, ctype: str):
+        fpath = BASE_DIR / filename
+        if not fpath.exists():
+            self.send_error(404)
+            return
+        try:
+            body = fpath.read_bytes()
+        except OSError as e:
+            print(f"[오류] {filename} 파일을 읽지 못했습니다: {e}", file=sys.stderr)
+            self.send_error(500)
+            return
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        except OSError as e:
+            print(f"[경고] HTTP 응답을 보내지 못했습니다: {e}", file=sys.stderr)
+
+    def _auth(self) -> bool:
+        return self.headers.get("X-PIN", "") == PIN
+
+    def do_GET(self):
+        path = self.path.split("?", 1)[0]
+        if path in ("/", "/index.html", "/mobile_app.html"):
+            self._send_file("mobile_app.html", "text/html; charset=utf-8")
+        elif path == "/manifest.json":
+            self._send_file("manifest.json", "application/json; charset=utf-8")
+        elif path == "/icon-192.png":
+            self._send_file("icon-192.png", "image/png")
+        elif path == "/icon-512.png":
+            self._send_file("icon-512.png", "image/png")
+        elif path == "/favicon.ico":
+            self._send_file("icon-192.png", "image/png")
+        elif path == "/api/status":
+            if not self._auth():
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            backups = len(list(BACKUP_DIR.glob("world*.zip")))
+            self._send_json(200, {
+                "java_open": is_port_open(25565, False),
+                "bedrock_open": is_port_open(19132, True),
+                "ram_text": get_ram_text(),
+                "backups": backups,
+                "local_ip": get_local_ip(),
+                "log_tail": get_log_tail(),
+            })
+        else:
+            self.send_error(404)
+
+    def do_POST(self):
+        if self.path.split("?", 1)[0] == "/api/backup":
+            if not self._auth():
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            msg = create_backup()
+            self._send_json(200, {"message": msg})
+        else:
+            self.send_error(404)
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description="MC 서버 모바일 리모컨 PC 브리지 (v12)")
+    parser.add_argument(
+        "--reset-pin",
+        action="store_true",
+        help="새 6자리 PIN을 발급해 mobile_config.json에 저장하고 브리지를 시작합니다.",
+    )
+    parser.add_argument("--port", type=int, default=PORT, help=f"HTTP 포트 (기본 {PORT})")
+    parser.add_argument(
+        "--discovery-port",
+        type=int,
+        default=DISCOVERY_PORT,
+        help=f"UDP 자동 탐색 포트 (기본 {DISCOVERY_PORT})",
+    )
+    parser.add_argument("--no-qr", action="store_true", help="터미널 QR 코드를 출력하지 않습니다.")
+    return parser.parse_args(argv)
+
+
+def main(argv=None) -> int:
+    global PIN
+    args = parse_args(argv)
+    if not (1 <= args.port <= 65535) or not (1 <= args.discovery_port <= 65535):
+        print("[오류] 포트 번호는 1~65535 사이여야 합니다.", file=sys.stderr)
+        return 2
+
+    pin, pin_status = get_or_create_pin(reset=args.reset_pin)
+    PIN = pin
+
+    ip = get_local_ip()
+    pc_name = get_pc_name()
+    deep_link = build_deep_link(ip, args.port, pin)
+
+    try:
+        server = BridgeHTTPServer(("0.0.0.0", args.port), Handler)
+    except OSError as e:
+        print(f"[오류] HTTP 포트 {args.port}를 열지 못했습니다: {e}", file=sys.stderr)
+        print("       이미 실행 중인 모바일 브리지 창이 있는지 확인하세요. (창은 하나만 켜세요)", file=sys.stderr)
+        print("       PC 대시보드(8787)와는 포트가 달라 동시에 켜도 됩니다.", file=sys.stderr)
+        return 1
+
+    responder = DiscoveryResponder(args.port, pc_name, args.discovery_port)
+    responder.start()
+    responder.ready.wait(timeout=2.0)
+
+    print("=" * 60)
+    print("  MC 서버 모바일 리모컨 PC 브리지 v12 (같은 Wi-Fi 전용)")
+    print("=" * 60)
+    print(f"  PC 이름 / IP              : {pc_name} / {ip}")
+    print(f"  휴대폰 앱 원클릭 주소     : {deep_link}")
+    print(f"  웹 브라우저 접속 주소     : http://{ip}:{args.port}")
+    print(f"  보안 PIN 번호             : {pin} (mobile_config.json에 저장)")
+    if responder.error is None:
+        print(f"  UDP 자동 탐색             : {args.discovery_port} 포트 응답 대기")
+    else:
+        print(f"  UDP 자동 탐색             : 사용 불가 ({responder.error})")
+    print("=" * 60)
+    if pin_status == "reused":
+        print("  [PIN] mobile_config.json에 저장된 PIN을 불러왔습니다.")
+    elif pin_status == "reset":
+        print("  [PIN] --reset-pin 요청으로 새 PIN을 발급해 mobile_config.json에 저장했습니다.")
+    else:
+        print("  [PIN] 새 PIN을 발급해 mobile_config.json에 저장했습니다.")
+    print("  [휴대폰 앱] 'PC 자동 찾기' 버튼, 위 mcremote:// 주소, 또는 QR로 바로 연결")
+    print("  [브라우저] 위 http 주소 접속 -> PIN 입력 -> '홈 화면에 추가'로 앱처럼 사용")
+    print("  [방화벽] Windows 방화벽 창이 뜨면 '개인 네트워크'만 허용하세요.")
+    print(f"           ({args.port}/{args.discovery_port} 포트는 공유기 포트포워딩으로 열지 마세요)")
+    print("  [PIN 재발급] 브리지를 끄고 터미널에서: python mobile_bridge.py --reset-pin")
+    print("  [동시 실행] PC 대시보드(8787)와 이 브리지(8765)는 함께 켜도 충돌 없습니다.")
+    print("  [종료] 이 창에서 Ctrl + C")
+    print()
+
+    if not args.no_qr:
+        print_deep_link_qr(deep_link)
+
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\n[종료] 모바일 리모컨 브리지를 종료했습니다.")
+    finally:
+        responder.stop()
+        responder.join(timeout=2.0)
+        server.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import { TopBar } from './components/TopBar';
+import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { ServerBuilderView } from './components/ServerBuilderView';
 import { ServerUpgraderView } from './components/ServerUpgraderView';
 import { NetworkGuideView } from './components/NetworkGuideView';
@@ -9,6 +11,7 @@ import { OptimizationGuideView } from './components/OptimizationGuideView';
 import type { CatalogPayload, OptimizationPreset, ServerConfig, WorkspaceTab } from './types/server';
 import { createDefaultConfig } from './utils/configGenerator';
 import { PRESET_CATALOG } from './utils/optimizationGenerator';
+import { RELEASE_TAG, RELEASE_URL } from './utils/releaseInfo';
 
 const STORAGE_KEY = 'crossplay_forge_config_v1';
 
@@ -153,6 +156,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+      <ScrollProgressBar />
       <TopBar
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -211,9 +215,20 @@ export default function App() {
 
       <footer className="border-t border-slate-200 bg-white py-5 px-6">
         <div className="mx-auto flex max-w-[1320px] flex-col gap-2 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <span>CrossPlay Forge · PaperMC · GeyserMC · Floodgate · ViaVersion 통합 빌더</span>
-          <span>
-            최종 동기화: {catalog?.source === 'live' ? '공식 API 실시간 연결' : catalog?.source === 'cached' ? '공식 API 캐시' : '내장 표준 카탈로그'}
+          <span>CrossPlay Forge {RELEASE_TAG} · PaperMC · GeyserMC · Floodgate · ViaVersion 통합 빌더</span>
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <a
+              href={RELEASE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"
+            >
+              GitHub Release {RELEASE_TAG} 다운로드
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+            <span>
+              최종 동기화: {catalog?.source === 'live' ? '공식 API 실시간 연결' : catalog?.source === 'cached' ? '공식 API 캐시' : '내장 표준 카탈로그'}
+            </span>
           </span>
         </div>
       </footer>

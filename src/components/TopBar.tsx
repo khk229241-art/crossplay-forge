@@ -1,5 +1,6 @@
 import { Download } from 'lucide-react';
 import type { WorkspaceTab } from '../types/server';
+import { RELEASE_TAG } from '../utils/releaseInfo';
 
 interface TopBarProps {
   activeTab: WorkspaceTab;
@@ -20,15 +21,20 @@ const NAV_ITEMS: Array<{ id: WorkspaceTab; label: string }> = [
 export function TopBar({ activeTab, onTabChange, onDownloadClick, isDownloading }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-8 px-6 py-3.5">
-        {/* Zone 1: Single-element Brand Wordmark */}
-        <button
-          type="button"
-          onClick={() => onTabChange('builder')}
-          className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 rounded"
-        >
-          CrossPlay Forge
-        </button>
+      <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-4 py-3.5 sm:gap-8 sm:px-6">
+        {/* Zone 1: Single-element Brand Wordmark + release version badge */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => onTabChange('builder')}
+            className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 rounded"
+          >
+            CrossPlay Forge
+          </button>
+          <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-emerald-700 whitespace-nowrap">
+            {RELEASE_TAG}
+          </span>
+        </div>
 
         {/* Zone 2: 5 concise single-line navigation links */}
         <nav className="hidden lg:flex items-center gap-7" aria-label="주요 작업 메뉴">

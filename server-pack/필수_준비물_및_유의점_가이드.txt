@@ -1,0 +1,310 @@
+================================================================
+  마크 크로스플레이 서버 올인원 패키지 (PC 통합 v12)
+  [필수 준비물 및 실행 전·중 유의점 가이드]
+================================================================
+
+PC(Java)와 모바일·콘솔(Bedrock)이 함께 접속하는 마인크래프트 서버를 이 앱으로
+열 때 꼭 갖춰야 할 준비물, 권장 사양, 포트 설정, 주의사항, 자주 겪는 오류를
+한곳에 쉽게 정리했습니다.
+
+  · PC 대시보드(내 PC 브라우저)   : http://127.0.0.1:8787  (포트 8787)
+  · 휴대폰 리모컨 브리지(같은 Wi-Fi) : HTTP 8765 / UDP 8766  (포트 8765)
+  · 마크 서버 접속 포트            : PC(Java) TCP 25565 / 모바일(Bedrock) UDP 19132
+  * 8787(대시보드)과 8765(휴대폰 리모컨)는 포트가 달라 동시에 켜도 됩니다.
+
+
+----------------------------------------------------------------
+[1] 한눈에 보는 빠른 준비물 체크리스트
+----------------------------------------------------------------
+  [ ] 1. Windows 10 / 11 PC (64비트 권장) + 압축 완전히 풀기 (C:\mc_server\ 권장)
+  [ ] 2. Java 21 (64비트, Eclipse Temurin / Adoptium 권장) — 필수!
+  [ ] 3. PaperMC 서버 실행 파일 (server\server.jar) — 필수!
+  [ ] 4. Geyser-Spigot.jar   (server\plugins\ 안에 배치) — 크로스플레이 필수!
+  [ ] 5. Floodgate-Spigot.jar (server\plugins\ 안에 배치) — 모바일 접속 필수!
+  [ ] 6. Python 3.8 이상 (권장 3.10+, "Add python.exe to PATH" 체크) — 대시보드 필수!
+  [ ] 7. (선택) ViaVersion / ViaBackwards 플러그인 — 구/신버전 호환용
+  [ ] 8. (선택) Python 부가 패키지: psutil, qrcode, pillow, pywebview
+  [ ] 9. 방화벽 개방 (firewall.bat 관리자 실행: TCP 25565 / UDP 19132)
+  [ ] 10. 외부 친구 접속용: 공유기 포트포워딩 또는 Playit.gg 무료 터널링
+
+
+----------------------------------------------------------------
+[2] 필수 프로그램과 파일 — 쉬운 설명
+----------------------------------------------------------------
+1. Java (JDK/JRE) — 가장 중요 (필수, 반드시 64비트!)
+   · "마크 서버를 실제로 돌려 주는 프로그램"입니다. 권장: Java 21(64비트, Windows x64)
+     Eclipse Temurin(Adoptium) 등.
+   · 최신 PaperMC는 Java 21 이상이 없으면 UnsupportedClassVersionError 오류가 납니다.
+   · 32비트 Java는 RAM을 약 2GB 이상 할당할 수 없어 "Invalid maximum heap size"
+     오류가 납니다. "64-Bit" 문구를 꼭 확인하세요.
+   · 확인: cmd 창에서  java -version  입력 -> 21 이상, 64-Bit 표시.
+   · 설치 후에는 PC를 재부팅하거나 새 cmd 창을 열어야 적용됩니다.
+
+2. PaperMC 서버 코어 (server\server.jar) — 필수
+   · "서버를 돌리는 핵심 프로그램"입니다. 일반 바닐라 서버보다 렉이 훨씬 적고
+     플러그인을 실행할 수 있습니다.
+   · 다운로드: https://papermc.io/downloads/paper  -> 파일 이름을 server.jar 로 바꿔
+     이 폴더의  server\server.jar  로 저장.
+   · 주의
+     - 브라우저 오류 페이지(수 KB HTML)가 .jar로 저장되면 "Invalid or corrupt jarfile"
+       오류가 납니다. 보통 수십 MB인지 꼭 확인하세요.
+     - Mojang 바닐라 server.jar, Forge, Fabric 코어에는 Geyser-Spigot.jar 플러그인이
+       올라가지 않습니다. 반드시 PaperMC를 사용하세요.
+     - Geyser-Spigot.jar 같은 플러그인을 server.jar로 이름 바꿔 넣으면 실행되지
+       않습니다! (자동 진단기가 이 실수를 잡아 줍니다)
+
+3. GeyserMC & Floodgate 플러그인 — 크로스플레이 핵심 (필수)
+   · 다운로드: https://geysermc.org/download
+   · Geyser-Spigot.jar : 모바일·콘솔(Bedrock, UDP 19132)의 말을 PC(Java, TCP 25565)가
+     알아듣게 실시간 "통역"해 주는 플러그인입니다.
+   · Floodgate-Spigot.jar : 모바일 유저가 PC 계정 없이 Xbox 계정만으로 정품 서버
+     (online-mode=true)에 들어오게 인증을 통과시켜 주는 플러그인입니다.
+   · 두 파일 모두  server\plugins\  폴더에 넣습니다. 항상 "한 쌍"으로!
+   · 첫 실행 뒤 생기는 server\plugins\Geyser-Spigot\config.yml 의 auth-type 값이
+     floodgate 여야 합니다. (대시보드가 서버 시작 시 자동으로 고쳐 줍니다)
+   · Floodgate가 켜져 있으면 모바일 유저 닉네임 앞에 점(.)이 붙습니다. 예: .Steve
+   · 같은 플러그인의 구버전+신버전을 함께 넣으면 충돌합니다. 한 버전만 남기세요.
+
+4. Python 3.8 이상 (권장 3.10+) — 대시보드·자동 진단·변환기 구동용
+   · 다운로드: https://www.python.org/downloads/
+   · 설치 첫 화면의 [Add python.exe to PATH] 체크를 꼭 켜세요.
+   · 흔한 함정(코드 9009 / Microsoft Store 별칭): Python을 설치하지 않았는데도
+     cmd에서 python을 치면 Store 창만 열리고 실패할 수 있습니다.
+     이 패키지의 .bat 들은 python이 실패하면 py -3 로 자동 전환합니다.
+     근본 해결은 python.org 설치 + Windows 설정 > 앱 > 고급 앱 설정 >
+     앱 실행 별칭에서 가짜 python.exe/python3.exe 끄기입니다.
+   · Python이 없어도 manual.html·dashboard.html 미리보기는 열 수 있지만,
+     서버 자동 시작/종료, 실시간 로그 저장, 백업/복원, 정밀 자동 진단,
+     리소스팩·모드 변환은 Python이 있어야 동작합니다.
+
+5. Python 선택 패키지 (없어도 기본 기능은 모두 작동)
+   · CPU/RAM 실시간 게이지·RAM 자동 보정 :  pip install psutil
+   · 오프라인 QR 코드 생성              :  pip install qrcode pillow
+   · 브라우저 대신 독립 창으로 열기      :  pip install pywebview
+
+6. 선택 플러그인 (추천)
+   · ViaVersion (https://modrinth.com/plugin/viaversion) : 모바일·PC 마크가 자동
+     업데이트되어 서버 버전과 달라졌을 때 접속 허용
+   · ViaBackwards : 구버전 클라이언트도 신버전 서버에 접속 지원
+   · 모바일 마크 업데이트 직후에는 Geyser·Floodgate를 가장 먼저 최신으로 바꿔 두세요.
+
+7. 접속하는 사람(클라이언트) 준비물
+   · PC 접속자: Minecraft Java Edition 정품 계정 (online-mode=true 기준)
+   · 모바일/태블릿/콘솔: Minecraft Bedrock Edition (Microsoft/Xbox 계정 로그인)
+     * 닌텐도 스위치/플스/엑스박스는 서버 목록 제한이 있어 별도 DNS/앱이 필요할 수
+       있지만, 안드로이드/iOS/Windows 10·11 Bedrock은 주소를 바로 추가할 수 있습니다.
+
+
+----------------------------------------------------------------
+[3] PC 사양·디스크·네트워크
+----------------------------------------------------------------
+1. 메모리(RAM) 권장 기준 (OS + 서버 + 브라우저 동시 실행)
+   · 친구 2~4명 (Eco 모드, -Xmx3G)        : PC RAM 8GB 이상 권장
+   · 4~10명 (Balanced 모드, -Xmx4G)       : PC RAM 12~16GB 권장
+   · 최소 딜레이 (Low-Latency, -Xmx6G)    : PC RAM 16GB 이상 권장
+   * RAM이 부족한 PC에서 Low-Latency를 골라도 앱이 힙을 자동으로 낮추지만,
+     8GB 미만이면 Eco 또는 Balanced를 쓰세요.
+
+2. 저장공간
+   · 최소 2GB 이상 여유 권장 (월드 + 자동 백업 최대 7개 + 로그)
+   · 가능하면 SSD에 폴더를 두면 청크 로딩과 백업이 빨라집니다.
+
+3. 폴더 위치 (매우 중요)
+   · zip 파일 안에서 바로 실행하지 말고, 반드시 압축을 푼 뒤 실행하세요.
+   · 추천: C:\mc_server\
+   · 피할 곳: OneDrive 동기화 폴더, C:\Program Files\, Temp 임시 폴더,
+     너무 길거나 한글·특수문자·공백이 많은 경로
+
+4. 네트워크와 포트 (문 번호)
+   · 같은 집 Wi-Fi(내부망): PC 내부 IPv4 주소 + Windows 방화벽 개방만으로 접속
+   · 다른 집 친구(외부망) 접속 시 두 가지가 필요합니다.
+     1) Windows Defender 방화벽: firewall.bat 우클릭 -> [관리자 권한으로 실행]
+        - PC(Java)     : TCP 25565 인바운드 허용
+        - 모바일(Bedrock): UDP 19132 인바운드 허용
+        (이미 규칙이 있으면 중복 등록하지 않습니다)
+     2) 공유기 포트포워딩 (공유기 관리 페이지에서 설정)
+        - 외부/내부 TCP 25565 -> 서버 여는 PC의 내부 IPv4 주소
+        - 외부/내부 UDP 19132 -> 서버 여는 PC의 내부 IPv4 주소
+   · 포트포워딩이 막혀 있거나 이중 공유기(통신사 모뎀+사설 공유기) 환경이라면
+     Playit.gg 같은 무료 터널링으로 외부 주소를 받을 수 있습니다.
+     (TCP 25565와 UDP 19132 터널을 각각 설정)
+   · 8787(대시보드), 8765/8766(휴대폰 리모컨)은 외부에 열지 마세요.
+
+5. 친구 접속이 안 될 때 점검 순서 (위에서부터 하나씩)
+   1단계: 대시보드 서버 상태가 RUNNING(켜짐)이고 콘솔에 Done! 이 떴는가?
+   2단계: PC 본인 마크에서 127.0.0.1:25565 로 접속되는가?
+   3단계: 같은 Wi-Fi의 폰/다른 PC에서 내부 IP(예: 192.168.x.x)로 접속되는가?
+   4단계: firewall.bat을 [관리자 권한으로 실행]했을 때 오류가 없었는가?
+   5단계: 외부 친구라면 공유기 포트포워딩(TCP 25565 / UDP 19132)과 공인 IP
+          (또는 Playit.gg 주소)를 정확히 전달했는가?
+
+
+----------------------------------------------------------------
+[4] 서버 실행·운영 중 꼭 지킬 점
+----------------------------------------------------------------
+1. [가장 중요] 창 오른쪽 위 X로 강제 종료하지 마세요!
+   · 강제로 끄면 메모리 속 최신 건축·아이템 데이터가 저장되지 않거나 월드가
+     손상될 수 있습니다.
+   · 반드시 대시보드의 [■ 안전 종료] 버튼을 누르거나 콘솔에 stop 을 입력하고
+     꺼질 때까지 기다리세요.
+
+2. 마인크래프트 EULA 동의
+   · 이 앱은 server\eula.txt 를 자동으로 eula=true 로 설정해 시작을 편하게 합니다.
+   · 이는 Mojang 최종 사용자 라이선스 계약(https://aka.ms/MinecraftEULA)에
+     동의하는 것이므로 운영 전에 약관을 확인하세요.
+
+3. Forge/Fabric 모드(.jar)와 Paper 플러그인(.jar)의 차이
+   · Forge/Fabric/NeoForge 모드(.jar)는 PC와 모바일의 게임 엔진이 달라 모바일
+     애드온으로 자동 변환되거나 크로스플레이에 바로 적용되지 않습니다.
+   · server\plugins\ 에는 Paper/Spigot/Bukkit 호환 플러그인만 넣으세요.
+   · Java 리소스팩(.zip)은 java_packs\ 에 넣어 리소스팩_자동변환.bat 으로
+     .mcpack 변환할 수 있습니다.
+   · PC 모드(.jar)는 PC모드_베드락변환_분석기.bat 으로 분석·자산 초안 추출만
+     가능합니다. (코드 자동 변환 불가, 선택으로 AI 재구현 초안)
+
+4. 모바일 닉네임 앞 점(.) 규칙
+   · Floodgate 기본값은 prefix "." 입니다.
+   · 관리자 권한(op)이나 화이트리스트를 줄 때 모바일 유저 닉네임 앞에 점을 붙이세요.
+     예:  op .Steve   /   whitelist add .Alex
+
+5. 백업·복원 안전 수칙
+   · 플러그인을 새로 넣거나 서버 버전을 올리기 전에는 꼭 [💾 지금 즉시 백업 생성]
+   · 복원 전에는 반드시 서버를 안전 종료(stop)하세요.
+   · 복원 시 기존 월드는 server\world_before_restore 에 보관됩니다.
+
+6. 포트 중복·중복 실행 금지
+   · 이미 서버가 켜진 상태에서 java -jar server.jar 를 또 실행하면
+     "Failed to bind to port" 또는 world\session.lock 잠금 오류가 납니다.
+   · 대시보드(8787)가 이미 켜져 있을 때 start_all.bat 을 다시 실행하면
+     기존 패널을 찾아 브라우저만 엽니다.
+   · 휴대폰 리모컨(8765) 창은 하나만 켜세요. (대시보드 8787과는 충돌 없음)
+
+7. 보안 주의사항
+   · panel_config.json 안에는 Discord 웹훅 URL이 저장되므로 파일을 공유하지 마세요.
+   · 이 앱의 로그·오류 리포트·진단 화면은 웹훅 URL을 자동으로
+     [REDACTED_DISCORD_WEBHOOK] 으로 가립니다.
+   · mobile_config.json(PIN), oracle_config.bat, SSH 개인 키(.key/.pem)도 공유 금지.
+   · Floodgate가 있으면 모바일 유저도 online-mode=true로 접속하므로,
+     가급적 online-mode=true 와 white-list=true 를 유지하세요.
+
+8. 노트북·절전 모드 주의
+   · 서버를 켠 PC가 절전 모드로 들어가면 친구들의 접속이 바로 끊깁니다.
+   · 장시간 운영 시 Windows 전원 옵션에서 "절전 모드: 안 함"으로 설정하고,
+     발열이 신경 쓰이면 대시보드에서 [🔋 저전력 모드 (Eco)]를 고르세요.
+
+9. 바이러스 백신·SmartScreen 경고
+   · .bat/.ps1/.exe 파일은 실행 파일 서명이 없어 SmartScreen 경고가 뜰 수 있습니다.
+     본 패키지 원본인지 확인한 뒤 실행하세요.
+   · 백신이 server\world 파일을 실시간 검사해 저장을 막으면(PermissionError),
+     C:\mc_server\ 폴더를 백신 예외로 등록하는 것도 도움이 됩니다.
+
+10. 한글 경로·인코딩
+    · 이 앱은 UTF-8과 JVM 옵션(-Dfile.encoding=UTF-8 등)을 자동 적용합니다.
+    · 다만 오래된 타사 플러그인은 한글·공백 경로에서 오류가 날 수 있으니,
+      문제가 계속되면 C:\mc_server\ 같은 영문 경로로 옮기세요.
+
+
+----------------------------------------------------------------
+[5] 오류가 나면 — 자동 진단 & 해결 기능 사용법
+----------------------------------------------------------------
+이 패키지는 오류가 생기면 스스로 원인을 분석해 해결법을 알려 줍니다.
+
+1. 실시간 자동 알림 배너 (dashboard.html)
+   · 서버 시작 실패, 콘솔 ERROR/크래시(종료 직전 콘솔 10줄 포함), Java/jar 문제,
+     Traceback, 브라우저 JS 오류가 생기면 화면 맨 위에
+     [자동 오류 진단 & 해결 안내] 카드가 자동으로 나타납니다.
+   · 원인 설명, 감지 단서, 단계별 해결법, [진단 내용 복사] 버튼, 안전한 원클릭 조치
+     (EULA 자동 동의, Geyser floodgate 수정, Eco 전환, 백업/플러그인 탭 이동 등)
+   · 같은 오류가 반복돼도 [닫기] 후 15초 동안은 다시 뜨지 않습니다.
+
+2. [🩺 진단·도움말] 탭
+   · [전체 환경 자동 진단 실행] 이 검사하는 것:
+     실행 폴더 위치(Temp/OneDrive/Program Files/긴 경로/한글 경로), Python·선택 패키지,
+     Java 버전·64비트, server.jar 크기·무결성·매니페스트(플러그인/모드 오배치 감지),
+     EULA, plugins\*.jar 손상·중복·Geyser/Floodgate 짝, Geyser auth-type·remote.port,
+     server.properties online-mode, world\session.lock, TCP 25565·UDP 19132·
+     패널 8787·브리지 8765 포트, 디스크 여유, RAM/프로파일 궁합, panel_config.json,
+     인터넷 연결, 최근 오류 리포트
+   · [오류 문구 직접 진단기]: 콘솔·커뮤니티에서 본 오류 문구를 붙여넣으면 원인과
+     해결법을 한글로 찾아 줍니다.
+
+3. [📄 로그·오류] 탭
+   · logs\error_reports\ 에 자동 저장된 모든 오류 .txt 파일에는
+     [자동 오류 진단 및 해결 방법] 섹션이 함께 들어 있습니다.
+   · 목록에서 [진단하기]를 누르면 저장된 리포트를 다시 분석해 보여 줍니다.
+
+4. 대시보드 자체가 안 켜질 때: 자동진단_실행.bat
+   · start_all.bat 이나 dashboard.html 이 정상 실행되지 않으면 자동진단_실행.bat 을
+     더블클릭하세요. python / py -3 중 실제 동작하는 Python 3.8+를 찾아
+     환경 점검 결과와 해결법을 출력하고 logs\error_reports\diagnosis_report_*.txt 를
+     저장합니다.
+
+
+----------------------------------------------------------------
+[6] 자주 발생하는 오류 요약표
+----------------------------------------------------------------
+  증상 / 오류 문구                              | 빠른 해결법
+  ----------------------------------------------|----------------------------------------
+  Python Store 창만 뜸 / 코드 9009              | python.org 설치(Add to PATH) + 별칭 끄기
+  Java 미설치 / java 인식 불가                  | 64비트 Java 21 설치 후 PC 재부팅
+  UnsupportedClassVersionError (65.0 등)        | Java가 낮음 -> 64비트 Java 21+ 설치
+  Invalid maximum heap size / 32비트 Java       | 32비트 Java 제거 -> 64비트 Java 21 설치
+  Invalid or corrupt jarfile server.jar         | PaperMC server.jar 다시 다운로드(수십 MB)
+  no main manifest / 플러그인을 server.jar에 넣음 | server\plugins\ 로 옮기고 PaperMC 코어 넣기
+  Failed to bind to port (TCP 25565)            | 켜져 있는 중복 java.exe/서버 종료
+  Unable to start Geyser / UDP 19132             | 중복 서버 종료, firewall.bat 관리자 실행
+  OutOfMemoryError / Java heap space            | Eco 모드 전환, 다른 무거운 앱 종료
+  You need to agree to the EULA                 | [EULA 자동 동의] 또는 eula=true 저장
+  Invalid login / Geyser auth-type 오류         | Floodgate 설치 확인 + Geyser 자동 수정
+  Failed to verify username / Invalid session   | 런처 재로그인, 인터넷/Floodgate 확인
+  Outdated client / Outdated server             | ViaVersion·Geyser·Floodgate 최신으로
+  Could not load 'plugins/...'                  | Forge/Fabric 혼입·중복·선행 플러그인 점검
+  session.lock 잠김 오류                        | 서버를 모두 끈 뒤 world\session.lock 삭제
+  청크 손상 / world load 실패                   | stop 후 [💾 백업] 탭에서 백업 복원
+  Can't keep up! / Watchdog 중단                | Eco 모드 전환, TPS 확인, 플러그인 점검
+  PermissionError / Read-only / Access denied   | OneDrive·Program Files 밖(C:\mc_server)으로
+  HTTP 포트 8765를 열지 못함                    | 켜진 모바일 브리지 창을 하나만 남기기
+  포트 8787이 이미 사용 중                      | 기존 대시보드 확인, 아니면 8788~ 자동 선택
+  Private key file is too open (SSH)            | icacls로 키 파일 권한을 본인만 읽기로 변경
+
+
+----------------------------------------------------------------
+[7] 패키지 폴더 구조
+----------------------------------------------------------------
+  사용설명서.txt                     처음 실행부터 문제 해결까지 메인 설명서
+  필수_준비물_및_유의점_가이드.txt    지금 보고 계신 필수 준비물·유의점 안내서
+  start_all.bat                      통합 메뉴 런처 ([1] 대시보드 시작 [추천])
+  서버실행.bat                        start_server.ps1 로 서버만 실행
+  build_exe.bat                      PaperMC_PC_Server_v12.exe 빌드
+  자동진단_실행.bat                   패널 없이 단독 오류·환경 진단
+  firewall.bat / remove_firewall.bat 방화벽 규칙(TCP 25565 / UDP 19132) 추가·삭제
+  리소스팩_자동변환.bat               java_packs(.zip) -> bedrock_packs(.mcpack)
+  PC모드_베드락변환_분석기.bat         java_mods(.jar) 분석·자산 초안·AI 초안
+  설명서_바로열기.bat                 사용설명서.txt 열기
+  가이드열기.bat                     PaperMC_AutoServer_Guide.html 열기
+  모바일앱_실행.bat                   휴대폰 리모컨 브리지 (HTTP 8765 / UDP 8766)
+  블루투스_실행.bat                   블루투스 브리지 (RFCOMM 채널 4)
+  dashboard.html / manual.html / PaperMC_AutoServer_Guide.html
+                                     웹 제어 대시보드 / 상세 설명서 / PaperMC 가이드
+  mobile_app.html / manifest.json / icon-192.png / icon-512.png
+                                     휴대폰 브라우저 리모컨 화면과 홈 화면 아이콘
+  viewer.py                          PC 대시보드 로컬 서버 (127.0.0.1:8787·Watchdog·로그·진단 API)
+  error_advisor.py                   자동 오류 분석·플러그인/포트 정밀 진단 엔진
+  resource_pack_converter.py         리소스팩 변환기 (텍스처·언어·사운드 초안, --sync-geyser)
+  mod_converter.py                   PC 모드(.jar) 분석·자산 초안·AI 재구현 초안
+  mobile_bridge.py                   Wi-Fi 휴대폰 리모컨 브리지 (HTTP 8765 / UDP 8766)
+  bluetooth_bridge.py                블루투스(SPP) 브리지 (RFCOMM 채널 4)
+  start_server.ps1                   PC 사양 자동 감지·Aikar 플래그·자동 다운로드·재시작 루프
+  server\                            PaperMC server.jar 및 서버 데이터 위치
+  server\plugins\                    Geyser-Spigot.jar, Floodgate-Spigot.jar 등
+  backups\                           월드 자동/수동 백업 (.zip, 최신 7개 유지)
+  java_packs\ / bedrock_packs\       리소스팩 변환 원본 / 결과 폴더
+  java_mods\ / bedrock_addons_out\   PC 모드 원본 / 분석·자산 초안 결과 폴더
+  logs\                              일별 앱/서버/변환/런처 .txt 로그
+  logs\error_reports\                오류+진단+직전 로그 자동 저장 리포트 (.txt)
+  oracle_cloud\                      [선택] 오라클 클라우드 Always Free 24시간 서버 도우미
+    setup_oracle_mc.sh               VM 자동 설치 스크립트 (--dry-run, --accept-eula, --open-ports, --install-service)
+    oracle_connect.bat               Windows 연결 메뉴 (설정·업로드·월드 전송·SSH 8765 터널)
+    오라클_클라우드_24시간_가이드.txt  VM 생성·OCI/iptables 방화벽·systemd·휴대폰 연결
+  .github\workflows\build-exe.yml    GitHub Actions EXE 빌드 설정
+================================================================

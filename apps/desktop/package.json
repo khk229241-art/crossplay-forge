@@ -6,7 +6,7 @@
   "build": {
     "appId": "com.crossplayforge.desktop",
     "productName": "CrossPlay Forge",
-    "extraResources": [{ "from": "../../server-pack", "to": "server-pack" }],
+    "extraResources": [{ "from": "../../legacy/crossplay-forge-server-pack", "to": "server-pack" }],
     "win": { "target": "nsis" }
   },
   "scripts": { "start": "electron .", "dist": "electron-builder --win nsis" },

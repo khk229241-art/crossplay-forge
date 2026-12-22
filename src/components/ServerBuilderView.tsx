@@ -8,6 +8,8 @@ import {
   generateStartBatPreview,
 } from '../utils/configGenerator';
 import { PRESET_CATALOG, generatePaperWorldOptimization } from '../utils/optimizationGenerator';
+import { ReleaseDownload } from './ReleaseDownload';
+import { ProductPreview } from './ProductPreview';
 
 interface ServerBuilderViewProps {
   config: ServerConfig;
@@ -92,6 +94,12 @@ export function ServerBuilderView({
           </button>
         </div>
       </section>
+
+      {/* v12.1 GitHub Release 다운로드 안내 (ZIP·APK는 Release 자산으로만 배포) */}
+      <ReleaseDownload />
+
+      {/* 제품 화면 미리보기 — 브라우저 창 목업 + 실제 v12.1 화면 캡처 */}
+      <ProductPreview />
 
       {/* Live Official Component Summary Row (Flat hairline grid, tabular-nums, zero pills) */}
       <section className="grid grid-cols-1 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white sm:grid-cols-2 sm:divide-y-0 sm:divide-x lg:grid-cols-4">

@@ -1,0 +1,1835 @@
+import argparse
+import atexit
+import http.client
+import http.server
+import io
+import json
+import os
+import platform
+import re
+import shutil
+import socket
+import socketserver
+import subprocess
+import sys
+import threading
+import time
+import traceback
+import urllib.parse
+import urllib.request
+import webbrowser
+import zipfile
+from collections import deque
+from datetime import datetime, timedelta
+
+if getattr(sys, "frozen", False):
+    # PyInstaller onefile: __file__ points inside the temporary _MEIPASS extraction dir.
+    # Keep all runtime data (logs/, server/, backups/, HTML, config) next to the .exe.
+    BASE_DIR = os.path.dirname(os.path.abspath(sys.executable))
+else:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+try:
+    import error_advisor
+except ImportError:
+    # 선택 모듈(error_advisor.py) 미존재 폴백: 엔진 비활성 여부는 main() 시작 안내에서 표시됩니다.
+    error_advisor = None
+
+GUIDE_FILE = os.path.join(BASE_DIR, "필수_준비물_및_유의점_가이드.txt")
+SERVER_DIR = os.path.join(BASE_DIR, "server")
+PLUGINS_DIR = os.path.join(SERVER_DIR, "plugins")
+BACKUP_DIR = os.path.join(BASE_DIR, "backups")
+LOGS_DIR = os.path.join(BASE_DIR, "logs")
+ERROR_REPORT_DIR = os.path.join(LOGS_DIR, "error_reports")
+CONFIG_FILE = os.path.join(BASE_DIR, "panel_config.json")
+PROPS_FILE = os.path.join(SERVER_DIR, "server.properties")
+EULA_FILE = os.path.join(SERVER_DIR, "eula.txt")
+GEYSER_CONFIG_FILE = os.path.join(PLUGINS_DIR, "Geyser-Spigot", "config.yml")
+
+APP_NAME = "PaperMC PC 올인원 제어 패널"
+APP_VERSION = "v12"
+
+# 포트 안내:
+# - PC 대시보드(viewer.py): 기본 8787. 환경변수 PAPERMC_PANEL_PORT 또는 --port 로 변경 가능.
+#   이미 사용 중이면 기존 패널인지 확인해 브라우저만 열거나, 다음 빈 포트를 자동으로 찾습니다.
+# - 휴대폰 리모컨 브리지(mobile_bridge.py): 8765 고정(PaperMC_Remote_v11.apk 프로토콜 호환).
+#   두 포트가 분리되어 있어 대시보드와 모바일 브리지를 동시에 켜도 충돌하지 않습니다.
+DEFAULT_PANEL_PORT = 8787
+PANEL_PORT_ENV = "PAPERMC_PANEL_PORT"
+PORT_SCAN_RANGE = 20
+BRIDGE_HTTP_PORT = 8765
+BRIDGE_DISCOVERY_PORT = 8766
+PORT = DEFAULT_PANEL_PORT
+MAX_BACKUPS = 7
+MAX_CRASH_RESTARTS = 3
+CRASH_WINDOW_SEC = 60
+
+# Logging & error report settings
+MAX_LOG_FILE_BYTES = 5 * 1024 * 1024  # 5 MB per txt part
+MAX_LOG_DAYS = 14
+MAX_ERROR_REPORTS = 50
+ERROR_COOLDOWN_SEC = 15
+
+os.makedirs(BACKUP_DIR, exist_ok=True)
+os.makedirs(PLUGINS_DIR, exist_ok=True)
+os.makedirs(ERROR_REPORT_DIR, exist_ok=True)
+
+# Thread-safe state & locks
+state_lock = threading.RLock()
+proc_lock = threading.RLock()
+file_lock = threading.RLock()
+log_file_lock = threading.RLock()
+
+proc = None
+logs = deque(maxlen=500)
+app_logs = deque(maxlen=400)
+server_logs = deque(maxlen=400)
+watchdog_enabled = True
+manual_stop = False
+last_backup = ""
+last_error_report = ""
+error_report_count = 0
+auto_error_save = True
+active_diagnosis = None
+recent_diagnoses = deque(maxlen=25)
+_srv_context_buf = deque(maxlen=15)
+_diag_seq = 0
+webhook_url = ""
+mode = "auto"  # auto | eco | balanced | lowlat
+applied_profile = "balanced"
+metrics = {"cpu": 0, "ram": 0, "ping": -1, "java_ok": False, "java_version": "미확인"}
+crash_times = deque(maxlen=10)
+shutdown_event = threading.Event()
+restart_in_progress = False
+_error_cooldowns = {}
+_diag_cooldowns = {}
+_in_error_handler = threading.local()
+
+PROFILES = {
+    "eco": {
+        "view-distance": "6",
+        "simulation-distance": "4",
+        "network-compression-threshold": "512",
+        "entity-broadcast-range-percentage": "60",
+        "sync-chunk-writes": "false",
+        "jvm": [
+            "-Xms1G", "-Xmx3G",
+            "-XX:+UseG1GC", "-XX:MaxGCPauseMillis=100",
+            "-XX:ActiveProcessorCount=2", "-XX:+DisableExplicitGC"
+        ]
+    },
+    "balanced": {
+        "view-distance": "8",
+        "simulation-distance": "5",
+        "network-compression-threshold": "256",
+        "entity-broadcast-range-percentage": "75",
+        "sync-chunk-writes": "false",
+        "jvm": [
+            "-Xms2G", "-Xmx4G",
+            "-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled",
+            "-XX:MaxGCPauseMillis=200", "-XX:+UnlockExperimentalVMOptions",
+            "-XX:+DisableExplicitGC", "-XX:+AlwaysPreTouch",
+            "-XX:G1NewSizePercent=30", "-XX:G1MaxNewSizePercent=40",
+            "-XX:G1HeapRegionSize=8M", "-XX:G1ReservePercent=20",
+            "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4",
+            "-XX:InitiatingHeapOccupancyPercent=15",
+            "-XX:G1MixedGCLiveThresholdPercent=90",
+            "-XX:SurvivorRatio=32", "-XX:+PerfDisableSharedMem",
+            "-XX:MaxTenuringThreshold=1"
+        ]
+    },
+    "lowlat": {
+        "view-distance": "8",
+        "simulation-distance": "6",
+        "network-compression-threshold": "128",
+        "entity-broadcast-range-percentage": "85",
+        "sync-chunk-writes": "false",
+        "jvm": [
+            "-Xms4G", "-Xmx6G",
+            "-XX:+UseZGC", "-XX:+ZGenerational",
+            "-XX:+AlwaysPreTouch", "-XX:+DisableExplicitGC"
+        ]
+    }
+}
+
+DEFAULT_PROPS = {
+    "server-port": "25565",
+    "motd": "My Crossplay Server v12",
+    "online-mode": "true",
+    "enable-command-block": "true",
+    "max-tick-time": "60000",
+    "white-list": "false",
+    "spawn-protection": "0",
+}
+
+SERVER_ERROR_RE = re.compile(
+    r"(?i)(\b(?:ERROR|FATAL|SEVERE)\b"
+    r"|OutOfMemoryError"
+    r"|UnsupportedClassVersionError"
+    r"|Invalid or corrupt jarfile"
+    r"|Failed to bind to port"
+    r"|Failed to bind to UDP"
+    r"|Unable to start Geyser"
+    r"|Address already in use"
+    r"|You need to agree to the EULA"
+    r"|Crash report"
+    r"|Exception in thread"
+    r"|java\.(?:lang|io|net|util)\.[A-Za-z0-9_]*Exception"
+    r"|Could not load 'plugins"
+    r"|UnknownDependencyException"
+    r"|InvalidPluginException"
+    r"|NoClassDefFoundError"
+    r"|ClassNotFoundException"
+    r"|session\.lock"
+    r"|Outdated (?:client|server)"
+    r"|Failed to load chunk"
+    r"|Server has not responded for"
+    r"|No space left on device"
+    r"|Invalid maximum heap size"
+    r"|Could not reserve enough space"
+    r"|no main manifest attribute"
+    r"|Failed to verify username"
+    r"|Authentication servers are down)"
+)
+
+WEBHOOK_REDACT_RE = re.compile(r"https://discord(?:app)?\.com/api/webhooks/\S+", re.IGNORECASE)
+
+
+def redact_secrets(text):
+    if not text:
+        return ""
+    return WEBHOOK_REDACT_RE.sub("[REDACTED_DISCORD_WEBHOOK]", str(text))
+
+
+def _sanitize_tag(tag):
+    cleaned = re.sub(r"[^a-zA-Z0-9가-힣_-]+", "_", str(tag or "general")).strip("_")
+    return cleaned[:40] or "general"
+
+
+def _active_log_path(prefix):
+    """오늘 날짜 기준 활성 .txt 로그 파일 경로를 반환하고 5MB 초과 시 _partN.txt로 회전합니다."""
+    date_str = datetime.now().strftime("%Y-%m-%d")
+    base_name = f"{prefix}_{date_str}"
+    part = 1
+    while True:
+        suffix = "" if part == 1 else f"_part{part}"
+        path = os.path.join(LOGS_DIR, f"{base_name}{suffix}.txt")
+        if not os.path.exists(path):
+            return path
+        try:
+            if os.path.getsize(path) < MAX_LOG_FILE_BYTES:
+                return path
+        except OSError:
+            return path
+        part += 1
+        if part > 100:
+            return path
+
+
+def _append_log_line(prefix, line):
+    with log_file_lock:
+        try:
+            os.makedirs(LOGS_DIR, exist_ok=True)
+            path = _active_log_path(prefix)
+            with open(path, "a", encoding="utf-8", errors="replace") as f:
+                f.write(line + "\n")
+                f.flush()
+            return path
+        except Exception as e:
+            try:
+                sys.stderr.write(f"[로그 파일 쓰기 실패] {type(e).__name__}: {e}\n")
+            except (OSError, ValueError, AttributeError):
+                # stderr 자체를 사용할 수 없는 환경(창 없는 실행 등)에서는 더 기록할 곳이 없어 무시합니다.
+                pass
+            return None
+
+
+def cleanup_old_logs():
+    """오래된 일별 로그 파일(MAX_LOG_DAYS 초과)과 오래된 오류 리포트(MAX_ERROR_REPORTS 초과)를 정리합니다."""
+    cutoff = datetime.now() - timedelta(days=MAX_LOG_DAYS)
+    with log_file_lock:
+        try:
+            for fn in os.listdir(LOGS_DIR):
+                if not fn.lower().endswith(".txt"):
+                    continue
+                if fn.lower() == "launcher_log.txt":
+                    continue
+                m = re.search(r"(\d{4}-\d{2}-\d{2})", fn)
+                if m:
+                    try:
+                        dt = datetime.strptime(m.group(1), "%Y-%m-%d")
+                        if dt < cutoff:
+                            os.remove(os.path.join(LOGS_DIR, fn))
+                    except Exception as e:
+                        add_log(f"[로그 정리 경고] 오래된 로그 파일 처리 실패 ({fn}): {type(e).__name__}: {e}", level="WARN")
+        except Exception as e:
+            add_log(f"[로그 정리 경고] 로그 폴더 정리 실패: {type(e).__name__}: {e}", level="WARN")
+
+        try:
+            reports = []
+            for fn in os.listdir(ERROR_REPORT_DIR):
+                if fn.lower().endswith(".txt"):
+                    p = os.path.join(ERROR_REPORT_DIR, fn)
+                    try:
+                        reports.append((os.stat(p).st_mtime, p))
+                    except OSError:
+                        pass
+            reports.sort(key=lambda x: x[0], reverse=True)
+            for _, old_path in reports[MAX_ERROR_REPORTS:]:
+                try:
+                    os.remove(old_path)
+                except Exception as e:
+                    add_log(f"[로그 정리 경고] 오래된 오류 리포트 삭제 실패 ({os.path.basename(old_path)}): {type(e).__name__}: {e}", level="WARN")
+        except Exception as e:
+            add_log(f"[로그 정리 경고] 오류 리포트 폴더 정리 실패: {type(e).__name__}: {e}", level="WARN")
+
+
+def add_log(msg, level="INFO", category="app"):
+    """메모리 콘솔과 logs/*.txt 파일 양쪽에 동시에 로그를 기록합니다."""
+    now = datetime.now()
+    short_ts = now.strftime("%H:%M:%S")
+    full_ts = now.strftime("%Y-%m-%d %H:%M:%S")
+    safe_msg = redact_secrets(msg)
+    lvl = str(level or "INFO").upper()
+
+    if category == "server":
+        mem_line = f"[{short_ts}] [SERVER/{lvl}] {safe_msg}"
+        file_line = f"[{full_ts}] [{lvl}] {safe_msg}"
+    else:
+        mem_line = f"[{short_ts}] [{lvl}] {safe_msg}"
+        file_line = f"[{full_ts}] [{lvl}] {safe_msg}"
+
+    with state_lock:
+        logs.append(mem_line)
+        if category == "server":
+            server_logs.append(mem_line)
+        else:
+            app_logs.append(mem_line)
+
+    prefix = "mc_server" if category == "server" else "app_activity"
+    _append_log_line(prefix, file_line)
+
+
+def atomic_write_text(path, text):
+    parent = os.path.dirname(path) or "."
+    os.makedirs(parent, exist_ok=True)
+    tmp_path = f"{path}.tmp.{threading.get_ident()}"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(tmp_path, path)
+
+
+def _count_error_reports():
+    try:
+        return sum(1 for f in os.listdir(ERROR_REPORT_DIR) if f.lower().endswith(".txt"))
+    except OSError:
+        # 폴더가 없거나 읽을 수 없으면 0건으로 처리합니다. (/api/status 폴링마다 호출되므로 로그를 남기지 않음)
+        return 0
+
+
+def _build_env_snapshot():
+    with state_lock:
+        cur_mode = mode
+        cur_prof = applied_profile
+        cur_metrics = dict(metrics)
+        cur_wd = watchdog_enabled
+        cur_backup = last_backup
+    return {
+        "os": platform.platform(),
+        "python": sys.version.splitlines()[0],
+        "base_dir": BASE_DIR,
+        "local_ip": get_local_ip(),
+        "server_running": is_running(),
+        "server_jar_exists": os.path.exists(os.path.join(SERVER_DIR, "server.jar")),
+        "mode": cur_mode,
+        "applied_profile": cur_prof,
+        "watchdog_enabled": cur_wd,
+        "last_backup": cur_backup or "없음",
+        "cpu_percent": cur_metrics.get("cpu", 0),
+        "ram_percent": cur_metrics.get("ram", 0),
+        "ping_ms": cur_metrics.get("ping", -1),
+        "java_ok": cur_metrics.get("java_ok", False),
+        "java_version": cur_metrics.get("java_version", "미확인"),
+        "plugins": list_plugins(),
+    }
+
+
+
+def _fallback_diagnose(text, tag="", exit_code=None):
+    return {
+        "code": "fallback",
+        "title": "오류 감지 (세부 진단 확인 필요)",
+        "severity": "ERROR",
+        "cause": (text or tag or "알 수 없는 오류")[:200],
+        "steps": [
+            "logs/error_reports/ 폴더의 최신 .txt 파일 내용을 확인하세요.",
+            "error_advisor.py 파일이 같은 폴더에 있는지 확인하세요.",
+        ],
+        "clues": [],
+        "quick_action": "open_logs_tab",
+        "quick_label": "오류 리포트 열기",
+        "matched": False,
+        "raw_summary": (text or "")[:200],
+        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    }
+
+
+def diagnose_and_record(text, tag="", exit_code=None, report_file=None, force=False):
+    global active_diagnosis, _diag_seq
+    safe_text = redact_secrets(text)
+    try:
+        if error_advisor is not None:
+            diag = error_advisor.diagnose_error(safe_text, tag=tag, exit_code=exit_code)
+        else:
+            diag = _fallback_diagnose(safe_text, tag=tag, exit_code=exit_code)
+    except Exception as e:
+        add_log(f"[진단 경고] error_advisor 진단 실패, 기본 진단으로 대체: {type(e).__name__}: {e}", level="WARN")
+        diag = _fallback_diagnose(safe_text, tag=tag, exit_code=exit_code)
+
+    diag = dict(diag)
+    diag["raw_summary"] = redact_secrets(diag.get("raw_summary", ""))
+    diag["cause"] = redact_secrets(diag.get("cause", ""))
+    diag["clues"] = [redact_secrets(c) for c in (diag.get("clues") or [])]
+    if report_file:
+        diag["report_file"] = report_file
+
+    if diag.get("code") == "manual_test":
+        with state_lock:
+            _diag_seq += 1
+            diag["seq"] = _diag_seq
+            recent_diagnoses.appendleft(diag)
+        return diag
+
+    sig = f"{diag.get('code')}:{diag.get('raw_summary', '')[:80]}"
+    now_mono = time.monotonic()
+    with state_lock:
+        if not force:
+            prev_t = _diag_cooldowns.get(sig, 0.0)
+            if (now_mono - prev_t) < ERROR_COOLDOWN_SEC:
+                return diag
+        _diag_cooldowns[sig] = now_mono
+        _diag_seq += 1
+        diag["seq"] = _diag_seq
+        prev = recent_diagnoses[0] if recent_diagnoses else None
+        is_dup = bool(prev and prev.get("code") == diag.get("code") and prev.get("raw_summary") == diag.get("raw_summary"))
+        if not is_dup:
+            recent_diagnoses.appendleft(diag)
+        active_diagnosis = diag
+
+    return diag
+
+
+def save_error_report(tag, summary, exc=None, tb_text=None, extra_lines=None, force=False, severity="ERROR", exit_code=None):
+    """
+    오류 발생 시 환경 정보 + 트레이스백 + 직전 로그(최대 80줄)를
+    logs/error_reports/error_YYYYMMDD_HHMMSS_<tag>.txt 파일로 자동 저장합니다.
+    """
+    global last_error_report, error_report_count
+    if getattr(_in_error_handler, "active", False):
+        return None
+
+    if tb_text is None and exc is not None:
+        tb_text = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+
+    diag_input = "\n".join(
+        [str(summary or "")]
+        + [str(x) for x in (extra_lines or [])]
+        + ([str(tb_text)] if tb_text else [])
+        + ([str(exc)] if exc is not None else [])
+    )
+    diag = diagnose_and_record(diag_input, tag=tag, exit_code=exit_code, force=force)
+
+    with state_lock:
+        if not force and not auto_error_save:
+            return None
+
+    safe_tag = _sanitize_tag(tag)
+    clean_summary = redact_secrets(summary)
+    sig = f"{safe_tag}:{clean_summary[:80]}"
+    now_mono = time.monotonic()
+
+    if not force:
+        with state_lock:
+            prev = _error_cooldowns.get(sig, 0.0)
+            if (now_mono - prev) < ERROR_COOLDOWN_SEC:
+                return None
+            _error_cooldowns[sig] = now_mono
+
+    _in_error_handler.active = True
+    try:
+        os.makedirs(ERROR_REPORT_DIR, exist_ok=True)
+        now = datetime.now()
+        fname = f"error_{now.strftime('%Y%m%d_%H%M%S_%f')[:19]}_{safe_tag}.txt"
+        fpath = os.path.join(ERROR_REPORT_DIR, fname)
+
+        snap = _build_env_snapshot()
+        with state_lock:
+            recent_app = list(app_logs)[-50:]
+            recent_srv = list(server_logs)[-50:]
+
+        diag_block = (
+            error_advisor.format_diagnosis_text(diag)
+            if error_advisor is not None
+            else f"[자동 오류 진단]\n- {diag.get('title')}: {diag.get('cause')}"
+        )
+        lines = [
+            "====================================================================",
+            f"  {APP_NAME} {APP_VERSION} - 자동 오류 리포트 & 진단",
+            "====================================================================",
+            f"발생 시각 : {now.strftime('%Y-%m-%d %H:%M:%S')}",
+            f"오류 분류 : {safe_tag}",
+            f"심각도    : {severity}",
+            f"요약 내용 : {clean_summary}",
+            "",
+            diag_block,
+            "",
+            "[실행 환경 스냅샷]",
+            f"- OS              : {snap['os']}",
+            f"- Python          : {snap['python']}",
+            f"- Java 상태       : {'설치됨' if snap['java_ok'] else '미설치'} ({snap['java_version']})",
+            f"- server.jar 존재 : {'예' if snap['server_jar_exists'] else '아니오'}",
+            f"- 서버 가동 상태  : {'실행 중' if snap['server_running'] else '중지됨'}",
+            f"- 운영 모드       : {snap['mode'].upper()} (적용 프로파일: {snap['applied_profile'].upper()})",
+            f"- 자동 복구(WD)   : {'ON' if snap['watchdog_enabled'] else 'OFF'}",
+            f"- 내부 IP         : {snap['local_ip']}",
+            f"- 리소스 상태     : CPU {snap['cpu_percent']}% / RAM {snap['ram_percent']}% / Ping {snap['ping_ms']}ms",
+            f"- 최근 백업       : {snap['last_backup']}",
+            f"- 설치 플러그인   : {', '.join(snap['plugins']) if snap['plugins'] else '없음'}",
+            "",
+        ]
+
+        if extra_lines:
+            lines.append("[추가 상세 정보]")
+            for el in extra_lines:
+                lines.append(redact_secrets(el))
+            lines.append("")
+
+        if tb_text:
+            lines.append("[상세 트레이스백 (Traceback)]")
+            lines.append(redact_secrets(tb_text.rstrip()))
+            lines.append("")
+
+        lines.append("[오류 직전 앱 동작 로그 (최대 50줄)]")
+        lines.extend(recent_app if recent_app else ["(기록 없음)"])
+        lines.append("")
+
+        lines.append("[오류 직전 마인크래프트 서버 로그 (최대 50줄)]")
+        lines.extend(recent_srv if recent_srv else ["(기록 없음)"])
+        lines.append("")
+
+        report_text = "\n".join(lines)
+        with log_file_lock:
+            atomic_write_text(fpath, report_text)
+
+        cleanup_old_logs()
+        with state_lock:
+            last_error_report = fname
+            error_report_count = _count_error_reports()
+            if active_diagnosis and active_diagnosis.get("seq") == diag.get("seq"):
+                active_diagnosis["report_file"] = fname
+            diag["report_file"] = fname
+
+        add_log(
+            f"[오류 자동 진단] {diag.get('title')} -> 해결법과 리포트 저장됨: logs/error_reports/{fname}",
+            level="WARN",
+            category="app",
+        )
+        return fname
+    except Exception as save_err:
+        try:
+            sys.stderr.write(f"[오류 리포트 저장 실패] {type(save_err).__name__}: {save_err}\n")
+        except (OSError, ValueError, AttributeError):
+            # stderr도 사용할 수 없는 환경에서는 더 기록할 곳이 없어 무시합니다.
+            pass
+        return None
+    finally:
+        _in_error_handler.active = False
+
+
+def install_exception_hooks():
+    """메인 스레드와 모든 백그라운드 스레드의 미처리 예외를 자동 포착해 txt로 저장합니다."""
+    def _sys_hook(exc_type, exc_val, exc_tb):
+        if issubclass(exc_type, KeyboardInterrupt):
+            sys.__excepthook__(exc_type, exc_val, exc_tb)
+            return
+        tb = "".join(traceback.format_exception(exc_type, exc_val, exc_tb))
+        add_log(f"[치명적 예외] {exc_type.__name__}: {exc_val}", level="CRITICAL", category="app")
+        save_error_report("unhandled_main", f"{exc_type.__name__}: {exc_val}", tb_text=tb, force=True, severity="CRITICAL")
+        sys.__excepthook__(exc_type, exc_val, exc_tb)
+
+    def _thread_hook(args):
+        if issubclass(args.exc_type, (KeyboardInterrupt, SystemExit)):
+            return
+        tb = "".join(traceback.format_exception(args.exc_type, args.exc_value, args.exc_traceback))
+        tname = args.thread.name if args.thread else "unknown_thread"
+        add_log(f"[스레드 예외:{tname}] {args.exc_type.__name__}: {args.exc_value}", level="CRITICAL", category="app")
+        save_error_report(f"thread_{tname}", f"{args.exc_type.__name__}: {args.exc_value}", tb_text=tb, force=True, severity="CRITICAL")
+
+    sys.excepthook = _sys_hook
+    threading.excepthook = _thread_hook
+
+
+def export_combined_log_file(tag="manual"):
+    """현재까지 메모리에 있는 통합 로그를 별도 스냅샷 .txt 파일로 저장합니다."""
+    now = datetime.now()
+    safe_tag = _sanitize_tag(tag)
+    fname = f"snapshot_{now.strftime('%Y%m%d_%H%M%S')}_{safe_tag}.txt"
+    fpath = os.path.join(LOGS_DIR, fname)
+    with state_lock:
+        all_lines = list(logs)
+    snap = _build_env_snapshot()
+    header = [
+        "====================================================================",
+        f"  로그 스냅샷 저장 ({now.strftime('%Y-%m-%d %H:%M:%S')})",
+        f"  모드: {snap['mode'].upper()} / 프로파일: {snap['applied_profile'].upper()} / IP: {snap['local_ip']}",
+        "====================================================================",
+        "",
+    ]
+    with log_file_lock:
+        atomic_write_text(fpath, "\n".join(header + all_lines) + "\n")
+    add_log(f"[로그 저장] 스냅샷 생성: logs/{fname}", level="ACTION", category="app")
+    return fname
+
+
+def load_config():
+    global webhook_url, watchdog_enabled, mode, auto_error_save
+    if not os.path.exists(CONFIG_FILE):
+        return
+    try:
+        with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+            c = json.load(f)
+        with state_lock:
+            webhook_url = str(c.get("webhook_url", "")).strip()
+            watchdog_enabled = bool(c.get("watchdog_enabled", True))
+            auto_error_save = bool(c.get("auto_error_save", True))
+            m = str(c.get("mode", "auto")).lower()
+            mode = m if m in ("auto", "eco", "balanced", "lowlat") else "auto"
+        add_log(f"[설정 로드] mode={mode}, watchdog={watchdog_enabled}, auto_error_save={auto_error_save}")
+    except Exception as e:
+        add_log(f"[설정 경고] panel_config.json 읽기 실패: {e}", level="ERROR")
+        save_error_report("config_load", f"panel_config.json 파싱 실패: {e}", exc=e)
+
+
+def save_config():
+    try:
+        with state_lock:
+            payload = {
+                "webhook_url": webhook_url,
+                "watchdog_enabled": watchdog_enabled,
+                "auto_error_save": auto_error_save,
+                "mode": mode
+            }
+        with file_lock:
+            atomic_write_text(CONFIG_FILE, json.dumps(payload, ensure_ascii=False, indent=2))
+    except Exception as e:
+        add_log(f"[설정 오류] panel_config.json 저장 실패: {e}", level="ERROR")
+        save_error_report("config_save", f"panel_config.json 저장 실패: {e}", exc=e)
+
+
+def check_java():
+    try:
+        res = subprocess.run(
+            ["java", "-version"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5
+        )
+        out = (res.stderr or res.stdout or "").strip()
+        first_line = out.splitlines()[0] if out else "알 수 없음"
+        if res.returncode != 0:
+            return False, f"Java 실행 오류 (코드 {res.returncode}): {first_line}"
+        return True, first_line
+    except FileNotFoundError:
+        return False, "Java 미설치"
+    except Exception as e:
+        return False, f"확인 실패: {e}"
+
+
+def get_configured_server_port():
+    props_path = os.path.join(SERVER_DIR, "server.properties")
+    if error_advisor is not None:
+        return error_advisor._read_server_port(props_path)
+    if os.path.exists(props_path):
+        try:
+            with open(props_path, "r", encoding="utf-8", errors="ignore") as f:
+                for line in f:
+                    if line.strip().startswith("server-port="):
+                        val = line.strip().split("=", 1)[1].strip()
+                        if val.isdigit():
+                            return int(val)
+        except Exception as e:
+            add_log(f"[설정 경고] server.properties 포트 읽기 실패, 기본 포트 25565 사용: {type(e).__name__}: {e}", level="WARN")
+    return 25565
+
+
+def get_configured_bedrock_port():
+    geyser_cfg = os.path.join(PLUGINS_DIR, "Geyser-Spigot", "config.yml")
+    if error_advisor is not None:
+        bp, _ = error_advisor._read_geyser_ports(geyser_cfg)
+        return bp
+    return 19132
+
+
+def is_udp_port_in_use(port, host="0.0.0.0"):
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.settimeout(0.3)
+            s.bind((host, int(port)))
+        return False
+    except OSError:
+        return True
+    except (ValueError, TypeError):
+        # 잘못된 포트 형식(의도된 포트 체크 폴백): '사용 중 아님'으로 처리하고 로그를 남기지 않습니다.
+        return False
+
+
+def get_system_ram_gb():
+    try:
+        import psutil
+        return psutil.virtual_memory().total / (1024 ** 3)
+    except ImportError:
+        # 선택 패키지(psutil) 미설치 폴백: 기본값 사용 (로그 소음 없음)
+        return 8.0
+    except Exception as e:
+        add_log(f"[환경 경고] psutil RAM 측정 실패, 기본값 8.0GB 사용: {type(e).__name__}: {e}", level="WARN")
+        return 8.0
+
+
+def get_safe_jvm_flags(profile_name):
+    """호스트 RAM 용량에 맞춰 안전한 JVM 힙 크기와 UTF-8 인코딩 옵션을 반환합니다."""
+    base_flags = list(PROFILES.get(profile_name, PROFILES["balanced"])["jvm"])
+    total_gb = get_system_ram_gb()
+    if profile_name == "lowlat" and total_gb < 7.5:
+        base_flags = [
+            "-Xms2G", "-Xmx3G",
+            "-XX:+UseZGC", "-XX:+AlwaysPreTouch", "-XX:+DisableExplicitGC"
+        ]
+    for flag in ("-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8"):
+        if flag not in base_flags:
+            base_flags.append(flag)
+    return base_flags
+
+
+def is_port_in_use(port, host="127.0.0.1"):
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(0.5)
+        return s.connect_ex((host, int(port))) == 0
+
+
+def apply_profile_to_props(profile_name):
+    global applied_profile
+    p = PROFILES.get(profile_name, PROFILES["balanced"])
+    with file_lock:
+        lines = []
+        found_keys = set()
+        target_keys = {
+            "view-distance": p["view-distance"],
+            "simulation-distance": p["simulation-distance"],
+            "network-compression-threshold": p["network-compression-threshold"],
+            "entity-broadcast-range-percentage": p["entity-broadcast-range-percentage"],
+            "sync-chunk-writes": p["sync-chunk-writes"],
+        }
+        if os.path.exists(PROPS_FILE):
+            with open(PROPS_FILE, "r", encoding="utf-8", errors="ignore") as f:
+                for raw in f:
+                    stripped = raw.strip()
+                    if stripped and not stripped.startswith("#") and "=" in stripped:
+                        k, _ = stripped.split("=", 1)
+                        k = k.strip()
+                        if k in target_keys:
+                            lines.append(f"{k}={target_keys[k]}\n")
+                            found_keys.add(k)
+                            continue
+                        found_keys.add(k)
+                    lines.append(raw if raw.endswith("\n") else raw + "\n")
+        else:
+            lines.append(f"# Minecraft server properties (managed by MC Crossplay Panel {APP_VERSION})\n")
+            for k, v in DEFAULT_PROPS.items():
+                lines.append(f"{k}={v}\n")
+                found_keys.add(k)
+
+        for k, v in target_keys.items():
+            if k not in found_keys:
+                lines.append(f"{k}={v}\n")
+
+        atomic_write_text(PROPS_FILE, "".join(lines))
+    with state_lock:
+        applied_profile = profile_name
+
+
+def ensure_eula_accepted():
+    """server/eula.txt 파일이 없거나 eula=false(대소문자/공백 무시)이면 eula=true로 자동 변경합니다."""
+    with file_lock:
+        try:
+            os.makedirs(SERVER_DIR, exist_ok=True)
+            if os.path.exists(EULA_FILE):
+                with open(EULA_FILE, "r", encoding="utf-8", errors="ignore") as f:
+                    content = f.read()
+                if re.search(r"(?im)^\s*eula\s*=\s*true\s*$", content):
+                    return False
+                if re.search(r"(?im)^\s*eula\s*=\s*false\s*$", content):
+                    new_content = re.sub(
+                        r"(?im)^\s*eula\s*=\s*false\s*$",
+                        "eula=true",
+                        content
+                    )
+                else:
+                    new_content = content.rstrip() + "\neula=true\n"
+            else:
+                new_content = (
+                    f"# Auto-accepted via MC Crossplay Server Panel {APP_VERSION}\n"
+                    "# By setting eula=true you agree to https://aka.ms/MinecraftEULA\n"
+                    "eula=true\n"
+                )
+            atomic_write_text(EULA_FILE, new_content)
+            add_log("[EULA] server/eula.txt를 자동으로 eula=true로 설정했습니다.", level="ACTION")
+            return True
+        except Exception as e:
+            add_log(f"[EULA 오류] 자동 변경 실패: {e}", level="ERROR")
+            save_error_report("eula_update", f"eula.txt 자동 변경 실패: {e}", exc=e)
+            return False
+
+
+def ensure_geyser_floodgate():
+    """Geyser config.yml이 존재하고 auth-type: online이면 auth-type: floodgate로 자동 보정합니다."""
+    if not os.path.exists(GEYSER_CONFIG_FILE):
+        return False
+    with file_lock:
+        try:
+            with open(GEYSER_CONFIG_FILE, "r", encoding="utf-8", errors="ignore") as f:
+                content = f.read()
+            if re.search(r"(?m)^(\s*auth-type\s*:\s*)online\b", content):
+                new_content = re.sub(
+                    r"(?m)^(\s*auth-type\s*:\s*)online\b",
+                    r"\1floodgate",
+                    content,
+                    count=1
+                )
+                atomic_write_text(GEYSER_CONFIG_FILE, new_content)
+                add_log("[Geyser] config.yml의 auth-type을 online -> floodgate로 자동 수정했습니다.", level="ACTION")
+                return True
+        except Exception as e:
+            add_log(f"[Geyser 경고] config.yml 자동 보정 실패: {e}", level="ERROR")
+            save_error_report("geyser_config", f"Geyser config.yml 보정 실패: {e}", exc=e)
+    return False
+
+
+def sample_metrics():
+    cpu, ram, ping = 0, 0, -1
+    try:
+        import psutil
+        cpu = round(psutil.cpu_percent(interval=0.1))
+        ram = round(psutil.virtual_memory().percent)
+    except ImportError:
+        # 선택 패키지(psutil) 미설치 폴백: CPU/RAM 0 유지 (10초마다 호출되므로 로그 없음)
+        pass
+    except Exception as e:
+        add_log(f"[모니터 경고] psutil 측정 실패: {type(e).__name__}: {e}", level="WARN")
+    try:
+        t0 = time.time()
+        with socket.create_connection(("8.8.8.8", 53), timeout=1.5):
+            ping = round((time.time() - t0) * 1000)
+    except OSError:
+        # 오프라인/방화벽 환경에서의 정상적인 연결 실패 (의도된 폴백, 로그 없음)
+        ping = -1
+    with state_lock:
+        j_ok = metrics.get("java_ok", False)
+        j_ver = metrics.get("java_version", "미확인")
+    return {"cpu": cpu, "ram": ram, "ping": ping, "java_ok": j_ok, "java_version": j_ver}
+
+
+def adaptive_loop():
+    global metrics
+    j_ok, j_ver = check_java()
+    with state_lock:
+        metrics["java_ok"] = j_ok
+        metrics["java_version"] = j_ver
+
+    last_cleanup = datetime.now().date()
+    while not shutdown_event.is_set():
+        try:
+            today = datetime.now().date()
+            if today != last_cleanup:
+                cleanup_old_logs()
+                last_cleanup = today
+
+            m = sample_metrics()
+            with state_lock:
+                metrics = m
+                cur_mode = mode
+                cur_applied = applied_profile
+
+            if cur_mode == "auto":
+                if m["cpu"] >= 75 or m["ram"] >= 82:
+                    target = "eco"
+                elif m["ping"] >= 90:
+                    target = "lowlat"
+                else:
+                    target = "balanced"
+
+                if target != cur_applied:
+                    apply_profile_to_props(target)
+                    ping_txt = f"{m['ping']}ms" if m["ping"] >= 0 else "오프라인"
+                    add_log(
+                        f"[자동 최적화] 상태(CPU {m['cpu']}%, RAM {m['ram']}%, Ping {ping_txt}) "
+                        f"-> '{target.upper()}' 프로파일 적용 (다음 재시작 시 반영)",
+                        level="ACTION"
+                    )
+        except Exception as e:
+            add_log(f"[모니터 경고] 상태 측정 오류: {e}", level="ERROR")
+            save_error_report("adaptive_loop", f"상태 측정 루프 오류: {e}", exc=e)
+
+        shutdown_event.wait(10)
+
+
+def send_discord(msg):
+    with state_lock:
+        url = webhook_url
+    if not url or not url.startswith(("https://discord.com/", "https://discordapp.com/")):
+        return False
+    try:
+        data = json.dumps({"content": msg}).encode("utf-8")
+        req = urllib.request.Request(
+            url, data=data,
+            headers={"Content-Type": "application/json", "User-Agent": f"MC-Crossplay-Panel/{APP_VERSION.lstrip('v')}.0"}
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            ok = resp.status in (200, 204)
+            add_log(f"[Discord] 알림 전송 {'성공' if ok else '실패'} (HTTP {resp.status})", level="INFO" if ok else "WARN")
+            return ok
+    except Exception as e:
+        add_log(f"[Discord 실패] {e}", level="ERROR")
+        save_error_report("discord_webhook", f"Discord 웹훅 전송 실패: {e}", exc=e)
+        return False
+
+
+def get_local_ip():
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            return s.getsockname()[0]
+    except OSError:
+        # 오프라인 폴백 (/api/status 폴링마다 호출되므로 로그 없음)
+        return "127.0.0.1"
+
+
+def is_running():
+    with proc_lock:
+        return proc is not None and proc.poll() is None
+
+
+def read_stdout(p):
+    try:
+        for line in iter(p.stdout.readline, ""):
+            if not line:
+                break
+            line_s = line.rstrip("\r\n")
+            _srv_context_buf.append(line_s)
+            is_err_line = bool(SERVER_ERROR_RE.search(line_s))
+            add_log(line_s, level="ERROR" if is_err_line else "INFO", category="server")
+
+            if "you need to agree to the eula" in line_s.lower():
+                ensure_eula_accepted()
+
+            if is_err_line:
+                ctx_tail = list(_srv_context_buf)[-6:]
+                save_error_report(
+                    "mc_server_error",
+                    line_s[:200],
+                    extra_lines=[f"감지된 서버 콘솔 줄: {line_s}"] + [f"직전 문맥: {c}" for c in ctx_tail[:-1]],
+                    severity="ERROR"
+                )
+    except Exception as e:
+        add_log(f"[로그 수집 오류] 서버 콘솔 읽기 중단: {e}", level="ERROR")
+        save_error_report("stdout_reader", f"stdout 리더 예외: {e}", exc=e)
+    finally:
+        code = p.wait()
+        add_log(f"[시스템] 서버 프로세스 종료 (종료 코드: {code})", level="INFO" if code == 0 else "ERROR")
+
+    if shutdown_event.is_set() or restart_in_progress:
+        return
+
+    with state_lock:
+        is_manual = manual_stop
+        wd = watchdog_enabled
+
+    if is_manual:
+        send_discord("🛑 마크 서버가 안전하게 종료되었습니다.")
+        return
+
+    # 수동 종료가 아니면(크래시·외부 종료) 항상 자동 오류 리포트를 저장합니다.
+    crash_tail = list(_srv_context_buf)[-10:]
+    save_error_report(
+        "mc_server_crash",
+        f"마크 서버가 비정상 종료되었습니다 (종료 코드: {code})",
+        extra_lines=[f"프로세스 종료 코드: {code}", "수동 종료 여부: 아니오"]
+        + [f"종료 직전 콘솔: {c}" for c in crash_tail],
+        severity="CRITICAL",
+        exit_code=code
+    )
+
+    if not wd:
+        return
+
+    now = time.time()
+    with state_lock:
+        crash_times.append(now)
+        recent = [t for t in crash_times if now - t <= CRASH_WINDOW_SEC]
+    if len(recent) >= MAX_CRASH_RESTARTS:
+        msg = (
+            f"{CRASH_WINDOW_SEC}초 내 {MAX_CRASH_RESTARTS}회 이상 비정상 종료되어 "
+            "자동 복구를 중단했습니다."
+        )
+        add_log(f"[자동 복구 중단] {msg}", level="CRITICAL")
+        save_error_report("watchdog_circuit_open", msg, force=True, severity="CRITICAL")
+        send_discord("⚠️ 마크 서버가 반복 크래시되어 자동 복구를 일시 중단했습니다.")
+        return
+
+    add_log("[자동 복구] 비정상 종료 감지! 5초 후 자동 재시작합니다...", level="WARN")
+    send_discord(f"⚠️ 마크 서버 비정상 종료 (코드 {code}). 5초 후 자동 재시작합니다.")
+    if not shutdown_event.wait(5):
+        with state_lock:
+            still_ok = (not manual_stop) and watchdog_enabled
+        if still_ok:
+            start_server()
+
+
+def start_server():
+    global proc, manual_stop
+    with proc_lock:
+        if proc is not None and proc.poll() is None:
+            return False, "이미 서버가 실행 중입니다."
+
+        jar_path = os.path.join(SERVER_DIR, "server.jar")
+        if not os.path.exists(jar_path):
+            msg = "server/server.jar 파일이 없습니다. PaperMC를 먼저 넣어주세요."
+            add_log(f"[시작 실패] {msg}", level="ERROR")
+            save_error_report("server_jar_missing", msg)
+            return False, msg
+        if os.path.getsize(jar_path) < 512 * 1024 or not zipfile.is_zipfile(jar_path):
+            msg = "Invalid or corrupt jarfile server.jar (파일이 너무 작거나 손상되었습니다. PaperMC를 다시 받으세요.)"
+            add_log(f"[시작 실패] {msg}", level="ERROR")
+            save_error_report("corrupt_jar", msg)
+            return False, msg
+
+        if error_advisor is not None:
+            jinfo = error_advisor._inspect_jar_contents(jar_path)
+            if jinfo.get("is_paper_plugin") and not jinfo.get("has_manifest_main"):
+                msg = "플러그인 파일을 server.jar로 잘못 넣었습니다. server/plugins/로 옮기고 PaperMC 코어를 받으세요."
+                add_log(f"[시작 실패] {msg}", level="ERROR")
+                save_error_report("wrong_jar_type", msg)
+                return False, msg
+            if jinfo.get("is_forge_or_fabric") and not jinfo.get("has_manifest_main"):
+                msg = f"{jinfo.get('mod_type')} 모드 파일을 server.jar 자리에 잘못 넣었습니다. PaperMC 코어를 받으세요."
+                add_log(f"[시작 실패] {msg}", level="ERROR")
+                save_error_report("wrong_jar_type", msg)
+                return False, msg
+
+        j_ok, j_ver = check_java()
+        with state_lock:
+            metrics["java_ok"] = j_ok
+            metrics["java_version"] = j_ver
+        if not j_ok:
+            msg = f"Java가 설치되어 있지 않거나 PATH에 없습니다 ({j_ver}). Java 21(64비트)을 먼저 설치하세요."
+            add_log(f"[시작 실패] {msg}", level="ERROR")
+            save_error_report("java_missing", msg)
+            return False, msg
+
+        if error_advisor is not None:
+            jmaj = error_advisor.parse_java_major(j_ver)
+            if jmaj is not None and jmaj < 21:
+                add_log(f"[경고] 감지된 Java 버전이 낮습니다 ({j_ver}). 최신 PaperMC(1.20.5+)는 Java 21 이상이 필요합니다.", level="WARN")
+
+        srv_port = get_configured_server_port()
+        if is_port_in_use(srv_port):
+            msg = f"포트 {srv_port}가 이미 사용 중입니다. 기존 서버를 종료한 뒤 다시 시도하세요."
+            add_log(f"[시작 실패] {msg}", level="ERROR")
+            save_error_report("port_in_use", msg)
+            return False, msg
+
+        br_port = get_configured_bedrock_port()
+        if is_udp_port_in_use(br_port):
+            add_log(f"[경고] 모바일(Bedrock) UDP 포트 {br_port}가 이미 사용 중일 수 있습니다. Geyser 시작 실패 시 중복 서버를 종료하세요.", level="WARN")
+
+        manual_stop = False
+        ensure_eula_accepted()
+        ensure_geyser_floodgate()
+        with state_lock:
+            prof = applied_profile
+        apply_profile_to_props(prof)
+        jvm_flags = get_safe_jvm_flags(prof)
+        cmd = ["java"] + jvm_flags + ["-jar", "server.jar", "nogui"]
+
+        try:
+            proc = subprocess.Popen(
+                cmd,
+                cwd=SERVER_DIR,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                bufsize=1
+            )
+            add_log(f"[시스템] 서버 시작 (프로파일: {prof.upper()}, {j_ver})", level="ACTION")
+            add_log(f"[실행 명령] {' '.join(cmd)}", level="INFO", category="server")
+            send_discord(f"🟢 마크 서버가 시작되었습니다. (프로파일: `{prof.upper()}`)")
+            threading.Thread(target=read_stdout, args=(proc,), daemon=True, name="mc_stdout").start()
+            return True, f"서버가 시작되었습니다. ({prof.upper()})"
+        except Exception as e:
+            proc = None
+            add_log(f"[시작 실패] Java 프로세스 실행 예외: {e}", level="ERROR")
+            save_error_report("server_start_exception", f"server.jar 실행 실패: {e}", exc=e, extra_lines=[f"실행 명령: {' '.join(cmd)}"])
+            return False, f"실행 실패: {e}"
+
+
+def send_command(cmd):
+    cmd = (cmd or "").strip()
+    if not cmd:
+        return False, "빈 명령어입니다."
+    with proc_lock:
+        if proc is None or proc.poll() is not None or proc.stdin is None:
+            return False, "서버가 실행 중이 아닙니다."
+        try:
+            proc.stdin.write(cmd + "\n")
+            proc.stdin.flush()
+            add_log(f"> {cmd}", level="ACTION", category="server")
+            return True, "명령어 전송 완료"
+        except (BrokenPipeError, OSError) as e:
+            add_log(f"[명령어 전송 실패] {cmd} -> {e}", level="ERROR")
+            save_error_report("command_send", f"명령어 전송 실패 ({cmd}): {e}", exc=e)
+            return False, f"명령어 전송 실패: {e}"
+
+
+def stop_server():
+    global manual_stop
+    with state_lock:
+        manual_stop = True
+    if not is_running():
+        return False, "실행 중인 서버가 없습니다."
+    add_log("[시스템] 안전 종료(stop) 요청", level="ACTION")
+    ok, msg = send_command("stop")
+    return ok, ("안전 종료(stop) 명령을 전송했습니다." if ok else msg)
+
+
+def restart_server_async():
+    global restart_in_progress
+    with state_lock:
+        if restart_in_progress:
+            return False, "이미 재시작이 진행 중입니다."
+        restart_in_progress = True
+
+    def _worker():
+        global restart_in_progress
+        try:
+            add_log("[시스템] 안전 재시작 시퀀스 시작", level="ACTION")
+            if is_running():
+                stop_server()
+                for _ in range(30):
+                    if not is_running():
+                        break
+                    time.sleep(1)
+                if is_running():
+                    msg = "30초 내 종료되지 않아 재시작을 중단했습니다."
+                    add_log(f"[재시작 경고] {msg}", level="ERROR")
+                    save_error_report("restart_timeout", msg)
+                    return
+            ok, msg = start_server()
+            if not ok:
+                add_log(f"[재시작 실패] {msg}", level="ERROR")
+        finally:
+            with state_lock:
+                restart_in_progress = False
+
+    threading.Thread(target=_worker, daemon=True, name="mc_restart").start()
+    return True, "안전 재시작을 진행합니다 (종료 대기 후 자동 시작)."
+
+
+def create_backup():
+    global last_backup
+    world_dir = os.path.join(SERVER_DIR, "world")
+    if not os.path.exists(world_dir):
+        return False, "백업할 server/world 폴더가 아직 없습니다."
+
+    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+    zname = f"world_backup_{ts}.zip"
+    zpath = os.path.join(BACKUP_DIR, zname)
+
+    running = is_running()
+    if running:
+        send_command("save-off")
+        send_command("save-all flush")
+        time.sleep(1.0)
+
+    try:
+        with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as zf:
+            for r, _, fs in os.walk(world_dir):
+                for fn in fs:
+                    full = os.path.join(r, fn)
+                    try:
+                        zf.write(full, os.path.relpath(full, SERVER_DIR))
+                    except (OSError, PermissionError):
+                        pass
+        with state_lock:
+            last_backup = ts
+
+        all_b = sorted(
+            [f for f in os.listdir(BACKUP_DIR) if f.endswith(".zip")],
+            reverse=True
+        )
+        for old in all_b[MAX_BACKUPS:]:
+            try:
+                os.remove(os.path.join(BACKUP_DIR, old))
+            except Exception as e:
+                add_log(f"[백업 경고] 오래된 백업 삭제 실패 ({old}): {type(e).__name__}: {e}", level="WARN")
+
+        add_log(f"[백업] 생성 완료: {zname} (최신 {MAX_BACKUPS}개 유지)", level="ACTION")
+        send_discord(f"💾 월드 백업 완료: `{zname}`")
+        return True, f"백업 완료: {zname}"
+    except Exception as e:
+        add_log(f"[백업 실패] {e}", level="ERROR")
+        save_error_report("backup_create", f"월드 백업 생성 실패: {e}", exc=e)
+        return False, f"백업 실패: {e}"
+    finally:
+        if running:
+            send_command("save-on")
+
+
+def restore_backup(filename):
+    if is_running():
+        return False, "복원하기 전에 먼저 서버를 안전 종료(stop)하세요."
+    safe_name = os.path.basename(filename or "")
+    if not safe_name.endswith(".zip"):
+        return False, "올바른 백업 파일이 아닙니다."
+    zpath = os.path.join(BACKUP_DIR, safe_name)
+    if not os.path.exists(zpath):
+        return False, "백업 파일을 찾을 수 없습니다."
+    world_dir = os.path.join(SERVER_DIR, "world")
+    old_dir = os.path.join(SERVER_DIR, "world_before_restore")
+    moved_old = False
+    try:
+        with zipfile.ZipFile(zpath, "r") as zf:
+            for member in zf.namelist():
+                norm = os.path.normpath(member)
+                if norm.startswith("..") or os.path.isabs(norm):
+                    raise ValueError(f"안전하지 않은 경로 감지: {member}")
+            if os.path.exists(old_dir):
+                shutil.rmtree(old_dir, ignore_errors=True)
+            if os.path.exists(world_dir):
+                shutil.move(world_dir, old_dir)
+                moved_old = True
+            zf.extractall(SERVER_DIR)
+        add_log(f"[복원] 백업 복원 완료: {safe_name} (이전 월드는 world_before_restore 에 보관)", level="ACTION")
+        return True, f"복원 완료: {safe_name}"
+    except Exception as e:
+        if moved_old and os.path.exists(old_dir) and not os.path.exists(world_dir):
+            try:
+                shutil.move(old_dir, world_dir)
+                add_log("[복원 복구] 실패한 복원을 되돌려 기존 월드를 그대로 유지했습니다.", level="WARN")
+            except OSError as rollback_err:
+                add_log(f"[복원 경고] 기존 월드 되돌리기 실패: {rollback_err}. server/world_before_restore 폴더를 확인하세요.", level="ERROR")
+        add_log(f"[복원 실패] {safe_name}: {e}", level="ERROR")
+        save_error_report("backup_restore", f"백업 복원 실패 ({safe_name}): {e}", exc=e)
+        return False, f"복원 실패: {e}"
+
+
+def list_backups():
+    items = []
+    if not os.path.exists(BACKUP_DIR):
+        return items
+    for f in sorted(os.listdir(BACKUP_DIR), reverse=True):
+        if f.endswith(".zip"):
+            p = os.path.join(BACKUP_DIR, f)
+            try:
+                st = os.stat(p)
+                items.append({
+                    "name": f,
+                    "size_mb": round(st.st_size / (1024 * 1024), 2),
+                    "mtime": datetime.fromtimestamp(st.st_mtime).strftime("%Y-%m-%d %H:%M:%S")
+                })
+            except OSError:
+                pass
+    return items
+
+
+def list_log_files():
+    """logs/ 와 logs/error_reports/ 내부의 .txt 파일 목록을 반환합니다."""
+    def _scan(folder, category):
+        out = []
+        if not os.path.exists(folder):
+            return out
+        for fn in os.listdir(folder):
+            if not fn.lower().endswith(".txt"):
+                continue
+            full = os.path.join(folder, fn)
+            if not os.path.isfile(full):
+                continue
+            try:
+                st = os.stat(full)
+                out.append({
+                    "name": fn,
+                    "category": category,
+                    "size_kb": round(st.st_size / 1024, 1),
+                    "mtime": datetime.fromtimestamp(st.st_mtime).strftime("%Y-%m-%d %H:%M:%S"),
+                    "_ts": st.st_mtime
+                })
+            except OSError:
+                pass
+        out.sort(key=lambda x: x["_ts"], reverse=True)
+        for item in out:
+            item.pop("_ts", None)
+        return out
+
+    return {
+        "logs": _scan(LOGS_DIR, "logs"),
+        "errors": _scan(ERROR_REPORT_DIR, "errors"),
+    }
+
+
+def _resolve_safe_log_path(category, filename):
+    base = ERROR_REPORT_DIR if category == "errors" else LOGS_DIR if category == "logs" else None
+    if not base:
+        return None
+    safe_name = os.path.basename(filename or "")
+    if not safe_name.lower().endswith(".txt") or safe_name != filename:
+        return None
+    candidate = os.path.realpath(os.path.join(base, safe_name))
+    base_real = os.path.realpath(base)
+    if os.path.commonpath([candidate, base_real]) != base_real:
+        return None
+    if not os.path.isfile(candidate):
+        return None
+    return candidate
+
+
+def list_plugins():
+    if not os.path.exists(PLUGINS_DIR):
+        return []
+    return sorted([f for f in os.listdir(PLUGINS_DIR) if f.lower().endswith(".jar")])
+
+
+def list_folder_preview(folder, suffixes=None, limit=30):
+    """대시보드에 보여줄 폴더 안 항목 이름 목록입니다. (없으면 빈 목록)"""
+    try:
+        if not os.path.isdir(folder):
+            return []
+        names = []
+        for fn in sorted(os.listdir(folder)):
+            if fn.startswith(".") or fn.startswith("~"):
+                continue
+            if suffixes and not fn.lower().endswith(tuple(suffixes)):
+                continue
+            names.append(fn)
+        return names[:limit]
+    except OSError:
+        return []
+
+
+def make_qr_png_bytes(data_str):
+    try:
+        import qrcode
+        qr = qrcode.QRCode(border=1, box_size=5)
+        qr.add_data(data_str)
+        qr.make(fit=True)
+        img = qr.make_image(fill_color="black", back_color="white")
+        buf = io.BytesIO()
+        img.save(buf, format="PNG")
+        return buf.getvalue()
+    except ImportError:
+        # 선택 패키지(qrcode/Pillow) 미설치 폴백
+        return None
+    except Exception as e:
+        add_log(f"[QR 경고] QR 코드 생성 실패: {type(e).__name__}: {e}", level="WARN")
+        return None
+
+
+class ThreadingHTTPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
+    # Windows에서는 SO_REUSEADDR를 켜면 다른 프로그램이 쓰는 포트에도 bind가 성공해 버려
+    # 포트 충돌 감지(8787 -> 다음 빈 포트)가 무력화됩니다. 그래서 Windows에서는 끕니다.
+    allow_reuse_address = (os.name != "nt")
+    daemon_threads = True
+
+
+ALLOWED_STATIC_FILES = {
+    "/dashboard.html",
+    "/manual.html",
+    "/PaperMC_AutoServer_Guide.html",
+    "/favicon.ico",
+    "/icon-192.png",
+    "/icon-512.png",
+    "/manifest.json",
+}
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=BASE_DIR, **kwargs)
+
+    def guess_type(self, path):
+        # Windows 레지스트리 mimetype 설정과 무관하게 HTML 은 항상 UTF-8 로 내려 한글 깨짐을 막습니다.
+        lower = str(path).lower()
+        if lower.endswith(".html") or lower.endswith(".htm"):
+            return "text/html; charset=utf-8"
+        return super().guess_type(path)
+
+    def log_message(self, format, *args):
+        msg = format % args
+        # 폴링용 정상 요청은 제외해 app_activity 로그 가독성을 유지합니다.
+        if ('"/api/status' in msg or '"/api/logs/list' in msg) and " 200 " in msg:
+            return
+        if " 404 " in msg and "favicon.ico" in msg:
+            return
+        lvl = "ERROR" if any(c in msg for c in (" 500 ", " 502 ", " 503 ")) else "INFO"
+        add_log(f"[HTTP] {msg}", level=lvl)
+
+    def send_json(self, obj, code=200):
+        try:
+            body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            pass
+
+    def send_text_file(self, path, download=False):
+        try:
+            with open(path, "rb") as f:
+                data = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            if download:
+                fname = urllib.parse.quote(os.path.basename(path))
+                self.send_header("Content-Disposition", f"attachment; filename*=UTF-8''{fname}")
+            self.end_headers()
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            pass
+
+    def do_GET(self):
+        try:
+            p = urllib.parse.urlparse(self.path)
+            if p.path == "/ip":
+                return self.send_json({"ip": get_local_ip()})
+            if p.path == "/api/status":
+                with state_lock:
+                    return self.send_json({
+                        "app": "papermc-panel",
+                        "version": APP_VERSION,
+                        "panel_port": PORT,
+                        "bridge_port": BRIDGE_HTTP_PORT,
+                        "bridge_discovery_port": BRIDGE_DISCOVERY_PORT,
+                        "running": is_running(),
+                        "watchdog": watchdog_enabled,
+                        "auto_error_save": auto_error_save,
+                        "last_error_report": last_error_report,
+                        "error_report_count": _count_error_reports(),
+                        "active_diagnosis": active_diagnosis,
+                        "recent_diagnoses": list(recent_diagnoses)[:10],
+                        "ip": get_local_ip(),
+                        "last_backup": last_backup,
+                        "webhook": webhook_url,
+                        "logs": list(logs),
+                        "app_logs": list(app_logs),
+                        "server_logs": list(server_logs),
+                        "mode": mode,
+                        "applied_profile": applied_profile,
+                        "metrics": dict(metrics),
+                        "server_jar_exists": os.path.exists(os.path.join(SERVER_DIR, "server.jar")),
+                        "plugins": list_plugins(),
+                        "java_packs": list_folder_preview(os.path.join(BASE_DIR, "java_packs"), (".zip", ".jar")),
+                        "java_mods": list_folder_preview(os.path.join(BASE_DIR, "java_mods"), (".jar", ".zip")),
+                        "bedrock_packs": list_folder_preview(os.path.join(BASE_DIR, "bedrock_packs"), (".mcpack",)),
+                        "bedrock_addons_out": list_folder_preview(os.path.join(BASE_DIR, "bedrock_addons_out")),
+                    })
+            if p.path == "/api/backups":
+                return self.send_json({"backups": list_backups()})
+            if p.path == "/api/logs/list":
+                return self.send_json(list_log_files())
+            if p.path == "/api/diagnose":
+                if error_advisor is None:
+                    return self.send_json({"ok": False, "message": "error_advisor.py 모듈을 찾을 수 없습니다."}, 500)
+                with state_lock:
+                    prof = applied_profile
+                health = error_advisor.run_health_check(
+                    base_dir=BASE_DIR,
+                    server_running=is_running(),
+                    applied_profile=prof
+                )
+                return self.send_json(health)
+            if p.path == "/api/guide/prerequisites":
+                if not os.path.exists(GUIDE_FILE):
+                    return self.send_json({"ok": False, "message": "필수_준비물_및_유의점_가이드.txt 파일을 찾을 수 없습니다."}, 404)
+                qs = urllib.parse.parse_qs(p.query)
+                dl = qs.get("download", ["0"])[0] == "1"
+                return self.send_text_file(GUIDE_FILE, download=dl)
+            if p.path in ("/api/logs/read", "/api/logs/download"):
+                qs = urllib.parse.parse_qs(p.query)
+                category = qs.get("category", [""])[0]
+                name = qs.get("name", [""])[0]
+                fpath = _resolve_safe_log_path(category, name)
+                if not fpath:
+                    return self.send_json({"ok": False, "message": "잘못되었거나 존재하지 않는 로그 파일입니다."}, 404)
+                return self.send_text_file(fpath, download=(p.path.endswith("/download")))
+            if p.path == "/qr":
+                qs = urllib.parse.parse_qs(p.query)
+                png = make_qr_png_bytes(qs.get("data", [""])[0])
+                if png:
+                    try:
+                        self.send_response(200)
+                        self.send_header("Content-Type", "image/png")
+                        self.send_header("Content-Length", str(len(png)))
+                        self.end_headers()
+                        self.wfile.write(png)
+                    except (BrokenPipeError, ConnectionResetError, OSError):
+                        pass
+                else:
+                    self.send_response(404)
+                    self.end_headers()
+                return
+            if p.path == "/":
+                self.path = "/dashboard.html"
+                p = urllib.parse.urlparse(self.path)
+            # 보안: panel_config.json, .py, .bat 등 민감 파일의 직접 HTTP 열람 차단
+            if p.path not in ALLOWED_STATIC_FILES:
+                return self.send_json({"ok": False, "message": "허용되지 않은 경로입니다."}, 403)
+            return super().do_GET()
+        except Exception as e:
+            add_log(f"[HTTP GET 예외] {self.path}: {e}", level="ERROR")
+            save_error_report("http_get", f"GET {self.path} 처리 중 오류: {e}", exc=e)
+            return self.send_json({"ok": False, "message": "내부 서버 오류"}, 500)
+
+    def do_POST(self):
+        global watchdog_enabled, webhook_url, mode, auto_error_save, active_diagnosis
+        try:
+            ln = int(self.headers.get("Content-Length", 0))
+            raw = self.rfile.read(ln) if ln else b"{}"
+            body = json.loads(raw.decode("utf-8")) if raw else {}
+        except Exception as e:
+            add_log(f"[HTTP POST JSON 오류] {self.path}: {e}", level="WARN")
+            return self.send_json({"ok": False, "message": "잘못된 JSON 요청"}, 400)
+
+        try:
+            if self.path == "/api/mode":
+                m = str(body.get("mode", "auto")).lower()
+                if m not in ("auto", "eco", "balanced", "lowlat"):
+                    return self.send_json({"ok": False, "message": "지원하지 않는 모드"}, 400)
+                with state_lock:
+                    mode = m
+                if m != "auto":
+                    apply_profile_to_props(m)
+                    add_log(f"[모드 전환] 수동 모드 적용: {m.upper()} (다음 재시작 시 반영)", level="ACTION")
+                else:
+                    add_log("[모드 전환] 유기적 자동 전환(AUTO) 활성화", level="ACTION")
+                save_config()
+                return self.send_json({"ok": True, "message": f"모드 적용: {m.upper()}"})
+
+            if self.path == "/api/start":
+                ok, msg = start_server()
+                with state_lock:
+                    ad = active_diagnosis if not ok else None
+                return self.send_json({"ok": ok, "message": msg, "diagnosis": ad})
+            if self.path == "/api/stop":
+                ok, msg = stop_server()
+                return self.send_json({"ok": ok, "message": msg})
+            if self.path == "/api/restart":
+                ok, msg = restart_server_async()
+                return self.send_json({"ok": ok, "message": msg})
+            if self.path == "/api/watchdog/toggle":
+                with state_lock:
+                    watchdog_enabled = not watchdog_enabled
+                    wd = watchdog_enabled
+                save_config()
+                add_log(f"[자동 복구] Watchdog: {'ON' if wd else 'OFF'}", level="ACTION")
+                return self.send_json({"ok": True, "watchdog": wd})
+            if self.path == "/api/command":
+                ok, msg = send_command(body.get("command", ""))
+                return self.send_json({"ok": ok, "message": msg})
+            if self.path == "/api/backup":
+                ok, msg = create_backup()
+                return self.send_json({"ok": ok, "message": msg, "diagnosis": active_diagnosis if not ok else None})
+            if self.path == "/api/backup/restore":
+                ok, msg = restore_backup(body.get("name", ""))
+                return self.send_json({"ok": ok, "message": msg, "diagnosis": active_diagnosis if not ok else None})
+            if self.path == "/api/webhook":
+                with state_lock:
+                    webhook_url = str(body.get("url", "")).strip()
+                save_config()
+                add_log("[설정 변경] Discord 웹훅 URL 갱신", level="ACTION")
+                return self.send_json({"ok": True, "message": "Discord 웹훅이 저장되었습니다."})
+            if self.path == "/api/webhook/test":
+                ok = send_discord(f"✅ 마크 크로스플레이 서버 패널 {APP_VERSION} 웹훅 테스트 알림입니다.")
+                return self.send_json({"ok": ok, "message": "전송 성공!" if ok else "전송 실패 (Discord URL 확인)"})
+            if self.path == "/api/convert":
+                try:
+                    import resource_pack_converter
+                    summary = resource_pack_converter.main(sync_geyser=False, interactive=False)
+                    add_log(f"[리소스팩 변환] {summary}", level="ACTION")
+                    return self.send_json({"ok": True, "message": summary})
+                except Exception as e:
+                    add_log(f"[리소스팩 변환 실패] {e}", level="ERROR")
+                    save_error_report("converter_api", f"리소스팩 변환 호출 실패: {e}", exc=e)
+                    return self.send_json({"ok": False, "message": f"변환 오류: {e}", "diagnosis": active_diagnosis})
+            if self.path == "/api/fix-geyser":
+                changed = ensure_geyser_floodgate()
+                msg = "auth-type을 floodgate로 수정했습니다." if changed else "수정할 항목이 없거나 config.yml이 아직 없습니다."
+                return self.send_json({"ok": True, "message": msg})
+            if self.path == "/api/fix-eula":
+                changed = ensure_eula_accepted()
+                msg = "server/eula.txt를 eula=true로 자동 동의했습니다." if changed else "이미 eula=true로 설정되어 있습니다."
+                return self.send_json({"ok": True, "message": msg})
+            if self.path == "/api/diagnose/text":
+                raw_txt = str(body.get("text", "")).strip()
+                if not raw_txt:
+                    return self.send_json({"ok": False, "message": "진단할 오류 문구를 입력하세요."}, 400)
+                diag = error_advisor.diagnose_error(raw_txt, tag="manual_input") if error_advisor else _fallback_diagnose(raw_txt)
+                return self.send_json({"ok": True, "diagnosis": diag})
+            if self.path == "/api/diagnose/report":
+                name = str(body.get("name", ""))
+                fpath = _resolve_safe_log_path("errors", name)
+                if not fpath:
+                    return self.send_json({"ok": False, "message": "오류 리포트 파일을 찾을 수 없습니다."}, 404)
+                with open(fpath, "r", encoding="utf-8", errors="replace") as f:
+                    content = f.read(30000)
+                diag = error_advisor.diagnose_error(content, tag=name) if error_advisor else _fallback_diagnose(content, tag=name)
+                diag["report_file"] = name
+                return self.send_json({"ok": True, "diagnosis": diag})
+            if self.path == "/api/diagnose/dismiss":
+                with state_lock:
+                    active_diagnosis = None
+                return self.send_json({"ok": True})
+            if self.path == "/api/diagnose/save":
+                if error_advisor is None:
+                    return self.send_json({"ok": False, "message": "error_advisor.py 모듈 없음"}, 500)
+                with state_lock:
+                    prof = applied_profile
+                health = error_advisor.run_health_check(base_dir=BASE_DIR, server_running=is_running(), applied_profile=prof)
+                fpath = error_advisor.save_diagnosis_report(health, base_dir=BASE_DIR)
+                fname = os.path.basename(fpath)
+                add_log(f"[진단 저장] 환경 진단 리포트 생성: logs/error_reports/{fname}", level="ACTION")
+                return self.send_json({"ok": True, "file": fname, "message": f"진단 리포트 저장 완료: logs/error_reports/{fname}"})
+
+            # Logging & Error Report endpoints
+            if self.path == "/api/logs/toggle-auto-error":
+                with state_lock:
+                    auto_error_save = not auto_error_save
+                    val = auto_error_save
+                save_config()
+                add_log(f"[로그 설정] 오류 자동 저장: {'ON' if val else 'OFF'}", level="ACTION")
+                return self.send_json({"ok": True, "auto_error_save": val})
+            if self.path == "/api/logs/save-snapshot":
+                fname = export_combined_log_file("manual")
+                return self.send_json({"ok": True, "file": fname, "message": f"로그 저장 완료: logs/{fname}"})
+            if self.path == "/api/logs/test-error":
+                fname = save_error_report(
+                    "manual_test",
+                    "사용자가 대시보드에서 실행한 오류 자동 저장 테스트 리포트입니다.",
+                    extra_lines=["실제 오류가 아니며 자동 저장 기능 정상 작동 확인용입니다."],
+                    force=True,
+                    severity="TEST"
+                )
+                return self.send_json({"ok": bool(fname), "file": fname, "message": f"테스트 리포트 저장됨: logs/error_reports/{fname}" if fname else "저장 실패"})
+            if self.path == "/api/logs/open-folder":
+                target = ERROR_REPORT_DIR if body.get("target") == "errors" else LOGS_DIR
+                if os.name == "nt":
+                    os.startfile(target)
+                    return self.send_json({"ok": True, "message": f"폴더 열기 완료: {target}"})
+                return self.send_json({"ok": True, "message": f"이 환경에서는 수동으로 여세요: {target}"})
+            if self.path == "/api/client-error":
+                msg = str(body.get("message", "알 수 없는 브라우저 오류"))[:500]
+                src = str(body.get("source", ""))[:200]
+                stack = str(body.get("stack", ""))[:3000]
+                add_log(f"[웹 UI 오류] {msg}", level="ERROR")
+                fname = save_error_report(
+                    "frontend_js",
+                    msg,
+                    tb_text=stack or None,
+                    extra_lines=[f"발생 위치: {src}"] if src else None,
+                    severity="ERROR"
+                )
+                return self.send_json({"ok": True, "file": fname})
+
+            return self.send_json({"ok": False, "message": "알 수 없는 요청"}, 404)
+        except Exception as e:
+            add_log(f"[HTTP POST 예외] {self.path}: {e}", level="ERROR")
+            save_error_report("http_post", f"POST {self.path} 처리 중 오류: {e}", exc=e)
+            return self.send_json({"ok": False, "message": f"내부 오류 (리포트 자동 저장됨): {e}"}, 500)
+
+
+def _on_exit():
+    add_log(f"[종료] {APP_NAME} {APP_VERSION} 종료 처리 완료", level="INFO")
+
+
+def parse_panel_args(argv=None):
+    parser = argparse.ArgumentParser(
+        prog="viewer.py",
+        description=f"{APP_NAME} {APP_VERSION} - PC 대시보드 로컬 서버",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=None,
+        help=f"PC 대시보드 HTTP 포트 (기본 {DEFAULT_PANEL_PORT}, 환경변수 {PANEL_PORT_ENV} 로도 변경 가능)",
+    )
+    parser.add_argument("--no-browser", action="store_true", help="브라우저/창을 자동으로 열지 않습니다.")
+    parser.add_argument("--no-window", action="store_true", help="pywebview 독립 창 대신 기본 브라우저를 사용합니다.")
+    args, _unknown = parser.parse_known_args(argv)
+    return args
+
+
+def resolve_preferred_port(cli_port=None):
+    """명령행 --port > 환경변수 PAPERMC_PANEL_PORT > 기본 8787 순서로 원하는 포트를 정합니다."""
+    raw = cli_port if cli_port is not None else os.environ.get(PANEL_PORT_ENV, "").strip()
+    if raw in ("", None):
+        return DEFAULT_PANEL_PORT, "기본값"
+    try:
+        value = int(raw)
+        if 1 <= value <= 65535:
+            return value, ("명령행 --port" if cli_port is not None else f"환경변수 {PANEL_PORT_ENV}")
+    except (TypeError, ValueError):
+        pass
+    add_log(f"[포트 안내] 잘못된 포트 값({raw})이라 기본 포트 {DEFAULT_PANEL_PORT}을 사용합니다.", level="WARN")
+    return DEFAULT_PANEL_PORT, "기본값(잘못된 설정 무시)"
+
+
+def probe_existing_panel(port, timeout=1.0):
+    """같은 포트에서 이미 PaperMC 제어 패널이 응답하는지 확인합니다."""
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/status", timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="replace"))
+        return isinstance(data, dict) and data.get("app") == "papermc-panel"
+    except (OSError, ValueError, http.client.HTTPException, UnicodeError):
+        return False
+
+
+def create_panel_server(preferred, scan_range=PORT_SCAN_RANGE):
+    """원하는 포트로 대시보드 서버를 엽니다.
+
+    반환: (httpd 또는 None, port, status, error)
+      status == "ok"       : 원하는 포트로 열기 성공
+      status == "fallback" : 사용 중이라 다음 빈 포트로 자동 대체 성공
+      status == "existing" : 같은 포트에서 기존 제어 패널이 이미 실행 중
+      status == "failed"   : 연속된 포트가 모두 사용 중
+    """
+    last_err = None
+    for offset in range(0, max(1, int(scan_range)) + 1):
+        candidate = preferred + offset
+        if candidate > 65535:
+            break
+        try:
+            return ThreadingHTTPServer(("127.0.0.1", candidate), Handler), candidate, ("ok" if offset == 0 else "fallback"), None
+        except OSError as e:
+            last_err = e
+            if offset == 0 and probe_existing_panel(candidate):
+                return None, candidate, "existing", e
+            if offset == 0:
+                add_log(f"[포트 안내] 포트 {candidate} 사용 중({e}) -> 다음 빈 포트를 찾습니다.", level="WARN")
+    return None, preferred, "failed", last_err
+
+
+def main(argv=None):
+    global PORT
+    args = parse_panel_args(argv)
+    install_exception_hooks()
+    atexit.register(_on_exit)
+    cleanup_old_logs()
+    load_config()
+    os.chdir(BASE_DIR)
+
+    preferred, port_source = resolve_preferred_port(args.port)
+    add_log("========================================================", level="INFO")
+    add_log(f"[시작] {APP_NAME} {APP_VERSION} 시작 (원하는 포트: {preferred}, {port_source})", level="ACTION")
+    j_ok, j_ver = check_java()
+    add_log(f"[환경] OS={platform.platform()} / Python={sys.version.splitlines()[0]} / Java={j_ver} / IP={get_local_ip()}", level="INFO")
+    with state_lock:
+        metrics["java_ok"] = j_ok
+        metrics["java_version"] = j_ver
+
+    httpd, port, status, err = create_panel_server(preferred)
+    if status == "existing":
+        url = f"http://127.0.0.1:{port}/dashboard.html"
+        add_log(f"[안내] 포트 {port}에서 이미 실행 중인 제어 패널을 찾았습니다. 브라우저만 엽니다: {url}", level="WARN")
+        print("=" * 62)
+        print(f"  이미 {APP_NAME} {APP_VERSION} 이(가) 실행 중입니다.")
+        print(f"  브라우저 주소: {url}")
+        print("=" * 62)
+        if not args.no_browser:
+            webbrowser.open(url)
+        return 0
+    if httpd is None:
+        upper = min(preferred + PORT_SCAN_RANGE, 65535)
+        msg = (
+            f"제어 패널 포트를 열지 못했습니다. {preferred}~{upper} 범위가 모두 사용 중입니다. "
+            f"다른 프로그램을 종료하거나 --port 로 빈 포트를 지정하세요. (마지막 오류: {err})"
+        )
+        add_log(f"[오류] {msg}", level="ERROR")
+        print(f"[오류] {msg}")
+        return 1
+
+    PORT = port
+    if status == "fallback":
+        fallback_msg = (
+            f"[안내] 포트 {preferred} ({port_source}) 이(가) 이미 다른 프로그램이 사용 중이라 "
+            f"대신 {port} 번 포트로 제어 패널을 열었습니다. 아래 주소를 사용하세요."
+        )
+        add_log(fallback_msg, level="WARN")
+        print(fallback_msg)
+
+    threading.Thread(target=httpd.serve_forever, daemon=True, name="http_server").start()
+    threading.Thread(target=adaptive_loop, daemon=True, name="adaptive_loop").start()
+    url = f"http://127.0.0.1:{port}/dashboard.html"
+    print("=" * 62)
+    print(f"  {APP_NAME} {APP_VERSION} 실행 중")
+    print("=" * 62)
+    print(f"  PC 대시보드 주소      : {url}   (포트 {port}, {port_source})")
+    print(f"  휴대폰 리모컨 브리지  : HTTP {BRIDGE_HTTP_PORT} / UDP {BRIDGE_DISCOVERY_PORT} (모바일앱_실행.bat)")
+    print("                         -> 포트가 달라 대시보드와 동시에 켜도 충돌하지 않습니다.")
+    print(f"  감지된 내부 IP        : {get_local_ip()}")
+    print(f"  자동 로그 저장 위치   : {LOGS_DIR}")
+    print(f"  자동 오류 리포트 위치 : {ERROR_REPORT_DIR}")
+    print(f"  필수 준비물·유의점    : {GUIDE_FILE}")
+    print(f"  자동 오류 진단 엔진   : {'활성' if error_advisor else '비활성(error_advisor.py 누락)'}")
+    print(f"  다른 포트로 바꾸기     : set {PANEL_PORT_ENV}=8790  (또는 python viewer.py --port 8790)")
+    print("=" * 62)
+
+    opened_in_window = False
+    if not args.no_browser and not args.no_window:
+        try:
+            import webview
+            webview.create_window(f"마크 크로스플레이 서버 대시보드 {APP_VERSION}", url, width=1200, height=880)
+            webview.start()
+            opened_in_window = True
+        except ImportError:
+            # 선택 패키지(pywebview) 미설치 폴백: 아래에서 기본 브라우저로 엽니다.
+            pass
+        except Exception as e:
+            add_log(f"[GUI 경고] pywebview 실행 실패, 기본 브라우저로 엽니다: {type(e).__name__}: {e}", level="WARN")
+    if not opened_in_window and not args.no_browser:
+        webbrowser.open(url)
+
+    try:
+        if sys.stdin is not None and sys.stdin.isatty():
+            input("제어 패널을 종료하려면 엔터를 누르세요...\n")
+        else:
+            # 자동화/창 없는 실행: 프로세스가 종료 신호를 받을 때까지 서버를 유지합니다.
+            while True:
+                time.sleep(0.5)
+    except (KeyboardInterrupt, EOFError):
+        pass
+
+    shutdown_event.set()
+    if is_running():
+        stop_server()
+        for _ in range(15):
+            if not is_running():
+                break
+            time.sleep(0.5)
+    httpd.shutdown()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

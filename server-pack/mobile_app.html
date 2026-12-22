@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>MC 서버 모바일 리모컨</title>
+<style>
+  :root {
+    --bg: #0b1220; --card: #18233c; --card-2: #111a2e; --border: #2b3b5c;
+    --text: #f1f5f9; --text-2: #cbd5e1; --muted: #94a3b8;
+    --accent: #38bdf8; --accent-ink: #042235; --green: #34d399; --green-ink: #04241a;
+    --red: #f87171; --red-ink: #3a0606; --amber: #fbbf24; --amber-ink: #3a2500;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #eef2f7; --card: #ffffff; --card-2: #f5f8fc; --border: #cbd5e1;
+      --text: #0f172a; --text-2: #1e293b; --muted: #526075;
+      --accent: #0284c7; --accent-ink: #ffffff; --green: #059669; --green-ink: #ffffff;
+      --red: #dc2626; --red-ink: #ffffff; --amber: #b45309; --amber-ink: #ffffff;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0; padding: 14px 14px calc(36px + env(safe-area-inset-bottom));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.5;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  header .t { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  header .logo { width: 42px; height: 42px; border-radius: 12px; background: rgba(56,189,248,0.16); border: 1px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+  header h1 { font-size: 1.2rem; margin: 0; line-height: 1.25; }
+  header .sub { font-size: 0.74rem; color: var(--muted); }
+  .pill { font-size: 0.76rem; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: var(--card); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
+  .pill.on { background: rgba(52,211,153,0.16); color: var(--green); border-color: var(--green); }
+  .pill.off { background: rgba(248,113,113,0.16); color: var(--red); border-color: var(--red); }
+  .pill.wait { background: rgba(251,191,36,0.16); color: var(--amber); border-color: var(--amber); }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(0,0,0,0.16); }
+  .card h2 { font-size: 0.95rem; color: var(--accent); margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card h2 small { color: var(--muted); font-weight: 500; font-size: 0.74rem; }
+
+  .banner { display: none; border-radius: 14px; padding: 12px 14px; font-size: 0.86rem; margin-bottom: 14px; line-height: 1.55; border: 1px solid var(--border); background: var(--card); }
+  .banner.show { display: block; }
+  .banner.ok { border-color: var(--green); background: rgba(52,211,153,0.12); }
+  .banner.err { border-color: var(--red); background: rgba(248,113,113,0.12); }
+  .banner.warn { border-color: var(--amber); background: rgba(251,191,36,0.12); }
+  .banner b { display: block; margin-bottom: 2px; }
+
+  label { display: block; font-size: 0.8rem; color: var(--text-2); margin-bottom: 6px; font-weight: 700; }
+  .pin-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  input {
+    width: 100%; padding: 14px 14px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--card-2); color: var(--text); font-size: 1.1rem; letter-spacing: 0.18em;
+    font-weight: 700; text-align: center;
+  }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .eye-btn { flex-shrink: 0; width: 54px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 1.1rem; cursor: pointer; }
+
+  button.action {
+    width: 100%; min-height: 54px; padding: 14px 16px; border: none; border-radius: 14px;
+    font-size: 1rem; font-weight: 800; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform 0.08s, opacity 0.15s;
+  }
+  button.action:active { transform: scale(0.98); }
+  button.action:disabled { opacity: 0.55; cursor: progress; }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-green { background: var(--green); color: var(--green-ink); }
+  .btn-dark { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-red { background: var(--red); color: var(--red-ink); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 13px 12px; }
+  .stat .label { font-size: 0.74rem; color: var(--muted); margin-bottom: 3px; }
+  .stat .val { font-size: 1.16rem; font-weight: 800; }
+  .val.on { color: var(--green); }
+  .val.off { color: var(--red); }
+
+  .addr-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .addr-box .addr { font-family: ui-monospace, Consolas, monospace; font-size: 0.95rem; font-weight: 700; word-break: break-all; }
+  .addr-box .tag { font-size: 0.68rem; color: var(--muted); display: block; font-weight: 600; }
+  .mini-btn { flex-shrink: 0; min-height: 42px; padding: 8px 12px; font-size: 0.82rem; font-weight: 800; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+
+  .quick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  pre { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 0.76rem; line-height: 1.5; max-height: 230px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; margin: 0; font-family: ui-monospace, Consolas, monospace; color: var(--text-2); }
+  .hint { font-size: 0.8rem; color: var(--muted); margin: 10px 0 0; line-height: 1.55; }
+  .hint b { color: var(--text-2); }
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: st; }
+  .steps li { position: relative; padding: 6px 0 6px 30px; font-size: 0.84rem; color: var(--text-2); counter-increment: st; }
+  .steps li::before { content: counter(st); position: absolute; left: 0; top: 6px; width: 22px; height: 22px; border-radius: 50%; background: rgba(56,189,248,0.16); color: var(--accent); border: 1px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 800; }
+  code { background: var(--card-2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; font-family: ui-monospace, Consolas, monospace; font-size: 0.84em; }
+
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 0.85rem; color: var(--text-2); }
+  .switch { position: relative; width: 50px; height: 28px; flex-shrink: 0; }
+  .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .slider { position: absolute; inset: 0; background: var(--border); border-radius: 999px; transition: 0.2s; pointer-events: none; }
+  .slider::before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: 0.2s; }
+  .switch input:checked + .slider { background: var(--accent); }
+  .switch input:checked + .slider::before { transform: translateX(22px); }
+
+  .toast {
+    position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(8px);
+    max-width: calc(100vw - 28px); background: var(--card); color: var(--text); border: 1px solid var(--accent);
+    padding: 12px 18px; border-radius: 999px; font-size: 0.86rem; font-weight: 700; box-shadow: 0 8px 22px rgba(0,0,0,0.3);
+    opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 999; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.err { border-color: var(--red); }
+  @media (max-width: 360px) { .grid-2 { grid-template-columns: 1fr 1fr; } .stat .val { font-size: 1.02rem; } }
+
+  /* ── 차오르는 스크롤 진행 바 ── */
+  .scroll-progress-bar {
+    position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 9999;
+    width: 0%; pointer-events: none; opacity: 0;
+    background: linear-gradient(90deg, #38bdf8 0%, #34d399 55%, #fbbf24 100%);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.75), 0 1px 4px rgba(52, 211, 153, 0.55);
+    border-radius: 0 3px 3px 0;
+    transition: width 0.06s linear, opacity 0.2s ease;
+    will-change: width;
+  }
+  @media (prefers-color-scheme: light) {
+    .scroll-progress-bar {
+      background: linear-gradient(90deg, #0369a1 0%, #047857 55%, #b45309 100%);
+      box-shadow: 0 0 8px rgba(3, 105, 161, 0.45), 0 1px 3px rgba(4, 120, 87, 0.35);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="scroll-progress-bar" id="scrollProgressBar" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <div class="t">
+      <div class="logo" aria-hidden="true">🎮</div>
+      <div>
+        <h1>MC 모바일 리모컨</h1>
+        <div class="sub">같은 Wi-Fi · PC 브리지 v12</div>
+      </div>
+    </div>
+    <span id="statusPill" class="pill wait">연결 전</span>
+  </header>
+
+  <div id="connBanner" class="banner show">
+    <b>① 먼저 PC의 보안 PIN을 입력하세요</b>
+    PC에서 <code>모바일앱_실행.bat</code>을 실행하면 검은 창에 <b>6자리 PIN</b>과 주소가 표시됩니다.
+  </div>
+
+  <div class="card">
+    <h2>1. PC 연결 <small>보안 PIN 6자리</small></h2>
+    <label for="tokenInput">보안 PIN (PC 검은 창에 표시된 번호)</label>
+    <div class="pin-row">
+      <input id="tokenInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="예: 482910" autocomplete="off">
+      <button class="eye-btn" id="btnEye" type="button" aria-label="PIN 보기/숨기기">👁</button>
+    </div>
+    <button class="action btn-primary" id="btnConnect">연결 / 새로고침</button>
+    <p class="hint">한 번 연결하면 PIN이 이 폰에만 저장되어 다음에는 자동으로 연결됩니다. 휴대폰 브라우저 메뉴 → <b>홈 화면에 추가</b>를 누르면 앱처럼 열 수 있습니다.</p>
+  </div>
+
+  <div class="card">
+    <h2>2. 서버 상태 <small id="lastUpdated">-</small></h2>
+    <div class="grid-2">
+      <div class="stat"><div class="label">PC(Java) 포트 25565</div><div class="val" id="javaPort">-</div></div>
+      <div class="stat"><div class="label">모바일(Bedrock) 포트 19132</div><div class="val" id="bedrockPort">-</div></div>
+      <div class="stat"><div class="label">PC RAM 사용률</div><div class="val" id="ramStat">-</div></div>
+      <div class="stat"><div class="label">백업 파일 수</div><div class="val" id="backupCount">-</div></div>
+    </div>
+    <div class="toggle-row">
+      <span>10초마다 자동 새로고침</span>
+      <label class="switch"><input type="checkbox" id="autoRefresh" checked><span class="slider"></span></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. 빠른 접속 주소 복사</h2>
+    <div class="addr-box">
+      <span><span class="tag">PC(Java) 서버 주소</span><span class="addr" id="javaAddr">IP:25565</span></span>
+      <button class="mini-btn" id="btnCopyJava" type="button">복사</button>
+    </div>
+    <div class="addr-box">
+      <span><span class="tag">모바일(Bedrock) 서버 주소</span><span class="addr" id="bedrockAddr">IP:19132</span></span>
+      <button class="mini-btn" id="btnCopyBedrock" type="button">복사</button>
+    </div>
+    <p class="hint">마인크래프트 서버 목록에 위 주소를 추가하면 됩니다.</p>
+  </div>
+
+  <div class="card">
+    <h2>4. 빠른 작업</h2>
+    <div class="quick-row">
+      <button class="action btn-green" id="btnBackup">💾 월드 백업</button>
+      <button class="action btn-dark" id="btnRefresh">🔄 상태 갱신</button>
+    </div>
+    <p class="hint">※ 원격 월드 백업은 PC 브리지의 <code>/api/backup</code>으로 <code>backups/world_mobile_날짜.zip</code>을 만듭니다. (최근 5개 유지)</p>
+  </div>
+
+  <div class="card">
+    <h2>5. 최근 서버 로그 <small>마지막 40줄</small></h2>
+    <pre id="logBox">연결하면 최근 서버 로그가 여기에 표시됩니다…</pre>
+  </div>
+
+  <div class="card">
+    <h2>연결이 안 될 때</h2>
+    <ol class="steps">
+      <li>PC와 휴대폰이 <b>같은 Wi-Fi</b>(같은 공유기 이름)에 연결되어 있나요?</li>
+      <li>PC에서 <code>모바일앱_실행.bat</code> 창이 켜져 있나요? (창을 닫으면 브리지가 꺼집니다)</li>
+      <li>PIN 6자리를 정확히 입력했나요? PIN은 <code>mobile_config.json</code>에 저장되어 다시 켜도 그대로입니다.</li>
+      <li>Windows 방화벽 창이 떴다면 <b>개인 네트워크</b>만 허용했나요?</li>
+      <li>PC 대시보드(<code>8787</code>)와 리모컨(<code>8765</code>)은 포트가 달라 <b>동시에 켜도 됩니다.</b></li>
+    </ol>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const tokenKey = 'mc_mobile_pin';
+let refreshTimer = null;
+
+function showToast(msg, isErr) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { t.className = 'toast' + (isErr ? ' err' : ''); }, 2200);
+}
+
+function getPin() {
+  try { return localStorage.getItem(tokenKey) || ''; } catch { return ''; }
+}
+function setPin(v) {
+  try { localStorage.setItem(tokenKey, v); } catch {}
+}
+
+function setBanner(kind, title, body) {
+  const b = $('connBanner');
+  b.className = 'banner show ' + kind;
+  b.innerHTML = '';
+  const strong = document.createElement('b');
+  strong.textContent = title;
+  b.appendChild(strong);
+  b.appendChild(document.createTextNode(body));
+}
+
+function setPill(text, cls) {
+  const p = $('statusPill');
+  p.textContent = text;
+  p.className = 'pill ' + cls;
+}
+
+$('btnEye').addEventListener('click', () => {
+  const inp = $('tokenInput');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  $('btnEye').textContent = inp.type === 'password' ? '👁' : '🙈';
+});
+
+async function api(path, opts = {}) {
+  const pin = getPin();
+  if (!pin) { const e = new Error('먼저 보안 PIN을 입력하세요.'); e.code = 'NO_PIN'; throw e; }
+  let res;
+  try {
+    res = await fetch(path, {
+      ...opts,
+      headers: { 'X-PIN': pin, 'Content-Type': 'application/json', ...(opts.headers || {}) }
+    });
+  } catch (e) {
+    const err = new Error('PC 브리지에 연결하지 못했습니다. 같은 Wi-Fi인지, 모바일앱_실행.bat 창이 켜져 있는지 확인하세요.');
+    err.code = 'NET'; throw err;
+  }
+  if (res.status === 401) { const e = new Error('PIN 번호가 틀렸습니다. PC 검은 창의 6자리 번호를 다시 확인하세요.'); e.code = 'PIN'; throw e; }
+  if (!res.ok) { const e = new Error('요청에 실패했습니다 (HTTP ' + res.status + ')'); throw e; }
+  return res.json();
+}
+
+function saveAndRefresh() {
+  const val = $('tokenInput').value.replace(/[^0-9]/g, '').slice(0, 6);
+  $('tokenInput').value = val;
+  if (val.length !== 6) {
+    showToast('6자리 숫자 PIN을 입력하세요.', true);
+    $('tokenInput').focus();
+    return;
+  }
+  setPin(val);
+  refreshAll(true);
+}
+
+async function copyText(id) {
+  const txt = $(id).textContent;
+  try {
+    if (navigator.clipboard && window.isSecureContext !== false) {
+      await navigator.clipboard.writeText(txt);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    showToast('복사됨: ' + txt);
+  } catch (e) {
+    showToast('복사하지 못했습니다. 길게 눌러 직접 복사하세요.', true);
+  }
+}
+
+function renderStatus(data) {
+  const online = data.java_open || data.bedrock_open;
+  setPill(online ? '● 서버 열림' : '○ 서버 꺼짐', online ? 'on' : 'off');
+  setBanner(
+    online ? 'ok' : 'warn',
+    online ? '연결됨 — 서버가 열려 있습니다' : '연결됨 — 서버가 아직 꺼져 있습니다',
+    online ? ' PC 대시보드의 [▶ 서버 시작]을 아직 누르지 않았다면 눌러 주세요.' : ' PC 대시보드에서 [▶ 서버 시작]을 누르면 여기 상태가 곧 바뀝니다.'
+  );
+  $('javaPort').textContent = data.java_open ? '열림' : '닫힘';
+  $('javaPort').className = 'val ' + (data.java_open ? 'on' : 'off');
+  $('bedrockPort').textContent = data.bedrock_open ? '열림' : '닫힘';
+  $('bedrockPort').className = 'val ' + (data.bedrock_open ? 'on' : 'off');
+  $('ramStat').textContent = data.ram_text || '-';
+  $('backupCount').textContent = (data.backups != null ? data.backups : 0) + '개';
+  $('javaAddr').textContent = `${data.local_ip}:25565`;
+  $('bedrockAddr').textContent = `${data.local_ip}:19132`;
+  $('logBox').textContent = data.log_tail || '(로그 없음)';
+  $('lastUpdated').textContent = '갱신 ' + new Date().toLocaleTimeString('ko-KR');
+}
+
+async function refreshAll(fromButton) {
+  try {
+    const data = await api('/api/status');
+    renderStatus(data);
+  } catch (e) {
+    if (e.code === 'NO_PIN') {
+      setPill('PIN 필요', 'wait');
+      setBanner('warn', '① 먼저 PC의 보안 PIN을 입력하세요', ' PC에서 모바일앱_실행.bat을 실행하면 검은 창에 6자리 PIN이 표시됩니다.');
+    } else if (e.code === 'PIN') {
+      setPill('PIN 오류', 'off');
+      setBanner('err', 'PIN 번호가 맞지 않습니다', ' PC 검은 창의 현재 6자리 PIN을 다시 확인해 입력하세요. (PIN 재발급: python mobile_bridge.py --reset-pin)');
+      showToast(e.message, true);
+    } else {
+      setPill('연결 안 됨', 'off');
+      setBanner('err', 'PC 브리지에 연결하지 못했습니다', ' 같은 Wi-Fi인지, PC에서 모바일앱_실행.bat 창이 켜져 있는지 확인하세요. 창에 표시된 주소로 접속했는지도 확인해 주세요.');
+      if (fromButton) showToast(e.message, true);
+    }
+  }
+}
+
+async function doBackup() {
+  const btn = $('btnBackup');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.textContent = '⏳ 백업 중…';
+  try {
+    const res = await api('/api/backup', { method: 'POST' });
+    showToast(res.message || '백업 요청 완료');
+    refreshAll();
+  } catch (e) {
+    showToast(e.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+}
+
+function setupAutoRefresh() {
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = null;
+  if ($('autoRefresh').checked && getPin()) {
+    refreshTimer = setInterval(() => refreshAll(false), 10000);
+  }
+}
+
+$('btnConnect').addEventListener('click', saveAndRefresh);
+$('tokenInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveAndRefresh(); });
+$('btnRefresh').addEventListener('click', () => { if (getPin()) refreshAll(true); else showToast('먼저 PIN을 입력하세요.', true); });
+$('btnBackup').addEventListener('click', doBackup);
+$('btnCopyJava').addEventListener('click', () => copyText('javaAddr'));
+$('btnCopyBedrock').addEventListener('click', () => copyText('bedrockAddr'));
+$('autoRefresh').addEventListener('change', setupAutoRefresh);
+
+window.addEventListener('load', () => {
+  const saved = getPin();
+  $('tokenInput').value = saved;
+  if (saved) refreshAll(false);
+  setupAutoRefresh();
+});
+
+// 차오르는 스크롤 진행 바 (requestAnimationFrame 기반 가벼운 업데이트)
+(function initScrollProgressBar() {
+  const bar = document.getElementById('scrollProgressBar');
+  if (!bar) return;
+  let ticking = false;
+  function updateScrollProgress() {
+    ticking = false;
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - window.innerHeight;
+    const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    bar.style.width = (ratio * 100).toFixed(2) + '%';
+    bar.style.opacity = ratio > 0 ? '1' : '0';
+  }
+  function requestUpdate() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(updateScrollProgress);
+  }
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', requestUpdate, { passive: true });
+  window.addEventListener('load', requestUpdate);
+  updateScrollProgress();
+})();
+</script>
+</body>
+</html>
