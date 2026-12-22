@@ -32,14 +32,15 @@
 
 ## 2. 현재 배포 상태 (2026-12-23)
 
-- 기준 기능·배포 커밋: **`06ca3c8ad782df6fd1121a2c52e90856ffe671d6`** — "로컬 LLM 진짜 no-cap 모드(mod_converter·sandbox_builder) + 새 APK 알림 탭·AI/LLM 오류 진단(139/139) + 설명서·Release 문서 동기화" (이 문서 추가 커밋: `1dc099b`)
-- GitHub Pages: <https://khk229241-art.github.io/crossplay-forge/> — workflow **Deploy GitHub Pages** run `51188773706` **success**
+- 기준 기능·배포 커밋: **`015bd928eaa30c36c285c4adf0db538649d69455`** — "fix(web): 모델 이름 정제 후 중복 공백 정리 (셸 인자 안정화)" (직전 기능 커밋 `1f1d77001f9987259490406868820bfcec00db5b` = HTTP 500 컨텍스트 감지 · 셸 안전 이스케이프 · 유료 no-cap 차단 · 콘솔 404 제거 + ZIP 3종 재포장/해시 동기화 · 이 문서 갱신 커밋이 main 최신 HEAD)
+- 최근 커밋 계보: `06ca3c8` (로컬 LLM no-cap 통합) → `1dc099b` (인수인계 문서 추가) → `a71b666` (QuickStart·releaseInfo 해시/메타 동기화 · vite `__dirname` 경고 제거 — Google Antigravity) → `d2374f5` (no-cap 토글 · 명령어 이스케이프 · 미사용 의존성 제거 · 벤더 청크 분리 · og:image · 접근성 — Google Antigravity) → `1f1d770` (후속 점검: HTTP 500 감지 · 셸 안전 모델 이스케이프 · 유료 no-cap 차단 · 콘솔 404 제거 · ZIP 3종 재포장/해시) → `015bd92` (모델 이름 정제 후 중복 공백 정리)
+- GitHub Pages: <https://khk229241-art.github.io/crossplay-forge/> — workflow **Deploy GitHub Pages** run `51198802125` **success** (`015bd92` 배포 · 번들 `assets/index-CPJXP53a.js`) · 직전 `1f1d770` run `51198484510` **success**
   - <https://khk229241-art.github.io/crossplay-forge/guides/topic-guide.html>
   - <https://khk229241-art.github.io/crossplay-forge/guides/auto-server-guide.html>
   - QuickStart: <https://khk229241-art.github.io/crossplay-forge/PaperMC_v12.2_QuickStart.html>
 - GitHub Release **`v12.3`** (id `492755734`, 태그 `v12.3`): <https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.3>
 
-### Release `v12.3` 자산 13개 (2026-12-23 no-cap 통합 갱신 · 전부 비로그인 GET HTTP 200 · 크기·SHA-256 일치 확인)
+### Release `v12.3` 자산 13개 (2026-12-23 후속 점검 갱신 · 전부 비로그인 GET HTTP 200 · 크기·SHA-256 일치 확인)
 
 | 자산 파일명 (Release) | 크기 (B) | SHA-256 |
 | --- | ---: | --- |
@@ -74,6 +75,17 @@
    - 10가지 관점 개선(성능·메모리·지수 백오프 10→60초·배터리·보안·오류 처리·상태 복원·48dp 접근성·WCAG 대비·빌드 무결성) · 단위 테스트 **139/139**
 3. **설명서·웹 반영** — `1순위 설명서.txt`, `필수_준비물_및_유의점_가이드.txt`, `주제별 정리.html`, `PaperMC_AutoServer_Guide.html`, `sandbox_builder/사용법_왕초보.txt`, `faq_topics`(→ `src/data/helpTopics.ts`), `public/guides/*`, `AiModConverterView.tsx`(no-cap 안내 문단), `README.md`, `CHANGELOG.md`, `PaperMC_v12.2_QuickStart.html`, `src/utils/releaseInfo.ts`, Release 본문
 
+### 2026-12-23 후속 점검 (커밋 `1f1d770` · `015bd92`) — Antigravity 인수인계 `a71b666`·`d2374f5` 점검 후 보강
+
+1. **HTTP 500 컨텍스트 초과 감지 (마커 게이트)** — `server-pack/mod_converter.py` `_context_overflow_detail` · Extras `sandbox_builder/sandbox_builder.py` `_post_json` 이 HTTP `400/413/422` 에 더해 **HTTP 500 + `AI_CONTEXT_OVERFLOW_MARKERS`(context length · num_ctx 등)** 도 `CONTEXT_LIMIT_EXCEEDED` + 한국어 해결 안내로 분류합니다. 마커 없는 일반 500 은 기존처럼 HTTP 500 서버 오류(`code` 없음 · status 500)로 유지합니다.
+   - 단위 테스트: `mod_converter` **139/139**(+8) · `sandbox_builder` **102/102**(+2) · 저장소 `tests/test_context_overflow_500.py` **13/13**(HTTP 500 + 마커/마커 없음/503 게이트 실제 왕복).
+2. **PC 명령어 모델 이름 이스케이프** — `src/components/AiModConverterView.tsx` 의 bash 전용 `\"` 이스케이프를 **화이트리스트 정제**(`A-Za-z0-9._:/@+-` · 공백) + 공백만 큰따옴표로 교체해 bash · PowerShell · cmd 공통 안전하게 했습니다. 정제 시 화면에 안내(`ai-model-sanitized-note`)를 띄웁니다.
+3. **no-cap 토글 안전 제한** — Claude · Gemini · DeepSeek · OpenAI(또는 복합 라우팅의 유료 역할)가 선택되면 `ai-nocap-toggle` 을 비활성화하고 명령어에서 `--ai-prompt-limit 0 --ai-max-retries 0 --ai-max-tokens 0` 을 빼 최대 상한 해제·무제한 재시도로 인한 유료 요금 폭주를 막습니다. `auto` + 토글 시에는 주의 안내.
+4. **콘솔 404 제거** — `src/App.tsx` `fetchCatalog` 가 `*.github.io` 정적 호스팅에서는 `/api/catalog` 백엔드 요청을 건너뜁니다(라이브 console error 0). 로컬 Express 서버에서는 기존처럼 사용.
+5. **Antigravity 변경 점검 결과** — `a71b666`(Release v12.3 자산 13개 해시·크기 동기화, QuickStart/CHANGELOG/README/handoff, vite `import.meta.dirname`)와 `d2374f5`(no-cap 토글, `ProductPreview` 의미론적 `<button>` 래퍼 — 키보드 Enter · 라이트박스 · 390px 레이아웃 정상, `og:image`/`twitter:image` HTTP 200, `vendor-react`/`vendor-utils` 청크 분리, `@google/genai`·`dotenv` 제거 — 미사용 확인 · `npm ci` 정합, Release 보조 자산 4종 `RELEASE_AUX_ASSETS` 표시)는 모두 정상 확인. 단, 명령어 이스케이프와 유료 no-cap 조합은 위 2·3항으로 보강했습니다.
+6. **ZIP 3종 재포장 + Release 자산 교체** — `PaperMC_PC_AllInOne_v12.3.zip`(40개 · 1,858,290 B) · `crossplay-server-pack.zip`(40개 + 디렉터리 12 · 1,859,496 B) · `CrossPlay_Extras_v12.3.zip`(34개 · 11,027,449 B, `sandbox_builder/sandbox_builder.py` 도 500 감지 반영). 바뀐 멤버는 `mod_converter.py`(3종 모두) · `sandbox_builder/sandbox_builder.py`(Extras)뿐이며 Release `v12.3` 의 3개 자산을 교체 업로드하고 `releaseInfo.ts` · `QuickStart` · `README` · `CHANGELOG` · Release 본문 해시를 실제 값으로 동기화했습니다.
+7. **라이브 Playwright 검증** — PC 1280×900 + 모바일 390×844 **90/90** 통과(console/page error 0 · HTTP 4xx/5xx 0 · 가로 넘침 0px · no-cap 토글 · 모델 이스케이프 · 유료 토글 차단 · 라이트박스 · 사본 버튼 · Release 자산 9종+보조 4종 · ☰ 28주제 · guides HTML 2종 · Release 자산 13개 비로그인 HEAD 200 + 크기 일치). 재현 스크립트: `/workspace/crossplay-forge-verify/antigravity_d2374f5_live_verify.py`
+
 ---
 
 ## 3. 프로젝트 고정 규칙 (반드시 지킬 것)
@@ -101,7 +113,8 @@ npx vite build --base=/crossplay-forge/  # 프로덕션 빌드 → dist/
 npm run dev                              # 로컬 개발 (tsx server.ts)
 ```
 
-- Playwright 로 라이브/로컬 UI 를 점검할 때: `pageerror 0`, 가로 넘침 `0px`, AI 모드 변환기 탭·☰ 도움말 메뉴(28주제)·다운로드 2단계 모달이 핵심 회귀 포인트입니다.
+- Playwright 로 라이브/로컬 UI 를 점검할 때: `pageerror 0`, `console error 0`, `HTTP 4xx/5xx 0`, 가로 넘침 `0px`, AI 모드 변환기 탭(no-cap 토글 · 모델 이름 이스케이프 · 유료 API 선택 시 토글 비활성화 · 복사 버튼)·☰ 도움말 메뉴(28주제)·`ProductPreview` `<button>` 라이트박스·다운로드 2단계 모달이 핵심 회귀 포인트입니다.
+- `tests/test_context_overflow_500.py` — `server-pack/mod_converter.py` `_context_overflow_detail` / `_post_ai_json` 의 HTTP 500 마커 게이트 단위 테스트(외부 네트워크 없음).
 - `src/data/helpTopics.ts` 는 28개 주제 도움말의 단일 출처를 생성해 넣은 파일입니다. 주제 문구를 바꿀 때는 `helpTopics.ts` 와 `server-pack/주제별 정리.html` · `PaperMC_AutoServer_Guide.html` 안의 `cfFaqData` JSON 을 함께 맞춥니다.
 
 ### 4.2 `mod_converter.py` (PC 모드 변환기 · 5단계 AI 파이프라인)
@@ -109,6 +122,7 @@ npm run dev                              # 로컬 개발 (tsx server.ts)
 ```bash
 python3 -m py_compile server-pack/mod_converter.py
 python3 -m pyflakes  server-pack/mod_converter.py
+python3 tests/test_context_overflow_500.py   # HTTP 500 컨텍스트 초과 마커 게이트 단위 테스트 (13/13)
 python3 server-pack/mod_converter.py --help
 ```
 
@@ -197,12 +211,12 @@ npm run dist     # electron-builder --win nsis (Windows 타깃)
 
 ### ✅ 완료·검증됨 (2026-12-23)
 
-- 로컬 LLM no-cap 패치: `mod_converter.py` · `sandbox_builder.py` (코드 + 설명서 + 웹 안내)
+- 로컬 LLM no-cap 패치: `mod_converter.py` · `sandbox_builder.py` (코드 + 설명서 + 웹 안내) + **HTTP 500 컨텍스트 초과 마커 게이트**(`1f1d770`)
 - 자동 테스트(모의 HTTP 서버 · 실제 javac)
-  - no-cap 전용: `mod_converter` **131/131** · `sandbox_builder` **100/100**
+  - no-cap 전용: `mod_converter` **139/139**(500 케이스 +8) · `sandbox_builder` **102/102**(500 케이스 +2) · `tests/test_context_overflow_500.py` **13/13**
   - 기존 회귀: PC 파이프라인 **234/234** · `sandbox_builder` 기존 **10/10**(Paper 1.20.4 실제 스모크 포함) · `pyflakes` 0 · `py_compile` OK
-- 웹: `tsc --noEmit` 0 · `vite build --base=/crossplay-forge/` 성공 · 로컬 UI Playwright **50/50** · 설명서 HTML 3종 **60/60** · ☰ FAQ **102/102**
-- 배포: `main` @ `06ca3c8` 푸시 · Deploy GitHub Pages run `51188773706` **success** · Release `v12.3` 자산 13개 교체 및 본문 갱신 · 비로그인 GET **13/13 HTTP 200 + 크기·SHA-256 일치** · 라이브 Playwright 스모크 **26/26**(PC 1280×900 · 모바일 390×844, pageerror 0 · 가로 넘침 0px)
+- 웹: `tsc --noEmit` 0 · `vite build --base=/crossplay-forge/` 성공 · 로컬 UI Playwright **50/50** · 설명서 HTML 3종 **60/60** · ☰ FAQ **102/102** · 후속 점검 라이브 Playwright **90/90** (PC 1280×900 + 모바일 390×844 · console/page error 0 · HTTP 4xx/5xx 0 · 가로 넘침 0px)
+- 배포: `main` @ `015bd92` (기능 `1f1d770`) 푸시 · Deploy GitHub Pages run `51198802125` **success** · Release `v12.3` 자산 13개 중 ZIP 3종 교체 및 본문 갱신 · 비로그인 GET **13/13 HTTP 200 + 크기·SHA-256 일치** (3종 ZIP 직접 GET SHA-256 일치 확인) · 라이브 Playwright 통과
 - 새 APK: 단위 테스트 **139/139**, v2 서명 인증서 동일(덮어 설치 가능), `apksigner` 검증 완료
 
 ### ⚠️ 미확인 (실제 환경에서만 알 수 있음)
