@@ -16,6 +16,7 @@ import {
 import { copyTextToClipboard } from '../utils/clipboard';
 import { ReleaseDownload } from './ReleaseDownload';
 import { ProductPreview } from './ProductPreview';
+import { DownloadModeGuide } from './DownloadModeGuide';
 
 interface ServerBuilderViewProps {
   config: ServerConfig;
@@ -123,6 +124,9 @@ export function ServerBuilderView({
           </button>
         </div>
       </section>
+
+      {/* 다운로드 2종 차이 안내 — 상단 히어로 다운로드 버튼(서버 팩 다운로드 · 플러그인 JAR 포함 풀 패키지) 바로 아래 */}
+      <DownloadModeGuide placement="hero" />
 
       {/* v12.3 GitHub Release 다운로드 안내 (ZIP·APK는 Release 자산으로만 배포) */}
       <ReleaseDownload />
@@ -713,9 +717,8 @@ export function ServerBuilderView({
                   포트 · 공유기 설정 보기
                 </button>
               </div>
-              <p className="text-xs leading-relaxed text-slate-500">
-                빠른 설치 팩은 설정 파일과 자동 다운로더(`start-server.bat` / `.sh`)가 들어 있어 1초 만에 생성됩니다. 상단의 JAR 포함 풀 패키지를 누르면 플러그인 파일까지 ZIP 안에 함께 묶어줍니다.
-              </p>
+              {/* 빠른 설치 팩 버튼 바로 아래 — 다운로드 2종 차이 안내 */}
+              <DownloadModeGuide placement="builder" />
             </div>
           </div>
         </div>
