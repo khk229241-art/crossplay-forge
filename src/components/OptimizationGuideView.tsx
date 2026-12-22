@@ -83,17 +83,18 @@ export function OptimizationGuideView({
       : generateWindowsPowerScript();
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Header Banner */}
-      <section className="flex flex-col gap-4 border-b border-slate-200 pb-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-2xl space-y-2">
-          <p className="text-xs font-medium text-emerald-700">
+      <section className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-2xl space-y-3">
+          <p className="inline-flex items-start gap-2 break-keep rounded-full border border-hairline bg-white/70 px-3 py-1.5 text-[11px] font-semibold leading-[1.5] text-emerald-700 shadow-[0_1px_0_rgba(15,23,42,0.03)] backdrop-blur-sm sm:items-center sm:py-1">
+            <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 sm:mt-0" aria-hidden="true" />
             20 TPS 고정 · 모바일 터치 반응속도 극대화 · 24시간 PC 저전력 가이드
           </p>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="font-display text-[28px] font-bold leading-[1.14] tracking-[-0.035em] text-slate-900 sm:text-4xl lg:text-[40px]">
             서버 안정화 · 최적화 · 전력소비 절감 · 딜레이 최소화 설명서
           </h1>
-          <p className="text-sm leading-relaxed text-slate-600">
+          <p className="max-w-xl text-sm leading-7 text-slate-600 sm:text-[15px]">
             모바일 유저와 PC 유저가 함께 플레이할 때 발생하는 네트워크 핑 지연, 모바일 튕김 현상, 실시간 청크 연산 랙을 해결하고 24시간 서버 구동 시 전기세와 발열을 절감하는 실전 가이드입니다.
           </p>
         </div>
@@ -102,7 +103,7 @@ export function OptimizationGuideView({
           <button
             type="button"
             onClick={handleApplyCurrentPreset}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-emerald-700 px-4 text-[13px] font-semibold text-white shadow-primary transition-all hover:bg-emerald-800 active:translate-y-px sm:text-sm"
           >
             <Sparkles className="h-4 w-4" />
             <span>선택한 프리셋 서버 빌더에 적용하기</span>
@@ -112,8 +113,8 @@ export function OptimizationGuideView({
 
       {/* Preset Selector Grid */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-base font-semibold text-slate-900">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="font-display text-[17px] font-semibold tracking-tight text-slate-900">
             1. 내 컴퓨터 사양 및 환경별 최적화 프리셋 선택
           </h2>
           <span className="text-xs text-slate-500">
@@ -130,10 +131,11 @@ export function OptimizationGuideView({
                 key={p.id}
                 type="button"
                 onClick={() => setSelectedPreset(p.id)}
-                className={`text-left rounded-xl border p-4 transition-all cursor-pointer ${
+                aria-pressed={active}
+                className={`rounded-2xl border p-4 text-left transition-all cursor-pointer ${
                   active
-                    ? 'border-emerald-600 bg-emerald-50/60 shadow-xs ring-1 ring-emerald-600'
-                    : 'border-slate-200 bg-white hover:border-slate-300'
+                    ? 'border-emerald-500/70 bg-emerald-50/50 shadow-[0_0_0_3px_rgba(5,150,105,0.08)]'
+                    : 'border-hairline bg-white shadow-card hover:border-slate-300'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -173,7 +175,7 @@ export function OptimizationGuideView({
       </div>
 
       {/* Preset Details Banner */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+      <div className="space-y-3 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
             <h3 className="font-display text-base font-semibold text-slate-900">
@@ -198,8 +200,8 @@ export function OptimizationGuideView({
 
       {/* Interactive 4-Part Deep Dive Manual */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-          <div className="flex items-center gap-2 overflow-x-auto">
+        <div className="flex items-center justify-between border-b border-hairline pb-2">
+          <div className="cf-no-scrollbar flex items-center gap-1.5 overflow-x-auto">
             {(
               [
                 { id: 'latency', label: '1. 모바일 딜레이 최소화', icon: Zap },
@@ -215,9 +217,9 @@ export function OptimizationGuideView({
                   key={tab.id}
                   type="button"
                   onClick={() => setGuideTab(tab.id)}
-                  className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl px-3.5 text-xs font-semibold transition-colors sm:min-h-9 ${
                     active
-                      ? 'bg-slate-900 text-white'
+                      ? 'bg-slate-900 text-white shadow-[0_1px_2px_rgba(15,23,42,0.3)]'
                       : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
@@ -231,7 +233,7 @@ export function OptimizationGuideView({
 
         {/* Guide 1: Latency & Delay Minimization */}
         {guideTab === 'latency' && (
-          <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-6">
+          <div className="space-y-5 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6">
             <div className="space-y-1">
               <h3 className="font-display text-lg font-semibold text-slate-900">
                 모바일 터치 딜레이 & 네트워크 레이턴시(핑) 최소화 가이드
@@ -242,7 +244,7 @@ export function OptimizationGuideView({
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2">
+              <div className="space-y-2 rounded-xl border border-hairline bg-slate-50/70 p-4">
                 <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                   <Zap className="h-4 w-4 text-emerald-600" />
                   <span>1. Geyser 패킷 압축 레벨 (compression-level) 튜닝</span>
@@ -252,7 +254,7 @@ export function OptimizationGuideView({
                 </p>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2">
+              <div className="space-y-2 rounded-xl border border-hairline bg-slate-50/70 p-4">
                 <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                   <Activity className="h-4 w-4 text-emerald-600" />
                   <span>2. MTU 1400 고정으로 패킷 쪼개짐(단편화) 방지</span>
@@ -262,7 +264,7 @@ export function OptimizationGuideView({
                 </p>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2">
+              <div className="space-y-2 rounded-xl border border-hairline bg-slate-50/70 p-4">
                 <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                   <Gauge className="h-4 w-4 text-emerald-600" />
                   <span>3. GC 목표 지연시간(MaxGCPauseMillis) 100~200ms 단축</span>
@@ -272,7 +274,7 @@ export function OptimizationGuideView({
                 </p>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2">
+              <div className="space-y-2 rounded-xl border border-hairline bg-slate-50/70 p-4">
                 <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                   <Cpu className="h-4 w-4 text-emerald-600" />
                   <span>4. 액션바 쿨다운 표시 (헛손질 제거)</span>
@@ -287,7 +289,7 @@ export function OptimizationGuideView({
 
         {/* Guide 2: Stability & Anti-Crash */}
         {guideTab === 'stability' && (
-          <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-6">
+          <div className="space-y-5 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6">
             <div className="space-y-1">
               <h3 className="font-display text-lg font-semibold text-slate-900">
                 서버 안정화 & 크래시(강제 종료/튕김) 방지 가이드
@@ -298,7 +300,7 @@ export function OptimizationGuideView({
             </div>
 
             <div className="space-y-3 text-sm text-slate-700 leading-relaxed">
-              <div className="rounded-lg border border-slate-200 p-4 space-y-1.5">
+              <div className="space-y-1.5 rounded-xl border border-hairline p-4">
                 <h4 className="font-semibold text-slate-900">
                   1) Paper Watchdog 타임아웃 연장 (서버 자동 다운 방지)
                 </h4>
@@ -307,7 +309,7 @@ export function OptimizationGuideView({
                 </p>
               </div>
 
-              <div className="rounded-lg border border-slate-200 p-4 space-y-1.5">
+              <div className="space-y-1.5 rounded-xl border border-hairline p-4">
                 <h4 className="font-semibold text-slate-900">
                   2) 모바일 클라이언트 메모리 부족(OOM) 튕김 방지
                 </h4>
@@ -316,7 +318,7 @@ export function OptimizationGuideView({
                 </p>
               </div>
 
-              <div className="rounded-lg border border-slate-200 p-4 space-y-1.5">
+              <div className="space-y-1.5 rounded-xl border border-hairline p-4">
                 <h4 className="font-semibold text-slate-900">
                   3) 비행 오탐 킥 방지 (<code className="font-mono">allow-flight: true</code>)
                 </h4>
@@ -330,7 +332,7 @@ export function OptimizationGuideView({
 
         {/* Guide 3: 24/7 Power Saving Optimization */}
         {guideTab === 'power' && (
-          <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-6">
+          <div className="space-y-5 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6">
             <div className="space-y-1">
               <h3 className="font-display text-lg font-semibold text-slate-900">
                 24시간 구동 PC 전력 소비 및 전기세 절감 가이드
@@ -341,7 +343,7 @@ export function OptimizationGuideView({
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-4 space-y-2">
+              <div className="space-y-2 rounded-xl border border-emerald-200/70 bg-emerald-50/50 p-4">
                 <div className="flex items-center gap-2 text-sm font-semibold text-emerald-950">
                   <Moon className="h-4 w-4 text-emerald-700" />
                   <span>[비기] 최대 프로세서 상태 99% 설정 (전력 40% 절감)</span>
@@ -351,7 +353,7 @@ export function OptimizationGuideView({
                 </p>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2">
+              <div className="space-y-2 rounded-xl border border-hairline bg-slate-50/70 p-4">
                 <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                   <Zap className="h-4 w-4 text-emerald-600" />
                   <span>디스플레이 끄기 5분 + 본체 절전 모드 차단</span>
@@ -361,7 +363,7 @@ export function OptimizationGuideView({
                 </p>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2 md:col-span-2">
+              <div className="space-y-2 rounded-xl border border-hairline bg-slate-50/70 p-4 md:col-span-2">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-sm font-semibold text-slate-900">
                     Windows 전력 절감 원클릭 PowerShell 명령어
@@ -369,13 +371,13 @@ export function OptimizationGuideView({
                   <button
                     type="button"
                     onClick={() => handleCopy('power-script', generateWindowsPowerScript())}
-                    className="inline-flex items-center gap-1.5 rounded bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-100 hover:bg-slate-700 cursor-pointer"
+                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 text-[11px] font-medium text-slate-100 transition-colors hover:bg-white/10"
                   >
                     {copiedKey === 'power-script' ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
                     <span>{copiedKey === 'power-script' ? '복사 완료' : copyFailedKey === 'power-script' ? '복사 실패 — 직접 선택해 복사하세요' : '명령어 복사'}</span>
                   </button>
                 </div>
-                <pre className="overflow-x-auto rounded bg-slate-950 p-3 font-mono text-xs text-emerald-300 leading-relaxed">
+                <pre className="cf-code-scroll overflow-x-auto rounded-lg bg-[#0F172A] p-3 font-mono text-xs leading-relaxed text-emerald-300">
                   <code>{generateWindowsPowerScript()}</code>
                 </pre>
               </div>
@@ -385,7 +387,7 @@ export function OptimizationGuideView({
 
         {/* Guide 4: Chunky Pre-generation */}
         {guideTab === 'chunky' && (
-          <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-6">
+          <div className="space-y-5 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6">
             <div className="space-y-1">
               <h3 className="font-display text-lg font-semibold text-slate-900">
                 Chunky 사전 청크 생성으로 실시간 이동 랙 0 만들기
@@ -395,7 +397,7 @@ export function OptimizationGuideView({
               </p>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-700">
+            <div className="rounded-xl border border-hairline bg-slate-50/70 p-4 text-xs leading-relaxed text-slate-700">
               {chunkyGuide.why}
             </div>
 
@@ -412,7 +414,7 @@ export function OptimizationGuideView({
                 </button>
               </div>
 
-              <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-slate-950 font-mono text-xs text-slate-200">
+              <div className="divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-[#0F172A] font-mono text-xs text-slate-200">
                 {chunkyGuide.commands.map((cmd, idx) => (
                   <div key={idx} className="flex items-center justify-between p-3">
                     <span className={cmd.startsWith('#') ? 'text-slate-500' : 'text-emerald-400'}>
@@ -455,7 +457,7 @@ export function OptimizationGuideView({
             <button
               type="button"
               onClick={() => handleCopy('current-code', currentCodeContent)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
+              className="inline-flex h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-hairline bg-white px-3.5 text-xs font-medium text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-slate-300 hover:bg-slate-50 sm:h-9"
             >
               {copiedKey === 'current-code' ? (
                 <>
@@ -477,9 +479,9 @@ export function OptimizationGuideView({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2.5">
-            <div className="flex items-center gap-1 overflow-x-auto">
+        <div className="overflow-hidden rounded-2xl border border-hairline bg-white shadow-card">
+          <div className="flex items-center justify-between border-b border-hairline bg-slate-50/70 px-4 py-2.5">
+            <div className="cf-no-scrollbar flex items-center gap-1 overflow-x-auto">
               {(
                 [
                   { id: 'paper', label: 'paper-world-defaults.yml' },
@@ -493,9 +495,9 @@ export function OptimizationGuideView({
                   key={tab.id}
                   type="button"
                   onClick={() => setCodeTab(tab.id)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap cursor-pointer ${
+                  className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-2.5 font-mono text-[11px] transition-colors sm:min-h-8 ${
                     codeTab === tab.id
-                      ? 'bg-white text-slate-900 border border-slate-200 shadow-xs'
+                      ? 'border border-slate-900/5 bg-white font-medium text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -505,7 +507,7 @@ export function OptimizationGuideView({
             </div>
           </div>
 
-          <pre className="max-h-80 overflow-auto bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100">
+          <pre className="cf-code-scroll max-h-80 overflow-auto bg-[#0F172A] p-4 font-mono text-xs leading-relaxed text-slate-200">
             <code>{currentCodeContent}</code>
           </pre>
         </div>

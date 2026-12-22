@@ -56,22 +56,23 @@ export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: Networ
 
   return (
     <div className="space-y-8">
-      <section className="flex flex-col gap-4 border-b border-slate-200 pb-6 lg:flex-row lg:items-end lg:justify-between">
+      <section className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl space-y-2">
-          <p className="text-xs font-medium text-emerald-700">
+          <p className="inline-flex items-start gap-2 break-keep rounded-full border border-hairline bg-white/70 px-3 py-1.5 text-[11px] font-semibold leading-[1.5] text-emerald-700 shadow-[0_1px_0_rgba(15,23,42,0.03)] backdrop-blur-sm sm:items-center sm:py-1">
+            <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 sm:mt-0" aria-hidden="true" />
             TCP {config.javaPort} (PC) · UDP {config.bedrockPort} (모바일) 네트워크 개방 가이드
           </p>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="font-display text-[28px] font-bold leading-[1.14] tracking-[-0.035em] text-slate-900 sm:text-4xl lg:text-[40px]">
             외부에서 모바일 친구가 내 컴퓨터로 들어오게 연결하기
           </h1>
-          <p className="text-sm leading-relaxed text-slate-600">
+          <p className="max-w-xl text-sm leading-7 text-slate-600 sm:text-[15px]">
             PC 자바 서버는 <strong>TCP</strong>를 쓰지만, 모바일 마크(베드락)는 <strong>UDP</strong> 프로토콜을 사용합니다. 환경에 맞는 연결 방식을 선택하세요.
           </p>
         </div>
         <button
           type="button"
           onClick={onGoToDiagnostics}
-          className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-xl border border-hairline bg-white px-4 text-[13px] font-medium text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-slate-300 hover:bg-slate-50 sm:text-sm"
         >
           포트 열림 실시간 테스트하기
         </button>
@@ -87,19 +88,20 @@ export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: Networ
               key={mode.id}
               type="button"
               onClick={() => onChange((prev) => ({ ...prev, networkMode: mode.id }))}
-              className={`text-left rounded-xl border p-5 transition-colors cursor-pointer ${
+              aria-pressed={active}
+              className={`rounded-2xl border p-5 text-left transition-all cursor-pointer ${
                 active
-                  ? 'border-emerald-600 bg-emerald-50/50'
-                  : 'border-slate-200 bg-white hover:border-slate-300'
+                  ? 'border-emerald-500/70 bg-emerald-50/50 shadow-[0_0_0_3px_rgba(5,150,105,0.08)]'
+                  : 'border-hairline bg-white shadow-card hover:border-slate-300 hover:bg-slate-50/40'
               }`}
             >
               <div className="flex items-center justify-between">
-                <Icon className={`h-5 w-5 ${active ? 'text-emerald-600' : 'text-slate-500'}`} />
-                <span className="text-xs font-medium text-slate-500">
+                <span className={`grid h-9 w-9 place-items-center rounded-xl border transition-colors ${active ? 'border-emerald-200 bg-white text-emerald-700' : 'border-hairline bg-slate-50 text-slate-500'}`}><Icon className="h-[18px] w-[18px]" /></span>
+                <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${active ? 'bg-emerald-600 text-white' : 'border border-hairline bg-white text-slate-500'}`}>
                   {active ? '선택됨' : '선택하기'}
                 </span>
               </div>
-              <h2 className="mt-3 font-display text-base font-semibold text-slate-900">
+              <h2 className="mt-4 font-display text-[15px] font-semibold tracking-tight text-slate-900">
                 {mode.title}
               </h2>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{mode.subtitle}</p>
@@ -109,15 +111,15 @@ export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: Networ
       </div>
 
       {/* Port Matrix Table */}
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-        <div className="border-b border-slate-200 px-6 py-4">
-          <h3 className="font-display text-base font-semibold text-slate-900">
+      <div className="overflow-hidden rounded-2xl border border-hairline bg-white shadow-card">
+        <div className="border-b border-hairline px-5 py-4 sm:px-6">
+          <h3 className="font-display text-[17px] font-semibold tracking-tight text-slate-900">
             플랫폼별 필수 포트 및 프로토콜 규격
           </h3>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-600">
+          <table className="w-full min-w-[620px] text-left text-sm">
+            <thead className="border-b border-hairline bg-slate-50/70 text-[11px] uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-6 py-3 font-semibold">접속 기기</th>
                 <th className="px-6 py-3 font-semibold">포트 번호</th>
@@ -154,8 +156,8 @@ export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: Networ
 
       {/* Mode-specific Detailed Walkthrough */}
       {config.networkMode === 'playit' && (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-          <h3 className="font-display text-lg font-semibold text-slate-900">
+        <div className="space-y-4 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6">
+          <h3 className="font-display text-lg font-semibold tracking-tight text-slate-900">
             playit.gg로 공유기 설정 없이 3분 만에 서버 열기
           </h3>
           <ol className="space-y-3 text-sm text-slate-700 list-decimal pl-5 leading-relaxed">
@@ -181,8 +183,8 @@ export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: Networ
       )}
 
       {config.networkMode === 'port-forward' && (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-          <h3 className="font-display text-lg font-semibold text-slate-900">
+        <div className="space-y-4 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6">
+          <h3 className="font-display text-lg font-semibold tracking-tight text-slate-900">
             공유기 포트포워딩 및 Windows 방화벽 원클릭 허용
           </h3>
           <ol className="space-y-2.5 text-sm text-slate-700 list-decimal pl-5 leading-relaxed">
@@ -194,19 +196,19 @@ export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: Networ
             </li>
           </ol>
 
-          <div className="rounded-lg border border-slate-200 bg-slate-950 p-4">
+          <div className="overflow-hidden rounded-xl border border-white/[0.06] bg-[#0F172A] p-4 shadow-terminal">
             <div className="flex items-center justify-between gap-4 mb-2">
-              <span className="text-xs font-medium text-slate-400">Windows PowerShell (관리자 권한 실행)</span>
+              <span className="flex items-center gap-2 text-[11px] font-medium text-slate-400"><i className="block h-2 w-2 rounded-full bg-[#28c840]" aria-hidden="true" />Windows PowerShell (관리자 권한 실행)</span>
               <button
                 type="button"
                 onClick={copyCommand}
-                className="inline-flex items-center gap-1.5 rounded bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700 cursor-pointer"
+                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 text-[11px] font-medium text-slate-200 transition-colors hover:bg-white/10"
               >
                 {copiedCmd ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
                 <span>{copiedCmd ? '복사됨' : copyFailed ? '복사 실패 — 직접 선택해 복사하세요' : '명령어 복사'}</span>
               </button>
             </div>
-            <pre className="overflow-x-auto font-mono text-xs text-emerald-300 leading-relaxed">
+            <pre className="cf-code-scroll overflow-x-auto font-mono text-xs leading-relaxed text-emerald-300">
               <code>{windowsFirewallPs}</code>
             </pre>
           </div>
@@ -214,8 +216,8 @@ export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: Networ
       )}
 
       {config.networkMode === 'lan' && (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
-          <h3 className="font-display text-lg font-semibold text-slate-900">
+        <div className="space-y-3 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6">
+          <h3 className="font-display text-lg font-semibold tracking-tight text-slate-900">
             같은 와이파이(LAN)에서 모바일로 바로 접속하기
           </h3>
           <p className="text-sm text-slate-600 leading-relaxed">

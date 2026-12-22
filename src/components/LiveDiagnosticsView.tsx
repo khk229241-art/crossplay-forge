@@ -56,25 +56,26 @@ export function LiveDiagnosticsView({ config }: LiveDiagnosticsViewProps) {
   };
 
   return (
-    <div className="space-y-8">
-      <section className="border-b border-slate-200 pb-6">
-        <p className="text-xs font-medium text-emerald-700">
+    <div className="space-y-6 sm:space-y-8">
+      <section className="space-y-3">
+        <p className="inline-flex items-start gap-2 break-keep rounded-full border border-hairline bg-white/70 px-3 py-1.5 text-[11px] font-semibold leading-[1.5] text-emerald-700 shadow-[0_1px_0_rgba(15,23,42,0.03)] backdrop-blur-sm sm:items-center sm:py-1">
+          <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 sm:mt-0" aria-hidden="true" />
           실시간 Java TCP 핸드셰이크 · Bedrock UDP RakNet 핑 검사
         </p>
-        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900">
+        <h1 className="font-display text-[28px] font-bold leading-[1.14] tracking-[-0.035em] text-slate-900 sm:text-4xl lg:text-[40px]">
           PC · 모바일 서버 접속 가능 여부 실시간 진단
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+        <p className="max-w-xl text-sm leading-7 text-slate-600 sm:text-[15px]">
           내 컴퓨터에서 서버를 연 뒤 외부에서 모바일 친구가 실제로 들어올 수 있는지 검사합니다. PC 자바 포트(TCP)와 모바일 베드락 포트(UDP)를 동시에 핑 테스트하여 어느 쪽이 막혔는지 정확히 알려줍니다.
         </p>
       </section>
 
       <form
         onSubmit={handleCheck}
-        className="rounded-xl border border-slate-200 bg-white p-6 grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-end"
+        className="grid grid-cols-1 gap-4 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:grid-cols-12 sm:items-end sm:p-6"
       >
         <div className="sm:col-span-5">
-          <label htmlFor="diag-host" className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <label htmlFor="diag-host" className="mb-1.5 block text-xs font-semibold text-slate-700">
             테스트할 서버 주소 (공인 IP · DDNS · playit.gg 도메인)
           </label>
           <input
@@ -83,12 +84,12 @@ export function LiveDiagnosticsView({ config }: LiveDiagnosticsViewProps) {
             value={host}
             onChange={(e) => setHost(e.target.value)}
             placeholder="예: mc.hypixel.net 또는 내서버.ply.gg"
-            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 font-mono text-sm text-slate-900 shadow-[0_1px_1px_rgba(15,23,42,0.03)] transition-colors focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
           />
         </div>
 
         <div className="sm:col-span-2">
-          <label htmlFor="diag-java" className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <label htmlFor="diag-java" className="mb-1.5 block text-xs font-semibold text-slate-700">
             PC 포트 (TCP)
           </label>
           <input
@@ -96,12 +97,12 @@ export function LiveDiagnosticsView({ config }: LiveDiagnosticsViewProps) {
             type="number"
             value={javaPort}
             onChange={(e) => setJavaPort(Number(e.target.value) || 25565)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-mono text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm tabular-nums text-slate-900 shadow-[0_1px_1px_rgba(15,23,42,0.03)] transition-colors focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
           />
         </div>
 
         <div className="sm:col-span-2">
-          <label htmlFor="diag-bedrock" className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <label htmlFor="diag-bedrock" className="mb-1.5 block text-xs font-semibold text-slate-700">
             모바일 포트 (UDP)
           </label>
           <input
@@ -109,7 +110,7 @@ export function LiveDiagnosticsView({ config }: LiveDiagnosticsViewProps) {
             type="number"
             value={bedrockPort}
             onChange={(e) => setBedrockPort(Number(e.target.value) || 19132)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-mono text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-sm tabular-nums text-slate-900 shadow-[0_1px_1px_rgba(15,23,42,0.03)] transition-colors focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
           />
         </div>
 
@@ -117,7 +118,7 @@ export function LiveDiagnosticsView({ config }: LiveDiagnosticsViewProps) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60 whitespace-nowrap cursor-pointer"
+            className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-emerald-700 px-4 text-[13px] font-semibold text-white shadow-primary transition-all hover:bg-emerald-800 active:translate-y-px disabled:opacity-60 sm:text-sm"
           >
             <Activity className="h-4 w-4" />
             <span>{loading ? '연결 확인 중...' : '양방향 접속 테스트'}</span>
@@ -126,21 +127,21 @@ export function LiveDiagnosticsView({ config }: LiveDiagnosticsViewProps) {
       </form>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-900">
+        <div className="rounded-2xl border border-red-200/80 bg-red-50/80 px-5 py-4 text-sm leading-relaxed text-red-900">
           {error}
         </div>
       )}
 
       {result && (
         <div className="space-y-6">
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <p className="text-xs font-semibold text-slate-500">종합 진단 결과 · {result.host}</p>
+          <div className="rounded-2xl border border-hairline bg-white p-5 shadow-card">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">종합 진단 결과 · {result.host}</p>
             <p className="mt-1.5 text-base font-semibold text-slate-900">{result.summary}</p>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 sm:gap-5">
             {/* Java TCP Result */}
-            <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+            <div className="space-y-4 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-xs text-slate-500">PC 자바 에디션 (TCP {result.javaPort})</span>
@@ -184,7 +185,7 @@ export function LiveDiagnosticsView({ config }: LiveDiagnosticsViewProps) {
             </div>
 
             {/* Bedrock UDP Result */}
-            <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+            <div className="space-y-4 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-xs text-slate-500">모바일 베드락 에디션 (UDP {result.bedrockPort})</span>

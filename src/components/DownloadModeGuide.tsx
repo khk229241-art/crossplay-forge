@@ -15,22 +15,27 @@ interface DownloadModeGuideProps {
  */
 export function DownloadModeGuide({ placement }: DownloadModeGuideProps) {
   const titleId = `downloadModeGuideTitle-${placement}`;
+  const isHero = placement === 'hero';
 
   return (
     <section
       aria-labelledby={titleId}
       data-testid={`download-mode-guide-${placement}`}
-      className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 space-y-3 sm:p-5"
+      className={
+        isHero
+          ? 'min-w-0 space-y-3.5 rounded-2xl border border-hairline bg-white/90 p-4 shadow-card backdrop-blur-sm sm:p-5'
+          : 'min-w-0 space-y-3 rounded-xl border border-hairline bg-slate-50/70 p-4'
+      }
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-        <h2 id={titleId} className="font-display text-sm font-bold text-slate-900">
+        <h2 id={titleId} className="font-display text-sm font-bold tracking-tight text-slate-900">
           다운로드 2종 차이 — 뭐가 다른가요?
         </h2>
         <span className="text-[11px] text-slate-500">이름은 비슷해도 받아지는 파일이 다릅니다</span>
       </div>
 
-      <ul className="space-y-2.5">
-        <li className="min-w-0 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2.5 sm:px-3.5">
+      <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <li className="min-w-0 rounded-xl border border-emerald-200/70 bg-gradient-to-b from-emerald-50/80 to-white px-3.5 py-3">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900">
               <FileArchive className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -40,7 +45,7 @@ export function DownloadModeGuide({ placement }: DownloadModeGuideProps) {
               ·
             </span>
             <span className="text-xs font-bold text-emerald-900">빠른 설치 팩 (.zip)</span>
-            <span className="rounded-full border border-emerald-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+            <span className="rounded-full border border-emerald-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
               내 설정 그대로 · 맞춤 생성
             </span>
           </div>
@@ -55,13 +60,13 @@ export function DownloadModeGuide({ placement }: DownloadModeGuideProps) {
           </p>
         </li>
 
-        <li className="min-w-0 rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2.5 sm:px-3.5">
+        <li className="min-w-0 rounded-xl border border-teal-200/70 bg-gradient-to-b from-teal-50/70 to-white px-3.5 py-3">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-900">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-900">
               <Package className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               플러그인 JAR 포함 풀 패키지
             </span>
-            <span className="rounded-full border border-sky-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-sky-800">
+            <span className="rounded-full border border-teal-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-teal-800">
               고정 통합 패키지 · Release에서 다운로드
             </span>
           </div>

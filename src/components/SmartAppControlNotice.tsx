@@ -33,10 +33,10 @@ export function SmartAppControlNotice() {
       id="smartAppControlNotice"
       aria-labelledby="smartAppControlTitle"
       data-testid="smart-app-control-notice"
-      className="rounded-xl border-2 border-amber-500 bg-amber-50 p-5 space-y-4 shadow-xs"
+      className="space-y-4 rounded-2xl border border-amber-300/80 bg-gradient-to-b from-amber-50 to-amber-50/40 p-5 shadow-[0_1px_2px_rgba(180,83,9,0.06)] ring-1 ring-amber-500/10 sm:p-6"
     >
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500 text-white">
+        <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm shadow-amber-900/20">
           <ShieldAlert className="h-5 w-5" aria-hidden="true" />
         </span>
         <div>
@@ -53,8 +53,8 @@ export function SmartAppControlNotice() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <div className="rounded-lg border border-amber-300 bg-white p-4">
-          <p className="text-sm font-bold text-slate-900">방법 1 — 설정에서 직접 끄기 (GUI)</p>
+        <div className="rounded-xl border border-amber-200/80 bg-white/90 p-4">
+          <p className="flex items-center gap-2 text-sm font-bold text-slate-900"><span className="font-mono text-[11px] font-semibold text-amber-700">01</span>방법 1 — 설정에서 직접 끄기 (GUI)</p>
           <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-slate-700 sm:text-sm">
             <li>
               <strong>시작</strong> 메뉴 → <strong>Windows 보안</strong> 실행
@@ -69,13 +69,13 @@ export function SmartAppControlNotice() {
           </ol>
         </div>
 
-        <div className="rounded-lg border border-amber-300 bg-white p-4">
+        <div className="rounded-xl border border-amber-200/80 bg-white/90 p-4">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-bold text-slate-900">방법 2 — CMD(관리자 권한)로 끄기</p>
+            <p className="flex items-center gap-2 text-sm font-bold text-slate-900"><span className="font-mono text-[11px] font-semibold text-amber-700">02</span>방법 2 — CMD(관리자 권한)로 끄기</p>
             <button
               type="button"
               onClick={handleCopyCmd}
-              className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
+              className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-medium text-slate-700 shadow-[0_1px_0_rgba(15,23,42,0.03)] transition-colors hover:bg-slate-50 sm:h-8"
             >
               {copied ? (
                 <>
@@ -90,7 +90,7 @@ export function SmartAppControlNotice() {
               )}
             </button>
           </div>
-          <pre className="mt-2 overflow-x-auto rounded-md bg-slate-950 p-3 font-mono text-[11px] leading-relaxed text-amber-100">
+          <pre className="cf-code-scroll mt-2.5 overflow-x-auto rounded-lg bg-[#0F172A] p-3 font-mono text-[11px] leading-relaxed text-amber-100">
             <code>{SMART_APP_CONTROL_CMD}</code>
           </pre>
           <p className="mt-2 text-[11px] leading-relaxed text-slate-600">
@@ -100,7 +100,7 @@ export function SmartAppControlNotice() {
         </div>
       </div>
 
-      <div className="rounded-lg border border-red-200 bg-red-50 p-4">
+      <div className="rounded-xl border border-red-200/80 bg-red-50/80 p-4">
         <p className="flex items-center gap-1.5 text-xs font-bold text-red-900 sm:text-sm">
           <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
           꼭 확인하세요 (주의사항)

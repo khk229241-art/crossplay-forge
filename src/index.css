@@ -1,43 +1,123 @@
 @import "tailwindcss";
 
+@theme {
+  --font-display: 'Outfit', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* v12.3 UI 리디자인 토큰 — 절제된 오프화이트 캔버스 · 1px 헤어라인 · 단일 에메랄드 포인트 */
+  --color-canvas: #f8fafc;
+  --color-hairline: rgba(15, 23, 42, 0.08);
+  --color-terminal: #0f172a;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -24px rgba(15, 23, 42, 0.28);
+  --shadow-card-hover: 0 1px 2px rgba(15, 23, 42, 0.05), 0 18px 40px -24px rgba(15, 23, 42, 0.34);
+  --shadow-terminal: 0 24px 60px -32px rgba(15, 23, 42, 0.6);
+  --shadow-primary: 0 1px 2px rgba(4, 120, 87, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
 @layer base {
-  :root {
-    --font-display: 'Outfit', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-    --font-sans: 'Plus Jakarta Sans', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6.5rem;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
     font-family: var(--font-sans);
     background-color: #f8fafc;
     color: #0f172a;
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
     text-wrap: balance;
+    /* 한국어 제목이 단어 중간에서 줄바꿈되지 않도록 */
+    word-break: keep-all;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   code, pre, .font-mono {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  ::selection {
+    background: rgba(4, 120, 87, 0.14);
+    color: #064e3b;
+  }
+
+  /* 키보드 포커스는 어디서나 같은 에메랄드 링으로 통일 */
+  :where(button, a):focus-visible {
+    outline: 2px solid rgba(4, 120, 87, 0.6);
+    outline-offset: 2px;
+  }
 }
 
-/* ── 차오르는 스크롤 진행 바 (v12.1) ── */
+@layer components {
+  /* 은은한 상단 광원 — 과한 색 없이 페이퍼 같은 깊이만 준다 */
+  .cf-backdrop {
+    background:
+      radial-gradient(1100px 460px at 50% -220px, rgba(4, 120, 87, 0.09), transparent 62%),
+      radial-gradient(720px 400px at 100% -100px, rgba(13, 148, 136, 0.06), transparent 68%),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.66), rgba(248, 250, 252, 0) 440px);
+  }
+
+  /* 네이티브 select 대신 얇은 슈브론을 그린다 */
+  .cf-select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.8rem center;
+    background-size: 1rem 1rem;
+    padding-right: 2.4rem;
+  }
+
+  .cf-no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .cf-no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* 다크 터미널 pre 영역의 얇은 스크롤바 */
+  .cf-code-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+  }
+  .cf-code-scroll::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+  }
+  .cf-code-scroll::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 999px;
+  }
+  .cf-code-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* ── 차오르는 스크롤 진행 바 (v12.1 → v12.3 단일 에메랄드 톤) ── */
 .scroll-progress-bar {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
+  height: 2px;
   z-index: 9999;
   width: 0%;
   pointer-events: none;
   opacity: 0;
-  background: linear-gradient(90deg, #0369a1 0%, #047857 55%, #b45309 100%);
-  box-shadow: 0 0 8px rgba(3, 105, 161, 0.45), 0 1px 3px rgba(4, 120, 87, 0.35);
-  border-radius: 0 3px 3px 0;
+  background: linear-gradient(90deg, #34d399 0%, #059669 52%, #047857 100%);
+  box-shadow: 0 0 10px rgba(5, 150, 105, 0.32);
+  border-radius: 0 2px 2px 0;
   transition: width 0.06s linear, opacity 0.2s ease;
   will-change: width;
 }

@@ -10,11 +10,11 @@ import {
 import { SmartAppControlNotice } from './SmartAppControlNotice';
 
 function AssetIcon({ kind }: { kind: ReleaseAssetKind }) {
-  if (kind === 'pc-zip') return <Package className="h-5 w-5" aria-hidden="true" />;
-  if (kind === 'source-zip') return <Package className="h-5 w-5" aria-hidden="true" />;
-  if (kind === 'android-apk') return <Smartphone className="h-5 w-5" aria-hidden="true" />;
-  if (kind === 'plugin-jar') return <Puzzle className="h-5 w-5" aria-hidden="true" />;
-  return <FileText className="h-5 w-5" aria-hidden="true" />;
+  if (kind === 'pc-zip') return <Package className="h-[18px] w-[18px]" aria-hidden="true" />;
+  if (kind === 'source-zip') return <Package className="h-[18px] w-[18px]" aria-hidden="true" />;
+  if (kind === 'android-apk') return <Smartphone className="h-[18px] w-[18px]" aria-hidden="true" />;
+  if (kind === 'plugin-jar') return <Puzzle className="h-[18px] w-[18px]" aria-hidden="true" />;
+  return <FileText className="h-[18px] w-[18px]" aria-hidden="true" />;
 }
 
 /**
@@ -25,17 +25,18 @@ function AssetIcon({ kind }: { kind: ReleaseAssetKind }) {
 export function ReleaseDownload() {
   return (
     <section
-      className="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-sky-50 p-6 space-y-5"
+      className="space-y-5 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6"
       aria-labelledby="releaseDownloadTitle"
     >
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-3xl space-y-1.5">
-          <p className="text-xs font-semibold text-emerald-700">
+          <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-emerald-700">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             GitHub Release {RELEASE_TAG} · 최신 공개 배포
           </p>
           <h2
             id="releaseDownloadTitle"
-            className="font-display text-2xl font-bold tracking-tight text-slate-900"
+            className="font-display text-2xl font-bold tracking-[-0.025em] text-slate-900"
           >
             PaperMC Crossplay {RELEASE_TAG} 바로 내려받기
           </h2>
@@ -52,7 +53,7 @@ export function ReleaseDownload() {
             href={RELEASE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-600 bg-white px-3.5 py-2 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-50"
+            className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-slate-900 px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors hover:bg-slate-800 sm:text-sm"
           >
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
             Release 페이지 열기
@@ -62,7 +63,7 @@ export function ReleaseDownload() {
             target="_blank"
             rel="noopener noreferrer"
             id="quickStartLink"
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-sky-600 bg-white px-3.5 py-2 text-sm font-semibold text-sky-800 transition-colors hover:bg-sky-50"
+            className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-hairline bg-white px-4 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-slate-300 hover:bg-slate-50 sm:text-sm"
           >
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
             빠른 시작 페이지 열기
@@ -71,7 +72,7 @@ export function ReleaseDownload() {
       </div>
 
       {/* 리모컨 앱 역할 1줄 명확화 */}
-      <div className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-xs leading-relaxed text-sky-950 sm:text-sm">
+      <div className="rounded-xl border border-emerald-200/70 bg-emerald-50/50 px-4 py-3 text-xs leading-relaxed text-emerald-950 sm:text-sm">
         <strong>PaperMC_Remote_v12.3.apk</strong>는 <strong>게임 접속 앱이 아닙니다.</strong> 마인크래프트는
         공식 앱으로 접속하고, 이 APK는 <strong>폰에서 PC 서버 상태·접속자·백업을 원격으로 보고 관리하는 선택용
         앱</strong>입니다.
@@ -80,16 +81,16 @@ export function ReleaseDownload() {
       {/* Windows 11 스마트 앱 컨트롤(Smart App Control) 강조 안내 — GUI + CMD */}
       <SmartAppControlNotice />
 
-      <div className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white">
+      <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-hairline bg-white">
         {RELEASE_ASSETS.map((asset) => (
           <a
             key={asset.id}
             href={asset.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex flex-col gap-2 px-4 py-3 transition-colors hover:bg-emerald-50/50 sm:flex-row sm:items-center sm:gap-4"
+            className="group flex flex-col gap-2 px-4 py-3.5 transition-colors hover:bg-slate-50/80 sm:flex-row sm:items-center sm:gap-4"
           >
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition-colors group-hover:bg-emerald-50 group-hover:text-emerald-700">
               <AssetIcon kind={asset.kind} />
             </span>
             <span className="min-w-0 flex-1">
@@ -127,11 +128,11 @@ export function ReleaseDownload() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <ul className="space-y-1.5 text-xs leading-relaxed text-slate-700 lg:col-span-7">
+        <ul className="space-y-2 text-xs leading-relaxed text-slate-600 lg:col-span-7">
           {RELEASE_HIGHLIGHTS.map((highlight) => (
-            <li key={highlight} className="flex gap-2">
+            <li key={highlight} className="flex gap-2.5">
               <span
-                className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"
+                className="mt-[7px] h-1.5 w-1.5 shrink-0 rotate-45 rounded-[2px] bg-emerald-500"
                 aria-hidden="true"
               />
               <span>{highlight}</span>
@@ -139,11 +140,11 @@ export function ReleaseDownload() {
           ))}
         </ul>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-4 lg:col-span-5">
+        <div className="rounded-xl border border-hairline bg-slate-50/60 p-4 lg:col-span-5">
           <p className="text-xs font-semibold text-slate-700">
             포트 안내 — 서로 달라 동시에 켜도 충돌하지 않습니다
           </p>
-          <dl className="mt-2 grid grid-cols-1 gap-1.5 text-xs">
+          <dl className="mt-3 grid grid-cols-1 gap-2 text-xs">
             {RELEASE_PORTS.map((item) => (
               <div key={item.port} className="flex items-center justify-between gap-3">
                 <dt className="min-w-0 truncate text-slate-600">
@@ -152,7 +153,9 @@ export function ReleaseDownload() {
                   </span>{' '}
                   {item.label}
                 </dt>
-                <dd className="shrink-0 font-mono text-[11px] text-slate-500">{item.proto}</dd>
+                <dd className="shrink-0 rounded-md border border-hairline bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-500">
+                  {item.proto}
+                </dd>
               </div>
             ))}
           </dl>

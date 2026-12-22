@@ -16,6 +16,9 @@ interface ServerUpgraderViewProps {
   ) => void;
 }
 
+const FIELD_OK =
+  'w-full rounded-xl border border-slate-200 bg-white p-3 font-mono text-xs leading-relaxed text-slate-900 shadow-[0_1px_1px_rgba(15,23,42,0.03)] transition-colors focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10';
+
 export function ServerUpgraderView({ onApplyUpgradeToBuilder }: ServerUpgraderViewProps) {
   const [propertiesText, setPropertiesText] = useState('');
   const [geyserText, setGeyserText] = useState('');
@@ -79,25 +82,26 @@ export function ServerUpgraderView({ onApplyUpgradeToBuilder }: ServerUpgraderVi
   };
 
   return (
-    <div className="space-y-8">
-      <section className="flex flex-col gap-4 border-b border-slate-200 pb-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-2xl space-y-2">
-          <p className="text-xs font-medium text-emerald-700">
+    <div className="space-y-6 sm:space-y-8">
+      <section className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-2xl space-y-3">
+          <p className="inline-flex items-start gap-2 break-keep rounded-full border border-hairline bg-white/70 px-3 py-1.5 text-[11px] font-semibold leading-[1.5] text-emerald-700 shadow-[0_1px_0_rgba(15,23,42,0.03)] backdrop-blur-sm sm:items-center sm:py-1">
+            <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 sm:mt-0" aria-hidden="true" />
             기존 PC 서버 · 기존 Geyser 설정 자동 진단 및 크로스플레이 업그레이드
           </p>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="font-display text-[28px] font-bold leading-[1.14] tracking-[-0.035em] text-slate-900 sm:text-4xl lg:text-[40px]">
             이미 열어둔 마크 서버를 가져와 모바일 지원 및 업그레이드
           </h1>
-          <p className="text-sm leading-relaxed text-slate-600">
+          <p className="max-w-xl text-sm leading-7 text-slate-600 sm:text-[15px]">
             기존 서버 폴더나 <code className="font-mono text-slate-800">server.properties</code>, <code className="font-mono text-slate-800">Geyser config.yml</code>을 불러오면 모바일 접속을 막는 충돌 항목을 자동으로 찾아내고 최신 크로스플레이 패치로 업그레이드합니다.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={handleLoadSample}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border border-hairline bg-white px-4 text-[13px] font-medium text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-slate-300 hover:bg-slate-50 sm:text-sm"
           >
             <FileCode2 className="h-4 w-4" />
             <span>오류 서버 예시로 테스트</span>
@@ -105,22 +109,24 @@ export function ServerUpgraderView({ onApplyUpgradeToBuilder }: ServerUpgraderVi
         </div>
       </section>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
         {/* Left: Import Panel */}
-        <div className="space-y-6 lg:col-span-5">
-          <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-            <h2 className="font-display text-base font-semibold text-slate-900">
-              1단계. 기존 서버 폴더 또는 설정 파일 불러오기
-            </h2>
-            <p className="text-xs leading-relaxed text-slate-500">
-              파일은 브라우저 안에서만 분석되며, 대용량 월드 맵 파일은 읽지 않고 설정 파일과 플러그인 목록(`.jar`)만 스캔합니다.
-            </p>
+        <div className="space-y-5 lg:col-span-5">
+          <div className="space-y-4 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6">
+            <div className="border-b border-hairline pb-4">
+              <h2 className="font-display text-[17px] font-semibold tracking-tight text-slate-900">
+                1단계. 기존 서버 폴더 또는 설정 파일 불러오기
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                파일은 브라우저 안에서만 분석되며, 대용량 월드 맵 파일은 읽지 않고 설정 파일과 플러그인 목록(`.jar`)만 스캔합니다.
+              </p>
+            </div>
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => folderInputRef.current?.click()}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-600 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 whitespace-nowrap cursor-pointer"
+                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-emerald-700 px-4 text-[13px] font-semibold text-white shadow-primary transition-all hover:bg-emerald-800 active:translate-y-px sm:text-sm"
               >
                 <FolderUp className="h-4 w-4 shrink-0" />
                 <span>서버 폴더 통째로 선택</span>
@@ -129,7 +135,7 @@ export function ServerUpgraderView({ onApplyUpgradeToBuilder }: ServerUpgraderVi
               <button
                 type="button"
                 onClick={() => filesInputRef.current?.click()}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
+                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-hairline bg-white px-4 text-[13px] font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 sm:text-sm"
               >
                 <FileCode2 className="h-4 w-4 shrink-0" />
                 <span>설정 파일 개별 선택</span>
@@ -154,16 +160,16 @@ export function ServerUpgraderView({ onApplyUpgradeToBuilder }: ServerUpgraderVi
             </div>
 
             {detectedFileNames.length > 0 && (
-              <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
+              <div className="rounded-xl border border-emerald-200/70 bg-emerald-50/50 px-3.5 py-2.5 text-xs text-slate-600">
                 감지된 파일 <span className="font-mono tabular-nums font-semibold text-slate-900">{detectedFileNames.length}개</span>
                 {' · '}
                 {detectedFileNames.filter((n) => n.endsWith('.jar')).length}개 플러그인/코어 JAR 확인됨
               </div>
             )}
 
-            <div className="space-y-3 pt-2">
+            <div className="space-y-3.5 pt-1">
               <div>
-                <label htmlFor="paste-props" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="paste-props" className="mb-1.5 block text-xs font-semibold text-slate-700">
                   server.properties 내용 직접 붙여넣기 / 수정
                 </label>
                 <textarea
@@ -172,12 +178,12 @@ export function ServerUpgraderView({ onApplyUpgradeToBuilder }: ServerUpgraderVi
                   value={propertiesText}
                   onChange={(e) => setPropertiesText(e.target.value)}
                   placeholder="server-port=25565&#10;online-mode=true&#10;enforce-secure-profile=true"
-                  className="w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                  className={FIELD_OK}
                 />
               </div>
 
               <div>
-                <label htmlFor="paste-geyser" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="paste-geyser" className="mb-1.5 block text-xs font-semibold text-slate-700">
                   plugins/Geyser-Spigot/config.yml (선택 — 이미 Geyser가 있는 경우)
                 </label>
                 <textarea
@@ -186,14 +192,14 @@ export function ServerUpgraderView({ onApplyUpgradeToBuilder }: ServerUpgraderVi
                   value={geyserText}
                   onChange={(e) => setGeyserText(e.target.value)}
                   placeholder="이미 Geyser를 설치했는데 모바일 접속이 안 된다면 config.yml 내용을 붙여넣으세요."
-                  className="w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                  className={FIELD_OK}
                 />
               </div>
 
               <button
                 type="button"
                 onClick={() => runAnalysis()}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 cursor-pointer"
+                className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors hover:bg-slate-800 sm:text-sm"
               >
                 <Sparkles className="h-4 w-4" />
                 <span>진단 및 업그레이드 분석 실행</span>
@@ -203,35 +209,35 @@ export function ServerUpgraderView({ onApplyUpgradeToBuilder }: ServerUpgraderVi
         </div>
 
         {/* Right: Diagnostic Report & Upgraded Patch */}
-        <div className="space-y-6 lg:col-span-7">
+        <div className="space-y-5 lg:col-span-7">
           {!analysis ? (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center space-y-3">
-              <p className="font-display text-lg font-semibold text-slate-900">
+            <div className="space-y-3 rounded-2xl border border-dashed border-slate-300/80 bg-white/70 p-8 text-center sm:p-10">
+              <p className="font-display text-lg font-semibold tracking-tight text-slate-900">
                 아직 불러온 서버 설정이 없습니다
               </p>
-              <p className="mx-auto max-w-md text-sm text-slate-500 leading-relaxed">
+              <p className="mx-auto max-w-md text-sm leading-relaxed text-slate-500">
                 왼쪽에서 컴퓨터에 있는 마인크래프트 서버 폴더를 선택하거나, 상단의 <strong>오류 서버 예시로 테스트</strong> 버튼을 눌러 자동 업그레이드 리포트를 바로 확인해보세요.
               </p>
             </div>
           ) : (
-            <div className="space-y-6">
-              {/* Summary Bar */}
-              <div className="grid grid-cols-1 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white sm:grid-cols-3 sm:divide-y-0 sm:divide-x">
-                <div className="p-4">
-                  <span className="text-xs text-slate-500">감지된 서버 코어</span>
-                  <p className="mt-1 font-display text-base font-semibold text-slate-900">
+            <div className="space-y-5">
+              {/* Summary Cards */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-2xl border border-hairline bg-white p-4 shadow-card">
+                  <span className="text-[11px] font-medium text-slate-500">감지된 서버 코어</span>
+                  <p className="mt-2 font-display text-base font-semibold tracking-tight text-slate-900">
                     {analysis.detectedCore}
                   </p>
                 </div>
-                <div className="p-4">
-                  <span className="text-xs text-slate-500">발견된 호환 문제 / 개선점</span>
-                  <p className="mt-1 font-mono text-base font-semibold tabular-nums text-amber-700">
+                <div className="rounded-2xl border border-hairline bg-white p-4 shadow-card">
+                  <span className="text-[11px] font-medium text-slate-500">발견된 호환 문제 / 개선점</span>
+                  <p className="mt-2 font-mono text-base font-semibold tabular-nums text-amber-700">
                     {analysis.issues.length}건 자동 패치 가능
                   </p>
                 </div>
-                <div className="p-4">
-                  <span className="text-xs text-slate-500">기존 Geyser / Floodgate</span>
-                  <p className="mt-1 text-sm font-medium text-slate-900">
+                <div className="rounded-2xl border border-hairline bg-white p-4 shadow-card">
+                  <span className="text-[11px] font-medium text-slate-500">기존 Geyser / Floodgate</span>
+                  <p className="mt-2 text-sm font-medium text-slate-900">
                     {analysis.hasGeyser ? 'Geyser 감지' : 'Geyser 없음'} ·{' '}
                     {analysis.hasFloodgate ? 'Floodgate 감지' : 'Floodgate 없음'}
                   </p>
@@ -239,13 +245,13 @@ export function ServerUpgraderView({ onApplyUpgradeToBuilder }: ServerUpgraderVi
               </div>
 
               {/* Issues List */}
-              <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
+              <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-hairline bg-white shadow-card">
                 <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                   <div>
-                    <h3 className="font-display text-base font-semibold text-slate-900">
+                    <h3 className="font-display text-base font-semibold tracking-tight text-slate-900">
                       진단 리포트 및 자동 업그레이드 항목
                     </h3>
-                    <p className="text-xs text-slate-500">
+                    <p className="mt-0.5 text-xs text-slate-500">
                       모바일 유저 접속 차단 원인과 게임성 차이를 항목별로 교정합니다.
                     </p>
                   </div>
@@ -259,7 +265,7 @@ export function ServerUpgraderView({ onApplyUpgradeToBuilder }: ServerUpgraderVi
                         analysis.upgradedFloodgateText
                       )
                     }
-                    className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-emerald-700 px-4 text-[13px] font-semibold text-white shadow-primary transition-all hover:bg-emerald-800 active:translate-y-px sm:text-sm"
                   >
                     <span>업그레이드 패치 적용 및 ZIP 받기</span>
                     <ArrowRight className="h-4 w-4" />
@@ -267,13 +273,13 @@ export function ServerUpgraderView({ onApplyUpgradeToBuilder }: ServerUpgraderVi
                 </div>
 
                 {analysis.issues.length === 0 ? (
-                  <div className="flex items-center gap-3 p-5 text-sm text-emerald-800 bg-emerald-50/40">
-                    <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+                  <div className="flex items-center gap-3 bg-emerald-50/40 p-5 text-sm text-emerald-800">
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
                     <span>모든 크로스플레이 핵심 설정이 이미 최적화되어 있습니다.</span>
                   </div>
                 ) : (
                   analysis.issues.map((issue) => (
-                    <div key={issue.id} className="p-5 space-y-2">
+                    <div key={issue.id} className="space-y-2 p-5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <AlertTriangle
@@ -287,7 +293,7 @@ export function ServerUpgraderView({ onApplyUpgradeToBuilder }: ServerUpgraderVi
                           />
                           <span className="text-sm font-semibold text-slate-900">{issue.title}</span>
                         </div>
-                        <span className="font-mono text-xs text-slate-500">
+                        <span className="font-mono text-[11px] text-slate-500">
                           {issue.severity === 'error'
                             ? '필수 수정'
                             : issue.severity === 'warning'
@@ -297,11 +303,11 @@ export function ServerUpgraderView({ onApplyUpgradeToBuilder }: ServerUpgraderVi
                         </span>
                       </div>
                       <p className="text-xs leading-relaxed text-slate-600">{issue.description}</p>
-                      <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2 font-mono text-xs">
-                        <div className="rounded-md border border-red-200 bg-red-50/50 px-3 py-1.5 text-red-900">
+                      <div className="grid grid-cols-1 gap-2 pt-1 font-mono text-xs sm:grid-cols-2">
+                        <div className="break-all rounded-lg border border-red-200/80 bg-red-50/60 px-3 py-2 text-red-900">
                           변경 전: {issue.beforeValue}
                         </div>
-                        <div className="rounded-md border border-emerald-200 bg-emerald-50/50 px-3 py-1.5 text-emerald-900">
+                        <div className="break-all rounded-lg border border-emerald-200/80 bg-emerald-50/60 px-3 py-2 text-emerald-900">
                           업그레이드 후: {issue.afterValue}
                         </div>
                       </div>
@@ -311,9 +317,9 @@ export function ServerUpgraderView({ onApplyUpgradeToBuilder }: ServerUpgraderVi
               </div>
 
               {/* Patched File Preview */}
-              <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-                <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5">
-                  <span className="text-xs font-semibold text-slate-700 mr-2">패치된 설정 미리보기:</span>
+              <div className="overflow-hidden rounded-2xl border border-hairline bg-white shadow-card">
+                <div className="flex flex-wrap items-center gap-1.5 border-b border-hairline bg-slate-50/70 px-4 py-2.5">
+                  <span className="mr-1 text-xs font-semibold text-slate-700">패치된 설정 미리보기:</span>
                   {(
                     [
                       { id: 'properties', label: 'server.properties' },
@@ -325,9 +331,9 @@ export function ServerUpgraderView({ onApplyUpgradeToBuilder }: ServerUpgraderVi
                       key={t.id}
                       type="button"
                       onClick={() => setDiffTab(t.id)}
-                      className={`rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap cursor-pointer ${
+                      className={`inline-flex h-9 cursor-pointer items-center whitespace-nowrap rounded-lg px-2.5 font-mono text-[11px] transition-colors ${
                         diffTab === t.id
-                          ? 'bg-white text-slate-900 border border-slate-200 shadow-xs'
+                          ? 'bg-white font-medium text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/5'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
@@ -335,7 +341,7 @@ export function ServerUpgraderView({ onApplyUpgradeToBuilder }: ServerUpgraderVi
                     </button>
                   ))}
                 </div>
-                <pre className="max-h-72 overflow-auto bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100">
+                <pre className="cf-code-scroll max-h-72 overflow-auto bg-[#0F172A] p-4 font-mono text-xs leading-relaxed text-slate-200">
                   <code>
                     {diffTab === 'properties'
                       ? analysis.upgradedPropertiesText

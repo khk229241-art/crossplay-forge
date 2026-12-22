@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, ShieldAlert, CheckCircle2 } from 'lucide-react';
 import { TopBar } from './components/TopBar';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { ServerBuilderView } from './components/ServerBuilderView';
@@ -292,7 +292,9 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="relative flex min-h-screen flex-col text-slate-900">
+      {/* 은은한 상단 광원 레이어 — 콘텐츠 뒤에만 깔린다 */}
+      <div aria-hidden="true" className="cf-backdrop pointer-events-none fixed inset-0 -z-10" />
       <ScrollProgressBar />
       <TopBar
         activeTab={activeTab}
@@ -304,18 +306,26 @@ export default function App() {
       {noticeMessage && (
         <div
           role="status"
+          aria-live="polite"
           data-notice-tone={noticeTone}
-          className={`border-b px-6 py-2.5 text-center text-xs font-medium ${
+          className={`border-b px-4 py-3 text-xs font-medium backdrop-blur-sm sm:px-6 ${
             noticeTone === 'error'
-              ? 'border-red-200 bg-red-50 text-red-900'
-              : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+              ? 'border-red-200/80 bg-red-50/90 text-red-900'
+              : 'border-emerald-200/80 bg-emerald-50/90 text-emerald-900'
           }`}
         >
-          {noticeMessage}
+          <div className="mx-auto flex max-w-[1320px] items-start justify-center gap-2 text-center leading-relaxed sm:items-center">
+            {noticeTone === 'error' ? (
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-600 sm:mt-0" aria-hidden="true" />
+            ) : (
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 sm:mt-0" aria-hidden="true" />
+            )}
+            <span className="min-w-0 break-words">{noticeMessage}</span>
+          </div>
         </div>
       )}
 
-      <main className="mx-auto w-full max-w-[1320px] flex-1 px-6 py-8">
+      <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-7 sm:px-6 sm:py-10">
         {activeTab === 'builder' && (
           <ServerBuilderView
             config={config}
@@ -359,20 +369,24 @@ export default function App() {
         {activeTab === 'diagnostics' && <LiveDiagnosticsView config={config} />}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-5 px-6">
-        <div className="mx-auto flex max-w-[1320px] flex-col gap-2 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <span>CrossPlay Forge {RELEASE_TAG} · PaperMC · GeyserMC · Floodgate · ViaVersion 통합 빌더</span>
-          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <footer className="border-t border-hairline bg-white/60 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-[1320px] flex-col gap-2.5 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <span className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+            CrossPlay Forge {RELEASE_TAG} · PaperMC · GeyserMC · Floodgate · ViaVersion 통합 빌더
+          </span>
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             <a
               href={RELEASE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"
+              className="inline-flex min-h-11 items-center gap-1 font-semibold text-emerald-700 transition-colors hover:text-emerald-800 hover:underline sm:min-h-0"
             >
               GitHub Release {RELEASE_TAG} 다운로드
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
-            <span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-slate-300" aria-hidden="true" />
               최종 동기화: {catalog?.source === 'live' ? '공식 API 실시간 연결' : catalog?.source === 'cached' ? '공식 API 캐시' : '내장 표준 카탈로그'}
             </span>
           </span>

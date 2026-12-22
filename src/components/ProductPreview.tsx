@@ -110,16 +110,16 @@ export function ProductPreview() {
 
   return (
     <section
-      className="rounded-xl border border-slate-200 bg-white p-6 space-y-4"
+      className="space-y-4 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6"
       aria-labelledby="productPreviewTitle"
     >
       <div className="max-w-3xl space-y-1.5">
-        <p className="text-xs font-medium text-emerald-700">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-emerald-700">
           브라우저 창 목업 · 실제 {PREVIEW_CAPTURE_TAG} 실행 화면 캡처 (PC 대시보드 UI는 {RELEASE_TAG}과 동일)
         </p>
         <h2
           id="productPreviewTitle"
-          className="font-display text-2xl font-bold tracking-tight text-slate-900"
+          className="font-display text-2xl font-bold tracking-[-0.025em] text-slate-900"
         >
           🖥️ 제품 화면 미리보기
         </h2>
@@ -131,12 +131,12 @@ export function ProductPreview() {
       </div>
 
       <div
-        className="overflow-hidden rounded-2xl border border-slate-300 bg-slate-900 shadow-xl"
+        className="overflow-hidden rounded-2xl border border-white/[0.06] bg-[#0F172A] shadow-terminal ring-1 ring-slate-900/5"
         role="group"
         aria-label="제품 화면 브라우저 창 목업"
       >
         {/* 브라우저 창 상단 (신호등 + 탭 + 받기 버튼) */}
-        <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-700 bg-slate-800 px-3 py-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 border-b border-white/[0.08] bg-[#131c31] px-3 py-2.5">
           <span className="inline-flex shrink-0 items-center gap-1.5" aria-hidden="true">
             <i className="block h-3 w-3 rounded-full bg-[#ff5f57] ring-1 ring-inset ring-black/20" />
             <i className="block h-3 w-3 rounded-full bg-[#febc2e] ring-1 ring-inset ring-black/20" />
@@ -164,10 +164,10 @@ export function ProductPreview() {
                   tabIndex={isActive ? 0 : -1}
                   onClick={() => selectTab(pane.key)}
                   onKeyDown={(event) => handleTabKeyDown(event, pane.key)}
-                  className={`whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-bold leading-tight transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                  className={`inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg border px-3 text-xs font-bold leading-tight transition-colors cursor-pointer sm:min-h-0 sm:py-1.5 ${
                     isActive
-                      ? 'border-emerald-400 bg-slate-900 text-emerald-300 shadow-[inset_0_-2px_0_#34d399]'
-                      : 'border-slate-600 bg-slate-800 text-slate-300 hover:border-emerald-400 hover:text-white'
+                      ? 'border-emerald-400/60 bg-emerald-400/10 text-emerald-300 shadow-[inset_0_-2px_0_#34d399]'
+                      : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-emerald-400/50 hover:text-white'
                   }`}
                 >
                   {pane.tabLabel}
@@ -180,7 +180,7 @@ export function ProductPreview() {
             href={RELEASE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="order-2 ml-auto inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 transition-colors hover:bg-emerald-400 sm:order-3 sm:ml-0"
+            className="order-2 ml-auto inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-emerald-500 px-3 text-xs font-bold text-slate-950 transition-colors hover:bg-emerald-400 sm:order-3 sm:ml-0 sm:min-h-0 sm:py-1.5"
           >
             {RELEASE_TAG} 받기
             <ExternalLink className="h-3.5 w-3.5" />
@@ -188,7 +188,7 @@ export function ProductPreview() {
         </div>
 
         {/* 주소창 */}
-        <div className="flex items-center gap-2 border-b border-slate-700 bg-slate-900 px-3 py-2">
+        <div className="flex items-center gap-2 border-b border-white/[0.08] bg-[#0F172A] px-3 py-2">
           <span
             className="shrink-0 select-none text-[11px] tracking-[2px] text-slate-500"
             aria-hidden="true"
@@ -196,7 +196,7 @@ export function ProductPreview() {
             ◀ ▶ ⟳
           </span>
           <span
-            className="min-w-0 flex-1 truncate rounded-full border border-slate-700 bg-slate-800 px-3.5 py-1.5 text-left font-mono text-xs text-slate-200"
+            className="min-w-0 flex-1 truncate rounded-full border border-white/[0.08] bg-white/[0.05] px-3.5 py-1.5 text-left font-mono text-xs text-slate-300"
             title="현재 미리보기 주소"
           >
             🔒 {activePane.url}
