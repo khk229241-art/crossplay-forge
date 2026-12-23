@@ -1,3 +1,4 @@
+import { useState, type ReactNode } from 'react';
 import { Download, ExternalLink, FileArchive, FileText, Package, Puzzle, Smartphone } from 'lucide-react';
 import {
   AUTO_SERVER_GUIDE_HTML_URL,
@@ -21,8 +22,10 @@ import {
   REMOTE_STANDALONE_ZIP_URL,
   SECURITY_GUIDE_HTML_URL,
   TOPIC_GUIDE_HTML_URL,
+  type ReleaseAssetInfo,
   type ReleaseAssetKind,
 } from '../utils/releaseInfo';
+import { CollapsePanel, DetailToggle } from './AdaptiveWarningsSection';
 import { SmartAppControlNotice } from './SmartAppControlNotice';
 
 function AssetIcon({ kind }: { kind: ReleaseAssetKind }) {
@@ -37,11 +40,127 @@ function AssetIcon({ kind }: { kind: ReleaseAssetKind }) {
 }
 
 /**
+ * 릴리스 자산 한 줄 — 파일명 · 크기 · 다운로드 버튼은 항상 보이고,
+ * 자세한 설명(내용 구성)과 SHA-256 검증값은 기본 접힘(`자세한 설명 보기` / `접기`).
+ */
+function ReleaseAssetRow({ asset }: { asset: ReleaseAssetInfo }) {
+  const [open, setOpen] = useState(false);
+  const toggleId = `release-asset-${asset.id}-toggle`;
+  return (
+    <div
+      data-testid={`release-asset-${asset.id}`}
+      className="px-4 py-3.5 transition-colors hover:bg-slate-50/80"
+    >
+      <a
+        href={asset.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-testid={`release-asset-link-${asset.id}`}
+        className="group flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4"
+      >
+        <span className="flex min-w-0 flex-1 items-center gap-3">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition-colors group-hover:bg-emerald-50 group-hover:text-emerald-700">
+            <AssetIcon kind={asset.kind} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span className="break-all font-mono text-xs font-semibold text-slate-900">
+                {asset.displayName}
+              </span>
+              {asset.displayName !== asset.fileName && (
+                <span className="break-all font-mono text-[11px] text-slate-400">
+                  Release 파일명: {asset.fileName}
+                </span>
+              )}
+            </span>
+          </span>
+        </span>
+        <span className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
+          <span className="font-mono text-xs tabular-nums text-slate-500">{asset.sizeLabel}</span>
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-emerald-700 group-hover:underline">
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            다운로드
+          </span>
+        </span>
+      </a>
+      <div className="mt-2 sm:pl-12">
+        <DetailToggle testId={toggleId} open={open} onToggle={() => setOpen((v) => !v)} />
+        <CollapsePanel id={`${toggleId}-panel`} open={open}>
+          <div className="mt-2 space-y-1.5 rounded-lg border border-hairline bg-slate-50/80 px-3 py-2.5">
+            <p className="break-words text-xs leading-relaxed text-slate-600">{asset.description}</p>
+            <p className="break-all font-mono text-[10px] leading-relaxed text-slate-500" title="SHA-256">
+              SHA-256 {asset.sha256}
+            </p>
+          </div>
+        </CollapsePanel>
+      </div>
+    </div>
+  );
+}
+
+interface StandaloneCardProps {
+  testId: string;
+  href: string;
+  icon: ReactNode;
+  title: string;
+  file: string;
+  sizeLabel: string;
+  sha256: string;
+  description: string;
+}
+
+/** 단독 배포 카드 — 파일명 · 크기 · 다운로드 링크는 항상 보이고, 설명·SHA-256 은 기본 접힘 */
+function StandaloneCard({ testId, href, icon, title, file, sizeLabel, sha256, description }: StandaloneCardProps) {
+  const [open, setOpen] = useState(false);
+  const toggleId = `${testId}-toggle`;
+  return (
+    <div className="min-w-0 rounded-lg border border-hairline bg-white p-3 transition-colors hover:border-emerald-300">
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-testid={testId}
+        className="group flex min-w-0 flex-col gap-1"
+      >
+        <span className="flex items-start justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
+            {icon}
+            {title}
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700 group-hover:underline">
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            다운로드
+          </span>
+        </span>
+        <span className="break-all font-mono text-[11px] font-semibold text-slate-900">{file}</span>
+        <span className="text-[11px] tabular-nums text-slate-500">{sizeLabel}</span>
+      </a>
+      <div className="mt-1.5">
+        <DetailToggle testId={toggleId} open={open} onToggle={() => setOpen((v) => !v)} />
+        <CollapsePanel id={`${toggleId}-panel`} open={open}>
+          <div className="mt-2 space-y-1.5 rounded-lg border border-hairline bg-slate-50/80 px-3 py-2.5">
+            <p className="break-words text-xs leading-relaxed text-slate-600">{description}</p>
+            <p className="break-all font-mono text-[10px] leading-relaxed text-slate-500" title="SHA-256">
+              SHA-256 {sha256}
+            </p>
+          </div>
+        </CollapsePanel>
+      </div>
+    </div>
+  );
+}
+
+/**
  * GitHub Release v12.3 다운로드 안내
  * - ZIP · APK 실행 파일은 저장소에 커밋하지 않고 Release 자산 링크로만 배포합니다.
  * - 링크는 Release 자산의 실제(ASCII) 파일 이름을 사용합니다.
+ * - 파일 설명·SHA-256 등 자세한 설명은 `자세한 설명 보기` 토글 뒤에 기본 접힘으로 둡니다.
  */
 export function ReleaseDownload() {
+  const [introOpen, setIntroOpen] = useState(false);
+  const [standaloneOpen, setStandaloneOpen] = useState(false);
+  const [remoteRoleOpen, setRemoteRoleOpen] = useState(false);
+
   return (
     <section
       className="space-y-5 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6"
@@ -59,16 +178,30 @@ export function ReleaseDownload() {
           >
             PaperMC Crossplay {RELEASE_TAG} 바로 내려받기
           </h2>
-          <p className="text-sm leading-relaxed text-slate-600">
-            뭘 받아야 할지 헷갈리면 딱 2개만 — 컴퓨터는 PaperMC_PC_AllInOne_v12.3.zip, 휴대폰은
-            PaperMC_Remote_v12.3.apk 입니다. 웹 앱에서 '맞춤 설정 ZIP'만 받은 경우에는 대시보드 · 모바일
-            리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 상세 설명서만 모은
-            CrossPlay_Extras_v12.3.zip({PC_EXTRAS_ZIP_SIZE_LABEL})을 추가로 받으세요. 서버에 단독으로 넣을 모드 변환
-            플러그인이 필요하면 ModConverterPlugin-1.0.0.jar(201 KB)를 받아 plugins/ 폴더에
-            넣으세요. 리모컨만 · 모드 변환기만 따로 필요하면 아래 단독 배포 2종을 받으세요(통합 패키지에는 둘 다
-            포함). 나머지 설명서·브리지는 선택이며, ZIP · APK · JAR 실행 파일은 저장소에 커밋하지 않고
-            GitHub Release {RELEASE_TAG} 자산으로만 배포합니다.
+          <p className="break-words text-sm leading-relaxed text-slate-600">
+            뭘 받아야 할지 헷갈리면 딱 2개만 — 컴퓨터는{' '}
+            <strong className="font-semibold text-slate-900">PaperMC_PC_AllInOne_v12.3.zip</strong>, 휴대폰은{' '}
+            <strong className="font-semibold text-slate-900">PaperMC_Remote_v12.3.apk</strong> 입니다.
           </p>
+          <div>
+            <DetailToggle
+              testId="release-intro-toggle"
+              open={introOpen}
+              onToggle={() => setIntroOpen((v) => !v)}
+            />
+            <CollapsePanel id="release-intro-toggle-panel" open={introOpen}>
+              <p className="mt-2 break-words text-sm leading-relaxed text-slate-600">
+                뭘 받아야 할지 헷갈리면 딱 2개만 — 컴퓨터는 PaperMC_PC_AllInOne_v12.3.zip, 휴대폰은
+                PaperMC_Remote_v12.3.apk 입니다. 웹 앱에서 '맞춤 설정 ZIP'만 받은 경우에는 대시보드 · 모바일
+                리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 상세 설명서만 모은
+                CrossPlay_Extras_v12.3.zip({PC_EXTRAS_ZIP_SIZE_LABEL})을 추가로 받으세요. 서버에 단독으로 넣을 모드 변환
+                플러그인이 필요하면 ModConverterPlugin-1.0.0.jar(201 KB)를 받아 plugins/ 폴더에
+                넣으세요. 리모컨만 · 모드 변환기만 따로 필요하면 아래 단독 배포 2종을 받으세요(통합 패키지에는 둘 다
+                포함). 나머지 설명서·브리지는 선택이며, ZIP · APK · JAR 실행 파일은 저장소에 커밋하지 않고
+                GitHub Release {RELEASE_TAG} 자산으로만 배포합니다.
+              </p>
+            </CollapsePanel>
+          </div>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <a
@@ -139,83 +272,71 @@ export function ReleaseDownload() {
         className="rounded-xl border border-hairline bg-slate-50/60 p-3 sm:p-4"
         data-testid="release-standalone-block"
       >
-        <p className="text-xs font-semibold text-slate-700">
+        <p className="break-words text-xs font-semibold text-slate-700">
           📦 단독 배포 2종 —{' '}
-          <span className="font-normal text-slate-500">
-            리모컨만 / 모드 변환기만 따로 받고 싶을 때만 받으세요. 통합 패키지(PaperMC_PC_AllInOne_v12.3.zip)에는
-            둘 다 들어 있어 이미 받았다면 필요 없습니다.
-          </span>
+          <span className="font-normal text-slate-500">리모컨만 / 모드 변환기만 따로 받고 싶을 때만</span>
         </p>
         <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <a
+          <StandaloneCard
+            testId="release-standalone-remote"
             href={REMOTE_STANDALONE_ZIP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-testid="release-standalone-remote"
-            className="group flex min-w-0 flex-col gap-1 rounded-lg border border-hairline bg-white p-3 transition-colors hover:border-emerald-300 hover:bg-emerald-50/60"
-          >
-            <span className="flex items-start justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
-                <Smartphone className="h-4 w-4 shrink-0" aria-hidden="true" />
-                리모컨 단독
-              </span>
-              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700 group-hover:underline">
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                다운로드
-              </span>
-            </span>
-            <span className="break-all font-mono text-[11px] font-semibold text-slate-900">
-              {REMOTE_STANDALONE_ZIP_FILE}
-            </span>
-            <span className="text-xs leading-relaxed text-slate-600">
-              휴대폰 리모컨만 필요할 때 — 앱 v1.2.0 APK + Rust/Python/블루투스 브리지 + 웹 화면 + 설치·사용법(13개 파일).{' '}
-              서버 본체·모드 변환기·대시보드 없음.
-            </span>
-            <span className="text-[11px] tabular-nums text-slate-500">{REMOTE_STANDALONE_ZIP_SIZE_LABEL}</span>
-            <span className="break-all font-mono text-[10px] leading-relaxed text-slate-400" title="SHA-256">
-              SHA-256 {REMOTE_STANDALONE_ZIP_SHA256}
-            </span>
-          </a>
-          <a
+            icon={<Smartphone className="h-4 w-4 shrink-0" aria-hidden="true" />}
+            title="리모컨 단독"
+            file={REMOTE_STANDALONE_ZIP_FILE}
+            sizeLabel={REMOTE_STANDALONE_ZIP_SIZE_LABEL}
+            sha256={REMOTE_STANDALONE_ZIP_SHA256}
+            description="휴대폰 리모컨만 필요할 때 — 앱 v1.2.0 APK + Rust/Python/블루투스 브리지 + 웹 화면 + 설치·사용법(13개 파일). 서버 본체·모드 변환기·대시보드 없음."
+          />
+          <StandaloneCard
+            testId="release-standalone-modconverter"
             href={MODCONVERTER_STANDALONE_ZIP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-testid="release-standalone-modconverter"
-            className="group flex min-w-0 flex-col gap-1 rounded-lg border border-hairline bg-white p-3 transition-colors hover:border-emerald-300 hover:bg-emerald-50/60"
-          >
-            <span className="flex items-start justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
-                <Puzzle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                모드 변환기 단독
-              </span>
-              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700 group-hover:underline">
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                다운로드
-              </span>
-            </span>
-            <span className="break-all font-mono text-[11px] font-semibold text-slate-900">
-              {MODCONVERTER_STANDALONE_ZIP_FILE}
-            </span>
-            <span className="text-xs leading-relaxed text-slate-600">
-              서버 플러그인만 필요할 때 — ModConverterPlugin-1.0.0.jar + 소스 ZIP + 단독판 설치·사용법(3개 파일).{' '}
-              plugins/ 폴더에 JAR만 넣으면 파이썬 없이 /modconvert 사용. 리모컨·서버 도구 없음.
-            </span>
-            <span className="text-[11px] tabular-nums text-slate-500">{MODCONVERTER_STANDALONE_ZIP_SIZE_LABEL}</span>
-            <span className="break-all font-mono text-[10px] leading-relaxed text-slate-400" title="SHA-256">
-              SHA-256 {MODCONVERTER_STANDALONE_ZIP_SHA256}
-            </span>
-          </a>
+            icon={<Puzzle className="h-4 w-4 shrink-0" aria-hidden="true" />}
+            title="모드 변환기 단독"
+            file={MODCONVERTER_STANDALONE_ZIP_FILE}
+            sizeLabel={MODCONVERTER_STANDALONE_ZIP_SIZE_LABEL}
+            sha256={MODCONVERTER_STANDALONE_ZIP_SHA256}
+            description="서버 플러그인만 필요할 때 — ModConverterPlugin-1.0.0.jar + 소스 ZIP + 단독판 설치·사용법(3개 파일). plugins/ 폴더에 JAR만 넣으면 파이썬 없이 /modconvert 사용. 리모컨·서버 도구 없음."
+          />
         </div>
-        <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
-          리모컨과 모드 변환기는 서로 독립적이라 원하는 것만 단독으로 받아 쓸 수 있습니다.
-        </p>
+        <div className="mt-2">
+          <DetailToggle
+            testId="release-standalone-toggle"
+            open={standaloneOpen}
+            onToggle={() => setStandaloneOpen((v) => !v)}
+          />
+          <CollapsePanel id="release-standalone-toggle-panel" open={standaloneOpen}>
+            <div className="mt-2 space-y-1 rounded-lg border border-hairline bg-white px-3 py-2.5 text-[11px] leading-relaxed text-slate-600">
+              <p className="break-words">
+                리모컨만 / 모드 변환기만 따로 받고 싶을 때만 받으세요. 통합 패키지(PaperMC_PC_AllInOne_v12.3.zip)에는
+                둘 다 들어 있어 이미 받았다면 필요 없습니다.
+              </p>
+              <p className="break-words">
+                리모컨과 모드 변환기는 서로 독립적이라 원하는 것만 단독으로 받아 쓸 수 있습니다.
+              </p>
+            </div>
+          </CollapsePanel>
+        </div>
       </div>
 
-      {/* 리모컨 앱 역할 1줄 명확화 */}
+      {/* 리모컨 앱 역할 1줄 명확화 — 핵심 경고 한 줄만 보이고 자세한 설명은 기본 접힘 */}
       <div className="rounded-xl border border-emerald-200/70 bg-emerald-50/50 px-4 py-3 text-xs leading-relaxed text-emerald-950 sm:text-sm">
-        <strong>PaperMC_Remote_v12.3.apk</strong>는 <strong>게임 접속 앱이 아닙니다.</strong> 마인크래프트는
-        공식 앱으로 접속하고, 이 APK는 <strong>폰에서 PC 서버 상태·접속자·백업을 원격으로 보고 관리하는 선택용
-        앱</strong>입니다.
+        <p className="break-words">
+          <strong>PaperMC_Remote_v12.3.apk</strong>는 <strong>게임 접속 앱이 아닙니다.</strong>
+        </p>
+        <div className="mt-1.5">
+          <DetailToggle
+            testId="release-remote-role-toggle"
+            open={remoteRoleOpen}
+            onToggle={() => setRemoteRoleOpen((v) => !v)}
+          />
+          <CollapsePanel id="release-remote-role-toggle-panel" open={remoteRoleOpen}>
+            <p className="mt-2 break-words">
+              <strong>PaperMC_Remote_v12.3.apk</strong>는 <strong>게임 접속 앱이 아닙니다.</strong> 마인크래프트는
+              공식 앱으로 접속하고, 이 APK는{' '}
+              <strong>폰에서 PC 서버 상태·접속자·백업을 원격으로 보고 관리하는 선택용 앱</strong>입니다.
+            </p>
+          </CollapsePanel>
+        </div>
       </div>
 
       {/* Windows 11 스마트 앱 컨트롤(Smart App Control) 강조 안내 — GUI + CMD */}
@@ -223,47 +344,7 @@ export function ReleaseDownload() {
 
       <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-hairline bg-white">
         {RELEASE_ASSETS.map((asset) => (
-          <a
-            key={asset.id}
-            href={asset.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex flex-col gap-2 px-4 py-3.5 transition-colors hover:bg-slate-50/80 sm:flex-row sm:items-center sm:gap-4"
-          >
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition-colors group-hover:bg-emerald-50 group-hover:text-emerald-700">
-              <AssetIcon kind={asset.kind} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span className="break-all font-mono text-xs font-semibold text-slate-900">
-                  {asset.displayName}
-                </span>
-                {asset.displayName !== asset.fileName && (
-                  <span className="break-all font-mono text-[11px] text-slate-400">
-                    Release 파일명: {asset.fileName}
-                  </span>
-                )}
-              </span>
-              <span className="mt-0.5 block text-xs leading-relaxed text-slate-600">
-                {asset.description}
-              </span>
-              <span
-                className="mt-0.5 block break-all font-mono text-[10px] leading-relaxed text-slate-400"
-                title="SHA-256"
-              >
-                SHA-256 {asset.sha256}
-              </span>
-            </span>
-            <span className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
-              <span className="font-mono text-xs tabular-nums text-slate-500">
-                {asset.sizeLabel}
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 group-hover:underline">
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                다운로드
-              </span>
-            </span>
-          </a>
+          <ReleaseAssetRow key={asset.id} asset={asset} />
         ))}
       </div>
 
@@ -273,40 +354,7 @@ export function ReleaseDownload() {
         </summary>
         <div className="divide-y divide-slate-100 border-t border-hairline bg-white">
           {RELEASE_AUX_ASSETS.map((asset) => (
-            <a
-              key={asset.id}
-              href={asset.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex flex-col gap-2 px-4 py-3 transition-colors hover:bg-slate-50/80 sm:flex-row sm:items-center sm:gap-4"
-            >
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-colors group-hover:bg-emerald-50 group-hover:text-emerald-700">
-                <AssetIcon kind={asset.kind} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block break-all font-mono text-xs font-semibold text-slate-900">
-                  {asset.displayName}
-                </span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-slate-600">
-                  {asset.description}
-                </span>
-                <span
-                  className="mt-0.5 block break-all font-mono text-[10px] leading-relaxed text-slate-400"
-                  title="SHA-256"
-                >
-                  SHA-256 {asset.sha256}
-                </span>
-              </span>
-              <span className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
-                <span className="font-mono text-xs tabular-nums text-slate-500">
-                  {asset.sizeLabel}
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 group-hover:underline">
-                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  다운로드
-                </span>
-              </span>
-            </a>
+            <ReleaseAssetRow key={asset.id} asset={asset} />
           ))}
         </div>
       </details>

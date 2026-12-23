@@ -14,6 +14,7 @@ import {
   PC_EXTRAS_ZIP_URL,
   TOPIC_GUIDE_HTML_URL,
 } from '../utils/releaseInfo';
+import { CollapsePanel, DetailToggle } from './AdaptiveWarningsSection';
 
 const ORACLE_SETUP_COMMAND =
   'chmod +x ~/papermc/setup_oracle_mc.sh && bash ~/papermc/setup_oracle_mc.sh --accept-eula --open-ports --install-service';
@@ -75,6 +76,25 @@ const ORACLE_PORTS: Array<{ proto: string; port: string; use: string }> = [
   { proto: 'UDP', port: '19132', use: 'Bedrock / Geyser 플레이 (모바일·콘솔)' },
   { proto: 'TCP', port: '19132', use: 'Bedrock / Geyser NetherNet 시그널링 (서버 찾기)' },
 ];
+
+/** oracle_cloud/ 파일 한 줄 — 파일명은 항상 보이고, 역할 설명은 기본 접힘 */
+function OracleFileRow({ file, index }: { file: { name: string; role: string }; index: number }) {
+  const [open, setOpen] = useState(false);
+  const toggleId = `oracle-file-${index}-detail-toggle`;
+  return (
+    <li className="py-3">
+      <code className="block break-all font-mono text-[12px] font-semibold text-slate-900">{file.name}</code>
+      <div className="mt-1">
+        <DetailToggle testId={toggleId} open={open} onToggle={() => setOpen((v) => !v)} />
+        <CollapsePanel id={`${toggleId}-panel`} open={open}>
+          <p className="mt-2 break-keep rounded-lg border border-hairline bg-slate-50/70 px-3 py-2 text-xs leading-relaxed text-slate-600">
+            {file.role}
+          </p>
+        </CollapsePanel>
+      </div>
+    </li>
+  );
+}
 
 export function OracleCloudView() {
   const [copied, setCopied] = useState<'setup' | null>(null);
@@ -169,11 +189,8 @@ export function OracleCloudView() {
             </a>
           </p>
           <ul className="mt-3 divide-y divide-slate-100 border-y border-hairline">
-            {ORACLE_FILES.map((f) => (
-              <li key={f.name} className="py-3">
-                <code className="block break-all font-mono text-[12px] font-semibold text-slate-900">{f.name}</code>
-                <p className="mt-1 break-keep text-xs leading-relaxed text-slate-600">{f.role}</p>
-              </li>
+            {ORACLE_FILES.map((f, index) => (
+              <OracleFileRow key={f.name} file={f} index={index} />
             ))}
           </ul>
         </section>

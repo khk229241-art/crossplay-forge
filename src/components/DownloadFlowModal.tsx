@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import type { ServerConfig } from '../types/server';
+import { CollapsePanel, DetailToggle } from './AdaptiveWarningsSection';
 import { DownloadSettingsSummary } from './DownloadSettingsSummary';
 import {
   PC_ALLINONE_ZIP_URL,
@@ -59,6 +60,9 @@ export function DownloadFlowModal({
   const [step, setStep] = useState<FlowStep>(1);
   const [busy, setBusy] = useState(false);
   const [inlineError, setInlineError] = useState<string | null>(null);
+  // 파일 설명은 기본 접힘 — 모달을 열 때마다 두 단계 모두 접힌 상태로 시작한다.
+  const [step1DetailOpen, setStep1DetailOpen] = useState(false);
+  const [step2DetailOpen, setStep2DetailOpen] = useState(false);
 
   const panelRef = useRef<HTMLDivElement | null>(null);
   const onCloseRef = useRef(onClose);
@@ -72,6 +76,8 @@ export function DownloadFlowModal({
     setStep(1);
     setBusy(false);
     setInlineError(null);
+    setStep1DetailOpen(false);
+    setStep2DetailOpen(false);
 
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const prevOverflow = document.body.style.overflow;
@@ -236,17 +242,32 @@ export function DownloadFlowModal({
               </div>
             </div>
 
-            <p id="downloadFlowDesc" className="mt-3 text-sm leading-relaxed text-slate-600">
-              지금 선택한{' '}
-              <strong className="font-semibold text-slate-900">
-                버전 · 서버 이름 · MOTD · 포트 · 플러그인 옵션
-              </strong>
-              이 그대로 반영된{' '}
+            <p id="downloadFlowDesc" className="mt-3 break-words text-sm leading-relaxed text-slate-600">
+              지금 선택한 설정 그대로의{' '}
               <strong className="font-semibold text-slate-900">기본 서버 설정 + 자동 다운로더 ZIP</strong>
               (
-              <code className="break-all font-mono text-[12px] text-slate-800">{zipFileName}</code>)이
-              만들어집니다. 서버를 켜는 데 필요한 파일만 들어 있어요.
+              <code className="break-all font-mono text-[12px] text-slate-800">{zipFileName}</code>)이 만들어집니다.
             </p>
+            <div className="mt-1.5">
+              <DetailToggle
+                testId="download-flow-step1-detail-toggle"
+                open={step1DetailOpen}
+                onToggle={() => setStep1DetailOpen((v) => !v)}
+              />
+              <CollapsePanel id="download-flow-step1-detail-toggle-panel" open={step1DetailOpen}>
+                <p className="mt-2 break-words text-sm leading-relaxed text-slate-600">
+                  지금 선택한{' '}
+                  <strong className="font-semibold text-slate-900">
+                    버전 · 서버 이름 · MOTD · 포트 · 플러그인 옵션
+                  </strong>
+                  이 그대로 반영된{' '}
+                  <strong className="font-semibold text-slate-900">기본 서버 설정 + 자동 다운로더 ZIP</strong>
+                  (
+                  <code className="break-all font-mono text-[12px] text-slate-800">{zipFileName}</code>)이
+                  만들어집니다. 서버를 켜는 데 필요한 파일만 들어 있어요.
+                </p>
+              </CollapsePanel>
+            </div>
 
             {/* 다운로드 직전 '현재 설정 요약' — 버전·포트·켜진 플러그인(TAB 포함)·EULA 동의 상태와
                 '반영됨 / 고정 패키지 — 폼 설정 미반영' 라벨을 한눈에 보여 준다. */}
@@ -323,9 +344,8 @@ export function DownloadFlowModal({
               </div>
             </div>
 
-            <p id="downloadFlowDesc" className="mt-3 text-sm leading-relaxed text-slate-600">
-              방금 받은 ZIP은 기본 서버 실행용이에요. 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기
-              플러그인(JAR) · 오라클 연동 · 상세 설명서는 아래에서 추가로 받으세요.
+            <p id="downloadFlowDesc" className="mt-3 break-words text-sm leading-relaxed text-slate-600">
+              방금 받은 ZIP은 기본 서버 실행용이에요. 아래에서 부가 기능 ZIP을 추가로 받으세요.
             </p>
 
             <div className="mt-4 rounded-2xl border border-emerald-200/70 bg-gradient-to-b from-emerald-50/70 to-white p-4">
@@ -339,13 +359,28 @@ export function DownloadFlowModal({
                   {PC_EXTRAS_ZIP_SIZE_LABEL}
                 </span>
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">{PC_EXTRAS_ZIP_ROLE}</p>
-              <p
-                className="mt-1 break-all font-mono text-[10px] leading-relaxed text-slate-400"
-                title="SHA-256"
-              >
-                SHA-256 {PC_EXTRAS_ZIP_SHA256}
-              </p>
+              <div className="mt-1.5">
+                <DetailToggle
+                  testId="download-flow-step2-detail-toggle"
+                  open={step2DetailOpen}
+                  onToggle={() => setStep2DetailOpen((v) => !v)}
+                />
+                <CollapsePanel id="download-flow-step2-detail-toggle-panel" open={step2DetailOpen}>
+                  <div className="mt-2 space-y-1.5">
+                    <p className="break-words text-sm leading-relaxed text-slate-600">
+                      방금 받은 ZIP은 기본 서버 실행용이에요. 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기
+                      플러그인(JAR) · 오라클 연동 · 상세 설명서는 아래에서 추가로 받으세요.
+                    </p>
+                    <p className="break-words text-xs leading-relaxed text-slate-600">{PC_EXTRAS_ZIP_ROLE}</p>
+                    <p
+                      className="break-all font-mono text-[10px] leading-relaxed text-slate-500"
+                      title="SHA-256"
+                    >
+                      SHA-256 {PC_EXTRAS_ZIP_SHA256}
+                    </p>
+                  </div>
+                </CollapsePanel>
+              </div>
             </div>
 
             <a

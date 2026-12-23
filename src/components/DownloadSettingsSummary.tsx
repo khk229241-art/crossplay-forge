@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { CheckCircle2, ShieldCheck, TriangleAlert } from 'lucide-react';
 import type { ServerConfig } from '../types/server';
+import { CollapsePanel, DetailToggle } from './AdaptiveWarningsSection';
 
 /** DownloadFlowModal · ServerBuilderView 가 함께 쓰는 '켜진 플러그인' 목록 계산 */
 export function getEnabledPluginList(config: ServerConfig): string[] {
@@ -35,6 +36,8 @@ export function DownloadSettingsSummary({
 }: DownloadSettingsSummaryProps) {
   const enabledPlugins = getEnabledPluginList(config);
   const eulaAccepted = config.acceptEula;
+  // 어떤 버튼이 폼 설정을 반영하는지에 대한 자세한 설명은 기본 접힘으로 둔다.
+  const [detailOpen, setDetailOpen] = useState(false);
 
   const rows: Array<{ label: string; value: ReactNode; mono?: boolean }> = [
     { label: 'PaperMC 버전', value: `Paper ${config.mcVersion}`, mono: true },
@@ -131,17 +134,26 @@ export function DownloadSettingsSummary({
         ))}
       </dl>
 
-      <div className="mt-2 space-y-0.5 rounded-lg bg-white/70 px-2.5 py-1.5 text-[10.5px] leading-relaxed">
-        <p className="break-keep text-emerald-900">
-          <strong className="font-bold">② 설정 맞춤 (맞춤 ZIP)</strong> 버튼 = 이 폼 설정 그대로{' '}
-          <span className="rounded bg-emerald-100 px-1 font-bold text-emerald-800">✓ 반영됨</span>
-        </p>
-        <p className="break-keep text-slate-600">
-          <strong className="font-semibold text-slate-800">① 기본 설치 (통합 ZIP)</strong> ={' '}
-          <span className="rounded bg-slate-100 px-1 font-semibold text-slate-700">
-            고정 패키지 — 폼 설정 미반영
-          </span>
-        </p>
+      <div className="mt-2">
+        <DetailToggle
+          testId={`settings-summary-${variant}-detail-toggle`}
+          open={detailOpen}
+          onToggle={() => setDetailOpen((v) => !v)}
+        />
+        <CollapsePanel id={`settings-summary-${variant}-detail-toggle-panel`} open={detailOpen}>
+          <div className="mt-2 space-y-0.5 rounded-lg bg-white/70 px-2.5 py-1.5 text-[10.5px] leading-relaxed">
+            <p className="break-keep text-emerald-900">
+              <strong className="font-bold">② 설정 맞춤 (맞춤 ZIP)</strong> 버튼 = 이 폼 설정 그대로{' '}
+              <span className="rounded bg-emerald-100 px-1 font-bold text-emerald-800">✓ 반영됨</span>
+            </p>
+            <p className="break-keep text-slate-600">
+              <strong className="font-semibold text-slate-800">① 기본 설치 (통합 ZIP)</strong> ={' '}
+              <span className="rounded bg-slate-100 px-1 font-semibold text-slate-700">
+                고정 패키지 — 폼 설정 미반영
+              </span>
+            </p>
+          </div>
+        </CollapsePanel>
       </div>
     </section>
   );
