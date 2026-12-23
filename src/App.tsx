@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ExternalLink, ShieldAlert, CheckCircle2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ExternalLink, ShieldAlert, CheckCircle2, X } from 'lucide-react';
 import { TopBar } from './components/TopBar';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { ServerBuilderView } from './components/ServerBuilderView';
@@ -76,6 +76,9 @@ export default function App() {
   const [isDownloading, setIsDownloading] = useState(false);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
   const [noticeTone, setNoticeTone] = useState<'success' | 'error'>('success');
+  // 화면 최상단 고정 EULA 미동의 경고 배너 — 스크롤 위치와 관계없이 뷰포트 상단에 항상 보인다.
+  const [eulaAlertOpen, setEulaAlertOpen] = useState(false);
+  const eulaHighlightTimer = useRef<number | null>(null);
   // 다운로드 2단계 안내 모달 — 상단 '서버 팩 다운로드' · 빌더 '빠른 설치 팩 (.zip)' 클릭 시(비속어 검사 통과 후) 열린다.
   const [downloadFlowOpen, setDownloadFlowOpen] = useState(false);
   // ☰ 전체 도움말·문제 해결 메뉴 (28개 미세 주제 + 실시간 검색)
@@ -93,6 +96,37 @@ export default function App() {
       // ignore
     }
   }, [config]);
+
+  // Minecraft EULA 동의(autoDismiss)되는 순간 최상단 경고 배너를 즉시 닫는다.
+  useEffect(() => {
+    if (config.acceptEula) setEulaAlertOpen(false);
+  }, [config.acceptEula]);
+
+  const scrollToEulaConsent = () => {
+    setActiveTab('builder');
+    window.setTimeout(() => {
+      const checkbox = document.getElementById('acceptEula') as HTMLInputElement | null;
+      const block = document.querySelector('[data-testid="eula-consent-block"]') as HTMLElement | null;
+      (block ?? checkbox)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (block) {
+        // 체크박스 블록을 잠깐 강조해 어디를 눌러야 하는지 바로 보이게 한다.
+        // 연속 클릭 시 이전 해제 타이머가 새 강조를 지우지 않도록 반드시 취소한다.
+        if (eulaHighlightTimer.current !== null) {
+          window.clearTimeout(eulaHighlightTimer.current);
+          eulaHighlightTimer.current = null;
+        }
+        block.style.transition = 'box-shadow 250ms ease, border-color 250ms ease';
+        block.style.boxShadow = '0 0 0 4px rgba(217, 119, 6, 0.9), 0 0 0 9px rgba(254, 243, 199, 0.85)';
+        block.style.borderColor = '#d97706';
+        eulaHighlightTimer.current = window.setTimeout(() => {
+          block.style.boxShadow = '';
+          block.style.borderColor = '';
+          eulaHighlightTimer.current = null;
+        }, 2400);
+      }
+      checkbox?.focus({ preventScroll: true });
+    }, 100);
+  };
 
   const applyCatalog = (data: CatalogPayload) => {
     setCatalog(data);
@@ -176,6 +210,7 @@ export default function App() {
     // Mojang EULA 명시적 동의 가드 — 체크박스에 동의하지 않으면 ZIP 을 생성하지 않는다.
     // (eula=true 를 미리 켜 둔 채 패키지를 만들지 않도록 모든 다운로드 경로의 단일 관문)
     if (!effectiveConfig.acceptEula) {
+      setEulaAlertOpen(true);
       showNotice(EULA_REQUIRED_NOTICE, 'error');
       return false;
     }
@@ -284,15 +319,9 @@ export default function App() {
   const handleRequestQuickDownload = () => {
     // EULA 미동의 시 모달을 열지 않고 빌더의 체크박스로 안내한다.
     if (!config.acceptEula) {
-      setActiveTab('builder');
+      setEulaAlertOpen(true);
       showNotice(EULA_REQUIRED_NOTICE, 'error');
-      window.setTimeout(() => {
-        const checkbox = document.getElementById('acceptEula') as HTMLInputElement | null;
-        if (checkbox) {
-          checkbox.scrollIntoView({ block: 'center', behavior: 'smooth' });
-          checkbox.focus({ preventScroll: true });
-        }
-      }, 100);
+      scrollToEulaConsent();
       return;
     }
     const profanity = detectProfanityInBundleFields({
@@ -357,6 +386,66 @@ export default function App() {
       {/* 은은한 상단 광원 레이어 — 콘텐츠 뒤에만 깔린다 */}
       <div aria-hidden="true" className="cf-backdrop pointer-events-none fixed inset-0 -z-10" />
       <ScrollProgressBar />
+
+      {/* 🔔 EULA 미동의 최상단 고정 경고 — 어느 스크롤 위치에서도 뷰포트 맨 위에 바로 보인다. */}
+      {eulaAlertOpen && !config.acceptEula && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          aria-atomic="true"
+          data-testid="eula-top-alert"
+          className="fixed top-2 left-1/2 z-50 w-[min(96vw,680px)] -translate-x-1/2 rounded-2xl border-2 border-red-500 bg-amber-50 px-3.5 py-3 text-amber-950 shadow-[0_18px_45px_rgba(153,27,27,0.45)] ring-2 ring-red-600/30 sm:px-5 [@media(max-height:500px)]:top-1 [@media(max-height:500px)]:rounded-xl [@media(max-height:500px)]:px-3 [@media(max-height:500px)]:py-2"
+        >
+          <div className="flex items-start gap-3 [@media(max-height:500px)]:gap-2">
+            <ShieldAlert
+              className="mt-0.5 h-6 w-6 shrink-0 text-red-600 [@media(max-height:500px)]:h-5 [@media(max-height:500px)]:w-5"
+              aria-hidden="true"
+            />
+            <p className="min-w-0 flex-1 break-keep text-[13px] font-bold leading-relaxed text-red-950 sm:text-sm [@media(max-height:500px)]:text-[12px] [@media(max-height:500px)]:leading-snug">
+              {'Minecraft EULA('}
+              <a
+                href="https://aka.ms/MinecraftEULA"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline whitespace-nowrap font-extrabold text-red-700 underline decoration-red-500 decoration-2 underline-offset-2 hover:text-red-800"
+              >
+                https://aka.ms/MinecraftEULA
+                <ExternalLink className="ml-0.5 inline h-3.5 w-3.5 align-[-2px]" aria-hidden="true" />
+              </a>
+              {')에 동의해야 서버 팩을 만들 수 있어요. 서버 빌더의 "Minecraft EULA 동의" 체크박스를 먼저 켜 주세요.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => setEulaAlertOpen(false)}
+              aria-label="EULA 안내 닫기"
+              data-testid="eula-top-alert-close"
+              className="-mr-1 -mt-1 inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-red-700 transition-colors hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 [@media(max-height:500px)]:-my-1.5"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-2 pl-9 [@media(max-height:500px)]:mt-1 [@media(max-height:500px)]:pl-7">
+            <button
+              type="button"
+              onClick={() => setConfig((prev) => ({ ...prev, acceptEula: true }))}
+              data-testid="eula-top-alert-agree"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-red-600 px-4 text-[13px] font-bold text-white shadow-sm transition-colors hover:bg-red-700 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+            >
+              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+              EULA에 동의
+            </button>
+            <button
+              type="button"
+              onClick={scrollToEulaConsent}
+              data-testid="eula-top-alert-goto"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-2 border-red-300 bg-white px-4 text-[13px] font-bold text-red-800 transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+            >
+              동의 체크로 이동
+            </button>
+          </div>
+        </div>
+      )}
+
       <TopBar
         activeTab={activeTab}
         onTabChange={setActiveTab}
