@@ -782,7 +782,8 @@ Q17. 친구가 접속하지 못할 때 점검 순서
        공인 IP 또는 Playit.gg 주소를 정확히 전달했나요?
 
 Q18. 한글·글자가 깨져요 / 글자가 네모로 보여요.
-  → zip을 완전히 푼 폴더에서 실행했는지 확인 → .bat은 UTF-8 + chcp 65001,
+  → zip을 완전히 푼 폴더에서 실행했는지 확인 → .bat은 100% 순수 ASCII + CRLF
+    + BOM 없음 + chcp 65001 >nul(화면 안내는 영어, 한글 출력은 .ps1/Python 담당),
     HTML은 UTF-8로 전송되니 브라우저 새로고침(F5) → 설명서 .txt는 메모장으로 열기
     → 경로가 복잡하면 C:\mc_server로 옮기기.
 
@@ -930,7 +931,7 @@ Q26. 모바일 마크에서 Terracotta / Door / NetherNet 오류가 나요.
 ■ 확인한 것 (이 작업 환경)
   · zipfile.testzip() 무결성, 남은 옛 파일명/링크 0건 grep
   · 내부 모든 .py py_compile, oracle_cloud\setup_oracle_mc.sh bash -n
-  · .bat/.txt 인코딩(UTF-8 BOM 없음)+CRLF, .ps1 BOM+CRLF, .sh LF, .html/.py LF
+  · .bat 순수 ASCII+CRLF(BOM 없음)+chcp 65001 >nul, .txt UTF-8 BOM 없음+CRLF, .ps1 BOM+CRLF, .sh LF, .html/.py LF
   · HTML 인라인 JS 문법(node --check), 아코디언 한 줄 리스트 구조
   · viewer.py를 실제로 띄워 한글 파일명(주제별 정리.html) 인코딩 경로 200 응답 확인
 

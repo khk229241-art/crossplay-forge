@@ -18,10 +18,10 @@ export const PC_ALLINONE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne
  */
 export const PC_EXTRAS_ZIP_FILE = 'CrossPlay_Extras_v12.3.zip';
 export const PC_EXTRAS_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/${PC_EXTRAS_ZIP_FILE}`;
-export const PC_EXTRAS_ZIP_SIZE_BYTES = 11172833;
+export const PC_EXTRAS_ZIP_SIZE_BYTES = 11173086;
 export const PC_EXTRAS_ZIP_SIZE_LABEL = '10.7 MB';
 export const PC_EXTRAS_ZIP_SHA256 =
-  '1a175f8331a254674fb011791e52d373c3a618b6df255bc70a758ba25a075934';
+  '4b72b82a84c4ec3561e13b84ad553adde0df2c4ee3048367de133719751581a6';
 export const PC_EXTRAS_ZIP_ROLE =
   '딸깍 1클릭 시작(0_여기만_누르세요_서버시작.bat · 종료및백업 · 대시보드_열기 · tools/oneclick_ctl.ps1) · 대시보드(최신 viewer.py · dashboard.html) · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 5단계 AI 파이프라인·Geyser Extension 스캐폴드 · 로컬 샌드박스 빌더(sandbox_builder) · 오라클 연동 · 세부 설명.txt · bat_실행방법.txt · ☰ 28주제 도움말 메뉴 설명서까지 모은 41개 파일';
 
@@ -69,10 +69,10 @@ export const GUIDE_1ST_URL = `${RELEASE_DOWNLOAD_BASE}/guide_1st_ko.txt`;
 /** 세부 설명.txt (Release 파일명 detail_guide_ko.txt · 2026-12-23 신규) */
 export const DETAIL_GUIDE_FILE = 'detail_guide_ko.txt';
 export const DETAIL_GUIDE_URL = `${RELEASE_DOWNLOAD_BASE}/${DETAIL_GUIDE_FILE}`;
-export const DETAIL_GUIDE_SIZE_BYTES = 357170;
+export const DETAIL_GUIDE_SIZE_BYTES = 357218;
 export const DETAIL_GUIDE_SIZE_LABEL = '349 KB';
 export const DETAIL_GUIDE_SHA256 =
-  '34b74311a370862b1a55d1a6945bf8a69050693c294bb8cab47c9522b48a16e9';
+  '72c9285c288158e334e5a77d5d4f8ab6184dcc76da3873319c6508f95dc92b62';
 /** bat_실행방법.txt (Release 파일명 bat_guide_ko.txt · 2026-12-23 신규) */
 export const BAT_GUIDE_FILE = 'bat_guide_ko.txt';
 export const BAT_GUIDE_URL = `${RELEASE_DOWNLOAD_BASE}/${BAT_GUIDE_FILE}`;
@@ -118,8 +118,8 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     displayName: 'PaperMC_PC_AllInOne_v12.3.zip',
     fileName: 'PaperMC_PC_AllInOne_v12.3.zip',
     sizeLabel: '1,956 KB',
-    sizeBytes: 2005968,
-    sha256: 'a2f50b67c63c52da06f3da301295427b81fbe440416448e657a49cd16c285396',
+    sizeBytes: 2003856,
+    sha256: '5344b083b18da52e26ac5a551d195c3718ba972b9b28116654f87886fc0506dc',
     description:
       'PC 통합 패키지 v12.3 (2026-12-23 Terracotta/NetherNet 패치 · 47개 파일) — 0_여기만_누르세요_서버시작.bat 하나만 더블클릭하면 Java·EULA 확인 후 대시보드와 서버가 자동 시작(초간단 모드 · POST /api/apply-and-restart 자동 공지 후 재시작) · 3줄_빠른시작.txt · bat_실행방법.txt(왕초보 .bat 실행 안내) · 세부 설명.txt(4,660줄 백과사전) · mod_converter.py v12.3 5단계 AI 파이프라인(청크 A~E · Geyser Extension 스캐폴드 · 출력 모드 5종 · BedrockBundler 안내) · ☰ 28개 미세 주제 실시간 검색 설명서 · 왕초보 개편 설명서 · 비속어/패드립 차단 필터 · 스마트 앱 컨트롤 안내 · Fill v3 자동 다운로드(SHA-256 검증) · 로컬 LLM no-cap',
     url: `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne_v12.3.zip`,
@@ -214,8 +214,8 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     displayName: '1순위 설명서.txt',
     fileName: 'guide_1st_ko.txt',
     sizeLabel: '84 KB',
-    sizeBytes: 85944,
-    sha256: '88728bba77fc7b742746e1c57b93b349e30238aa9548bdf830bb78f5c5a539fa',
+    sizeBytes: 86084,
+    sha256: 'f9194dbcc2a290f8857977c315580290b3f2d70565dda202395e7753f3eeba24',
     description:
       '맨 먼저 읽는 총괄 길잡이 — 3줄 요약 · 왕초보 필수/선택 설치 체크리스트 · 처음 시작 5단계 체크리스트 · [8] AI 모드 변환기(5단계 파이프라인 · Geyser Extension · BedrockBundler · 로컬 LLM no-cap · 무거운 모드 판별 · 결과물 공유) · FAQ (zip 안의 1순위 설명서.txt 와 같은 파일)',
     url: `${RELEASE_DOWNLOAD_BASE}/guide_1st_ko.txt`,
@@ -229,7 +229,7 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     sizeBytes: DETAIL_GUIDE_SIZE_BYTES,
     sha256: DETAIL_GUIDE_SHA256,
     description:
-      '🆕 초상세 백과사전급 오프라인 매뉴얼 (4,660줄 · 357,170 B · 13개 챕터) — 초보자부터 서버 운영자·개발자까지 원리·전체 파일 구조·문제 해결·모드 변환·브리지·클라우드까지 가장 자세하게 설명 (zip 안의 세부 설명.txt 와 같은 파일)',
+      '🆕 초상세 백과사전급 오프라인 매뉴얼 (4,660줄 · 357,218 B · 13개 챕터) — 초보자부터 서버 운영자·개발자까지 원리·전체 파일 구조·문제 해결·모드 변환·브리지·클라우드까지 가장 자세하게 설명 (zip 안의 세부 설명.txt 와 같은 파일)',
     url: DETAIL_GUIDE_URL,
     kind: 'pc-manual',
   },
@@ -250,8 +250,8 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     displayName: '주제별 정리.html',
     fileName: 'guide_by_topic_ko.html',
     sizeLabel: '1.2 MB',
-    sizeBytes: 1259720,
-    sha256: '08877659144b4f76168d2d42d55846766bc1af3dd1e2a255f92be78d3912c068',
+    sizeBytes: 1259961,
+    sha256: 'b86c6febc111f6cc5147d874c05b542d585d776f761378ad0cc87465d236d6ca',
     description:
       '브라우저용 왕초보 상세 매뉴얼 v12.3 — ☰ 전체 도움말·문제 해결 메뉴(28개 미세 주제 실시간 검색 · 동의어 · 1클릭 복사 · 오프라인 동작) · 2026-12-23 로컬 LLM no-cap 섹션 · 2026-12-23 최종 통합 섹션(필수/선택 체크리스트 · 비교 예시 도식 인라인 · 5단계 AI 파이프라인/복합 라우팅/토큰 예산/90% 기준선 · 복사 버튼) · 주제별 아코디언 · 검색 (zip 안의 주제별 정리.html 과 같은 파일)',
     url: `${RELEASE_DOWNLOAD_BASE}/guide_by_topic_ko.html`,
@@ -313,8 +313,8 @@ export const RELEASE_AUX_ASSETS: ReleaseAssetInfo[] = [
     displayName: 'crossplay-server-pack.zip',
     fileName: 'crossplay-server-pack.zip',
     sizeLabel: '1,958 KB',
-    sizeBytes: 2007262,
-    sha256: '701ffc7a5b0fed27a0779e5f6a576007a26f9c80825c28ebb8d07a1ad7c12a0d',
+    sizeBytes: 2005150,
+    sha256: '4a2235c10e1d8ae3be4a443602d945459a9ef54c55ffe784942501cd961e7d0b',
     description: 'GitHub Actions 자동 생성 서버팩 (PaperMC_PC_AllInOne_v12.3.zip과 같은 47개 파일 + 디렉터리 엔트리 · 이미 통합 ZIP을 받았다면 무시)',
     url: `${RELEASE_DOWNLOAD_BASE}/crossplay-server-pack.zip`,
     kind: 'server-pack-zip',
@@ -330,6 +330,7 @@ export const RELEASE_PORTS: Array<{ port: string; proto: string; label: string }
 ];
 
 export const RELEASE_HIGHLIGHTS: string[] = [
+  '📝 설명서 .bat 인코딩 문구 정정 (2026-12-23) — 1순위 설명서.txt Q18 · 세부 설명.txt [A-7] · 주제별 정리.html/PaperMC_AutoServer_Guide.html FAQ #14 에 남아 있던 “.bat은 UTF-8 + chcp 65001” 문구를 실제(100% 순수 ASCII + 엄격 CRLF + BOM 없음 + chcp 65001 >nul · 한글 출력은 .ps1/Python)로 정정. public/guides 사본·helpTopics 동기화 · ZIP 3종 + 안내서 자산 3종 갱신(Release 자산 17개)',
   '🪟 모든 .bat 순수 ASCII + CRLF 전수 수정 (2026-12-23) — 웹 빌더 start-server.bat 생성기(bundleBuilder.ts·server.ts)가 LF+한글 UTF-8 이라 한글 Windows CP949 cmd.exe에서 줄이 밀리던 버그 해결. 정적 .bat 17개(server-pack 15·legacy 1·ws-oneclick 사본) 전부 0x80 이상 바이트 0개 · BOM 없음 · @echo off / chcp 65001 >nul / setlocal EnableExtensions · if(...) 블록 제거 · 한글 파일명은 ASCII 와일드카드 참조. 신규 test_bat_safety.py 7/7(정적·생성·ZIP 3종)',
   '🖱️ 딸깍 1클릭 서버 시작 (신규) — 0_여기만_누르세요_서버시작.bat 하나만 더블클릭하면 Java 21·EULA 확인 → 대시보드 자동 열림 → 서버 자동 시작 · 0_여기만_누르세요_종료및백업.bat(월드 백업 + 안전 종료) · 1_대시보드_열기.bat · 3줄_빠른시작.txt · tools/oneclick_ctl.ps1 · 대시보드 초간단 모드(새 브라우저 기본 ON) · POST /api/apply-and-restart(설정 저장 → 공지 → save-all flush → 자동 재시작, 카운트다운 0~30초 · CSRF/DNS 리바인딩 방어 유지 · 화이트리스트 6종 명령)',
   '📘 새 설명서 2종 — bat_실행방법.txt(30 KB · 467줄 · .bat가 뭔지부터 압축 풀기 · SmartScreen 추가 정보→실행 · 속성 차단 해제 · PowerShell Unblock-File · C:\mcserver 권장 · 관리자 권한 구분 · 방화벽 개인/공용 · 창이 바로 꺼질 때 CMD로 오류 확인 · .bat→.exe 비권장) · 세부 설명.txt(349 KB · 4,660줄 · 13챕터 초상세 매뉴얼) — Release 자산 detail_guide_ko.txt · bat_guide_ko.txt 로도 직접 다운로드 가능',

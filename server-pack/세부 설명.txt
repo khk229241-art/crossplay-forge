@@ -3655,7 +3655,7 @@
   해결:
     1) zip을 C:\mc_server 같은 일반 폴더에 완전히 풀고 실행.
     2) 창 제목 우클릭 → 속성 → 글꼴을 굴림체/맑은 고딕으로 바꾸고 다시 실행
-       (.bat 은 UTF-8 + chcp 65001로 만들어짐).
+       (.bat 은 100% 순수 ASCII+CRLF+BOM 없음, chcp 65001 >nul · 한글은 .ps1/Python 출력).
     3) 관리자 PowerShell에서
        Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
     4) HTML이 깨지면 브라우저 F5 새로고침.
