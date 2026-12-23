@@ -97,9 +97,9 @@
       3-4 Java 17/21 · 3-5 PaperMC server.jar · 3-6 Geyser·Floodgate
       3-7 첫 기동과 대기 · 3-8 EULA · 3-9 정상 종료 · 3-10 일상 루틴
       3-11 "딸깍" 바로가기 표 · 3-12 Python이 필요한 것/필요 없는 것
- 4장  패키지 5종 & 파일 40+개 전수 사전
-      4-1 Release v12.3 자산 17개 · 4-2 패키지 5종 비교 · 4-3 AllInOne 40개 전수
-      4-4 Extras 34개 · 4-5 단독 배포 2종(13+3개) · 4-6 자동 생성 파일
+ 4장  패키지 5종 & 파일 49개 전수 사전
+      4-1 Release v12.3 자산 17개 · 4-2 패키지 5종 비교 · 4-3 AllInOne 49개 전수
+      4-4 Extras 43개 · 4-5 단독 배포 2종(13+3개) · 4-6 자동 생성 파일
       4-7 지워도 되는 것/지우면 안 되는 것/절대 공유 금지
  5장  네트워크 · 포트 · 방화벽 · 공유기 · 외부 접속 완전 정복
       5-1 포트 지도 · 5-2 포트 보안 원칙 · 5-3 연결 모드 3가지
@@ -143,7 +143,7 @@
       13-5 성능·자원 · 13-6 권한 · 13-7 재난 대비 · 13-8 용어 사전
       13-9 정직한 미확인 사항 · 13-10 문서 정보
 
-  ※ 파일마다 무엇을 하는지 찾을 때: 4장 3절(AllInOne 40개 표)이 색인입니다.
+  ※ 파일마다 무엇을 하는지 찾을 때: 4장 3절(AllInOne 49개 표)이 색인입니다.
   ※ 오류 문구로 찾을 때: 12장이 색인입니다. Ctrl+F 로 영문 오류 문구를
      검색하면 해당 항목이 나옵니다.
 
@@ -176,10 +176,10 @@
 
 1-5. 이 문서에서 다루는 배포물 한눈에
 --------------------------------------------------------------------------------
-  · PC 통합 패키지   PaperMC_PC_AllInOne_v12.3.zip    (40개 파일 · 1.8 MB)
-  · 서버팩(자동)     crossplay-server-pack.zip         (40개 파일 · AllInOne과 내용 동일)
-  · 부가 기능 전용   CrossPlay_Extras_v12.3.zip        (34개 파일 · 10.5 MB)
-  · 리모컨 단독      PaperMC_Remote_Standalone_v12.3.zip (13개 파일 · 9.3 MB)
+  · PC 통합 패키지   PaperMC_PC_AllInOne_v12.3.zip    (49개 파일 · 약 2.0 MB)
+  · 서버팩(자동)     crossplay-server-pack.zip         (49개 파일 · AllInOne과 내용 동일 · 약 2.0 MB)
+  · 부가 기능 전용   CrossPlay_Extras_v12.3.zip        (43개 파일 · 약 10.9 MB)
+  · 리모컨 단독      PaperMC_Remote_Standalone_v12.3.zip (13개 파일 · 9.5 MB)
   · 모드 변환기 단독 ModConverterPlugin_Standalone_v12.3.zip (3개 파일 · 2.6 MB)
   · 개별 자산        PaperMC_Remote_v12.3.apk(v1.2.0) · ModConverterPlugin-1.0.0.jar ·
                      플러그인 소스 zip · 1순위 설명서.txt · 주제별 정리.html ·
@@ -344,19 +344,19 @@
 2-4. 무엇을 언제 받나 — 결정 트리
 --------------------------------------------------------------------------------
   Q1. 처음이고, 서버 + 대시보드 + 변환기 + 리모컨을 다 쓸래?
-      → PaperMC_PC_AllInOne_v12.3.zip (40개 파일) 하나면 끝.
+      → PaperMC_PC_AllInOne_v12.3.zip (49개 파일) 하나면 끝.
   Q2. 웹(.io)에서 "맞춤 설정 ZIP"만 받았다.
-      → 같은 폴더에 CrossPlay_Extras_v12.3.zip(34개 파일)을 풀어 덮어쓰기.
+      → 같은 폴더에 CrossPlay_Extras_v12.3.zip(43개 파일)을 풀어 덮어쓰기.
         (맞춤 ZIP + Extras = AllInOne과 같은 상태. AllInOne을 받았다면 불필요)
   Q3. 이미 돌리는 서버가 있고, 휴대폰 리모컨만 추가하고 싶다.
-      → PaperMC_Remote_Standalone_v12.3.zip(13개 파일 · 9.3 MB).
+      → PaperMC_Remote_Standalone_v12.3.zip(13개 파일 · 9.5 MB).
         APK + Rust 브리지 3종 + Python/블루투스 브리지 + 웹 화면 + 실행 .bat
         + 리모컨_단독_설치및사용법.txt. 서버·변환기 없음.
   Q4. 서버 플러그인 하나로 모드 분석·변환만 하고 싶다(리모컨 불필요).
       → ModConverterPlugin_Standalone_v12.3.zip(3개 파일 · 2.6 MB).
         ModConverterPlugin-1.0.0.jar + 소스 zip + 단독판 사용법.
   Q5. 휴대폰 앱만 필요하다.
-      → PaperMC_Remote_v12.3.apk(9,353,068 B). 기존 앱 있으면 덮어 설치.
+      → PaperMC_Remote_v12.3.apk(9,626,724 B). 기존 앱 있으면 덮어 설치.
   Q6. 서버 플러그인만 필요하다(설치법 문서 포함).
       → ModConverterPlugin-1.0.0.jar + ModConverterPlugin_설치및사용법.txt.
   Q7. Python 없이 가벼운 브리지만 필요하다.
@@ -756,63 +756,63 @@
 
 
 ================================================================================
-[4장] 패키지 5종 & 파일 40+개 전수 사전
+[4장] 패키지 5종 & 파일 49개 전수 사전
 ================================================================================
 
-4-1. Release v12.3 자산 전체 17개 (실제 자산 15개 + GitHub 자동 소스 2개)
+4-1. Release v12.3 자산 전체 17개 (2026-12-23 최종 갱신 · 3종 ZIP 은 이 문서를 포함)
 --------------------------------------------------------------------------------
   Release 페이지: https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.3
   제목: PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)
   ※ Release 자산 파일명은 한글이 _ 로 바뀌어 ASCII 로 올라갑니다.
     1순위 설명서.txt → guide_1st_ko.txt · 주제별 정리.html → guide_by_topic_ko.html
-    ModConverterPlugin_설치및사용법.txt → modconverter_guide_ko.txt
-    휴대폰용_사용설명서.txt → mobile_manual_ko.txt
+    ModConverterPlugin_설치및사용법.txt → modconverter_guide_ko.txt · bat_실행방법.txt → bat_guide_ko.txt
+    휴대폰용_사용설명서.txt → mobile_manual_ko.txt · 세부 설명.txt → detail_guide_ko.txt
 
   No │ Release 파일명                          │ 크기(B)      │ SHA-256 (앞 8…뒤 4)│ 받아야 하나?
   ───┼─────────────────────────────────────────┼──────────────┼────────────────────┼──────────────
-  1  │ PaperMC_PC_AllInOne_v12.3.zip          │ 1,858,290    │ 696e186a…329d      │ ★필수(PC)
-  2  │ CrossPlay_Extras_v12.3.zip             │ 11,027,449   │ 33b9b596…41cd      │ 맞춤 ZIP만
-     │                                         │ (약 10.5 MB) │                    │ 받은 경우
-  3  │ PaperMC_Remote_Standalone_v12.3.zip    │ 9,781,677    │ 9c9acf1d…f612      │ 선택(리모컨
-     │                                         │ (약 9.3 MB)  │                    │ 만)
-  4  │ ModConverterPlugin_Standalone_v12.3.zip│ 2,722,940    │ 3e97cd3c…10f5      │ 선택(변환기
-     │                                         │ (약 2.6 MB)  │                    │ 만)
-  5  │ PaperMC_Remote_v12.3.apk               │ 9,353,068    │ baf3d967…e1ed      │ 선택(휴대폰
-     │                                         │ (약 8.9 MB)  │                    │ 앱)
-  6  │ ModConverterPlugin-1.0.0.jar           │ 205,893      │ 7eb38d01…94e8      │ 선택(서버
-     │                                         │ (약 201 KB)  │                    │ 플러그인)
-  7  │ modconverter_guide_ko.txt              │ 41,161       │ 0f596951…2aa5      │ 설명서
-     │ (= ModConverterPlugin_설치및사용법.txt) │ (약 40 KB)   │                    │
+  1  │ PaperMC_PC_AllInOne_v12.3.zip          │ 약 2.0 MB    │ README 참고 ①      │ ★필수(PC·49개)
+  2  │ CrossPlay_Extras_v12.3.zip             │ 약 10.9 MB   │ README 참고 ①      │ 맞춤 ZIP만(43개)
+  3  │ PaperMC_Remote_Standalone_v12.3.zip    │ 9,980,175    │ 2f12979c…ff48      │ 선택(리모컨·13개)
+  4  │ ModConverterPlugin_Standalone_v12.3.zip│ 2,722,940    │ 3e97cd3c…10f5      │ 선택(변환기·3개)
+  5  │ PaperMC_Remote_v12.3.apk               │ 9,626,724    │ 624d5993…406b      │ 선택(휴대폰 앱)
+  6  │ ModConverterPlugin-1.0.0.jar           │ 205,893      │ 7eb38d01…94e8      │ 선택(서버 플러그인)
+  7  │ modconverter_guide_ko.txt              │ 41,161       │ 0f596951…2aa5      │ 설명서(플러그인)
   8  │ ModConverterPlugin-1.0.0-source.zip    │ 2,511,856    │ a50014b1…c0c6      │ 개발자용
-     │                                         │ (약 2.4 MB)  │                    │
-  9  │ guide_1st_ko.txt (= 1순위 설명서.txt)  │ 83,874       │ a00252a2…0619      │ 설명서
- 10  │ guide_by_topic_ko.html                 │ 1,257,569    │ 820038ec…bcfd      │ 설명서
+  9  │ guide_1st_ko.txt (= 1순위 설명서.txt)  │ 86,084       │ f9194dbc…ba24      │ 설명서(1순위)
+ 10  │ guide_by_topic_ko.html                 │ 1,259,961    │ b86c6feb…d6ca      │ 설명서(주제별)
      │ (= 주제별 정리.html)                    │ (약 1.2 MB)  │                    │
- 11  │ mobile_manual_ko.txt                   │ 8,958        │ bb966c23…f998      │ 설명서
+ 11  │ mobile_manual_ko.txt                   │ 8,958        │ bb966c23…f998      │ 설명서(휴대폰)
      │ (= 휴대폰용_사용설명서.txt)             │              │                    │
- 12  │ papermc-bridge-windows-x86_64.exe      │ 396,288      │ 83b5b291…6d79      │ Rust 브리지
- 13  │ papermc-bridge-linux-x86_64            │ 572,128      │ dfc62ebf…c866      │ 서버용
- 14  │ papermc-bridge-linux-aarch64           │ 594,912      │ 94ee0872…21d0      │ 오라클 ARM64
- 15  │ crossplay-server-pack.zip              │ 1,859,496    │ 1fa5f017…5fe7      │ 무시(같은 40개
-     │ (GitHub Actions 자동 생성)              │              │                    │ 파일)
- 16  │ Source code (zip)                      │ —            │ —                  │ 개발자 참고
- 17  │ Source code (tar.gz)                   │ —            │ —                  │ 개발자 참고
+ 12  │ papermc-bridge-windows-x86_64.exe      │ 396,288      │ 83b5b291…6d79      │ Rust 브리지(Win)
+ 13  │ papermc-bridge-linux-x86_64            │ 572,128      │ dfc62ebf…c866      │ Rust 브리지(Linux)
+ 14  │ papermc-bridge-linux-aarch64           │ 594,912      │ 94ee0872…21d0      │ Rust 브리지(ARM64)
+ 15  │ crossplay-server-pack.zip              │ 약 2.0 MB    │ README 참고 ①      │ 무시(같은 49개)
+     │ (GitHub Actions 자동 첨부)              │ (49개+디렉터리)│                  │
+ 16  │ detail_guide_ko.txt (= 이 문서)        │ 이 문서      │ — (이 문서)        │ 설명서(세부 설명)
+ 17  │ bat_guide_ko.txt (= bat_실행방법.txt)  │ 30,544       │ 1404ef77…2887      │ 설명서(.bat 실행)
 
-  ※ 12~15번은 태그 푸시에 반응해 GitHub Actions가 자동 첨부했습니다
-    (작성자 github-actions[bot]). 1번·2번·3번·4번은 같은 날(2026-12-23)
-    최신 내용으로 교체·재포장된 값입니다.
-  ※ 위 SHA-256 8개(1~11번)와 12~15번의 전체 해시는 README.md·Release 자산
-    페이지에서 그대로 복사해 PowerShell로 대조할 수 있습니다. (13장 3절)
-  ※ 옛 컴퓨터용_사용설명서.txt (pc_manual_ko.txt) 자산은 삭제되고
-    1순위 설명서.txt · 주제별 정리.html 로 교체되었습니다.
+  ※ 크기는 B(바이트) 단위이고 괄호 안 파일 수는 ZIP 안 파일 수입니다.
+  ※ ① AllInOne·crossplay-server-pack·Extras 3종 ZIP 은 이 문서(세부 설명.txt)를 안에
+     포함하고 있어, ZIP 자체의 최종 크기·SHA-256 은 이 문서 안에 적을 수 없습니다(자기 참조).
+     정확한 값은 README.md 5장 · Release 페이지 Asset 표 · src/utils/releaseInfo.ts 참고.
+  ※ 이 문서(detail_guide_ko.txt)의 최종 크기·SHA-256 도 README.md·Release 페이지에서 확인합니다.
+  ※ 12~14번 Rust 브리지 3종은 태그 푸시에 반응해 GitHub Actions가 자동 첨부(작성자
+     github-actions[bot])했고, 나머지 14개 자산은 2026-12-23 최신 내용으로 교체·재포장했습니다.
+  ※ 위 SHA-256 은 앞 8자리…뒤 4자리 표기이며, 전체 64자리 해시는 README.md·Release 자산
+     페이지에서 그대로 복사해 PowerShell로 대조할 수 있습니다. (13장 3절)
+  ※ 옛 컴퓨터용_사용설명서.txt (pc_manual_ko.txt) 자산은 삭제되고 1순위 설명서.txt ·
+     주제별 정리.html · 세부 설명.txt(detail_guide_ko.txt) · bat_실행방법.txt
+     (bat_guide_ko.txt) 로 교체되었습니다.
+  ※ GitHub 자동 생성 Source code (zip) · Source code (tar.gz) 2개는 Release 자산 수 17개에
+     포함되지 않습니다(Release 페이지 하단에서 내려받기 가능).
 
 4-2. 패키지 5종 상세 비교 — 무엇이 들어 있고, 언제 받나
 --------------------------------------------------------------------------------
   ┌────────────────────┬──────────────┬──────────┬──────────────────────────────┐
   │ 패키지             │ 크기 · 파일 수│ SHA-256  │ 포함 / 제외                  │
   ├────────────────────┼──────────────┼──────────┼──────────────────────────────┤
-  │ ① PaperMC_PC_      │ 1,858,290 B  │ 696e186a │ 포함: 서버 기본 세팅 런처 ·   │
-  │ AllInOne_v12.3.zip │ 40개 파일    │ …329d     │ 대시보드 · Python 리모컨      │
+  │ ① PaperMC_PC_      │ 약 2.0 MB    │ README   │ 포함: 서버 기본 세팅 런처 ·   │
+  │ AllInOne_v12.3.zip │ 49개 파일    │ 참고      │ 대시보드 · Python 리모컨      │
   │                    │              │          │ 브리지 · 리모컨 웹 화면 ·     │
   │                    │              │          │ mode/pack 변환기 · 진단기 ·   │
   │                    │              │          │ 오라클 클라우드 · 설명서 전부 │
@@ -822,13 +822,13 @@
   │                    │              │          │ Rust 브리지 exe · sandbox_    │
   │                    │              │          │ builder (Extras에 있음)       │
   ├────────────────────┼──────────────┼──────────┼──────────────────────────────┤
-  │ ② crossplay-server-│ 1,859,496 B  │ 1fa5f017 │ 위 ①과 같은 40개 파일     │
-  │ pack.zip           │ 40개 파일    │ …5fe7     │ (바이트 동일, 압축 껍데기만   │
+  │ ② crossplay-server-│ 약 2.0 MB    │ README   │ 위 ①과 같은 49개 파일     │
+  │ pack.zip           │ 49개 파일    │ 참고      │ (바이트 동일, 압축 껍데기만   │
   │ (Actions 자동)     │              │          │ 다름). ①을 받으면 필요 없음.  │
   ├────────────────────┼──────────────┼──────────┼──────────────────────────────┤
-  │ ③ CrossPlay_Extras │ 11,027,449 B │ 33b9b596 │ 부가 기능만 34개 파일:        │
-  │ _v12.3.zip         │ 34개 파일    │ …41cd     │ 대시보드 · APK · 플러그인 jar │
-  │                    │ (약 10.5 MB) │          │ · 변환기 · 진단기 · 오라클 ·  │
+  │ ③ CrossPlay_Extras │ 약 10.9 MB   │ README   │ 부가 기능만 43개 파일:        │
+  │ _v12.3.zip         │ 43개 파일    │ 참고      │ 대시보드 · APK · 플러그인 jar │
+  │                    │              │          │ · 변환기 · 진단기 · 오라클 ·  │
   │                    │              │          │ 설명서 · sandbox_builder(8개) │
   │                    │              │          │ · 부가기능_구성안내.txt        │
   │                    │              │          │ 제외: 서버 기본 세팅(start_    │
@@ -837,9 +837,9 @@
   │                    │              │          │ 용도: 웹에서 "맞춤 설정 ZIP"만 │
   │                    │              │          │ 받은 분이 같은 폴더에 덮어쓰기 │
   ├────────────────────┼──────────────┼──────────┼──────────────────────────────┤
-  │ ④ PaperMC_Remote_  │ 9,781,677 B  │ 9c9acf1d │ 리모컨만 13개 파일: APK v1.2.0 │
-  │ Standalone_v12.3   │ 13개 파일    │ …f612     │ + Rust 브리지 3종 + Python/   │
-  │ .zip               │ (약 9.3 MB)  │          │ 블루투스 브리지 + 웹 화면 4개 │
+  │ ④ PaperMC_Remote_  │ 9,980,175 B  │ 2f12979c │ 리모컨만 13개 파일: APK v1.2.0 │
+  │ Standalone_v12.3   │ 13개 파일    │ …ff48     │ + Rust 브리지 3종 + Python/   │
+  │ .zip               │ (약 9.5 MB)  │          │ 블루투스 브리지 + 웹 화면 4개 │
   │                    │              │          │ + 실행 .bat 2개 + 단독 설명서 │
   │                    │              │          │ 제외: 서버 본체·변환기·대시보드│
   │                    │              │          │ ·오라클·설명서·sandbox         │
@@ -853,38 +853,38 @@
   ▸ ③과 ④⑤·개별 자산의 바이트 관계
     · Extras 안의 파일은 AllInOne 안의 같은 이름 파일과 바이트 단위로 같고,
       APK·JAR·플러그인 설명서는 Release 자산과 동일합니다.
-    · 리모컨 단독 ④와 Extras ③·AllInOne ①의 리모컨 파일도 바이트 동일.
+    · 리모컨 단독 ④와 Extras ③의 리모컨 파일(브리지·웹 화면·APK 등)도 바이트 동일.
       → 두 곳에 각각 풀어 브리지를 동시에 켜면 8765 포트가 충돌합니다.
         하나만 켜세요.
     · 두 단독 ZIP 모두 zipfile.testzip() == None(정상), 내부에 비밀키·
       __pycache__·예상치 못한 파일 0건 — 단독 ZIP의 모드 변환기 jar 클래스
       버전은 61(Java 17).
 
-4-3. ① PaperMC_PC_AllInOne_v12.3.zip — 40개 파일 전수 사전 (색인)
+4-3. ① PaperMC_PC_AllInOne_v12.3.zip — 49개 파일 전수 사전 (색인)
 --------------------------------------------------------------------------------
-  총 40개 = 실행·설명 31개 + 빈 폴더 유지용 .keep 8개 + 참고용 .github 1개.
-  아래 목록에서 ①~④·⑥~㊵ 은 zip 안의 파일 39개이고, ★ 별도 문서(이 문서)는
-  zip 밖에서 함께 배포되며, .github\workflows\build-exe.yml 1개까지 합치면
-  zip 안 40개입니다. (①~④=4 + ⑥~㊵=35 + .github=1 → 40개)
+  총 49개 = 기존 실행·설명 등 31개 + 2026-12-23 추가 9개 + 빈 폴더 유지용 .keep 8개 + 참고용 .github 1개.
+  ★ 2026-12-23 추가 9개: 0_여기만_누르세요_서버시작.bat(8,000 B) · 0_여기만_누르세요_종료및백업.bat(1,104 B) ·
+    1_대시보드_열기.bat(1,508 B) · 3줄_빠른시작.txt(654 B) · tools\oneclick_ctl.ps1(10,906 B) · ai_autotune.bat(3,294 B) ·
+    tools\adaptive_tuner.py(122,377 B) · bat_실행방법.txt(30,544 B) · 세부 설명.txt(이 문서 — Release 자산은 detail_guide_ko.txt).
 
   ★ 맨 위 6개만 기억하면 됩니다
      start_all.bat · 1순위 설명서.txt · viewer.py · dashboard.html ·
      start_server.ps1 · 모바일앱_실행.bat
 
   ── [A군] 설명서·메뉴 (4개 + 별도 이 문서 1개)
-  ① 1순위 설명서.txt (83,874 B)
+  ① 1순위 설명서.txt (86,084 B)
       총괄 길잡이. 3줄 요약·5단계 체크리스트·FAQ 25문항·부록 명령 참조·
       용어 풀이·AI 파이프라인 요약. 처음이면 여기부터. 순수 텍스트(메모장).
       지우지 마세요.
-  ② 필수_준비물_및_유의점_가이드.txt (37,048 B)
+  ② 필수_준비물_및_유의점_가이드.txt (37,744 B)
       준비물 체크리스트·PC 사양·운영 시 주의점·오류 요약표·폴더 구조·
       AI 변환기 요약. 대시보드 [📋 준비물 .txt] 버튼이 이 파일을 엽니다.
-  ③ 주제별 정리.html (1,257,569 B)
+  ③ 주제별 정리.html (1,259,961 B)
       브라우저용 상세 매뉴얼(v12.3). 아코디언 + 검색 + ☰ 28주제 드로어 +
       차오르는 스크롤 진행 바 + 코드 1클릭 복사 버튼. viewer.py 정적 허용
       목록에 등록되어 http://127.0.0.1:8787/주제별%20정리.html 로 열립니다.
       (한글 경로는 퍼센트 인코딩을 unquote 해 비교)
-  ④ PaperMC_AutoServer_Guide.html (1,116,009 B)
+  ④ PaperMC_AutoServer_Guide.html (1,117,926 B)
       PaperMC 개념·스크립트·자동 서버 가이드(브라우저용). 가이드열기.bat이
       이 파일을 엽니다.
   ★ (별도) 이 문서 세부 설명.txt
@@ -892,13 +892,13 @@
       배포되며 1순위 설명서·주제별 정리.html과 함께 두고 Ctrl+F로 찾습니다.
 
   ── [B군] 실행 배치·스크립트 (13개) — 실행 여부: "예"
-  ⑥ start_all.bat (7,255 B)
+  ⑥ start_all.bat (10,697 B)
       통합 런처. 메뉴 0~10(대시보드·서버만·리모컨·블루투스·진단·리소스팩
       변환·모드 변환·방화벽 추가/삭제·설명서). Enter만 치면 [1].
       Python 미감지 시 dashboard.html·1순위 설명서를 엽니다.
       viewer.py 비정상 종료 코드 9009면 해결법을 안내하고 error_advisor.py
       --exit-code 로 자동 진단·리포트 저장.
-  ⑦ 서버실행.bat (279 B)
+  ⑦ 서버실행.bat (283 B)
       PowerShell -ExecutionPolicy Bypass 로 start_server.ps1을 실행하는
       얇은 바로가기.
   ⑧ start_server.ps1 (13,831 B) — PowerShell 5.1용, BOM+CRLF
@@ -908,22 +908,22 @@
       java 실행 → 정상 종료 시 60초 이상이면 world 자동 백업(최대 5개) →
       비정상 종료 시 최대 3회 자동 재시작.
       ⚠ 이 파일을 지우면 자동 다운로드·자동 RAM 튜닝·자동 백업이 사라집니다.
-  ⑨ 모바일앱_실행.bat (1,599 B)
+  ⑨ 모바일앱_실행.bat (1,407 B)
       Python 으로 mobile_bridge.py 실행. 인수를 그대로 넘김
       (예: 모바일앱_실행.bat --reset-pin). Python 3.8+ 확인.
-  ⑩ 블루투스_실행.bat (922 B)
+  ⑩ 블루투스_실행.bat (881 B)
       bluetooth_bridge.py 실행(RFCOMM 채널 4).
-  ⑪ 자동진단_실행.bat (1,299 B)
+  ⑪ 자동진단_실행.bat (1,178 B)
       error_advisor.py 실행(환경·설정 점검 후 리포트를 logs\error_reports\
       에 저장).
-  ⑫ 리소스팩_자동변환.bat (2,155 B)
+  ⑫ 리소스팩_자동변환.bat (1,983 B)
       "Geyser packs로도 복사할까요? (Y/N)" 질문 → resource_pack_converter.py
       (--sync-geyser · --no-prompt) 실행. java_packs\*.zip → bedrock_packs.
-  ⑬ PC모드_베드락변환_분석기.bat (3,951 B)
+  ⑬ PC모드_베드락변환_분석기.bat (3,226 B)
       java_mods\*.jar 를 mod_converter.py 로 분석. Geyser packs 복사 여부(Y/N)·
       AI 재구현 초안 생성 여부(Y/N)를 물은 뒤 실행. Java 코드는 자동 변환
       안 됨을 명시 출력.
-  ⑭ firewall.bat (2,992 B)
+  ⑭ firewall.bat (2,774 B)
       관리자 권한 자동 UAC 승격(net session 확인 → Start-Process RunAs).
       netsh advfirewall 로 인바운드 규칙 3개를 추가(이미 있으면 건너뜀):
         "Minecraft Java (TCP 25565)"   protocol=TCP localport=25565
@@ -931,22 +931,22 @@
         "Minecraft Bedrock TCP (TCP 19132)" protocol=TCP localport=19132
       (개인/공용 프로필 지정 없이 모든 프로필 인바운드 허용 규칙 — 홈 PC의
        개인 네트워크 기준으로 쓰는 용도. 결과를 logs\launcher_log.txt에 기록)
-  ⑮ remove_firewall.bat (2,271 B)
+  ⑮ remove_firewall.bat (2,185 B)
       위 세 규칙만 삭제. 관리자 권한 자동 승격.
-  ⑯ build_exe.bat (4,694 B)
+  ⑯ build_exe.bat (4,454 B)
       Python 3.8+ 확인 → PyInstaller 없으면 자동 설치(인터넷 필요) →
       psutil·pillow·qrcode 선택 설치 시도 → PyInstaller onefile·console
       --hidden-import error_advisor/resource_pack_converter/mod_converter
       (qrcode 있으면 --collect-submodules qrcode) → dist 를 현재 폴더로
       복사 → 임시 빌드 정리 → PaperMC_PC_Server_v12.3.exe 생성.
       ⚠ exe는 원래 폴더 안에서만 실행하세요(옆 파일을 참조).
-  ⑰ 가이드열기.bat (349 B)
+  ⑰ 가이드열기.bat (369 B)
       PaperMC_AutoServer_Guide.html 을 기본 브라우저로 엽니다.
-  ⑱ 설명서_바로열기.bat (325 B)
+  ⑱ 설명서_바로열기.bat (344 B)
       1순위 설명서.txt 를 기본 텍스트 편집기로 엽니다.
 
   ── [C군] 프로그램 엔진·화면·아이콘 (11개) — 직접 실행하지 않아도 됨
-  ⑲ viewer.py (117,345 B)
+  ⑲ viewer.py (150,883 B)
       PC 대시보드 로컬 서버(API_VERSION v12.3, 기본 127.0.0.1:8787).
       · 포트: --port 또는 환경 변수 PAPERMC_PANEL_PORT 로 변경, 20개 범위
         (8787~8806) 자동 스캔. --no-browser(자동 열기 끔), --no-window
@@ -974,27 +974,27 @@
         logs\error_reports\error_날짜_태그.txt (최신 50건 유지), 날짜별 로그
         자동 정리. 서버 콘솔 출력을 UTF-8(-Dfile.encoding=UTF-8 등)로 실행.
       · ★ 이 파일을 지우면 대시보드가 통째로 없어집니다.
-  ⑳ dashboard.html (105,397 B)
+  ⑳ dashboard.html (122,145 B)
       대시보드 화면(HTML/CSS/JS 단일 파일). 탭 8개(상태·전원 / 콘솔 /
       초대·접속 / 백업 / 리소스팩·플러그인 / PC 모드 분석 / 로그·오류 /
       진단·도움말). Python 없이 직접 열면 미리보기만 됩니다(실제 제어 X).
-  ㉑ mobile_bridge.py (23,651 B)
+  ㉑ mobile_bridge.py (33,864 B)
       Python 휴대폰 리모컨 브리지. HTTP 8765(0.0.0.0), UDP 8766 자동 탐색
       (0.0.0.0), X-PIN 인증, PIN 5회 실패마다 1초 지연, PIN 은
       mobile_config.json 에 저장, --reset-pin 으로 재발급, --port ·
       --discovery-port · --no-qr. GET /api/status · POST /api/backup ·
       / → mobile_app.html. 백업 world_mobile_*.zip 최근 5개.
-  ㉒ mobile_app.html (21,237 B)
+  ㉒ mobile_app.html (21,247 B)
       휴대폰 브라우저용 리모컨 화면(PWA). 브리지가 http://PC IP:8765/ 로
       제공. 홈 화면에 추가하면 앱처럼 사용.
-  ㉓ bluetooth_bridge.py (11,818 B)
+  ㉓ bluetooth_bridge.py (12,315 B)
       블루투스 RFCOMM/SPP 채널 4 서버. 명령 PIN / STATUS / LOG / BACKUP /
       HELP / QUIT. 백업 world_bt_*.zip 최근 5개. 블루투스 테더링(PAN) 안내도
       포함(테더링 켜고 모바일앱_실행.bat 쓰면 기존 웹 UI 그대로 사용).
   ㉔ manifest.json (392 B) · ㉕ icon-192.png (672 B) · ㉖ icon-512.png (3,635 B)
       PWA "홈 화면에 추가" 설정과 아이콘. mobile_app.html 과 함께 쓰임.
       지워도 앱 동작에 치명적이지 않지만 PWA 설치가 어색해집니다.
-  ㉗ error_advisor.py (83,268 B)
+  ㉗ error_advisor.py (94,840 B)
       오류 문구·환경 자동 진단기. 콘솔 오류 패턴 20여 종을 한국어 원인·해결
       로 진단하고, 전체 환경(Java 버전/64비트, server.jar 크기·손상, EULA,
       plugins jar 손상, Geyser auth-type, 포트 25565/19132/8787/8765 충돌,
@@ -1030,11 +1030,11 @@
       papermc.service) · --skip-download · --mc-version <버전> · --no-prompt ·
       --dry-run · -h. RAM의 약 70%(최소 1G~최대 16G)를 힙으로 계산,
       start_bridge.sh(mobile_bridge.py --no-qr) 생성.
-  ㊴ oracle_cloud\oracle_connect.bat (18,416 B)
+  ㊴ oracle_cloud\oracle_connect.bat (16,805 B)
       Windows 내장 ssh/scp 만으로 VM 업로드·월드 전송·SSH 터널(8765)을
       도와주는 메뉴. 설정은 oracle_cloud\oracle_config.bat 에만 저장(배포물
       미포함). OpenSSH 클라이언트가 없으면 설치 안내.
-  ㊵ oracle_cloud\오라클_클라우드_24시간_가이드.txt (28,037 B)
+  ㊵ oracle_cloud\오라클_클라우드_24시간_가이드.txt (28,415 B)
       Always Free 가입·VM 생성 체크리스트·VCN 방화벽·유휴 회수 주의·비용
       주의. 예시로 A1 Flex 2 OCPU/12GB(서울 리전 권장), AMD Micro 1GB는
       권장하지 않음. 유휴 회수: 7일 동안 CPU 20%·네트워크 20%·메모리 20%
@@ -1044,26 +1044,26 @@
       워크플로 참고용 사본. 패키지 폴더 안(중첩)이라 GitHub Actions가 실행하지
       않습니다. 저장소 루트 .github\workflows\ 에 있는 것이 실제 동작.
 
-4-4. ③ CrossPlay_Extras_v12.3.zip — 34개 파일 (추가분 중심)
+4-4. ③ CrossPlay_Extras_v12.3.zip — 43개 파일 (추가분 중심)
 --------------------------------------------------------------------------------
   기본 서버 팩(서버 기본 설정·런처)을 빼고 부가 기능만 모은 ZIP.
   맞춤 설정 ZIP(<서버이름>-crossplay-pack.zip)만 받은 경우에 같은 폴더에
   풀어 덮어쓰기 합니다. AllInOne을 이미 받았다면 필요 없습니다.
 
-  공통 25개(AllInOne과 바이트 동일): 1순위 설명서.txt · 주제별 정리.html ·
+  공통 31개(AllInOne과 바이트 동일): 0_여기만_누르세요_서버시작.bat ·
+    0_여기만_누르세요_종료및백업.bat · 1_대시보드_열기.bat · 3줄_빠른시작.txt ·
+    tools\oneclick_ctl.ps1 · ai_autotune.bat · tools\adaptive_tuner.py ·
+    1순위 설명서.txt · 세부 설명.txt · bat_실행방법.txt · 주제별 정리.html ·
     PaperMC_AutoServer_Guide.html · 필수_준비물_및_유의점_가이드.txt ·
-    ModConverterPlugin_설치및사용법.txt(41,161 B) · viewer.py · dashboard.html ·
-    error_advisor.py · PaperMC_Remote_v12.3.apk(9,353,068 B) · mobile_bridge.py ·
-    mobile_app.html · bluetooth_bridge.py · mod_converter.py ·
-    PC모드_베드락변환_분석기.bat · resource_pack_converter.py ·
-    리소스팩_자동변환.bat · ModConverterPlugin-1.0.0.jar(205,893 B) ·
-    oracle_cloud\ 3개 · 가이드열기.bat · 설명서_바로열기.bat ·
-    모바일앱_실행.bat · 자동진단_실행.bat · 블루투스_실행.bat
+    viewer.py · dashboard.html · error_advisor.py · mobile_bridge.py · mobile_app.html ·
+    bluetooth_bridge.py · mod_converter.py · PC모드_베드락변환_분석기.bat ·
+    resource_pack_converter.py · 리소스팩_자동변환.bat · oracle_cloud\ 3개 ·
+    가이드열기.bat · 설명서_바로열기.bat · 모바일앱_실행.bat · 자동진단_실행.bat · 블루투스_실행.bat
   확장자상 빠진 것: start_all.bat · 서버실행.bat · start_server.ps1 ·
     firewall.bat · remove_firewall.bat · build_exe.bat · manifest.json ·
-    icon-*.png · server\plugins\.keep
+    icon-*.png · .keep 8개(server\plugins\.keep 포함) · .github\workflows\build-exe.yml
 
-  ★ Extras 에만(또는 새로) 들어 있는 것 (총 9개 = 안내문 1 + sandbox_builder 8)
+  ★ Extras 에만(또는 새로) 들어 있는 것 (총 12개 = 안내문 1 + sandbox_builder 8 + 개별 자산 3)
   ① 부가기능_구성안내.txt (6,937 B)
       이 ZIP의 파일별 역할을 한눈에 보여 주는 안내문.
   ② sandbox_builder\sandbox_builder.py (105,133 B)
@@ -1082,20 +1082,20 @@
 
 4-5. ④⑤ 단독 배포 2종 — 파일 전수
 --------------------------------------------------------------------------------
-[④ PaperMC_Remote_Standalone_v12.3.zip — 13개 · 9,781,677 B]
-  리모컨_단독_설치및사용법.txt (37,033 B · SHA-256 07782bd5…3e46)
-  PaperMC_Remote_v12.3.apk (9,353,068 B · baf3d967…e1ed)
+[④ PaperMC_Remote_Standalone_v12.3.zip — 13개 · 9,980,175 B]
+  리모컨_단독_설치및사용법.txt (38,555 B · SHA-256 94a070ed…6c84)
+  PaperMC_Remote_v12.3.apk (9,626,724 B · 624d5993…406b)
   papermc-bridge-windows-x86_64.exe (396,288 B · 83b5b291…6d79 · PE32+)
   papermc-bridge-linux-x86_64 (572,128 B · dfc62ebf…c866 · ELF)
   papermc-bridge-linux-aarch64 (594,912 B · 94ee0872…21d0 · ELF)
-  mobile_bridge.py (23,651 B · eb769c48…be4e)
-  bluetooth_bridge.py (11,818 B · a97eb601…eae)
-  mobile_app.html (21,237 B · cf07503d…db2)
+  mobile_bridge.py (33,864 B · db100e35…2bc3)
+  bluetooth_bridge.py (12,315 B · 258b433d…1c5e)
+  mobile_app.html (21,247 B · b259c3c4…9594)
   manifest.json (392 B · 26aa1e1b…769c)
-  icon-192.png (672 B · 57a42803…99)
+  icon-192.png (672 B · 57a42803…bd99)
   icon-512.png (3,635 B · 80d6be35…cac2)
   모바일앱_실행.bat (1,756 B · 80efe01f…c235)
-  블루투스_실행.bat (1,496 B · 119a7177…42a3)
+  블루투스_실행.bat (1,496 B · 119a7177…12a3)
   ※ Linux 바이너리는 ZIP 내부에서 실행 권한(0755). mobile_app.html 이 안내문
     안에서 모바일앱_실행.bat 을 이름으로 언급하므로 이름을 기존과 맞췄습니다.
   ※ 이 ZIP에는 서버 본체·start 스크립트·모드 변환기·대시보드·진단기·오라클·
@@ -3260,7 +3260,7 @@
     tests/test_context_overflow_500.py 13/13 · sandbox_builder 102/102 ·
     pyflakes 0
   · ModConverterPlugin v1.0.0 자체 테스트(JDK 17): 188 + 135 + 207 = 530 / 530
-  · APK 단위 테스트(Kotlin/Gradle): 139 / 139
+  · APK 단위 테스트(Kotlin/Gradle): 183 / 183 (5탭: 대시보드·알림·로그·튜너·AI 제어 · 3단계 스마트 적응형 AI 포함)
   · 프로필 IO 테스트: 61 / 61 · UI 스모크 27 / 27 · 설명서 HTML 3종 60/60
   · 비속어 차단 필터: 차단 154 + 정상 43 = 197/197 · 3자 일치 401/401
   · Rust 브리지(v12.2 기준, 변경 없음): cargo test 57/57 · E2E 61/61
@@ -3275,7 +3275,7 @@
 
 11-1. 앱의 정체 — 게임 접속 앱이 아닙니다
 --------------------------------------------------------------------------------
-  · 파일: PaperMC_Remote_v12.3.apk (9,353,068 B · SHA-256 baf3d967…e1ed)
+  · 파일: PaperMC_Remote_v12.3.apk (9,626,724 B · SHA-256 624d5993…406b)
   · 버전: versionName 1.2.0 · versionCode 3 · 패키지 com.geonhu.mcremote
   · 최소 Android 8.0(API 26) · targetSdk 36 · 서명 CN=Android Debug
     (SHA-256 인증서 8c71b9fb…654b9) — v11·v1.1.0과 같은 서명 키라 기존
@@ -3285,9 +3285,9 @@
     로그·알림을 원격으로 보고 관리하는 선택용 리모컨입니다. 없어도 PC
     기능은 전부 쓸 수 있습니다.
   · 어디서 받나: PaperMC_Remote_Standalone_v12.3.zip(13개 파일) 안, 또는
-    CrossPlay_Extras_v12.3.zip(34개 파일) 안, 또는 Release 자산 5번.
-  · 앱 화면: Material 3 · Jetpack Compose 매트 UI. 상단 세그먼트
-    대시보드 / 알림 / 로그, MC 모노그램 헤더, 상태 칩(온라인/대기/오프라인),
+    CrossPlay_Extras_v12.3.zip(43개 파일) 안, 또는 Release 자산(PaperMC_Remote_v12.3.apk).
+  · 앱 화면: Material 3 · Jetpack Compose 매트 UI. 하단 5탭
+    대시보드 / 알림 / 로그 / 튜너 / AI 제어, MC 모노그램 헤더, 상태 칩(온라인/대기/오프라인),
     2×2 지표 타일, 다크 로그 콘솔(테마 무관), ModalBottomSheet 연결 설정
     (Wi-Fi/블루투스 세그먼트 · 최근 PC 칩 · PIN 보기/숨김), 밤/낮 테마에 따른
     상태바·내비게이션 바 명도 자동 전환.
@@ -3435,7 +3435,7 @@
     백업 수, 로그 tail 등) JSON.
   · POST /api/backup — world\ → backups\world_mobile_YYYYMMDD_HHMMSS.zip.
     최근 5개(MAX_MOBILE_BACKUPS)만 유지, 오래된 것 자동 삭제.
-  · GET / — mobile_app.html(21,237 B) 반환.
+  · GET / — mobile_app.html(21,247 B) 반환.
   · UDP 8766: 요청 문자열 MCREMOTE_DISCOVER_V1 → 응답
     MCREMOTE_HERE|port=<HTTP 포트>|name=<PC 이름>
   · PIN 저장: 브리지 폴더의 mobile_config.json ({"pin":"482910"} 등).
@@ -3484,7 +3484,7 @@
 
 11-8. 블루투스 리모컨 (Python · RFCOMM 채널 4) & 테더링 대안
 --------------------------------------------------------------------------------
-  · 파일: bluetooth_bridge.py (11,818 B) · 실행: 블루투스_실행.bat
+  · 파일: bluetooth_bridge.py (12,315 B) · 실행: 블루투스_실행.bat
   · 방식 1 — RFCOMM/SPP(시리얼 블루투스) 서버:
       PC와 폰을 블루투스로 먼저 페어링 → 스크립트 실행 → 안드로이드에서
       'Serial Bluetooth Terminal' 같은 SPP 앱으로 PC에 연결 → Wi-Fi 없이
@@ -3505,7 +3505,7 @@
   · Chrome 메뉴 → [홈 화면에 추가] → 아이콘(icon-192/512)과 manifest.json으로
     앱처럼 실행.
   · 앱을 설치하지 않아도 같은 기능(상태·백업·로그)을 쓸 수 있습니다.
-  · APK가 편한 이유: 알림 탭·AI 진단·최근 PC 저장·백그라운드 배너 등.
+  · APK가 편한 이유: 5탭(알림·로그·튜너·AI 제어 포함)·3단계 적응형 자동 조절·AI 진단·최근 PC 저장·백그라운드 배너 등.
 
 11-10. 백업·복원 흐름 (앱 → 대시보드)
 --------------------------------------------------------------------------------
@@ -4645,7 +4645,7 @@
     sandbox_builder v1.0.0)
   · 기준일: 2026-12-23 (KST)
   · 근거: 저장소 crossplay-forge-repo(v12.3) README · CHANGELOG ·
-    ANTIGRAVITY_HANDOFF · server-pack 40개 파일 · modconverter-plugin 소스 ·
+    ANTIGRAVITY_HANDOFF · server-pack 49개 파일 · modconverter-plugin 소스 ·
     papermc-bridge-rs 소스 · ws-standalone/ws-profiles/ws-guides 산출물 ·
     papermc-remote-android 소스 · jar-scan-rs · mod-sandbox-builder.
   · 이 문서는 1순위 설명서.txt · 주제별 정리.html · 필수_준비물_및_유의점_
