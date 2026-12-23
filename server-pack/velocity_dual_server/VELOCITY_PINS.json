@@ -1,0 +1,161 @@
+{
+  "generated_by": "velocity_dual_server.py",
+  "generator_version": "1.1.0",
+  "topology": {
+    "front_proxy": "Velocity 4.4.1 — Java 0.0.0.0:25565 TCP / Bedrock 19132 TCP+UDP (nethernet)",
+    "lobby": "Paper 26.3 — 127.0.0.1:25566 (loopback only)",
+    "mods": "NeoForge 26.3 — 127.0.0.1:25567 (loopback only)",
+    "forwarding": "modern (forwarding.secret is generated at first run, never hardcoded)"
+  },
+  "pins": {
+    "velocity": {
+      "file": "velocity-4.4.1-1.jar",
+      "version": "4.4.1",
+      "build": 1,
+      "url": "https://fill-data.papermc.io/v1/objects/b42e65870c967e066c4ec464fcebfa115658facb676e0cce6077116b094e0b78/velocity-4.4.1-1.jar",
+      "sha256": "b42e65870c967e066c4ec464fcebfa115658facb676e0cce6077116b094e0b78",
+      "java_min": 25,
+      "place": "proxy/"
+    },
+    "paper": {
+      "file": "paper-26.3-277.jar",
+      "version": "26.3",
+      "build": 277,
+      "url": "https://fill-data.papermc.io/v1/objects/7b1ede07ecd07adea3b6fa1f6438a4e05c9ad7884306f9f91529e702be66c425/paper-26.3-277.jar",
+      "java_min": 25,
+      "place": "lobby_backend/",
+      "note": "paper-26.3-277.jar / paper-26.3.jar / paper.jar 중 아무 이름으로나 넣으면 됩니다."
+    },
+    "geyser_velocity": {
+      "file": "Geyser-Velocity.jar",
+      "version": "2.12.2",
+      "build": 1351,
+      "url": "https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/velocity",
+      "sha256": "36071cc7bbb654b0d1e49f2d2259b58eeba418b2341aa4c180a0297c7605441b",
+      "place": "proxy/plugins/",
+      "note": "Geyser 는 프록시(Velocity)에만 설치합니다. 백엔드 lobby/mods 에는 넣지 마세요."
+    },
+    "floodgate_velocity": {
+      "file": "floodgate-velocity.jar",
+      "version": "2.2.5",
+      "build": 143,
+      "url": "https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/velocity",
+      "sha256": "6f07bb5e0c7ba31c91cc24e7bbf83b1b6b48105fd23ac54f7b5190edd7720113",
+      "place": "proxy/plugins/",
+      "note": "proxy/plugins/floodgate-velocity.jar 로 넣으면 Bedrock 계정이 Java 정품 없이 접속합니다."
+    }
+  },
+  "profiles": {
+    "low": {
+      "key": "low",
+      "id": "low",
+      "label": "저사양 라이트",
+      "label_en": "Low auto-light",
+      "velocity": "256M",
+      "neoforge": "3G",
+      "paper": "1.5G",
+      "total": "4.75G",
+      "headroom": "3.25G@8GB",
+      "velocity_mb": 256,
+      "neoforge_mb": 3072,
+      "paper_mb": 1536,
+      "total_mb": 4864,
+      "view_distance": 6,
+      "simulation_distance": 4,
+      "max_players": 5,
+      "mode": "auto"
+    },
+    "balanced_gaming": {
+      "key": "balanced_gaming",
+      "id": "balanced_gaming",
+      "label": "16GB 게이밍+서버",
+      "label_en": "16GB Gaming + Server",
+      "velocity": "512M",
+      "neoforge": "4G",
+      "paper": "2G",
+      "total": "6.5G",
+      "headroom": "9.5G@16GB",
+      "velocity_mb": 512,
+      "neoforge_mb": 4096,
+      "paper_mb": 2048,
+      "total_mb": 6656,
+      "view_distance": 8,
+      "simulation_distance": 6,
+      "max_players": 10,
+      "mode": "auto"
+    },
+    "dedicated_16g": {
+      "key": "dedicated_16g",
+      "id": "dedicated_16g",
+      "label": "16GB 전용",
+      "label_en": "16GB Dedicated",
+      "velocity": "1G",
+      "neoforge": "6G",
+      "paper": "3G",
+      "total": "10G",
+      "headroom": "6G@16GB",
+      "velocity_mb": 1024,
+      "neoforge_mb": 6144,
+      "paper_mb": 3072,
+      "total_mb": 10240,
+      "view_distance": 10,
+      "simulation_distance": 6,
+      "max_players": 15,
+      "mode": "auto"
+    },
+    "high": {
+      "key": "high",
+      "id": "high",
+      "label": "고사양 24GB+",
+      "label_en": "High 24GB+",
+      "velocity": "1G",
+      "neoforge": "10G",
+      "paper": "4G",
+      "total": "15G",
+      "headroom": "9G@24GB",
+      "velocity_mb": 1024,
+      "neoforge_mb": 10240,
+      "paper_mb": 4096,
+      "total_mb": 15360,
+      "view_distance": 12,
+      "simulation_distance": 8,
+      "max_players": 20,
+      "mode": "auto"
+    },
+    "max_mods_8g": {
+      "key": "max_mods_8g",
+      "id": "3",
+      "label": "16GB 전용 + 8G NeoForge",
+      "label_en": "16GB Dedicated + 8G NeoForge",
+      "velocity": "1G",
+      "neoforge": "8G",
+      "paper": "3G",
+      "total": "12G",
+      "headroom": "4G@16GB",
+      "velocity_mb": 1024,
+      "neoforge_mb": 8192,
+      "paper_mb": 3072,
+      "total_mb": 12288,
+      "view_distance": 10,
+      "simulation_distance": 6,
+      "max_players": 15,
+      "mode": "manual"
+    }
+  },
+  "manual_aliases": {
+    "1": "dedicated_16g",
+    "2": "balanced_gaming",
+    "3": "max_mods_8g",
+    "--max-mods": "max_mods_8g"
+  },
+  "auto_detection": {
+    "rules": {
+      "low": "total_mb <= 8192 OR available_mb < 4096 (or total_mb < 12288)",
+      "high": "total_mb >= 24576",
+      "balanced_gaming": "12288 <= total_mb < 24576 AND available_mb < 55% of total_mb",
+      "dedicated_16g": "12288 <= total_mb < 24576 AND available_mb >= 55% of total_mb"
+    },
+    "banner_example": "감지: RAM 16GB (가용 11.4GB) · CPU 8코어 → 자동 '16GB 전용' 적용",
+    "override_flag": "--profile low|balanced_gaming|dedicated_16g|high|1|2|3"
+  }
+}

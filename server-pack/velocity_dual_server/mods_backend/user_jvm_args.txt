@@ -1,0 +1,3 @@
+# Velocity dual-server NeoForge heap - default dedicated_16g 6G (rewritten by start script per auto profile)
+-Xms512M
+-Xmx6144M

@@ -1,0 +1,3 @@
+# Mojang EULA: https://aka.ms/MinecraftEULA
+# 생성기는 EULA 를 자동으로 동의하지 않습니다. 확인 후 직접 true 로 바꾸세요.
+eula=false

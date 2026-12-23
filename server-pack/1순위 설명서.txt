@@ -206,7 +206,7 @@
 ================================================================
 [3] 폴더 안 전체 파일 한눈에 정리
 ================================================================
-  zip을 풀면 45개 항목(전체 파일 54개 = 실제 파일 46개＋빈 폴더 유지용 .keep 8개)이 보입니다.
+  zip을 풀면 전체 파일 83개(실제 파일 75개＋빈 폴더 유지용 .keep 8개)가 보입니다.
   "언제 쓰는 파일인지"만 알면 됩니다. 나머지는 프로그램이 알아서 씁니다.
 
 ■ A. 맨 먼저 여는 설명서·메뉴
@@ -261,6 +261,10 @@
   · Modelfile.crossplay          로컬 AI 오류·경고 자동 수정 전용 프리셋(Tier 3 qwen2.5-coder:7b · 기본)
   · tools\safe_updater.py        안전 자동 업데이터 엔진(update_pack.bat 이 호출)
   · tools\ollama_vram_helper.py  VRAM 감지·Modelfile 생성 도우미(ollama_setup_ai.bat 이 호출)
+  · tools\hardware_autotune.py   RAM·CPU 자동 감지 공용 모듈(neoforge_config.py 와 Velocity 키트가 함께 사용)
+  · tools\neoforge_config.py     NeoForge 26.3 · 26.3 미만 자동 ViaProxy 설정/시작 스크립트 생성기 — [10] 참고
+  · tools\parity_loop_neoforge.py 원본 PC 모드 ↔ 이식 초안 AI 반복 비교 루프(parity_score) — [10] 참고
+  · tools\velocity_dual_server.py velocity_dual_server\ 폴더를 다시 만들어 주는 생성기
   · error_advisor.py             자동 오류 진단 엔진
   · resource_pack_converter.py   리소스팩 변환기 (--sync-geyser / --no-prompt)
   · mod_converter.py (v12.3)     PC 모드 분석기·자산 초안·AI 초안
@@ -281,6 +285,12 @@
   · bedrock_packs\               변환된 모바일 리소스팩(.mcpack)이 생기는 곳
   · java_mods\                   PC 모드(.jar) 원본을 넣는 곳
   · bedrock_addons_out\          모드별 자산 초안 폴더·*_RP_draft.mcpack·리포트가 생기는 곳
+  · velocity_dual_server\        [선택] Velocity 2서버 듀얼 스타터 — [10] 참고
+      start_velocity_all.bat        더블클릭 하나로 RAM/CPU 자동 감지 → Paper lobby + NeoForge mods + Velocity 시작
+      velocity.toml · forwarding.secret  프록시 설정·비밀값(배포본은 자리표시자, 첫 실행 때 자동 생성)
+      tools\apply_profile.ps1 · hardware_autotune.py  하드웨어 자동 프로필 적용
+      proxy\ · lobby_backend\ · mods_backend\  각 서버 설정·안내(서버 jar 는 직접 넣기)
+      VELOCITY_QUICKSTART.txt · VELOCITY_PINS.json  자세한 안내와 버전·SHA-256 핀
   · oracle_cloud\                [선택] 오라클 클라우드 24시간 서버 도우미
       setup_oracle_mc.sh            Ubuntu VM 자동 설치 스크립트
       oracle_connect.bat            Windows 연결 메뉴 [1]~[6]
@@ -1181,6 +1191,87 @@ Q26. 모바일 마크에서 Terracotta / Door / NetherNet 오류가 나요.
     world/ · 세이브 · 비밀값 · 방화벽 끄기 · 19132/TCP 제거는 금지합니다.
   · 파일 위치: ollama_setup_ai.bat · Modelfile.crossplay (최상위), tools\ollama_vram_helper.py
   · 사용법: 웹/AI 제어판 → API / 로컬 LLM 연동 → 제공자 Ollama → 모델 crossplay-admin 선택.
+
+================================================================
+[10] NeoForge 26.3 · 자동 ViaProxy · Velocity 2서버 · AI 반복 비교 (2026-12-23 1단계 신규)
+================================================================
+
+■ 1) 웹 — "서버 엔진 · 듀얼 서버 선택" 카드 (기본은 PaperMC 그대로)
+  · 서버 빌더 1번 카드(서버 기본 설정 · MC 버전) 아래에 선택 카드가 생겼습니다.
+  · 선택 필 3개:
+      ① PaperMC        — 기본 · 플러그인 (지금까지와 똑같이 동작)
+      ② NeoForge 26.3  — 모드 서버 · mods\ 폴더
+      ③ Velocity 2서버 — mods + plugins 동시 · RAM 자동 조절
+  · 엔진 선택은 화면 안에서만 쓰는 안내용입니다. 서버 팩(ZIP) 생성·EULA 확인은
+    기존 PaperMC 흐름 그대로라서 안심하고 눌러 보아도 됩니다.
+  · 상세 설명(포트 격리 · 버전 매트릭스 · parity 한계)은 "자세한 설명 보기"를
+    눌러야 열립니다(기본은 접힘). 카드의 [복사] 버튼으로 실행 명령을 복사할 수 있습니다.
+  · MC 버전을 26.3 미만으로 고르면 "ViaProxy 자동 브리지" 안내가 저절로 나타납니다.
+
+■ 2) NeoForge 26.3 크로스플레이 — tools\neoforge_config.py
+  · 26.3 (직접 연결):
+      mods\ 에 Geyser-NeoForge + Floodgate-NeoForge 를 넣고
+      config\Geyser-NeoForge\config.yml 에 bedrock.port: 19132 · transport: nethernet ·
+      java.auth-type: floodgate 를 씁니다.
+      포트: Java 25565/TCP · Bedrock 19132/TCP+UDP (NetherNet). ViaProxy 는 만들지 않습니다.
+  · 26.3 미만 (예: 1.21.11 · 1.21.8 · 1.20.4 · 1.20.1):
+      ViaProxy 3.5.1 + Geyser-ViaProxy 자동 브리지(viaproxy_bridge\)를 만듭니다.
+        viaproxy_bridge\viaproxy.yml      127.0.0.1:25568 → 127.0.0.1:25565
+        viaproxy_bridge\start_viaproxy.bat
+        viaproxy_bridge\plugins\Geyser\config.yml  bedrock.port: 19132 · transport: nethernet
+      시작 순서: ① NeoForge 서버 → ② key.pem 복사 → ③ start_viaproxy.bat →
+                 ④ Bedrock 19132/TCP+UDP 접속 → ⑤ 접속 확인
+      ※ Geyser-NeoForge.jar 는 26.3 전용이라 26.3 미만에는 넣지 않습니다.
+  · 만드는 명령 (패키지 폴더에서 CMD/PowerShell):
+      py -3 tools\neoforge_config.py --mc-version 26.3 --engine neoforge --out .\neoforge_kit
+      py -3 tools\neoforge_config.py --mc-version 1.21.1 --engine neoforge --out .\neoforge_kit_old
+  · 자동으로 하지 않는 것: NeoForge 서버 설치 · jar 다운로드 · EULA 동의(항상 eula=false) ·
+    방화벽/공유기 포트 열기 · key.pem 복사. 꼭 필요한 수동 작업은 STARTUP_ORDER_KO.txt 에 적힙니다.
+
+■ 3) Velocity 2서버 — velocity_dual_server\ (mods + plugins 동시에)
+  · 구조:
+      친구 → 공인IP 25565/TCP (Java) · 19132/TCP+UDP (Bedrock NetherNet)
+             ▼
+      Velocity 4.4.1 프론트 프록시 (proxy\, 0.0.0.0:25565)
+        ├─ lobby = 127.0.0.1:25566  Paper 26.3    (플러그인 서버) ← 게임에서 /server lobby
+        └─ mods  = 127.0.0.1:25567  NeoForge 26.3 (모드 서버)    ← 게임에서 /server mods
+  · 실행: velocity_dual_server\start_velocity_all.bat 더블클릭 하나 (메뉴·안전모드 토글 없음)
+  · 16GB 자동 RAM/CPU 감지: tools\apply_profile.ps1 이 RAM·코어를 읽어 프로필을 고르고
+    logs\profile_banner.txt · user_jvm_args.txt · 양쪽 server.properties(view/sim/max-players)를 맞춥니다.
+      Low (저사양) · 16GB Gaming (게이밍+서버) · 16GB Dedicated (전용) · High (24GB+)
+    수동 지정(선택): start_velocity_all.bat --profile low   또는   start_velocity_all.bat 1
+  · 외부에 여는 포트는 25565/TCP 와 19132/TCP+UDP 뿐입니다.
+    25566/25567 은 127.0.0.1 로컬 전용이니 공유기에서 열지 마세요.
+  · forwarding.secret 은 배포본에 자리표시자만 있고, 첫 실행 때 무작위 48자로 만들어 채웁니다
+    (화면·로그·배너에 출력하지 않음).
+  · 직접 넣어야 하는 것: proxy\velocity-4.4.1-1.jar · proxy\plugins\Geyser-Velocity.jar ·
+    proxy\plugins\floodgate-velocity.jar · lobby_backend\paper-26.3-277.jar ·
+    mods_backend\ 에 NeoForge 26.3 설치 · 양쪽 eula.txt false→true · Java 25+
+    NeoForge modern forwarding 은 NeoVelocity/NeoForwarding 모드를 mods_backend\mods 에 넣고
+    별도 설정이 필요합니다(안내: mods_backend\VELOCITY_FORWARDING_KO.txt).
+  · 자세한 안내: velocity_dual_server\VELOCITY_QUICKSTART.txt · 핀 목록 VELOCITY_PINS.json
+
+■ 4) AI 반복 비교 — tools\parity_loop_neoforge.py (원본 PC 모드 ↔ 이식 초안)
+  · 하는 일: 원본 .jar 를 분석해 "자동 변환 가능(portable)"과 "수동 필요(manual_required)"를
+    먼저 나누고, Bedrock behavior pack / Paper 데이터팩 초안을 만든 뒤, AI 가 부족분을 채우고
+    다시 비교·채점하는 루프를 돕니다.
+  · parity_score = 0~100% (목표 기본 90%). 목표 도달(TARGET_REACHED) · 최대 라운드(MAX_ROUNDS) ·
+    3회 연속 같은 오류/정체(STALLED_NO_PROGRESS)면 안전하게 멈춥니다.
+    결과물: PARITY_DIFF_REPORT.md · parity_report.json
+  · manual_required 로 빼는 것: 셰이더 · 클라이언트 3D 렌더링 · 커스텀 GUI · 코어믹스
+    → 점수에도 넣지 않고 가짜 변환도 하지 않습니다(사람이 직접 처리).
+  · 사용:
+      py -3 tools\parity_loop_neoforge.py .\내모드.jar --out .\parity_out --prepare-only
+      (AI 호출: --ai-provider auto|gemini|deepseek|openai|claude|ollama|lmstudio|mock ·
+       API 키는 환경변수에만 두세요)
+  · API 키는 리포트·초안·로그·오류 메시지에 남지 않게 자동 마스킹됩니다.
+  · 한계: 초안은 완전한 모드 포팅이 아니라 스캐폴드입니다. 셰이더·커스텀 GUI·클라이언트 렌더링은
+    자동 변환 대상이 아닙니다.
+
+■ 5) 정직 안내 (아직 확인 못 한 것)
+  · NeoForge/Velocity/Geyser/Floodgate/ViaProxy jar 는 자동 다운로드하지 않습니다(핀과 주소만 안내).
+  · 실제 Windows에서의 배치/PowerShell 실행과 실제 서버 접속은 사용자 PC에서 확인이 필요합니다.
+  · 웹 카드의 엔진 선택은 안내·복사용이며, ZIP 생성은 기존 PaperMC 흐름 그대로입니다.
 
 ================================================================
   1순위 설명서 끝 — 이제 [2]의 5단계부터 시작하세요!

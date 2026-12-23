@@ -18,6 +18,7 @@ import { ReleaseDownload } from './ReleaseDownload';
 import { ProductPreview } from './ProductPreview';
 import { DownloadModeGuide } from './DownloadModeGuide';
 import { DownloadSettingsSummary } from './DownloadSettingsSummary';
+import { NeoForgeVelocityCard } from './NeoForgeVelocityCard';
 import { ProfileAndPacksPanel } from './ProfileAndPacksPanel';
 import { JavaCommandsTabCheatSheet } from './JavaCommandsTabCheatSheet';
 import { RELEASE_DATE, RELEASE_TAG } from '../utils/releaseInfo';
@@ -472,6 +473,15 @@ export function ServerBuilderView({
               </div>
             </div>
           </div>
+
+          {/* 서버 엔진 · 듀얼 서버 선택 — PaperMC(기본) · NeoForge 26.3 · Velocity 2서버.
+              로컬 상태만 바꾸므로 기본 PaperMC 흐름·다운로드·미리보기는 그대로다. */}
+          <NeoForgeVelocityCard
+            mcVersion={config.mcVersion}
+            javaPort={config.javaPort}
+            bedrockPort={config.bedrockPort}
+            ramGb={config.ramGb}
+          />
 
           {/* 2. Authentication & Mobile Account Mode */}
           <div className="space-y-5 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6">

@@ -1,0 +1,174 @@
+{
+  "generator": "velocity_dual_server.py",
+  "generator_version": "1.1.0",
+  "generated_at": "2026-12-23T13:16:46+00:00",
+  "ports": {
+    "java_front": {
+      "bind": "0.0.0.0:25565",
+      "exposure": "public",
+      "protocol": "TCP"
+    },
+    "bedrock": {
+      "bind": "0.0.0.0:19132",
+      "exposure": "public",
+      "protocol": "TCP+UDP",
+      "transport": "nethernet"
+    },
+    "paper_lobby": {
+      "bind": "127.0.0.1:25566",
+      "exposure": "loopback-only",
+      "protocol": "TCP"
+    },
+    "neoforge_mods": {
+      "bind": "127.0.0.1:25567",
+      "exposure": "loopback-only",
+      "protocol": "TCP"
+    }
+  },
+  "forwarding": {
+    "mode": "modern",
+    "secret_file": "forwarding.secret",
+    "hardcoded_secret": false,
+    "generated_on_first_run": true
+  },
+  "profiles": {
+    "low": {
+      "key": "low",
+      "id": "low",
+      "label": "저사양 라이트",
+      "label_en": "Low auto-light",
+      "velocity": "256M",
+      "neoforge": "3G",
+      "paper": "1.5G",
+      "total": "4.75G",
+      "headroom": "3.25G@8GB",
+      "velocity_mb": 256,
+      "neoforge_mb": 3072,
+      "paper_mb": 1536,
+      "total_mb": 4864,
+      "view_distance": 6,
+      "simulation_distance": 4,
+      "max_players": 5,
+      "mode": "auto"
+    },
+    "balanced_gaming": {
+      "key": "balanced_gaming",
+      "id": "balanced_gaming",
+      "label": "16GB 게이밍+서버",
+      "label_en": "16GB Gaming + Server",
+      "velocity": "512M",
+      "neoforge": "4G",
+      "paper": "2G",
+      "total": "6.5G",
+      "headroom": "9.5G@16GB",
+      "velocity_mb": 512,
+      "neoforge_mb": 4096,
+      "paper_mb": 2048,
+      "total_mb": 6656,
+      "view_distance": 8,
+      "simulation_distance": 6,
+      "max_players": 10,
+      "mode": "auto"
+    },
+    "dedicated_16g": {
+      "key": "dedicated_16g",
+      "id": "dedicated_16g",
+      "label": "16GB 전용",
+      "label_en": "16GB Dedicated",
+      "velocity": "1G",
+      "neoforge": "6G",
+      "paper": "3G",
+      "total": "10G",
+      "headroom": "6G@16GB",
+      "velocity_mb": 1024,
+      "neoforge_mb": 6144,
+      "paper_mb": 3072,
+      "total_mb": 10240,
+      "view_distance": 10,
+      "simulation_distance": 6,
+      "max_players": 15,
+      "mode": "auto"
+    },
+    "high": {
+      "key": "high",
+      "id": "high",
+      "label": "고사양 24GB+",
+      "label_en": "High 24GB+",
+      "velocity": "1G",
+      "neoforge": "10G",
+      "paper": "4G",
+      "total": "15G",
+      "headroom": "9G@24GB",
+      "velocity_mb": 1024,
+      "neoforge_mb": 10240,
+      "paper_mb": 4096,
+      "total_mb": 15360,
+      "view_distance": 12,
+      "simulation_distance": 8,
+      "max_players": 20,
+      "mode": "auto"
+    },
+    "max_mods_8g": {
+      "key": "max_mods_8g",
+      "id": "3",
+      "label": "16GB 전용 + 8G NeoForge",
+      "label_en": "16GB Dedicated + 8G NeoForge",
+      "velocity": "1G",
+      "neoforge": "8G",
+      "paper": "3G",
+      "total": "12G",
+      "headroom": "4G@16GB",
+      "velocity_mb": 1024,
+      "neoforge_mb": 8192,
+      "paper_mb": 3072,
+      "total_mb": 12288,
+      "view_distance": 10,
+      "simulation_distance": 6,
+      "max_players": 15,
+      "mode": "manual"
+    }
+  },
+  "manual_aliases": {
+    "1": "dedicated_16g",
+    "2": "balanced_gaming",
+    "3": "max_mods_8g",
+    "--max-mods": "max_mods_8g"
+  },
+  "auto_detection": {
+    "rules": {
+      "low": "total_mb <= 8192 OR available_mb < 4096 (or total_mb < 12288)",
+      "high": "total_mb >= 24576",
+      "balanced_gaming": "12288 <= total_mb < 24576 AND available_mb < 55% of total_mb",
+      "dedicated_16g": "12288 <= total_mb < 24576 AND available_mb >= 55% of total_mb"
+    },
+    "banner_example": "감지: RAM 16GB (가용 11.4GB) · CPU 8코어 → 자동 '16GB 전용' 적용",
+    "override_flag": "--profile low|balanced_gaming|dedicated_16g|high|1|2|3"
+  },
+  "files": [
+    "VELOCITY_KIT_MANIFEST.json",
+    "VELOCITY_PINS.json",
+    "VELOCITY_QUICKSTART.txt",
+    "forwarding.secret",
+    "lobby_backend/README_BACKEND.txt",
+    "lobby_backend/config/paper-global.yml.template",
+    "lobby_backend/eula.txt",
+    "lobby_backend/server.properties",
+    "mods_backend/README_BACKEND.txt",
+    "mods_backend/VELOCITY_FORWARDING_KO.txt",
+    "mods_backend/config/neoforwarding-server.toml.template",
+    "mods_backend/config/neovelocity-common.toml.template",
+    "mods_backend/eula.txt",
+    "mods_backend/server.properties",
+    "mods_backend/user_jvm_args.txt",
+    "proxy/VELOCITY_PINS.txt",
+    "proxy/plugins/Geyser-Velocity/config.yml",
+    "proxy/plugins/PLUGINS_PINS.txt",
+    "proxy/plugins/floodgate-velocity/config.yml",
+    "start_velocity_all.bat",
+    "start_velocity_all.sh",
+    "tools/apply_profile.ps1",
+    "tools/apply_profile.sh",
+    "tools/hardware_autotune.py",
+    "velocity.toml"
+  ]
+}
