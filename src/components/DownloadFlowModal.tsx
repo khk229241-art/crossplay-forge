@@ -6,12 +6,14 @@ import {
   FileArchive,
   Loader2,
   Package,
+  Terminal,
   X,
 } from 'lucide-react';
 import type { ServerConfig } from '../types/server';
 import { CollapsePanel, DetailToggle } from './AdaptiveWarningsSection';
 import { DownloadSettingsSummary } from './DownloadSettingsSummary';
 import {
+  LINUX_ALLINONE_ZIP_URL,
   PC_ALLINONE_ZIP_URL,
   PC_EXTRAS_ZIP_FILE,
   PC_EXTRAS_ZIP_ROLE,
@@ -42,7 +44,8 @@ type FlowStep = 1 | 2;
  *
  * 1단계 — '맞춤 설정 ZIP 안내' : 지금 선택한 버전·서버 이름·MOTD·포트·플러그인 옵션이 그대로 반영된
  *   기본 서버 설정 + 자동 다운로더 ZIP 을 만든다는 안내와 현재 선택 요약 배지.
- *   맨 위 ① '기본 풀 패키지 바로 다운로드'(PaperMC_PC_AllInOne_v12.3.zip 직링크 · 폼 설정 미반영) →
+ *   맨 위 ① '기본 풀 패키지 바로 다운로드 · Windows용'(PaperMC_PC_AllInOne_v12.3.zip 직링크 · 폼 설정 미반영) →
+ *   그 아래 '🐧 Linux용 풀 패키지 바로 다운로드'(PaperMC_Linux_AllInOne_v12.3.zip 직링크) →
  *   그 아래 주 버튼(맞춤 설정 ZIP 다운로드).
  * 2단계 — '부가 기능 추가 다운로드' : 다운로드를 시작하면 자동 전환. 방금 받은 ZIP 은 기본 서버 실행용이고,
  *   대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 상세 설명서는
@@ -275,7 +278,7 @@ export function DownloadFlowModal({
               <DownloadSettingsSummary config={config} variant="modal" showDetails />
             </div>
 
-            {/* ① 기본 풀 패키지 바로 다운로드 — 맞춤 설정 없이 고정 통합 패키지를 곧바로 받는 직링크.
+            {/* ① 기본 풀 패키지 바로 다운로드 · Windows용 — 맞춤 설정 없이 고정 통합 패키지를 곧바로 받는 직링크.
                 맞춤 설정 ZIP 버튼 바로 위에 두어, 초보자는 이 버튼만 누르면 된다. */}
             <a
               href={PC_ALLINONE_ZIP_URL}
@@ -287,11 +290,30 @@ export function DownloadFlowModal({
               <span className="inline-flex min-w-0 items-center justify-center gap-2">
                 <Package className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="min-w-0 break-words">
-                  ① 기본 풀 패키지 바로 다운로드 (PaperMC_PC_AllInOne_v12.3.zip)
+                  ① 기본 풀 패키지 바로 다운로드 · Windows용 (PaperMC_PC_AllInOne_v12.3.zip)
                 </span>
               </span>
               <span className="text-[11px] font-medium leading-snug text-slate-300">
                 고정 패키지 · 폼 설정 미반영 · 초보자 바로 실행
+              </span>
+            </a>
+
+            {/* 🐧 Linux용 풀 패키지 바로 다운로드 — Windows 통합 패키지의 Linux 동반 직링크(.sh 9개). */}
+            <a
+              href={LINUX_ALLINONE_ZIP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="download-linux-full-package"
+              className="mt-3 flex min-h-[52px] w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-teal-600/70 bg-white px-4 py-2.5 text-center text-sm font-bold leading-snug text-slate-900 shadow-[0_6px_16px_-12px_rgba(15,118,110,0.55)] transition-all hover:border-teal-700 hover:bg-teal-50 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2"
+            >
+              <span className="inline-flex min-w-0 items-center justify-center gap-2">
+                <Terminal className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+                <span className="min-w-0 break-words">
+                  🐧 Linux용 풀 패키지 바로 다운로드 (PaperMC_Linux_AllInOne_v12.3.zip)
+                </span>
+              </span>
+              <span className="text-[11px] font-medium leading-snug text-teal-700">
+                고정 패키지 · .sh 실행 스크립트 9개 · Ubuntu/Linux용
               </span>
             </a>
 
