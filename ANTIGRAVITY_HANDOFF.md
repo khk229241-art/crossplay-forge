@@ -32,9 +32,9 @@
 
 ## 2. 현재 배포 상태 (2026-12-23)
 
-- 기준 기능·배포 커밋: **`c1c3f1a36ecc47d20bc0804fe4fa864167a82b8f`** — "feat(v12.3): 단독 배포 2종·보안 가이드 HTML·프로필 저장/불러오기·기본 프리셋/실시간 적용 표 통합" (직전 `5f0a39c` = Antigravity 변경·Pages run 기록 문서화 · 기능 커밋 `015bd928eaa30c36c285c4adf0db538649d69455`)
-- 최근 커밋 계보: `06ca3c8` (로컬 LLM no-cap 통합) → `1dc099b` (인수인계 문서 추가) → `a71b666` → `d2374f5` → `1f1d770` → `015bd92` → `5f0a39c` → `c1c3f1a` (단독 배포 2종 · 보안 가이드 HTML · 프로필/프리셋/적용 방식 통합)
-- GitHub Pages: <https://khk229241-art.github.io/crossplay-forge/> — workflow **Deploy GitHub Pages** run `51267024141` **success** (`c1c3f1a` 배포 · 번들 `assets/index-CmNuyVB2.js`) · 직전 `5f0a39c` run `51199263827` success
+- 기준 기능·배포 커밋: **`94a8a90a8184fc021b55df71f001434b9603c09d`** — "feat(v12.3): 딸깍 1클릭(0번 bat·초간단 모드·apply-and-restart)·세부 설명·bat_실행방법 통합 및 Release 자산 17개 갱신" (직전 `edd80a9` = HANDOFF 문서화 · 기능 `c1c3f1a36ecc47d20bc0804fe4fa864167a82b8f` = 단독 배포 2종·보안 가이드 HTML·프로필 통합)
+- 최근 커밋 계보: `06ca3c8` (로컬 LLM no-cap 통합) → `1dc099b` (인수인계 문서 추가) → `a71b666` → `d2374f5` → `1f1d770` → `015bd92` → `5f0a39c` → `c1c3f1a` (단독 배포 2종 · 보안 가이드 HTML · 프로필/프리셋/적용 방식 통합) → `edd80a9` (문서화) → `94a8a90` (딸깍 1클릭 · 세부 설명 · bat_실행방법 · 자동 공지 후 재시작 · 자산 17개)
+- GitHub Pages: <https://khk229241-art.github.io/crossplay-forge/> — workflow **Deploy GitHub Pages** run `51272035190` **success** (`94a8a90` 배포 · 번들 `assets/index-CofxuVbu.js`) · 직전 `edd80a9` run `51267522933` success · `c1c3f1a` run `51267024141` success
   - <https://khk229241-art.github.io/crossplay-forge/guides/topic-guide.html>
   - <https://khk229241-art.github.io/crossplay-forge/guides/auto-server-guide.html>
   - <https://khk229241-art.github.io/crossplay-forge/guides/security-and-guide.html> (🆕 보안·바로가기 가이드 · `#windows-security` `#smart-app-control` `#achievements` `#live-reload` 등 해시 앵커 자동 펼침)
@@ -236,7 +236,7 @@ npm run dist     # electron-builder --win nsis (Windows 타깃)
 
 ### ✅ 완료·검증됨 (2026-12-23)
 
-- **최종 통합 2차 (딸깍 1클릭 · 세부 설명 · bat_실행방법 · 자동 공지 후 재시작)**: `server-pack/` 47개 파일 · 위 2항 테스트 전부 통과 · Release `v12.3` 자산 **17개** 비로그인 GET **17/17 HTTP 200** + 크기·SHA-256 일치 · Deploy GitHub Pages run 기록은 다음 docs 커밋에서 갱신
+- **최종 통합 2차 (딸깍 1클릭 · 세부 설명 · bat_실행방법 · 자동 공지 후 재시작)** — `main` @ `94a8a90` 푸시 · Deploy GitHub Pages run `51272035190` **success** (번들 `assets/index-CofxuVbu.js`) · Release `v12.3` 자산 **17개** 비로그인 GET **17/17 HTTP 200** + 크기·SHA-256 일치 · 딸깍 1클릭 **137/137** (`37+12+27+61`) · `pyflakes` 0 · `tsc --noEmit` 0 · `vite build` 성공(1721 모듈 · 경고 0) · `test_profile_io.mjs` **61/61** · `test_context_overflow_500.py` **13/13** · `verify_guides.py` **75/75** · 라이브 Playwright **56/56** (PC 1280×900 + 모바일 390×844 · console/page error 0 · HTTP ≥400 0 · 가로 넘침 0 · 보안 가이드 `#bat-to-exe` 콜아웃 · QuickStart · ReleaseDownload 13개 카드/4개 보조 자산 확인) · 스크린샷 `final-integration-2/live_pc.png` · `live_mobile.png` · `live_guide_mobile.png`
 - **최종 통합 (`c1c3f1a`)**: 단독 배포 ZIP 2종 Release 업로드(자산 15개)·Release 본문 갱신 · `public/guides/security-and-guide.html`(128,370 B · SHA-256 `94c7eabab5b5dd60976389eec739ad31e3021eaf74de14102b3896120b98c159`) · 프로필 저장/불러오기 · 기본 프리셋 4종 · 실시간/재시작 적용 표 — 테스트 `test_profile_io.mjs` **61/61** · WS2 UI 스모크 **27/27** · 라이브 Playwright(`final_v123_live_verify.py`) **87/87** · Release 자산 15개 비로그인 GET **15/15 HTTP 200** + 단독 ZIP 2종 실제 다운로드 SHA-256 일치 · 스크린샷 `crossplay-forge-verify/final_profiles_mobile.png` · `final_security_guide_mobile.png`
 - 로컬 LLM no-cap 패치: `mod_converter.py` · `sandbox_builder.py` (코드 + 설명서 + 웹 안내) + **HTTP 500 컨텍스트 초과 마커 게이트**(`1f1d770`)
 - 자동 테스트(모의 HTTP 서버 · 실제 javac)
