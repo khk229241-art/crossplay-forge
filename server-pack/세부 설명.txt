@@ -356,7 +356,7 @@
       → ModConverterPlugin_Standalone_v12.3.zip(3개 파일 · 2.6 MB).
         ModConverterPlugin-1.0.0.jar + 소스 zip + 단독판 사용법.
   Q5. 휴대폰 앱만 필요하다.
-      → PaperMC_Remote_v12.3.apk(9,626,724 B). 기존 앱 있으면 덮어 설치.
+      → PaperMC_Remote_v12.3.apk(10,051,966 B). 기존 앱 있으면 덮어 설치.
   Q6. 서버 플러그인만 필요하다(설치법 문서 포함).
       → ModConverterPlugin-1.0.0.jar + ModConverterPlugin_설치및사용법.txt.
   Q7. Python 없이 가벼운 브리지만 필요하다.
@@ -772,9 +772,9 @@
   ───┼─────────────────────────────────────────┼──────────────┼────────────────────┼──────────────
   1  │ PaperMC_PC_AllInOne_v12.3.zip          │ 약 2.0 MB    │ README 참고 ①      │ ★필수(PC·49개)
   2  │ CrossPlay_Extras_v12.3.zip             │ 약 10.9 MB   │ README 참고 ①      │ 맞춤 ZIP만(43개)
-  3  │ PaperMC_Remote_Standalone_v12.3.zip    │ 9,980,175    │ 2f12979c…ff48      │ 선택(리모컨·13개)
+  3  │ PaperMC_Remote_Standalone_v12.3.zip    │ 10,009,367    │ d7bc0eda…655b      │ 선택(리모컨·13개)
   4  │ ModConverterPlugin_Standalone_v12.3.zip│ 2,722,940    │ 3e97cd3c…10f5      │ 선택(변환기·3개)
-  5  │ PaperMC_Remote_v12.3.apk               │ 9,626,724    │ 624d5993…406b      │ 선택(휴대폰 앱)
+  5  │ PaperMC_Remote_v12.3.apk               │ 10,051,966    │ 5477fc34…e167      │ 선택(휴대폰 앱)
   6  │ ModConverterPlugin-1.0.0.jar           │ 205,893      │ 7eb38d01…94e8      │ 선택(서버 플러그인)
   7  │ modconverter_guide_ko.txt              │ 41,161       │ 0f596951…2aa5      │ 설명서(플러그인)
   8  │ ModConverterPlugin-1.0.0-source.zip    │ 2,511,856    │ a50014b1…c0c6      │ 개발자용
@@ -837,7 +837,7 @@
   │                    │              │          │ 용도: 웹에서 "맞춤 설정 ZIP"만 │
   │                    │              │          │ 받은 분이 같은 폴더에 덮어쓰기 │
   ├────────────────────┼──────────────┼──────────┼──────────────────────────────┤
-  │ ④ PaperMC_Remote_  │ 9,980,175 B  │ 2f12979c │ 리모컨만 13개 파일: APK v1.2.0 │
+  │ ④ PaperMC_Remote_  │ 10,009,367 B  │ d7bc0eda │ 리모컨만 13개 파일: APK v1.2.0 │
   │ Standalone_v12.3   │ 13개 파일    │ …ff48     │ + Rust 브리지 3종 + Python/   │
   │ .zip               │ (약 9.5 MB)  │          │ 블루투스 브리지 + 웹 화면 4개 │
   │                    │              │          │ + 실행 .bat 2개 + 단독 설명서 │
@@ -864,8 +864,8 @@
 --------------------------------------------------------------------------------
   총 49개 = 기존 실행·설명 등 31개 + 2026-12-23 추가 9개 + 빈 폴더 유지용 .keep 8개 + 참고용 .github 1개.
   ★ 2026-12-23 추가 9개: 0_여기만_누르세요_서버시작.bat(8,000 B) · 0_여기만_누르세요_종료및백업.bat(1,104 B) ·
-    1_대시보드_열기.bat(1,508 B) · 3줄_빠른시작.txt(654 B) · tools\oneclick_ctl.ps1(10,906 B) · ai_autotune.bat(3,294 B) ·
-    tools\adaptive_tuner.py(122,377 B) · bat_실행방법.txt(30,544 B) · 세부 설명.txt(이 문서 — Release 자산은 detail_guide_ko.txt).
+    1_대시보드_열기.bat(1,508 B) · 3줄_빠른시작.txt(654 B) · tools\oneclick_ctl.ps1(10,906 B) · ai_autotune.bat(4,290 B) ·
+    tools\adaptive_tuner.py(135,333 B) · bat_실행방법.txt(30,544 B) · 세부 설명.txt(이 문서 — Release 자산은 detail_guide_ko.txt).
 
   ★ 맨 위 6개만 기억하면 됩니다
      start_all.bat · 1순위 설명서.txt · viewer.py · dashboard.html ·
@@ -1082,9 +1082,9 @@
 
 4-5. ④⑤ 단독 배포 2종 — 파일 전수
 --------------------------------------------------------------------------------
-[④ PaperMC_Remote_Standalone_v12.3.zip — 13개 · 9,980,175 B]
+[④ PaperMC_Remote_Standalone_v12.3.zip — 13개 · 10,009,367 B]
   리모컨_단독_설치및사용법.txt (38,555 B · SHA-256 94a070ed…6c84)
-  PaperMC_Remote_v12.3.apk (9,626,724 B · 624d5993…406b)
+  PaperMC_Remote_v12.3.apk (10,051,966 B · 5477fc34…e167)
   papermc-bridge-windows-x86_64.exe (396,288 B · 83b5b291…6d79 · PE32+)
   papermc-bridge-linux-x86_64 (572,128 B · dfc62ebf…c866 · ELF)
   papermc-bridge-linux-aarch64 (594,912 B · 94ee0872…21d0 · ELF)
@@ -3260,7 +3260,7 @@
     tests/test_context_overflow_500.py 13/13 · sandbox_builder 102/102 ·
     pyflakes 0
   · ModConverterPlugin v1.0.0 자체 테스트(JDK 17): 188 + 135 + 207 = 530 / 530
-  · APK 단위 테스트(Kotlin/Gradle): 183 / 183 (5탭: 대시보드·알림·로그·튜너·AI 제어 · 3단계 스마트 적응형 AI 포함)
+  · APK 단위 테스트(Kotlin/Gradle): 214 / 214 (5탭: 대시보드·알림·로그·튜너·AI 제어 · 3단계 스마트 적응형 AI · 경고 자동 수정 31개[개별 1-tap·일괄·🤖 AI 규칙 폴백] 포함)
   · 프로필 IO 테스트: 61 / 61 · UI 스모크 27 / 27 · 설명서 HTML 3종 60/60
   · 비속어 차단 필터: 차단 154 + 정상 43 = 197/197 · 3자 일치 401/401
   · Rust 브리지(v12.2 기준, 변경 없음): cargo test 57/57 · E2E 61/61
@@ -3275,7 +3275,7 @@
 
 11-1. 앱의 정체 — 게임 접속 앱이 아닙니다
 --------------------------------------------------------------------------------
-  · 파일: PaperMC_Remote_v12.3.apk (9,626,724 B · SHA-256 624d5993…406b)
+  · 파일: PaperMC_Remote_v12.3.apk (10,051,966 B · SHA-256 5477fc34…e167)
   · 버전: versionName 1.2.0 · versionCode 3 · 패키지 com.geonhu.mcremote
   · 최소 Android 8.0(API 26) · targetSdk 36 · 서명 CN=Android Debug
     (SHA-256 인증서 8c71b9fb…654b9) — v11·v1.1.0과 같은 서명 키라 기존
@@ -3505,7 +3505,7 @@
   · Chrome 메뉴 → [홈 화면에 추가] → 아이콘(icon-192/512)과 manifest.json으로
     앱처럼 실행.
   · 앱을 설치하지 않아도 같은 기능(상태·백업·로그)을 쓸 수 있습니다.
-  · APK가 편한 이유: 5탭(알림·로그·튜너·AI 제어 포함)·3단계 적응형 자동 조절·AI 진단·최근 PC 저장·백그라운드 배너 등.
+  · APK가 편한 이유: 5탭(알림·로그·튜너·AI 제어 포함)·3단계 적응형 자동 조절·경고 자동 수정(개별·일괄·🤖 AI 규칙 폴백)·AI 진단·최근 PC 저장·백그라운드 배너 등.
 
 11-10. 백업·복원 흐름 (앱 → 대시보드)
 --------------------------------------------------------------------------------

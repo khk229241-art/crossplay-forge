@@ -120,7 +120,7 @@ function StripEdge({
         aria-label={isLeft ? '이전 탭 보기 (좌우로 스크롤)' : '다음 탭 보기 (좌우로 스크롤)'}
         title={isLeft ? '이전 탭 보기' : '다음 탭 보기'}
         onClick={() => onScrollBy(isLeft ? -1 : 1)}
-        className={`absolute top-1/2 z-[2] inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-hairline bg-white/95 text-emerald-800 shadow-card transition-colors duration-150 hover:border-emerald-300 hover:bg-white ${
+        className={`absolute top-1/2 z-[2] inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-hairline bg-white/95 text-emerald-800 shadow-card backdrop-blur-sm transition-colors duration-150 hover:border-emerald-300 hover:bg-white ${
           isLeft ? 'left-0' : 'right-0'
         }`}
       >
@@ -149,21 +149,21 @@ export function TopBar({ activeTab, onTabChange, onDownloadClick, onHelpClick, i
 
   return (
     <header className="cf-topbar sticky top-0 z-40 border-b border-hairline bg-white/75 backdrop-blur-xl backdrop-saturate-150">
-      <div className="cf-topbar-row mx-auto flex h-14 max-w-[1320px] items-center justify-between gap-2 px-4 sm:h-16 sm:gap-4 sm:px-6">
+      <div className="cf-topbar-row mx-auto flex h-14 max-w-[1320px] items-center justify-between gap-1.5 px-2.5 sm:h-16 sm:gap-4 sm:px-6">
         {/* Zone 1: 로고 마크 + 워드마크 + 버전 배지 */}
-        <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
           <button
             type="button"
             onClick={() => onTabChange('builder')}
-            className="group flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-xl"
+            className="group flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl sm:gap-2"
           >
             <span
               aria-hidden="true"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-[0_1px_2px_rgba(4,120,87,0.4),inset_0_1px_0_rgba(255,255,255,0.18)] transition-transform duration-150 group-hover:scale-[1.03]"
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px] bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-[0_1px_2px_rgba(4,120,87,0.4),inset_0_1px_0_rgba(255,255,255,0.18)] transition-transform duration-150 group-hover:scale-[1.03] sm:h-8 sm:w-8 sm:rounded-[10px]"
             >
-              <Boxes className="h-[17px] w-[17px]" strokeWidth={2.2} />
+              <Boxes className="h-4 w-4 sm:h-[17px] sm:w-[17px]" strokeWidth={2.2} />
             </span>
-            <span className="font-display whitespace-nowrap text-[15px] font-bold tracking-[-0.025em] text-slate-900 sm:text-[17px]">
+            <span className="font-display whitespace-nowrap text-[14px] font-bold tracking-[-0.025em] text-slate-900 sm:text-[17px]">
               CrossPlay Forge
             </span>
           </button>
@@ -233,7 +233,7 @@ export function TopBar({ activeTab, onTabChange, onDownloadClick, onHelpClick, i
         </nav>
 
         {/* Zone 3: ☰ 도움말 메뉴 + 단 하나의 Primary Action */}
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
           <button
             type="button"
             onClick={onHelpClick}
@@ -249,10 +249,11 @@ export function TopBar({ activeTab, onTabChange, onDownloadClick, onHelpClick, i
             type="button"
             onClick={onDownloadClick}
             disabled={isDownloading}
-            className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl bg-emerald-700 px-3 text-[13px] font-semibold text-white shadow-primary transition-all duration-150 hover:bg-emerald-800 active:translate-y-px disabled:cursor-default disabled:opacity-60 sm:gap-2 sm:px-4 sm:text-sm"
+            data-testid="download-pack-button"
+            className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl bg-emerald-700 px-2.5 text-[12px] font-semibold text-white shadow-primary transition-all duration-150 hover:bg-emerald-800 active:translate-y-px disabled:cursor-default disabled:opacity-60 sm:gap-2 sm:px-4 sm:text-sm"
           >
-            <Download className="h-4 w-4 shrink-0" strokeWidth={2.2} />
-            <span>{isDownloading ? '패키지 생성 중...' : '서버 팩 다운로드'}</span>
+            <Download className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" strokeWidth={2.2} />
+            <span className="shrink-0">{isDownloading ? '패키지 생성 중...' : '서버 팩 다운로드'}</span>
           </button>
         </div>
       </div>

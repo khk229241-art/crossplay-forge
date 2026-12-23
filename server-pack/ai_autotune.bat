@@ -44,16 +44,20 @@ echo   [2] hybrid      - rules plus optional AI assist, fallback to rule
 echo   [3] ai_delegate - AI delegated plan, explicit opt-in and guardrails, dry-run
 echo   [4] rollback    - restore the latest timestamped backup
 echo   [5] edit profile values
+echo   [6] fix all warnings - rule engine, applies with timestamped backup
+echo   [7] fix one warning key - apply one key with timestamped backup
 echo   [0] exit
 echo.
 set "CHOICE="
-set /p "CHOICE=Select 0-5 and press Enter: "
+set /p "CHOICE=Select 0-7 and press Enter: "
 if "%CHOICE%"=="0" goto END
 if "%CHOICE%"=="1" goto RULE
 if "%CHOICE%"=="2" goto HYBRID
 if "%CHOICE%"=="3" goto DELEGATE
 if "%CHOICE%"=="4" goto ROLLBACK
 if "%CHOICE%"=="5" goto EDIT
+if "%CHOICE%"=="6" goto FIXALL
+if "%CHOICE%"=="7" goto FIXONE
 echo Invalid choice. Try again.
 goto MENU
 :EDIT
@@ -90,6 +94,25 @@ goto MENU
 echo.
 echo [rollback] Restoring the latest backup...
 %PY_CMD% "%TOOL%" --rollback --server-dir "%SERVER_DIR%"
+echo.
+pause
+goto MENU
+:FIXALL
+echo.
+echo [fix-all] Fixing every auto-fixable warning with the rule engine.
+echo Hard guardrails and a timestamped backup are applied first.
+%PY_CMD% "%TOOL%" --fix-all --apply --total-ram-gb %RAM_GB% --cpu-cores %CORES% --players %PLAYERS% --client-mix java_bedrock --server-dir "%SERVER_DIR%"
+echo.
+pause
+goto MENU
+:FIXONE
+echo.
+echo [fix-one] Fix ONE warning key with the rule engine.
+echo Example keys: geyser_transport bedrock_port view-distance simulation-distance max-players jvm_ram_mb
+set "FIXKEY="
+set /p "FIXKEY=Warning key to fix: "
+if "%FIXKEY%"=="" goto MENU
+%PY_CMD% "%TOOL%" --fix "%FIXKEY%" --apply --total-ram-gb %RAM_GB% --cpu-cores %CORES% --players %PLAYERS% --client-mix java_bedrock --server-dir "%SERVER_DIR%"
 echo.
 pause
 goto MENU

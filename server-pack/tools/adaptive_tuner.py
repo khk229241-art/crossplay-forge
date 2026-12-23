@@ -31,7 +31,7 @@ import re
 import shutil
 import socket
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 from urllib import error as _urlerror
@@ -2310,6 +2310,263 @@ def apply_plan(
     }
 
 
+
+# ---------------------------------------------------------------------------
+# 경고 자동 수정 — --fix-all · --fix KEY (같은 하드 가드레일 + 타임스탬프 백업)
+#
+# 웹(aiControlStore.tsx)의 `자동 수정` · `모든 경고 일괄 해결` · `🤖 AI로 모든 오류 자동 수정` 과
+# 같은 대상 키·같은 권장값을 사용합니다. AI 없이 규칙 엔진만으로 결정적으로 해결합니다.
+# 방화벽 규칙 변경(bedrock_protocols)은 차단 행동이라 자동 수정하지 않고 수동 안내만 합니다.
+# ---------------------------------------------------------------------------
+
+FIXABLE_KEYS: tuple[str, ...] = (
+    "geyser_transport",
+    "bedrock_port",
+    "bedrock_protocols",
+    "view-distance",
+    "simulation-distance",
+    "max-players",
+    "jvm_ram_mb",
+    "difficulty",
+    "gamemode",
+    "tab_enabled",
+)
+FIREWALL_ONLY_FIX_KEYS = frozenset({"bedrock_protocols"})
+FIXABLE_WARNING_PATTERNS: tuple[tuple[str, re.Pattern[str], str], ...] = (
+    ("geyser_transport", re.compile(r"Geyser transport", re.I), "Geyser 전송"),
+    ("bedrock_port", re.compile(r"^Bedrock 포트가\s"), "Bedrock 포트"),
+    ("bedrock_protocols", re.compile(r"^Bedrock 포트 프로토콜이\s"), "Bedrock 프로토콜"),
+    ("simulation-distance", re.compile(r"^현재 simulation-distance\("), "시뮬레이션 거리"),
+    ("view-distance", re.compile(r"^현재 view-distance\s"), "시야 거리"),
+    ("simulation-distance", re.compile(r"^현재 simulation-distance\s"), "시뮬레이션 거리"),
+    ("max-players", re.compile(r"^현재 max-players\s"), "최대 인원"),
+    ("jvm_ram_mb", re.compile(r"^현재 JVM 힙\s"), "JVM 힙"),
+    ("difficulty", re.compile(r"^현재 difficulty 값"), "난이도"),
+    ("gamemode", re.compile(r"^현재 gamemode 값"), "게임 모드"),
+    ("tab_enabled", re.compile(r"^현재 tab_enabled 값"), "TAB 플러그인"),
+)
+
+
+def match_fixable_key(message: str) -> tuple[str, str] | None:
+    """경고/충돌 문구에서 자동 수정 대상 키를 찾습니다."""
+    line = str(message or "").strip()
+    for key, pat, label in FIXABLE_WARNING_PATTERNS:
+        if pat.search(line):
+            return key, label
+    return None
+
+
+def recommended_fix_value(key: str, profile: ServerProfile, rule_plan: Mapping[str, Any] | None = None) -> Any:
+    plan = rule_plan if rule_plan is not None else rule_build_plan(profile)
+    changes = plan.get("changes") or {}
+    if key == "geyser_transport":
+        return GEYSER_TRANSPORT_PINNED
+    if key == "bedrock_port":
+        return BEDROCK_PORT
+    if key == "bedrock_protocols":
+        return "TCP+UDP"
+    if key == "difficulty":
+        return "normal"
+    if key == "gamemode":
+        return "survival"
+    if key == "tab_enabled":
+        return True
+    if key in ("view-distance", "simulation-distance", "max-players", "jvm_ram_mb"):
+        return _to_int(changes.get(key))
+    return None
+
+
+def is_valid_fix_value(key: str, value: Any, profile: ServerProfile) -> bool:
+    """같은 하드 가드레일: 허용 키 · 고정 네트워크 값 · 하드 범위/안전 상한을 통과한 값만 인정."""
+    if key == "geyser_transport":
+        return value == GEYSER_TRANSPORT_PINNED
+    if key == "bedrock_port":
+        return value == BEDROCK_PORT
+    if key == "bedrock_protocols":
+        return value == "TCP+UDP"
+    if key == "difficulty":
+        return isinstance(value, str) and value in ("peaceful", "easy", "normal", "hard")
+    if key == "gamemode":
+        return isinstance(value, str) and value in ("survival", "creative", "adventure")
+    if key == "tab_enabled":
+        return isinstance(value, bool)
+    if key in ("view-distance", "simulation-distance", "max-players", "jvm_ram_mb"):
+        if isinstance(value, bool) or not isinstance(value, int):
+            return False
+        return not validate_changes({key: value}, profile)
+    return False
+
+
+def collect_fixable_warnings(plan: Mapping[str, Any], profile: ServerProfile) -> list[dict[str, Any]]:
+    """규칙 계획의 빨간 차단(conflicts)·노란 성능(warnings) 중 자동 수정 가능한 항목만 추립니다."""
+    current = profile.current or {}
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+
+    def push(message: Any, severity: str) -> None:
+        matched = match_fixable_key(str(message))
+        if not matched:
+            return
+        key, label = matched
+        if key in seen:
+            return
+        after = recommended_fix_value(key, profile, plan)
+        if not is_valid_fix_value(key, after, profile):
+            return
+        before = _current_get(current, key)
+        if before is not None and str(before).strip().lower() == str(after).lower():
+            return
+        seen.add(key)
+        out.append({
+            "key": key,
+            "label": label,
+            "severity": severity,
+            "message": str(message),
+            "before": before,
+            "after": after,
+            "manual_only": key in FIREWALL_ONLY_FIX_KEYS,
+            "manual_reason": (
+                "방화벽 규칙 변경(Bedrock 19132 TCP+UDP)은 차단 행동이라 자동 수정하지 않습니다 — firewall.bat 을 수동으로 실행하세요."
+                if key in FIREWALL_ONLY_FIX_KEYS else ""
+            ),
+        })
+
+    for line in plan.get("conflicts") or []:
+        push(line, "blocker")
+    for line in plan.get("warnings") or []:
+        push(line, "performance")
+    return out
+
+
+def fix_warnings(
+    profile: ServerProfile,
+    server_dir: str | Path,
+    *,
+    key: str | None = None,
+    dry_run: bool = True,
+    opt_in_ai_delegate: bool = False,
+    profanity_checker: Callable[[str], bool] | None = None,
+) -> dict[str, Any]:
+    """자동 수정 가능한 경고를 규칙 엔진 권장값으로 수정합니다(허용 목록·하드 범위 재검증 + 타임스탬프 백업).
+
+    - key=None: 자동 수정 가능한 모든 경고를 한 번에 수정(--fix-all)
+    - key="view-distance" 등: 그 키 1건만 수정(--fix KEY)
+    - dry_run=True(기본): 파일을 바꾸지 않고 무엇이 바뀔지만 계획(적용은 --apply)
+    - 방화벽 규칙(bedrock_protocols)은 차단 행동이라 거부하고 수동 안내를 돌려줍니다.
+    """
+    root = Path(server_dir)
+    if not root.exists() or not root.is_dir():
+        raise AdaptiveTunerError(f"서버 폴더가 없습니다: {root}")
+    rule_plan = rule_build_plan(profile, profanity_checker)
+    fixable = collect_fixable_warnings(rule_plan, profile)
+
+    if key is not None:
+        if key not in FIXABLE_KEYS:
+            raise AdaptiveTunerError(
+                f"'{key}'는 자동 수정 대상 키가 아닙니다. 자동 수정 가능 키: {', '.join(FIXABLE_KEYS)}"
+            )
+        if key in FIREWALL_ONLY_FIX_KEYS:
+            raise AdaptiveTunerError(
+                "'bedrock_protocols'(방화벽 TCP+UDP 규칙)는 차단 행동이라 자동 수정하지 않습니다 — "
+                "수동으로 firewall.bat 을 실행하세요."
+            )
+        targets = [f for f in fixable if f["key"] == key]
+        if not targets:
+            remaining = [f["key"] for f in fixable if not f["manual_only"]]
+            hint = f" 지금 자동 수정 가능: {', '.join(remaining)}" if remaining else ""
+            raise AdaptiveTunerError(f"'{key}'에 해당하는 자동 수정 가능 경고가 없습니다.{hint}")
+    else:
+        targets = [f for f in fixable if not f["manual_only"]]
+
+    if not targets:
+        return {
+            "ok": True, "applied": False, "fixed": 0, "dry_run": bool(dry_run), "backup_id": None,
+            "keys": [], "fixes": [], "remaining_fixable": 0, "manual": [f for f in fixable if f["manual_only"]],
+            "message": "자동으로 고칠 경고가 없습니다. 이미 모든 경고가 해결되어 있습니다.",
+        }
+
+    changes: dict[str, Any] = {}
+    diff_lines: list[str] = []
+    details: list[str] = []
+    reasons = rule_plan.get("reasons") or {}
+    for f in targets:
+        k, after = f["key"], f["after"]
+        if k == "bedrock_port":
+            # apply_plan 의 Geyser 패치는 transport/compression 변경 시 port=19132 를 함께 고정한다
+            changes["geyser_transport"] = GEYSER_TRANSPORT_PINNED
+            diff_lines.append(
+                f"bedrock.port: {f['before']} → {BEDROCK_PORT} — CrossPlay 표준 Bedrock 포트(TCP+UDP)로 고정합니다."
+            )
+        else:
+            changes[k] = after
+            diff_lines.append(_diff_line(k, f["before"], after, str(reasons.get(k, ""))))
+        details.append(f"{f['label']} {f['before'] if f['before'] is not None else '(미설정)'} → {after}")
+
+    # 하드 가드레일 재검증 — 허용 목록·하드 범위·고정값을 통과하지 못하면 거부
+    issues = validate_changes(changes, profile, profanity_checker)
+    if issues:
+        raise PlanValidationError(issues, "자동 수정 가드레일 검증에서 거부되었습니다.")
+
+    plan = dict(rule_plan)
+    plan["changes"] = changes
+    plan["diff_summary"] = diff_lines
+    plan["mode"] = "rule"
+    plan["mode_effective"] = "rule"
+    result = apply_plan(
+        plan, root, dry_run=dry_run, profile=profile,
+        opt_in_ai_delegate=opt_in_ai_delegate, profanity_checker=profanity_checker,
+    )
+
+    # 수정 후 남은 자동 수정 가능 경고 수 (적용된 경우 실제 파일, 드라이런이면 시뮬레이션)
+    merged = dict(profile.current)
+    if result.get("applied"):
+        merged.update(read_server_state(root))
+    for f in targets:
+        if f["key"] == "bedrock_port":
+            merged["bedrock_port"] = BEDROCK_PORT
+            merged["geyser_transport"] = GEYSER_TRANSPORT_PINNED
+        else:
+            merged[f["key"]] = f["after"]
+    merged_profile = replace(profile, current=merged)
+    remaining_fixable = len([
+        f for f in collect_fixable_warnings(rule_build_plan(merged_profile, profanity_checker), merged_profile)
+        if not f["manual_only"]
+    ])
+    manual_left = [
+        f for f in collect_fixable_warnings(rule_build_plan(merged_profile, profanity_checker), merged_profile)
+        if f["manual_only"]
+    ]
+
+    n = len(targets)
+    if result.get("applied"):
+        message = (
+            f"자동 수정 완료 — {n}건 해결({'; '.join(details)}) · 남은 자동 수정 가능 경고 {remaining_fixable}건 · "
+            f"변경 전 백업 {result.get('backup_id')} 생성. 필요하면 --rollback 으로 되돌릴 수 있습니다."
+        )
+    elif result.get("ok") and result.get("applied") is False and result.get("backup_id") is None:
+        message = (
+            f"드라이런: 자동 수정 가능 경고 {n}건({'; '.join(details)})을 미리 확인했습니다 — "
+            "실제로는 아무것도 바꾸지 않았습니다. 적용하려면 --apply 를 붙이세요."
+        )
+    else:
+        message = str(result.get("message") or "")
+
+    return {
+        "ok": True,
+        "applied": bool(result.get("applied")),
+        "dry_run": bool(dry_run),
+        "fixed": n,
+        "keys": [f["key"] for f in targets],
+        "fixes": targets,
+        "manual": manual_left,
+        "remaining_fixable": remaining_fixable,
+        "backup_id": result.get("backup_id"),
+        "diff_summary": diff_lines,
+        "apply": result,
+        "message": message,
+    }
+
+
 def list_backups(server_dir: str | Path) -> list[dict[str, Any]]:
     root = Path(server_dir)
     backups_root = root / ".adaptive_tuner" / "backups"
@@ -2520,6 +2777,14 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--rollback", action="store_true", help="최근(또는 --backup-id) 백업으로 바이트 단위 롤백")
     p.add_argument("--backup-id", default=None, help="롤백할 백업 ID (미지정 시 가장 최근)")
     p.add_argument("--list-backups", action="store_true", help="서버 폴더의 백업 목록 출력")
+    p.add_argument(
+        "--fix-all", action="store_true",
+        help="자동 수정 가능한 모든 경고를 규칙 엔진 권장값으로 수정 (--apply 없으면 드라이런·적용 시 타임스탬프 백업 자동)",
+    )
+    p.add_argument(
+        "--fix", default=None, metavar="KEY",
+        help="특정 경고 키 1개만 자동 수정 (예: --fix view-distance · --apply 없으면 드라이런)",
+    )
     p.add_argument("--server-dir", default=None, help="서버 폴더 (server.properties 등이 있는 곳)")
 
     g = p.add_argument_group("프로필")
@@ -2605,6 +2870,29 @@ def main(argv: Sequence[str] | None = None) -> int:
             ai_timeout=args.ai_timeout,
             opt_in_ai_delegate=args.ai_delegate_opt_in,
         )
+
+        if args.fix_all or args.fix is not None:
+            if not args.server_dir:
+                print("오류: --fix-all / --fix 에는 --server-dir 가 필요합니다.", file=sys.stderr)
+                return 2
+            res = fix_warnings(
+                profile, args.server_dir,
+                key=None if args.fix_all else args.fix,
+                dry_run=not args.apply,
+                opt_in_ai_delegate=args.ai_delegate_opt_in,
+            )
+            if args.json:
+                print(json.dumps(res, ensure_ascii=False, indent=2))
+            else:
+                print(f"[자동 수정] {res['message']}")
+                for line in res.get("diff_summary") or []:
+                    print(f"  • {line}")
+                if res.get("backup_id"):
+                    print(f"  백업 ID: {res['backup_id']}  (롤백: python adaptive_tuner.py --rollback --server-dir {args.server_dir})")
+                for m in res.get("manual") or []:
+                    print(f"  [수동] {m['label']}: {m.get('manual_reason') or m['message']}")
+            return 0
+
         plan = tuner.propose(args.mode)
 
         if args.apply:

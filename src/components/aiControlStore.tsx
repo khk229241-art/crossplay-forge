@@ -111,6 +111,28 @@ export interface AdaptivePlan {
   local_preview?: boolean;
 }
 
+export type FixableKey =
+  | 'geyser_transport'
+  | 'bedrock_port'
+  | 'bedrock_protocols'
+  | 'view-distance'
+  | 'simulation-distance'
+  | 'max-players'
+  | 'jvm_ram_mb'
+  | 'difficulty'
+  | 'gamemode'
+  | 'tab_enabled';
+
+export interface FixableWarning {
+  key: FixableKey;
+  severity: 'blocker' | 'performance';
+  message: string;
+  before: unknown;
+  after: string | number | boolean;
+  label: string;
+  detail: string;
+}
+
 export interface RoutingState {
   enabled: boolean;
   lightProvider: AiProviderId;
@@ -142,6 +164,11 @@ export interface AiControlState {
   lastBackupId: string | null;
   lastActionMessage: string;
   lastActionAt: string | null;
+  /** 경고 자동 수정 결과 1줄 안내 (사용자가 버튼을 직접 눌렀을 때만 기록) */
+  autoFixNotice: string;
+  autoFixNoticeAt: string | null;
+  /** 마지막 자동 수정으로 해결된 경고 건수 */
+  autoFixCount: number;
 }
 
 export interface ProviderInfo {
@@ -553,6 +580,177 @@ export function computeRulePlan(profile: AdaptiveProfile): AdaptivePlan {
 // 상태 파생값 · 연결 상태 라벨
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// 경고 자동 수정 — 1건 전용 · 일괄 · 🤖 AI(미연결/실패 시 내장 규칙 엔진 폴백)
+//
+// ⚠️ 이 함수들은 사용자가 버튼을 명시적으로 클릭한 액션에서만 호출됩니다.
+//    마운트 · 페이지 로드 · 탭 전환 · useEffect · AI 연결 상태 변경으로는 절대 자동 실행하지 않습니다.
+// ---------------------------------------------------------------------------
+
+const FIXABLE_KEY_PATTERNS: Array<{ key: FixableKey; re: RegExp; label: string }> = [
+  { key: 'geyser_transport', re: /Geyser transport/i, label: 'Geyser 전송' },
+  { key: 'bedrock_port', re: /^Bedrock 포트가\s/, label: 'Bedrock 포트' },
+  { key: 'bedrock_protocols', re: /^Bedrock 포트 프로토콜이\s/, label: 'Bedrock 프로토콜' },
+  { key: 'simulation-distance', re: /^현재 simulation-distance\(/, label: '시뮬레이션 거리' },
+  { key: 'view-distance', re: /^현재 view-distance\s/, label: '시야 거리' },
+  { key: 'simulation-distance', re: /^현재 simulation-distance\s/, label: '시뮬레이션 거리' },
+  { key: 'max-players', re: /^현재 max-players\s/, label: '최대 인원' },
+  { key: 'jvm_ram_mb', re: /^현재 JVM 힙\s/, label: 'JVM 힙' },
+  { key: 'difficulty', re: /^현재 difficulty 값/, label: '난이도' },
+  { key: 'gamemode', re: /^현재 gamemode 값/, label: '게임 모드' },
+  { key: 'tab_enabled', re: /^현재 tab_enabled 값/, label: 'TAB 플러그인' },
+];
+
+export function matchFixableKey(message: string): { key: FixableKey; label: string } | null {
+  const line = String(message || '').trim();
+  for (const p of FIXABLE_KEY_PATTERNS) {
+    if (p.re.test(line)) return { key: p.key, label: p.label };
+  }
+  return null;
+}
+
+/** 하드 가드레일 — 허용 키·고정 네트워크 값·하드 범위를 통과한 값만 수정으로 인정한다. */
+export function isValidFixValue(key: FixableKey, value: unknown, profile: AdaptiveProfile): boolean {
+  switch (key) {
+    case 'geyser_transport':
+      return value === 'nethernet';
+    case 'bedrock_port':
+      return value === 19132;
+    case 'bedrock_protocols':
+      return value === 'TCP+UDP';
+    case 'difficulty':
+      return typeof value === 'string' && ['peaceful', 'easy', 'normal', 'hard'].includes(value);
+    case 'gamemode':
+      return typeof value === 'string' && ['survival', 'creative', 'adventure'].includes(value);
+    case 'tab_enabled':
+      return typeof value === 'boolean';
+    case 'view-distance':
+      return typeof value === 'number' && Number.isInteger(value) && value >= 2 && value <= 32;
+    case 'simulation-distance':
+      return typeof value === 'number' && Number.isInteger(value) && value >= 2 && value <= 16;
+    case 'max-players':
+      return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 200;
+    case 'jvm_ram_mb': {
+      const [lo, hi] = jvmBounds(profile);
+      return typeof value === 'number' && Number.isInteger(value) && value >= lo && value <= hi;
+    }
+    default:
+      return false;
+  }
+}
+
+export function recommendedFixValue(key: FixableKey, profile: AdaptiveProfile): string | number | boolean {
+  const changes = computeRulePlan(profile).changes;
+  switch (key) {
+    case 'geyser_transport':
+      return 'nethernet';
+    case 'bedrock_port':
+      return 19132;
+    case 'bedrock_protocols':
+      return 'TCP+UDP';
+    case 'difficulty':
+      return 'normal';
+    case 'gamemode':
+      return 'survival';
+    case 'tab_enabled':
+      return true;
+    case 'view-distance':
+      return Number(changes['view-distance']);
+    case 'simulation-distance':
+      return Number(changes['simulation-distance']);
+    case 'max-players':
+      return Number(changes['max-players']);
+    case 'jvm_ram_mb':
+      return Number(changes['jvm_ram_mb']);
+    default:
+      return '';
+  }
+}
+
+/** 미리보기 계획의 빨간 차단(conflicts) · 노란 성능(warnings) 중 자동 수정 가능한 항목만 추린다. */
+export function computeFixableWarnings(
+  profile: AdaptiveProfile,
+  plan: AdaptivePlan | null | undefined,
+): FixableWarning[] {
+  if (!plan) return [];
+  const current = profile.current || {};
+  const out: FixableWarning[] = [];
+  const seen = new Set<FixableKey>();
+  const push = (message: string, severity: 'blocker' | 'performance') => {
+    const m = matchFixableKey(message);
+    if (!m || seen.has(m.key)) return;
+    const after = recommendedFixValue(m.key, profile);
+    if (!isValidFixValue(m.key, after, profile)) return;
+    const before = current[m.key];
+    if (before !== undefined && String(before).trim().toLowerCase() === String(after).toLowerCase()) return;
+    seen.add(m.key);
+    out.push({
+      key: m.key,
+      severity,
+      message,
+      before,
+      after,
+      label: m.label,
+      detail: `${m.label} ${before === undefined ? '(미설정)' : String(before)} → ${String(after)}`,
+    });
+  };
+  (plan.conflicts || []).forEach((line) => push(line, 'blocker'));
+  (plan.warnings || []).forEach((line) => push(line, 'performance'));
+  return out;
+}
+
+/**
+ * AI 제안(또는 외부 브리지 응답)을 가드레일로 걸러낸다.
+ * - 지금 화면의 자동 수정 가능 키에 속하지 않는 키·위조 항목은 전부 거부
+ * - 허용 범위·고정 네트워크 값(19132 · TCP+UDP · nethernet)을 통과한 값만 반환
+ */
+export function sanitizeAiFixChanges(
+  proposed: unknown,
+  fixable: FixableWarning[],
+  profile: AdaptiveProfile,
+): Partial<Record<FixableKey, string | number | boolean>> {
+  const out: Partial<Record<FixableKey, string | number | boolean>> = {};
+  if (!proposed || typeof proposed !== 'object') return out;
+  const raw = proposed as Record<string, unknown>;
+  for (const item of fixable) {
+    if (!(item.key in raw)) continue;
+    const v = raw[item.key];
+    if (!isValidFixValue(item.key, v, profile)) continue;
+    out[item.key] = v as string | number | boolean;
+  }
+  return out;
+}
+
+/** 규칙 엔진 기준의 미리보기 계획 + 모드 표시(브라우저 미리보기 규칙). */
+export function buildPreviewPlan(state: AiControlState): AdaptivePlan {
+  const plan = computeRulePlan(state.profile);
+  const mode = state.mode;
+  const connected = state.connectionStatus !== 'disconnected';
+  plan.mode = mode;
+  plan.mode_effective = 'rule';
+  plan.local_preview = true;
+  if (mode !== 'rule') {
+    if (!connected) {
+      plan.fallback = { used: true, reason: 'AI가 연결되지 않아 규칙(rule) 엔진 결과로 동작합니다.' };
+      plan.warnings = [...plan.warnings, 'AI가 연결되지 않아 규칙(rule) 엔진 결과로 동작합니다.'];
+    } else {
+      const info = providerInfo(state.provider);
+      plan.ai = {
+        used: false, provider: state.provider, model: state.model || info.defaultModel, no_cap: effectiveNoCap(state),
+      };
+      plan.fallback = {
+        used: true,
+        reason: `브라우저 미리보기에서는 규칙(rule) 결과만 표시됩니다 — 서버 연결 시 ${info.label} ${mode === 'ai_delegate' ? 'AI 위임' : 'AI 보조'}가 적용됩니다.`,
+      };
+      plan.warnings = [
+        ...plan.warnings,
+        `브라우저 미리보기: 규칙(rule) 결과만 표시합니다. 서버 연결 시 ${info.label} ${mode === 'ai_delegate' ? 'AI 위임' : 'AI 보조'}가 실행됩니다.`,
+      ];
+    }
+  }
+  return plan;
+}
+
 export function connectionStatusLabel(status: ConnectionStatus): string {
   if (status === 'local_connected') return '로컬 LLM 연결됨 (키 불필요)';
   if (status === 'api_connected') return 'API 연결됨';
@@ -629,6 +827,9 @@ export function createDefaultAiControlState(patch: Partial<AiControlState> = {})
     lastBackupId: null,
     lastActionMessage: '',
     lastActionAt: null,
+    autoFixNotice: '',
+    autoFixNoticeAt: null,
+    autoFixCount: 0,
     ...patch,
   };
 }
@@ -704,7 +905,19 @@ export interface AiControlActions {
   recordRollbackResult: (message?: string) => void;
   setActionMessage: (message: string) => void;
   markPreviewStale: () => void;
+  /** 경고 1건만 즉시 자동 수정(사용자가 해당 행의 `자동 수정` 버튼을 누를 때만 호출) */
+  fixWarning: (key: FixableKey) => number;
+  /** 모든 자동 수정 가능 경고를 한 번에 해결(사용자가 `모든 경고 일괄 해결` 버튼을 누를 때만 호출) */
+  fixAllWarnings: () => number;
+  /** 🤖 AI로 모든 오류 자동 수정 — AI 미연결/실패 시에도 내장 규칙 엔진으로 즉시 해결(버튼 클릭 시에만 호출) */
+  aiFixAllWarnings: (runner?: AiFixRunner) => Promise<{ fixed: number; message: string }>;
 }
+
+/** 서버 브리지 AI 자동 수정 콜백(선택). 없거나 실패하면 규칙 엔진으로 자동 폴백한다. */
+export type AiFixRunner = (ctx: {
+  state: AiControlState;
+  fixable: FixableWarning[];
+}) => Promise<Record<string, unknown> | null | undefined> | Record<string, unknown> | null | undefined;
 
 function makeBackupId(): string {
   const d = new Date();
@@ -738,6 +951,8 @@ function buildActions(store: AiControlStore): AiControlActions {
       mode,
       previewStale: s.plan ? true : s.previewStale,
       lastActionMessage: '',
+      autoFixNotice: '',
+      autoFixNoticeAt: null,
     })),
     setConnectionPanelOpen: (open) => update({ connectionPanelOpen: open }, false),
     selectProviderPreset: (provider) => {
@@ -854,10 +1069,17 @@ function buildActions(store: AiControlStore): AiControlActions {
     setRouting: (patch) => update((s) => ({ ...s, routing: { ...s.routing, ...patch } }), true),
     setAutoDiagnose: (on) => update({ autoDiagnose: on }, false),
     setOptInAiDelegate: (on) => update({ optInAiDelegate: on }, false),
-    setProfile: (patch) => update((s) => ({ ...s, profile: { ...s.profile, ...patch } }), true),
+    setProfile: (patch) => update((s) => ({
+      ...s,
+      profile: { ...s.profile, ...patch },
+      autoFixNotice: '',
+      autoFixNoticeAt: null,
+    }), true),
     setCurrent: (patch) => update((s) => ({
       ...s,
       profile: { ...s.profile, current: { ...s.profile.current, ...patch } },
+      autoFixNotice: '',
+      autoFixNoticeAt: null,
     }), true),
     setPlan: (plan) => update((s) => ({
       ...s,
@@ -874,35 +1096,13 @@ function buildActions(store: AiControlStore): AiControlActions {
         }, false);
         return;
       }
-      const plan = computeRulePlan(s.profile);
-      const mode = s.mode;
-      const connected = s.connectionStatus !== 'disconnected';
-      plan.mode = mode;
-      plan.mode_effective = 'rule';
-      plan.local_preview = true;
-      if (mode !== 'rule') {
-        if (!connected) {
-          plan.fallback = { used: true, reason: 'AI가 연결되지 않아 규칙(rule) 엔진 결과로 동작합니다.' };
-          plan.warnings = [...plan.warnings, 'AI가 연결되지 않아 규칙(rule) 엔진 결과로 동작합니다.'];
-        } else {
-          const info = providerInfo(s.provider);
-          plan.ai = {
-            used: false, provider: s.provider, model: s.model || info.defaultModel, no_cap: effectiveNoCap(s),
-          };
-          plan.fallback = {
-            used: true,
-            reason: `브라우저 미리보기에서는 규칙(rule) 결과만 표시됩니다 — 서버 연결 시 ${info.label} ${mode === 'ai_delegate' ? 'AI 위임' : 'AI 보조'}가 적용됩니다.`,
-          };
-          plan.warnings = [
-            ...plan.warnings,
-            `브라우저 미리보기: 규칙(rule) 결과만 표시합니다. 서버 연결 시 ${info.label} ${mode === 'ai_delegate' ? 'AI 위임' : 'AI 보조'}가 실행됩니다.`,
-          ];
-        }
-      }
+      const plan = buildPreviewPlan(s);
       update({
         plan,
         previewStale: false,
         previewBusy: false,
+        autoFixNotice: '',
+        autoFixNoticeAt: null,
         lastActionMessage: plan.diff_summary.length > 0
           ? `미리보기 준비 완료 — 변경 ${plan.diff_summary.length}건. 적용 전에 백업이 자동 생성됩니다.`
           : '미리보기 준비 완료 — 이미 권장값과 같습니다.',
@@ -956,7 +1156,109 @@ function buildActions(store: AiControlStore): AiControlActions {
     }), false),
     setActionMessage: (message) => update({ lastActionMessage: message }, false),
     markPreviewStale: () => update({}, true),
+    fixWarning: (key) => runFix([key]),
+    fixAllWarnings: () => runFix(null),
+    aiFixAllWarnings: async (runner) => {
+      const s = store.getState();
+      const basePlan = s.plan || buildPreviewPlan(s);
+      const fixable = computeFixableWarnings(s.profile, basePlan);
+      const count = fixable.length;
+      const stamp = () => new Date().toISOString();
+      if (count === 0) {
+        const message = '자동으로 고칠 경고가 없습니다. 이미 모든 경고가 해결되어 있습니다.';
+        update((st) => ({
+          ...st, autoFixNotice: message, autoFixNoticeAt: stamp(), autoFixCount: 0, lastActionMessage: message,
+        }), false);
+        return { fixed: 0, message };
+      }
+      // 1) AI 미연결 → 안내에서 멈추지 않고 내장 규칙 엔진으로 즉시 전부 해결
+      if (s.connectionStatus === 'disconnected') {
+        const res = runFix(null);
+        const message = `AI 미연결 → 내장 규칙 엔진으로 경고 ${res}건을 자동 해결했어요.`;
+        update((st) => ({
+          ...st, autoFixNotice: message, autoFixNoticeAt: stamp(), autoFixCount: res, lastActionMessage: message,
+        }), false);
+        return { fixed: res, message };
+      }
+      // 2) AI 연결됨 → 허용 목록·하드 범위 검증을 통과한 제안만 반영, 실패 시 규칙 엔진 폴백
+      let reason = '';
+      try {
+        if (!runner) throw new Error('서버 브리지 미연결');
+        const raw = await runner({ state: store.getState(), fixable });
+        const valid = sanitizeAiFixChanges(raw, fixable, store.getState().profile);
+        if (Object.keys(valid).length === 0) throw new Error('허용 목록 검증을 통과한 AI 제안 없음');
+        const res = runFix(Object.keys(valid) as FixableKey[], valid);
+        const message = `AI 연결됨 → 허용 목록·백업 가드레일 안에서 경고 ${res}건을 자동 수정했어요.`;
+        update((st) => ({
+          ...st, autoFixNotice: message, autoFixNoticeAt: stamp(), autoFixCount: res, lastActionMessage: message,
+        }), false);
+        return { fixed: res, message };
+      } catch (err) {
+        reason = err instanceof Error ? err.message : String(err);
+      }
+      const fallbackCount = computeFixableWarnings(store.getState().profile, store.getState().plan || buildPreviewPlan(store.getState())).length;
+      const res = runFix(null);
+      const message = `AI 연결 실패(${reason}) → 내장 규칙 엔진으로 경고 ${res || fallbackCount}건을 자동 해결했어요.`;
+      update((st) => ({
+        ...st, autoFixNotice: message, autoFixNoticeAt: stamp(), autoFixCount: res, lastActionMessage: message,
+      }), false);
+      return { fixed: res, message };
+    },
   };
+
+  /**
+   * 실제 수정 적용(내부 전용). keys=null 이면 자동 수정 가능 경고 전부. overrides 는 AI 제안 등 검증된 값.
+   * 사용자 클릭 액션에서만 호출된다.
+   */
+  function runFix(
+    keys: FixableKey[] | null,
+    overrides?: Partial<Record<FixableKey, string | number | boolean>>,
+  ): number {
+    const s0 = store.getState();
+    const basePlan = s0.plan || buildPreviewPlan(s0);
+    const fixable = computeFixableWarnings(s0.profile, basePlan);
+    const targets = fixable.filter((f) => (keys === null ? true : keys.includes(f.key)));
+    if (targets.length === 0) return 0;
+    const patch: Record<string, string | number | boolean> = {};
+    const details: string[] = [];
+    for (const f of targets) {
+      const proposed = overrides && f.key in overrides ? overrides[f.key] : f.after;
+      if (!isValidFixValue(f.key, proposed, s0.profile)) continue;
+      patch[f.key] = proposed as string | number | boolean;
+      details.push(`${f.label} ${f.before === undefined ? '(미설정)' : String(f.before)} → ${String(proposed)}`);
+    }
+    const fixed = Object.keys(patch).length;
+    if (fixed === 0) return 0;
+    const nextProfile: AdaptiveProfile = {
+      ...s0.profile,
+      current: { ...s0.profile.current, ...patch },
+    };
+    const nextPlan = buildPreviewPlan({ ...s0, profile: nextProfile });
+    const remainingFixable = computeFixableWarnings(nextProfile, nextPlan).length;
+    const manualLeft = Math.max(0, nextPlan.conflicts.length + nextPlan.warnings.length - remainingFixable);
+    const fixedAt = new Date().toISOString();
+    const oneKey = keys !== null && keys.length === 1;
+    const message = oneKey
+      ? `자동 수정: ${details[0]} · 남은 자동 수정 가능 경고 ${remainingFixable}건 · 미리보기 변경 ${nextPlan.diff_summary.length}건`
+      : `자동 수정 완료 — ${fixed}건 해결(${details.join(', ')}) · 남은 자동 수정 가능 경고 ${remainingFixable}건 · 수동 확인 ${manualLeft}건 · 미리보기 변경 ${nextPlan.diff_summary.length}건`;
+    store.setState((st) => ({
+      ...st,
+      profile: nextProfile,
+      plan: nextPlan,
+      previewStale: false,
+      previewBusy: false,
+      autoFixNotice: message,
+      autoFixNoticeAt: fixedAt,
+      autoFixCount: fixed,
+      lastActionMessage: message,
+      lastActionAt: fixedAt,
+    }));
+    return fixed;
+  }
+}
+
+export function createAiControlActions(store: AiControlStore): AiControlActions {
+  return buildActions(store);
 }
 
 export interface AiControlView {
