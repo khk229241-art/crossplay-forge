@@ -1,4 +1,4 @@
-export type WorkspaceTab = 'builder' | 'upgrader' | 'optimization' | 'network' | 'invite' | 'diagnostics' | 'ai-converter' | 'oracle';
+export type WorkspaceTab = 'builder' | 'upgrader' | 'optimization' | 'network' | 'invite' | 'diagnostics' | 'ai-converter' | 'oracle' | 'ai-control';
 
 export type OptimizationPreset = 'low-latency' | 'balanced' | 'power-saver' | 'low-spec';
 

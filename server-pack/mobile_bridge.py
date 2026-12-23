@@ -15,6 +15,9 @@ v12.3 변경 사항:
 - QR 안내 문구를 현실에 맞게 정정 (APK에 카메라 스캐너 없음 -> 휴대폰 카메라/QR 스캐너로 열기)
 - PIN 5회 실패마다 1초 지연 (무제한 속도 시도 완화)
 - create_backup 에 락/임시 .part 파일/마이크로초 파일명으로 동시 호출·충돌 방지
+- 적응형 자동 조절 브리지 API 추가 (X-PIN 인증 재사용, 기존 엔드포인트 무변경):
+  POST /api/adaptive/preview · POST /api/adaptive/apply · POST /api/adaptive/rollback · GET /api/adaptive/backups
+  → tools/adaptive_tuner.py 가 없으면 이 엔드포인트만 503 JSON 으로 응답하고 기존 기능은 그대로 동작합니다.
 
 v12 변경 사항:
 - 보안 PIN을 mobile_config.json에 저장해 다시 실행해도 유지 (--reset-pin 으로 재발급)
@@ -55,6 +58,27 @@ PIN_FAIL_DELAY_SECONDS = 1.0
 _auth_lock = threading.Lock()
 _pin_fail_count = 0
 _backup_lock = threading.Lock()
+
+# 적응형 튜너 브리지 API (tools/adaptive_tuner.py). 요청 처리 중에만 메모리에서 사용하고
+# API 키는 로그·응답·오류 문구·파일 어디에도 남기지 않습니다.
+ADAPTIVE_TOOLS_DIR = BASE_DIR / "tools"
+ADAPTIVE_MAX_BODY_BYTES = 64 * 1024
+_adaptive_lock = threading.Lock()
+_adaptive_last_plan = None  # 마지막으로 발급한 검증된 계획(서버 재시작 시 사라짐)
+
+
+def _load_adaptive_tuner():
+    """server-pack/tools/adaptive_tuner.py(또는 같은 폴더)를 지연 import 합니다."""
+    for cand in (ADAPTIVE_TOOLS_DIR, BASE_DIR):
+        if (cand / "adaptive_tuner.py").is_file():
+            path_str = str(cand)
+            if path_str not in sys.path:
+                sys.path.insert(0, path_str)
+            import adaptive_tuner  # 표준 모듈에 재실행 시 캐시 재사용
+
+            return adaptive_tuner
+    raise ImportError("tools/adaptive_tuner.py 를 찾을 수 없습니다.")
+
 
 # 휴대폰 앱의 'PC 자동 찾기'와 맞춘 UDP 프로토콜
 DISCOVERY_REQUEST = "MCREMOTE_DISCOVER_V1"
@@ -466,6 +490,164 @@ class Handler(BaseHTTPRequestHandler):
             time.sleep(PIN_FAIL_DELAY_SECONDS)
         return False
 
+    def _read_json_body(self, max_bytes: int = ADAPTIVE_MAX_BODY_BYTES):
+        """JSON 객체 본문을 읽습니다(크기 상한). 반환: (dict, None) 또는 (None, 오류메시지)."""
+        raw_len = self.headers.get("Content-Length")
+        try:
+            ln = int(str(raw_len).strip()) if raw_len not in (None, "") else 0
+        except ValueError:
+            return None, "잘못된 Content-Length 입니다."
+        if ln < 0:
+            return None, "잘못된 Content-Length 입니다."
+        if ln > max_bytes:
+            return None, f"요청 본문이 너무 큽니다 (최대 {max_bytes // 1024}KB)."
+        try:
+            raw = self.rfile.read(ln) if ln else b"{}"
+            data = json.loads(raw.decode("utf-8")) if raw else {}
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            return None, "잘못된 JSON 요청입니다."
+        if not isinstance(data, dict):
+            return None, "JSON 객체가 필요합니다."
+        return data, None
+
+    def _adaptive_error(self, at, exc, api_key=None):
+        extra = [api_key] if isinstance(api_key, str) and api_key else []
+        try:
+            message = at.mask_secrets(str(exc), extra_secrets=extra)
+        except Exception:
+            message = "적응형 튜너 요청을 처리하지 못했습니다."
+        if isinstance(exc, at.OptInRequiredError):
+            self._send_json(403, {"ok": False, "code": "OPT_IN_REQUIRED", "message": message})
+        elif isinstance(exc, at.PlanValidationError):
+            issues = [i.to_dict() for i in getattr(exc, "issues", [])][:20]
+            self._send_json(400, {"ok": False, "code": "PLAN_VALIDATION_ERROR", "message": message, "issues": issues})
+        elif isinstance(exc, at.AdaptiveTunerError):
+            self._send_json(400, {"ok": False, "code": "ADAPTIVE_TUNER_ERROR", "message": message})
+        else:
+            # 예소 메시지에 비밀값이 섞일 수 있으므로 타입 이름만 출력합니다.
+            print(f"[오류] /api/adaptive 처리 오류: {type(exc).__name__}", file=sys.stderr)
+            self._send_json(500, {"ok": False, "code": "INTERNAL_ERROR", "message": message})
+
+    def _handle_adaptive_get(self, path: str) -> bool:
+        if path != "/api/adaptive/backups":
+            return False
+        if not self._auth():
+            self._send_json(401, {"error": "unauthorized"})
+            return True
+        try:
+            at = _load_adaptive_tuner()
+        except ImportError as e:
+            self._send_json(503, {"ok": False, "code": "ADAPTIVE_TUNER_UNAVAILABLE", "message": str(e)})
+            return True
+        try:
+            # 계약: GET /api/adaptive/backups → list_backups(SERVER_DIR) 배열
+            self._send_json(200, at.list_backups(SERVER_DIR))
+        except Exception as e:
+            self._adaptive_error(at, e)
+        return True
+
+    def _handle_adaptive_post(self, path: str) -> bool:
+        if path not in ("/api/adaptive/preview", "/api/adaptive/apply", "/api/adaptive/rollback"):
+            return False
+        global _adaptive_last_plan
+        if not self._auth():
+            self._send_json(401, {"error": "unauthorized"})
+            return True
+        body, err = self._read_json_body()
+        if err:
+            self._send_json(400, {"ok": False, "code": "INVALID_BODY", "message": err})
+            return True
+        try:
+            at = _load_adaptive_tuner()
+        except ImportError as e:
+            self._send_json(503, {"ok": False, "code": "ADAPTIVE_TUNER_UNAVAILABLE", "message": str(e)})
+            return True
+
+        api_key = None
+        try:
+            if path == "/api/adaptive/preview":
+                ai = body.get("ai") if isinstance(body.get("ai"), dict) else {}
+                raw_key = ai.get("api_key")
+                api_key = raw_key if isinstance(raw_key, str) and raw_key.strip() else None
+                profile = at.ServerProfile.from_dict(body.get("profile") or {})
+                mode = str(body.get("mode") or "rule")
+                raw_errors = body.get("errors")
+                errors = [str(e) for e in raw_errors][:20] if isinstance(raw_errors, list) else []
+                no_cap = ai.get("no_cap") if isinstance(ai.get("no_cap"), bool) else None
+                kwargs = dict(
+                    ai_provider=str(ai.get("provider") or "auto"),
+                    ai_model=ai.get("model") if isinstance(ai.get("model"), str) else None,
+                    ai_base_url=ai.get("base_url") if isinstance(ai.get("base_url"), str) else None,
+                    ai_api_key=api_key,
+                    no_cap=no_cap,
+                    opt_in_ai_delegate=bool(body.get("opt_in_ai_delegate")),
+                    errors=errors,
+                    env=os.environ,
+                )
+                timeout = body.get("ai_timeout")
+                if isinstance(timeout, (int, float)) and not isinstance(timeout, bool) and 5 <= int(timeout) <= 1800:
+                    kwargs["ai_timeout"] = int(timeout)
+                with _adaptive_lock:
+                    plan = at.propose_plan(profile, mode, **kwargs)
+                    _adaptive_last_plan = plan
+                # plan 에는 api_key 가 포함되지 않습니다(응답·로그에 남기지 않음).
+                self._send_json(200, plan)
+                return True
+
+            if path == "/api/adaptive/apply":
+                raw_plan = body.get("plan") if isinstance(body.get("plan"), dict) else None
+                if raw_plan is None:
+                    # Android 계약(applyRequest): {mode_effective, opt_in_ai_delegate, changes, network}
+                    raw_plan = {
+                        k: body[k]
+                        for k in ("mode", "mode_effective", "changes", "network", "delegation", "profile", "diff_summary", "warnings")
+                        if k in body
+                    }
+                plan = dict(raw_plan)
+                opt_in = bool(body.get("opt_in_ai_delegate"))
+                with _adaptive_lock:
+                    last = _adaptive_last_plan
+                    if isinstance(last, dict):
+                        same = json.dumps(last.get("changes") or {}, sort_keys=True, ensure_ascii=False) == json.dumps(
+                            plan.get("changes") or {}, sort_keys=True, ensure_ascii=False
+                        )
+                        if not same:
+                            self._send_json(
+                                409,
+                                {
+                                    "ok": False,
+                                    "code": "PLAN_MISMATCH",
+                                    "message": "PC가 발급한 마지막 미리보기 계획과 변경 내용이 달라 적용하지 않았습니다. 다시 미리보기하세요.",
+                                },
+                            )
+                            return True
+                        # Android 의 짧은 apply 본문은 PC 가 발급한 계획의 나머지 필드로 보완합니다.
+                        merged = dict(last)
+                        merged.update({k: v for k, v in plan.items() if k != "changes"})
+                        merged["changes"] = last.get("changes") or plan.get("changes") or {}
+                        plan = merged
+                    res = at.apply_plan(plan, SERVER_DIR, dry_run=False, opt_in_ai_delegate=opt_in)
+                    if res.get("applied"):
+                        _adaptive_last_plan = None
+                self._send_json(200, res)
+                return True
+
+            if path == "/api/adaptive/rollback":
+                backup_id = body.get("backup_id")
+                if backup_id in (None, ""):
+                    backup_id = None
+                elif not isinstance(backup_id, str):
+                    self._send_json(400, {"ok": False, "code": "INVALID_BODY", "message": "backup_id 는 문자열이어야 합니다."})
+                    return True
+                with _adaptive_lock:
+                    res = at.rollback(SERVER_DIR, backup_id)
+                self._send_json(200, res)
+                return True
+        except Exception as e:
+            self._adaptive_error(at, e, api_key)
+            return True
+        return False
+
     def do_GET(self):
         path = self.path.split("?", 1)[0]
         if path in ("/", "/index.html", "/mobile_app.html"):
@@ -491,16 +673,21 @@ class Handler(BaseHTTPRequestHandler):
                 "local_ip": get_local_ip(),
                 "log_tail": get_log_tail(),
             })
+        elif self._handle_adaptive_get(path):
+            return
         else:
             self.send_error(404)
 
     def do_POST(self):
-        if self.path.split("?", 1)[0] == "/api/backup":
+        path = self.path.split("?", 1)[0]
+        if path == "/api/backup":
             if not self._auth():
                 self._send_json(401, {"error": "unauthorized"})
                 return
             msg = create_backup()
             self._send_json(200, {"message": msg})
+        elif self._handle_adaptive_post(path):
+            return
         else:
             self.send_error(404)
 

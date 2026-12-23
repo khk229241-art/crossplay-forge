@@ -9,7 +9,14 @@ import { MobileInviteView } from './components/MobileInviteView';
 import { LiveDiagnosticsView } from './components/LiveDiagnosticsView';
 import { OptimizationGuideView } from './components/OptimizationGuideView';
 import { AiModConverterView } from './components/AiModConverterView';
+import { AiControlCenterTab } from './components/AiControlCenterTab';
+import { AiControlProvider } from './components/aiControlStore';
 import { OracleCloudView } from './components/OracleCloudView';
+import {
+  requestAdaptiveApply,
+  requestAdaptivePreview,
+  requestAdaptiveRollback,
+} from './utils/adaptiveBridge';
 import { DownloadFlowModal } from './components/DownloadFlowModal';
 import { HelpMenuDrawer } from './components/HelpMenuDrawer';
 import type { CatalogPayload, OptimizationPreset, ServerConfig, WorkspaceTab } from './types/server';
@@ -383,6 +390,7 @@ export default function App() {
   };
 
   return (
+    <AiControlProvider>
     <div className="relative flex min-h-screen flex-col text-slate-900">
       {/* 은은한 상단 광원 레이어 — 콘텐츠 뒤에만 깔린다 */}
       <div aria-hidden="true" className="cf-backdrop pointer-events-none fixed inset-0 -z-10" />
@@ -530,6 +538,14 @@ export default function App() {
 
         {activeTab === 'ai-converter' && <AiModConverterView />}
 
+        {activeTab === 'ai-control' && (
+          <AiControlCenterTab
+            onRequestPreview={requestAdaptivePreview}
+            onRequestApply={requestAdaptiveApply}
+            onRequestRollback={requestAdaptiveRollback}
+          />
+        )}
+
         {activeTab === 'oracle' && <OracleCloudView />}
       </main>
 
@@ -567,5 +583,6 @@ export default function App() {
 
       <HelpMenuDrawer open={helpMenuOpen} onClose={() => setHelpMenuOpen(false)} />
     </div>
+    </AiControlProvider>
   );
 }

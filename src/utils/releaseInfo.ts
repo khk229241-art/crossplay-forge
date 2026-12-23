@@ -18,12 +18,12 @@ export const PC_ALLINONE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne
  */
 export const PC_EXTRAS_ZIP_FILE = 'CrossPlay_Extras_v12.3.zip';
 export const PC_EXTRAS_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/${PC_EXTRAS_ZIP_FILE}`;
-export const PC_EXTRAS_ZIP_SIZE_BYTES = 11173086;
-export const PC_EXTRAS_ZIP_SIZE_LABEL = '10.7 MB';
+export const PC_EXTRAS_ZIP_SIZE_BYTES = 11405686;
+export const PC_EXTRAS_ZIP_SIZE_LABEL = '10.9 MB';
 export const PC_EXTRAS_ZIP_SHA256 =
-  '4b72b82a84c4ec3561e13b84ad553adde0df2c4ee3048367de133719751581a6';
+  'a5565e70ef1f4be73905a8331eddbc4da5f6b345d6f0275ac5b07142b5f94957';
 export const PC_EXTRAS_ZIP_ROLE =
-  '딸깍 1클릭 시작(0_여기만_누르세요_서버시작.bat · 종료및백업 · 대시보드_열기 · tools/oneclick_ctl.ps1) · 대시보드(최신 viewer.py · dashboard.html) · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 5단계 AI 파이프라인·Geyser Extension 스캐폴드 · 로컬 샌드박스 빌더(sandbox_builder) · 오라클 연동 · 세부 설명.txt · bat_실행방법.txt · ☰ 28주제 도움말 메뉴 설명서까지 모은 41개 파일';
+  '딸깍 1클릭 시작(0_여기만_누르세요_서버시작.bat · 종료및백업 · 대시보드_열기 · tools/oneclick_ctl.ps1) · 스마트 적응형 자동 조절(ai_autotune.bat · tools/adaptive_tuner.py · mobile_bridge.py /api/adaptive) · 대시보드(최신 viewer.py · dashboard.html) · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 5단계 AI 파이프라인·Geyser Extension 스캐폴드 · 로컬 샌드박스 빌더(sandbox_builder) · 오라클 연동 · 세부 설명.txt · bat_실행방법.txt · ☰ 28주제 도움말 메뉴 설명서까지 모은 43개 파일';
 
 /** GitHub Pages 라이브 사이트 (메인 화면) */
 export const LIVE_SITE_URL = 'https://khk229241-art.github.io/crossplay-forge/';
@@ -123,11 +123,11 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     id: 'pc-allinone',
     displayName: 'PaperMC_PC_AllInOne_v12.3.zip',
     fileName: 'PaperMC_PC_AllInOne_v12.3.zip',
-    sizeLabel: '1,956 KB',
-    sizeBytes: 2003856,
-    sha256: '5344b083b18da52e26ac5a551d195c3718ba972b9b28116654f87886fc0506dc',
+    sizeLabel: '1,993 KB',
+    sizeBytes: 2040932,
+    sha256: 'e0bce4506d0bff36075e7713597d099c3ceb450916f2c8390da5fa4fb5fa8ffa',
     description:
-      'PC 통합 패키지 v12.3 (2026-12-23 Terracotta/NetherNet 패치 · 47개 파일) — 0_여기만_누르세요_서버시작.bat 하나만 더블클릭하면 Java·EULA 확인 후 대시보드와 서버가 자동 시작(초간단 모드 · POST /api/apply-and-restart 자동 공지 후 재시작) · 3줄_빠른시작.txt · bat_실행방법.txt(왕초보 .bat 실행 안내) · 세부 설명.txt(4,660줄 백과사전) · mod_converter.py v12.3 5단계 AI 파이프라인(청크 A~E · Geyser Extension 스캐폴드 · 출력 모드 5종 · BedrockBundler 안내) · ☰ 28개 미세 주제 실시간 검색 설명서 · 왕초보 개편 설명서 · 비속어/패드립 차단 필터 · 스마트 앱 컨트롤 안내 · Fill v3 자동 다운로드(SHA-256 검증) · 로컬 LLM no-cap',
+      'PC 통합 패키지 v12.3 (2026-12-23 적응형 AI · Terracotta/NetherNet 패치 · 49개 파일) — 0_여기만_누르세요_서버시작.bat 하나만 더블클릭하면 Java·EULA 확인 후 대시보드와 서버가 자동 시작(초간단 모드 · POST /api/apply-and-restart 자동 공지 후 재시작) · 🆕 ai_autotune.bat(Windows 1-click · 순수 ASCII·CRLF) · tools/adaptive_tuner.py(3모드 rule/hybrid/ai_delegate · 가드레일 · 백업/롤백) · 3줄_빠른시작.txt · bat_실행방법.txt(왕초보 .bat 실행 안내) · 세부 설명.txt(4,660줄 백과사전) · mod_converter.py v12.3 5단계 AI 파이프라인(청크 A~E · Geyser Extension 스캐폴드 · 출력 모드 5종 · BedrockBundler 안내) · ☰ 28개 미세 주제 실시간 검색 설명서 · 왕초보 개편 설명서 · 비속어/패드립 차단 필터 · 스마트 앱 컨트롤 안내 · Fill v3 자동 다운로드(SHA-256 검증) · 로컬 LLM no-cap',
     url: `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne_v12.3.zip`,
     kind: 'pc-zip',
   },
@@ -139,7 +139,7 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     sizeBytes: PC_EXTRAS_ZIP_SIZE_BYTES,
     sha256: PC_EXTRAS_ZIP_SHA256,
     description:
-      '부가 기능 전용 ZIP (맞춤 설정 ZIP만 받은 분용, 2026-12-23 최종 통합 갱신 — 41개 파일) — 기본 서버 팩(start_server.ps1 · start-server.bat · server.properties 등)은 빼고 딸깍 1클릭(0_여기만_누르세요_서버시작.bat · 0_여기만_누르세요_종료및백업.bat · 1_대시보드_열기.bat · 3줄_빠른시작.txt · tools/oneclick_ctl.ps1) · 최신 대시보드(viewer.py · dashboard.html) · 모바일 리모컨 앱(PaperMC_Remote_v12.3.apk) · 모드 변환기 플러그인(ModConverterPlugin-1.0.0.jar) · 오라클 클라우드 연동 · 상세 설명서(1순위 설명서.txt · 세부 설명.txt · bat_실행방법.txt · 주제별 정리.html · ☰ 28주제 검색 메뉴) · 로컬 샌드박스 빌더(sandbox_builder/ — javac 자동 빌드·AI 재수정 러너 + paper_bridge 샘플) · 부가기능_구성안내.txt 를 모은 41개 파일. 통합 패키지와 겹치는 29개 파일은 바이트 단위 동일 (맞춤 설정 ZIP과 같은 폴더에 풀면 겹치는 파일 덮어쓰기로 합쳐짐)',
+      '부가 기능 전용 ZIP (맞춤 설정 ZIP만 받은 분용, 2026-12-23 최종 통합 갱신 — 43개 파일) — 기본 서버 팩(start_server.ps1 · start-server.bat · server.properties 등)은 빼고 딸깍 1클릭(0_여기만_누르세요_서버시작.bat · 0_여기만_누르세요_종료및백업.bat · 1_대시보드_열기.bat · 3줄_빠른시작.txt · tools/oneclick_ctl.ps1) · 스마트 적응형 자동 조절(ai_autotune.bat · tools/adaptive_tuner.py · mobile_bridge.py /api/adaptive) · 최신 대시보드(viewer.py · dashboard.html) · 모바일 리모컨 앱(PaperMC_Remote_v12.3.apk) · 모드 변환기 플러그인(ModConverterPlugin-1.0.0.jar) · 오라클 클라우드 연동 · 상세 설명서(1순위 설명서.txt · 세부 설명.txt · bat_실행방법.txt · 주제별 정리.html · ☰ 28주제 검색 메뉴) · 로컬 샌드박스 빌더(sandbox_builder/ — javac 자동 빌드·AI 재수정 러너 + paper_bridge 샘플) · 부가기능_구성안내.txt 를 모은 43개 파일. 통합 패키지와 겹치는 31개 파일은 바이트 단위 동일 (맞춤 설정 ZIP과 같은 폴더에 풀면 겹치는 파일 덮어쓰기로 합쳐짐)',
     url: PC_EXTRAS_ZIP_URL,
     kind: 'extras-zip',
   },
@@ -318,10 +318,10 @@ export const RELEASE_AUX_ASSETS: ReleaseAssetInfo[] = [
     id: 'actions-server-pack',
     displayName: 'crossplay-server-pack.zip',
     fileName: 'crossplay-server-pack.zip',
-    sizeLabel: '1,958 KB',
-    sizeBytes: 2005150,
-    sha256: '4a2235c10e1d8ae3be4a443602d945459a9ef54c55ffe784942501cd961e7d0b',
-    description: 'GitHub Actions 자동 생성 서버팩 (PaperMC_PC_AllInOne_v12.3.zip과 같은 47개 파일 + 디렉터리 엔트리 · 이미 통합 ZIP을 받았다면 무시)',
+    sizeLabel: '1,994 KB',
+    sizeBytes: 2042226,
+    sha256: 'e0d3f329dd97f7774352fee86ffe3c06add2b1c0392f4ff3b2aa43cfe3029aa2',
+    description: 'GitHub Actions 자동 생성 서버팩 (PaperMC_PC_AllInOne_v12.3.zip과 같은 49개 파일 + 디렉터리 엔트리 · 이미 통합 ZIP을 받았다면 무시)',
     url: `${RELEASE_DOWNLOAD_BASE}/crossplay-server-pack.zip`,
     kind: 'server-pack-zip',
   },
@@ -336,6 +336,7 @@ export const RELEASE_PORTS: Array<{ port: string; proto: string; label: string }
 ];
 
 export const RELEASE_HIGHLIGHTS: string[] = [
+  '🤖 3단계 스마트 적응형 자동 조절 + 🤖 AI 제어판 미러 탭 + `X / N` 탭 카운터/스크롤 힌트 (2026-12-23) — 원래 최적화 탭 하단의 «스마트 적응형 자동 조절» 컨트롤을 옮기지 않고 같은 공유 상태(useAiControl)를 구독하는 복제 탭 추가(상단 `API / 로컬 LLM 연동` 버튼 + 상태 알약 `미연결`/`로컬 LLM 연결됨 (키 불필요)`/`API 연결됨` · 로컬·클라우드 프리셋 · 연결 테스트/해제 · 3모드 rule/hybrid/ai_delegate · 예산·라우팅 · 자동진단 · 허용 10키 가드레일 · 드라이런·적용·1-click 롤백). TopBar 에 현재 탭 `X / N` 배지와 넘칠 때 좌우 페이드+44px 화살표 추가(모바일·가로·1024~1279px·1280px). PC 팩에 `ai_autotune.bat`(순수 ASCII+CRLF) · `tools/adaptive_tuner.py` 추가, `mobile_bridge.py` 에 기존 X-PIN 인증 재사용 `POST /api/adaptive/preview|apply|rollback` · `GET /api/adaptive/backups` 추가(기존 엔드포인트 무변경 · API 키 비노출 · 64KB 상한). ZIP 3종 재포장: `PaperMC_PC_AllInOne_v12.3.zip` **2,040,932 B** `e0bce450…8ffa`(49개) · `crossplay-server-pack.zip` **2,042,226 B** `e0d3f329…9aa2`(49개 + 디렉터리 13) · `CrossPlay_Extras_v12.3.zip` **11,405,686 B** `a5565e70…4957`(43개 · 공유 31/31 바이트 동일 · 새 APK 포함). 검증: tsc 0 · vite build 성공 · adaptive tuner 101/101 · bat 안전 3/3+7/7 · 브리지 실HTTP 21/21 · 로컬 Playwright 132/132.',
   '📝 설명서 .bat 인코딩 문구 정정 (2026-12-23) — 1순위 설명서.txt Q18 · 세부 설명.txt [A-7] · 주제별 정리.html/PaperMC_AutoServer_Guide.html FAQ #14 에 남아 있던 “.bat은 UTF-8 + chcp 65001” 문구를 실제(100% 순수 ASCII + 엄격 CRLF + BOM 없음 + chcp 65001 >nul · 한글 출력은 .ps1/Python)로 정정. public/guides 사본·helpTopics 동기화 · ZIP 3종 + 안내서 자산 3종 갱신(Release 자산 17개)',
   '🪟 모든 .bat 순수 ASCII + CRLF 전수 수정 (2026-12-23) — 웹 빌더 start-server.bat 생성기(bundleBuilder.ts·server.ts)가 LF+한글 UTF-8 이라 한글 Windows CP949 cmd.exe에서 줄이 밀리던 버그 해결. 정적 .bat 17개(server-pack 15·legacy 1·ws-oneclick 사본) 전부 0x80 이상 바이트 0개 · BOM 없음 · @echo off / chcp 65001 >nul / setlocal EnableExtensions · if(...) 블록 제거 · 한글 파일명은 ASCII 와일드카드 참조. 신규 test_bat_safety.py 7/7(정적·생성·ZIP 3종)',
   '🖱️ 딸깍 1클릭 서버 시작 (신규) — 0_여기만_누르세요_서버시작.bat 하나만 더블클릭하면 Java 21·EULA 확인 → 대시보드 자동 열림 → 서버 자동 시작 · 0_여기만_누르세요_종료및백업.bat(월드 백업 + 안전 종료) · 1_대시보드_열기.bat · 3줄_빠른시작.txt · tools/oneclick_ctl.ps1 · 대시보드 초간단 모드(새 브라우저 기본 ON) · POST /api/apply-and-restart(설정 저장 → 공지 → save-all flush → 자동 재시작, 카운트다운 0~30초 · CSRF/DNS 리바인딩 방어 유지 · 화이트리스트 6종 명령)',
@@ -349,8 +350,8 @@ export const RELEASE_HIGHLIGHTS: string[] = [
   '🧩 Chunk E Geyser Extension 스캐폴드 + 출력 모드 선택 (mod_converter.py · ModConverterPlugin 공통) — geyser_ext/extension.yml + GeyserDefineCustomItemsEvent · NonVanillaCustomItemDefinition Java 초안(비-바닐라 모드 아이템 등록, Geyser API 2.9.3+/2.11.0+) · BedrockBundler(Nexo/ItemsAdder, Java 21+·Paper 1.21.4+·Geyser 2.11.0+) 안내',
   '📚 설명서 왕초보 개편 — 1순위 설명서.txt · 필수_준비물_및_유의점_가이드.txt · 주제별 정리.html · PaperMC_AutoServer_Guide.html · QuickStart · 플러그인 사용법에 필수/선택 체크리스트, 용어 풀이, 복사-붙여넣기 4단계, 비교 도식 이미지 인라인',
   '🧩 ModConverterPlugin-1.0.0.jar (신규) — plugins/ 에 jar 하나만 넣으면 파이썬 없이 /modconvert analyze·convert·install·ai-rebuild · 모드 .jar 안전 분석(상한 15,000 엔트리·64MB·256MB·압축률 100x) · RP/BP 초안 · Geyser v2 매핑 · 한국어 호환성 리포트',
-  '🧩 CrossPlay_Extras_v12.3.zip (10.7 MB · 41개 파일 · 2026-12-23 최종 통합 갱신) — 기본 서버 팩은 빼고 딸깍 1클릭(0_여기만_누르세요_서버시작.bat 등) · 최신 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 세부 설명.txt · bat_실행방법.txt · sandbox_builder 로컬 빌드 러너만 모은 부가 기능 ZIP. 통합 패키지와 겹치는 29개 파일 바이트 동일. 웹 앱에서 맞춤 설정 ZIP을 받은 뒤 안내 모달 2단계에서 바로 받을 수 있습니다',
-  '📄 PC 패키지 v12.3 갱신 — 47개 파일(서버팩 40 + 딸깍 3 bat · 3줄_빠른시작.txt · tools/oneclick_ctl.ps1 · 세부 설명.txt · bat_실행방법.txt) = server-pack/ 과 바이트 동일 · 설명서 1순위 설명서.txt(총괄 길잡이) + 세부 설명.txt(4,660줄 백과사전) + bat_실행방법.txt + 주제별 정리.html(브라우저 상세 매뉴얼) · 🆕 Terracotta/NetherNet 전수 패치(bedrock.transport: nethernet · firewall.bat TCP 19132 · error_advisor InitialConnection 149/83/13/122 진단)',
+  '🧩 CrossPlay_Extras_v12.3.zip (10.9 MB · 43개 파일 · 2026-12-23 최종 통합 갱신) — 기본 서버 팩은 빼고 딸깍 1클릭(0_여기만_누르세요_서버시작.bat 등) · 최신 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 세부 설명.txt · bat_실행방법.txt · sandbox_builder 로컬 빌드 러너만 모은 부가 기능 ZIP. 통합 패키지와 겹치는 31개 파일 바이트 동일. 웹 앱에서 맞춤 설정 ZIP을 받은 뒤 안내 모달 2단계에서 바로 받을 수 있습니다',
+  '📄 PC 패키지 v12.3 갱신 — 49개 파일(서버팩 40 + 딸깍 3 bat · 3줄_빠른시작.txt · tools/oneclick_ctl.ps1 · 세부 설명.txt · bat_실행방법.txt) = server-pack/ 과 바이트 동일 · 설명서 1순위 설명서.txt(총괄 길잡이) + 세부 설명.txt(4,660줄 백과사전) + bat_실행방법.txt + 주제별 정리.html(브라우저 상세 매뉴얼) · 🆕 Terracotta/NetherNet 전수 패치(bedrock.transport: nethernet · firewall.bat TCP 19132 · error_advisor InitialConnection 149/83/13/122 진단)',
   '🧩 mod_converter.py v12.3 — Zip-bomb 방어(15,000 엔트리·단일 64MB·누적 256MB·압축률 100x) · 경로 탈출 차단 · quilt.mod.json / 멀티라인 TOML / blockstates / 레시피 7종 · Geyser v2 식별자 정규화 · 손상·0바이트 자산 제외 (165/165 + 교차 패리티 112/112)',
   '📱 PaperMC_Remote_v12.3.apk (v1.2.0 · versionCode 3 · 9,353,068 B · 139/139) — 게임 접속 앱이 아닌 선택용 원격 관리 앱 · 🆕 알림 탭(서버/포트/백업/로그 오류 자동 기록 · 배지 · 필터 · 100건) · 🆕 연결된 AI/LLM 오류 자동 진단(7종 · 오류 로그 40줄 · 원인+해결 단계 · 마스킹) · 지수 백오프 재시도 · 배터리 보호 · InFlightGuard · 48dp 터치 타겟 · WCAG 대비',
   '🔥 로컬 LLM 진짜 no-cap — ollama/lmstudio/로컬 OpenAI 호환 + 예산 auto(unlimited)에서 출력 토큰 상한(max_tokens) 생략(Ollama 네이티브 options.num_predict=-1) · 프롬프트 12,000자 절단 해제 · --ai-max-retries 0/--max-rounds 0(오류가 바뀌면 계속, 같은 오류 3회 연속이면 STALLED_IDENTICAL_ERROR 안전 중단) · HTTP 400 컨텍스트 초과는 CONTEXT_LIMIT_EXCEEDED 로 정직 실패 · 유료 API 는 유한 상한 유지',

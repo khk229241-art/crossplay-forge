@@ -12,6 +12,12 @@ import {
   Zap,
 } from 'lucide-react';
 import type { OptimizationPreset, ServerConfig } from '../types/server';
+import { AdaptiveModePanel } from './AdaptiveModePanel';
+import {
+  requestAdaptiveApply,
+  requestAdaptivePreview,
+  requestAdaptiveRollback,
+} from '../utils/adaptiveBridge';
 import { copyTextToClipboard } from '../utils/clipboard';
 import {
   PRESET_CATALOG,
@@ -512,6 +518,40 @@ export function OptimizationGuideView({
           </pre>
         </div>
       </div>
+
+      {/* 스마트 적응형 자동 조절 (원래 탭) — 기존 최적화 컨트롤은 그대로 두고 아래에 새 섹션으로 추가.
+          같은 공유 상태(useAiControl)를 쓰므로 🤖 AI 제어판 복제 탭과 즉시 동기화됩니다. */}
+      <section
+        data-testid="adaptive-tuner-section"
+        className="space-y-3"
+        aria-labelledby="adaptive-tuner-section-title"
+      >
+        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0 space-y-1">
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              adaptive_tuner v1.0.0 · 3단계 스마트 적응형
+            </p>
+            <h2
+              id="adaptive-tuner-section-title"
+              className="font-display text-[17px] font-semibold tracking-tight text-slate-900"
+            >
+              스마트 적응형 자동 조절 — 규칙 · AI 보조 · AI 위임
+            </h2>
+            <p className="max-w-2xl break-keep text-xs leading-relaxed text-slate-600">
+              RAM·CPU 코어·예상 인원·Paper 버전·클라이언트 구성으로 JVM 힙·시야 거리·최대 인원·Geyser
+              nethernet 같은 값을 안전 범위 안에서 계산합니다. AI는 선택이며 켜지 않아도 모든 기능이 동작합니다.
+              🤖 AI 제어판 탭과 같은 상태를 실시간 공유합니다.
+            </p>
+          </div>
+        </div>
+        <AdaptiveModePanel
+          embedded
+          onRequestPreview={requestAdaptivePreview}
+          onRequestApply={requestAdaptiveApply}
+          onRequestRollback={requestAdaptiveRollback}
+        />
+      </section>
     </div>
   );
 }
