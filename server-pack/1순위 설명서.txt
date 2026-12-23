@@ -206,7 +206,7 @@
 ================================================================
 [3] 폴더 안 전체 파일 한눈에 정리
 ================================================================
-  zip을 풀면 40개 항목(실제 파일 32개＋빈 폴더 유지용 .keep 8개)이 보입니다.
+  zip을 풀면 45개 항목(전체 파일 54개 = 실제 파일 46개＋빈 폴더 유지용 .keep 8개)이 보입니다.
   "언제 쓰는 파일인지"만 알면 됩니다. 나머지는 프로그램이 알아서 씁니다.
 
 ■ A. 맨 먼저 여는 설명서·메뉴
@@ -228,6 +228,8 @@
         [0] 종료
   · 설명서_바로열기.bat          1순위 설명서.txt 열기
   · 가이드열기.bat               PaperMC_AutoServer_Guide.html 열기
+  · update_pack.bat              안전 자동 업데이터(미리보기·안전 업데이트·롤백) — [9] 참고
+  · ollama_setup_ai.bat          VRAM별 로컬 AI 프리셋 설치(Ollama crossplay-admin) — [9] 참고
 
 ■ B. 필요할 때만 누르는 배치파일(.bat)
   · 서버실행.bat                 대시보드 없이 start_server.ps1 로 서버만 콘솔 실행.
@@ -256,6 +258,9 @@
                                  실제 제어는 start_all.bat → [1] 로 여세요.
   · mobile_app.html              휴대폰 브라우저 리모컨 화면(http://PC IP:8765)
   · manifest.json, icon-192.png, icon-512.png   홈 화면에 추가(PWA)용 아이콘
+  · Modelfile.crossplay          로컬 AI 오류·경고 자동 수정 전용 프리셋(Tier 3 qwen2.5-coder:7b · 기본)
+  · tools\safe_updater.py        안전 자동 업데이터 엔진(update_pack.bat 이 호출)
+  · tools\ollama_vram_helper.py  VRAM 감지·Modelfile 생성 도우미(ollama_setup_ai.bat 이 호출)
   · error_advisor.py             자동 오류 진단 엔진
   · resource_pack_converter.py   리소스팩 변환기 (--sync-geyser / --no-prompt)
   · mod_converter.py (v12.3)     PC 모드 분석기·자산 초안·AI 초안
@@ -1133,6 +1138,49 @@ Q26. 모바일 마크에서 Terracotta / Door / NetherNet 오류가 나요.
        - 수동 전환: 파이프라인_검증리포트.txt 의 '수동 확인 필요 파일' 직접 구현
        - 포기: 자동 변환 중단, 기존 자산 추출 결과만 사용
 ================================================================
+
+================================================================
+[9] 안전 자동 업데이트 · 웹 로그 저장 · VRAM별 로컬 AI 프리셋 (2026-12-23 신규)
+================================================================
+
+■ 1) update_pack.bat — 안전 자동 업데이터 (설치된 서버 팩 갱신)
+  · 서버 폴더의 update_pack.bat 을 더블클릭 → 메뉴 [1] 미리보기(드라이런) · [2] 안전 업데이트 · [3] 마지막 업데이트 롤백 · [0] 종료
+  · GitHub Release v12.3 의 PaperMC_PC_AllInOne_v12.3.zip 을 받아 SHA-256 검증을 통과한 뒤에만 적용합니다.
+  · 절대 덮어쓰지 않는 보호 경로: world/ · world_nether/ · world_the_end/ · plugins/ · logs/ · backups/ ·
+    server.properties · ops.json · whitelist.json · banned-players.json · banned-ips.json · usercache.json ·
+    eula.txt · *.env · *.key · config.local.* · .crossplay_pack_sha256
+  · 갱신 허용: 최상위 .bat/.ps1/.sh/.txt/.html · 기능 .py 6종(viewer.py · mobile_bridge.py · error_advisor.py ·
+    mod_converter.py · resource_pack_converter.py · bluetooth_bridge.py) · Modelfile.crossplay · tools/* · oracle_cloud/*
+  · 적용 전 backups/update_YYYYMMDD_HHMMSS/ 에 원본과 manifest.json 자동 백업 · 중간에 실패하면 자동 롤백 ·
+    [3] 으로 바이트 단위 되돌리기 · 이미 최신이면 ZIP 을 내려받지 않고 "이미 최신 버전입니다" 로 끝납니다.
+  · Python 3 필요 (py -3 → python → python3 자동 탐지). plugins/Geyser-Spigot/config.yml 은 transport: nethernet 여부만 읽기 전용 점검.
+
+■ 2) 웹 — 로그 파일(.log) 다운로드 (비밀값 자동 마스킹)
+  · 웹 앱의 🤖 AI 제어판 상단 [로그 파일(.log) 다운로드] 버튼 — 44px+ 터치 타겟 · 누를 때만 저장(자동 전송 없음).
+  · 파일명 crossplay-diagnostic-YYYYMMDD_HHMMSS.log — 앱 버전(v12.3) · 브라우저/뷰포트/언어 · AI 제어 상태 ·
+    서버 빌더 설정 요약 · 최근 이벤트(최대 100건) · 미리보기 diff 요약.
+  · API 키(sk-… · sk-ant-… · AIza… · gsk_… 등) · apiKey/api_key · 비밀번호 · PIN · 토큰 · Bearer/Authorization 헤더 ·
+    URL 자격 증명(?key= · user:pass@host)은 [REDACTED] 로 자동 마스킹되며 원문 키는 절대 기록하지 않습니다.
+  · 문제 제보 · AI 질문 첨부용으로 그 파일을 그대로 올리면 됩니다.
+  · 저장 직후 1줄 확인 문구: "crossplay-diagnostic-….log 저장을 시작했어요 (비밀값 자동 마스킹)."
+
+■ 3) ollama_setup_ai.bat + Modelfile.crossplay — VRAM별 로컬 AI 프리셋 (crossplay-admin)
+  · PC의 NVIDIA VRAM 을 nvidia-smi 로 읽어 알맞은 티어 메뉴를 추천합니다(AMD·Intel·CPU 전용은 직접 선택).
+  · Ollama가 없으면 winget 설치를 제안하고, Python 3 가 없으면 번들 Modelfile.crossplay(Tier 3)만 설치합니다.
+  · 메뉴 [1]~[8] 을 고르면 ollama pull → Modelfile.crossplay 생성 → ollama create crossplay-admin → ollama ps 자동 진행:
+      [1] 4GB/CPU   qwen3:1.7b         1.4GB  num_ctx 4096  (가벼운 기본 추천)
+      [2] 4GB/CPU   qwen3:4b           2.5GB  num_ctx 2048  (빡빡한 구성)
+      [3] 6GB VRAM  qwen3:4b           2.5GB  num_ctx 4096  (균형 추천)
+      [4] 6GB VRAM  qwen3.5:4b-q4_K_M  3.3GB  num_ctx 4096  (최신 4b)
+      [5] 8GB VRAM  qwen2.5-coder:7b   4.7GB  num_ctx 8192  (오류·경고·JSON 자동 수정 기본 추천)
+      [6] 8GB VRAM  qwen3:8b           5.2GB  num_ctx 4096  (범용 대화형)
+      [7] 12GB+ VRAM qwen2.5-coder:14b 9.0GB  num_ctx 8192  (대형 자동 수정 추천)
+      [8] 12GB+ VRAM qwen3:14b         9.3GB  num_ctx 8192  (대형 범용)
+  · 용도: 서버 오류·경고 자동 수정 전용 — 허용 키 9개(view-distance · simulation-distance · max-players · jvm_ram_mb ·
+    difficulty · gamemode · geyser_transport=nethernet · bedrock_port · tab_enabled)만 엄격 JSON 으로 제안하며
+    world/ · 세이브 · 비밀값 · 방화벽 끄기 · 19132/TCP 제거는 금지합니다.
+  · 파일 위치: ollama_setup_ai.bat · Modelfile.crossplay (최상위), tools\ollama_vram_helper.py
+  · 사용법: 웹/AI 제어판 → API / 로컬 LLM 연동 → 제공자 Ollama → 모델 crossplay-admin 선택.
 
 ================================================================
   1순위 설명서 끝 — 이제 [2]의 5단계부터 시작하세요!

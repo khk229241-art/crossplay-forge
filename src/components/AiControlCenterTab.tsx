@@ -13,6 +13,7 @@
  *   3) 토큰 예산 / 라우팅 (auto/low/medium/high/adaptive/unlimited)
  *   4) AI 오류 자동 진단 토글
  *   5) 안전 위임 허용 목록 미리보기 + 1-click 롤백 + 차단 행동
+ * 상단: 1-tap `로그 파일(.log) 다운로드` — 현재 상태·최근 이벤트·설정 요약을 비밀값 자동 마스킹 후 저장
  */
 import { useRef, useState } from 'react';
 import {
@@ -20,6 +21,7 @@ import {
   Bot,
   CheckCircle2,
   Eye,
+  FileDown,
   ListChecks,
   Play,
   Plug,
@@ -53,6 +55,8 @@ import {
   GuardrailsCard,
 } from './AiConnectionPanel';
 import { AdaptiveWarningsSection, CollapsePanel, DetailToggle } from './AdaptiveWarningsSection';
+import { downloadDiagnosticLog } from '../utils/diagnosticLog';
+import type { ServerConfig } from '../types/server';
 
 export interface AiControlCenterTabProps {
   className?: string;
@@ -64,6 +68,8 @@ export interface AiControlCenterTabProps {
   onRequestRollback?: (backupId: string | null) => Promise<void> | void;
   /** 🤖 AI로 모든 오류 자동 수정 시 서버 브리지 AI 제안 콜백(선택 · 실패 시 규칙 엔진 폴백) */
   onRequestAiFix?: AiFixRunner;
+  /** 서버 빌더 설정 요약(진단 로그 첨부용 · 선택) */
+  config?: ServerConfig | null;
 }
 
 const MODE_ORDER: AdaptiveMode[] = ['rule', 'hybrid', 'ai_delegate'];
@@ -74,8 +80,10 @@ export function AiControlCenterTab({
   onRequestApply,
   onRequestRollback,
   onRequestAiFix,
+  config = null,
 }: AiControlCenterTabProps) {
   const { state, actions } = useAiControl();
+  const [logNotice, setLogNotice] = useState('');
   const [previewing, setPreviewing] = useState(false);
   const [applying, setApplying] = useState(false);
   const previewRef = useRef<HTMLDivElement | null>(null);
@@ -151,6 +159,27 @@ export function AiControlCenterTab({
 
   const syncSummary = `mode=${state.mode} · provider=${state.provider} · status=${state.connectionStatus} · noCap=${effectiveNoCap(state)} · budget=${state.budget} → ${effectiveBudget(state)} · autoDiagnose=${state.autoDiagnose} · optIn=${state.optInAiDelegate} · backup=${state.lastBackupId ?? 'none'}`;
 
+  /** 사용자가 버튼을 직접 누를 때만 실행 — 현재 상태를 비밀값 마스킹한 .log 로 저장 */
+  const handleDownloadLog = () => {
+    const now = new Date();
+    const events: Array<{ at?: string; kind?: string; message?: string }> = [];
+    if (state.lastActionMessage) {
+      events.push({ at: state.lastActionAt ?? undefined, kind: 'action', message: state.lastActionMessage });
+    }
+    if (state.autoFixNotice) {
+      events.push({ at: state.autoFixNoticeAt ?? undefined, kind: 'autofix', message: state.autoFixNotice });
+    }
+    if (state.connectionTestMessage) {
+      events.push({ kind: 'connection-test', message: state.connectionTestMessage });
+    }
+    const { filename } = downloadDiagnosticLog({ state, config, events, now });
+    const notice = `${filename} 저장을 시작했어요 (비밀값 자동 마스킹).`;
+    setLogNotice(notice);
+    window.setTimeout(() => {
+      setLogNotice((current) => (current === notice ? '' : current));
+    }, 6000);
+  };
+
   return (
     <section
       data-testid="ai-control-center-tab"
@@ -195,6 +224,32 @@ export function AiControlCenterTab({
         <div className="mt-2.5">
           <AiConnectionPanel state={state} actions={actions} idPrefix="cc" />
         </div>
+
+        {/* 1-tap 진단 로그(.log) 다운로드 — 수동 클릭 전용 · 비밀값 자동 마스킹 */}
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-testid="cc-btn-log-download"
+            onClick={handleDownloadLog}
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50/70 px-3.5 text-[12.5px] font-bold text-emerald-900 transition-colors hover:bg-emerald-100"
+          >
+            <FileDown className="h-4 w-4" aria-hidden="true" />
+            로그 파일(.log) 다운로드
+          </button>
+          <span className="break-keep text-[10.5px] leading-relaxed text-slate-500">
+            문제 제보·AI 질문 첨부용 · API 키·PIN 자동 마스킹 · 누를 때만 저장
+          </span>
+        </div>
+        {logNotice ? (
+          <p
+            data-testid="cc-log-notice"
+            role="status"
+            aria-live="polite"
+            className="mt-1.5 break-all rounded-lg border border-emerald-200 bg-emerald-50/60 px-2.5 py-1.5 font-mono text-[10.5px] leading-relaxed text-emerald-900"
+          >
+            {logNotice}
+          </p>
+        ) : null}
       </header>
 
       {/* ── 자세한 설명 보기 / 접기 (기본 접힘) ───────────────── */}

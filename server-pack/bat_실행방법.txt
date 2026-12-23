@@ -449,11 +449,50 @@
 
 
 --------------------------------------------------------------------------------
-  10. 더 자세한 설명
+  10. 새 .bat 2종 — update_pack.bat · ollama_setup_ai.bat (2026-12-23 신규)
+--------------------------------------------------------------------------------
+
+  ★ 10-1. update_pack.bat — 안전 자동 업데이트 (서버 팩 갱신)
+
+    더블클릭하면 메뉴가 뜹니다.
+      [1] Check and preview update - dry run        (미리보기 · 파일을 쓰지 않음)
+      [2] Safe update - backup and keep world/config (안전 업데이트 · 자동 백업)
+      [3] Rollback last update                       (마지막 업데이트 되돌리기)
+      [0] Exit
+
+    - GitHub Release v12.3 의 PaperMC_PC_AllInOne_v12.3.zip 을 받아 SHA-256 검증을 통과한
+      뒤에만 파일을 바꿉니다. 이미 최신이면 ZIP 을 받지 않고 끝납니다.
+    - world/ · world_nether/ · world_the_end/ · plugins/ · logs/ · backups/ ·
+      server.properties · ops.json · whitelist.json · banned-*.json · usercache.json ·
+      eula.txt · *.env · *.key · config.local.* 는 절대 건드리지 않습니다(보호 경로).
+    - 갱신하는 것: 최상위 .bat/.ps1/.sh/.txt/.html · 기능 .py 6종(viewer.py 등) ·
+      Modelfile.crossplay · tools/* · oracle_cloud/* 만.
+    - 적용 전 backups\update_YYYYMMDD_HHMMSS\ 에 백업하고, 중간에 실패하면 자동 롤백합니다.
+    - Python 3 가 필요합니다(py -3 → python → python3 자동 탐지). 관리자 권한은 필요 없습니다.
+
+  ★ 10-2. ollama_setup_ai.bat — VRAM별 로컬 AI 프리셋 설치 (crossplay-admin)
+
+    - Ollama 가 없으면 winget 설치를 제안하고(Y 입력), NVIDIA VRAM 을 자동으로 읽어
+      알맞은 번호를 추천합니다. AMD · Intel · CPU 전용 PC는 메뉴에서 직접 고릅니다.
+    - 메뉴 [1]~[8] 중 하나를 고르면 ollama pull → Modelfile.crossplay 생성 →
+      ollama create crossplay-admin → ollama ps 가 자동으로 진행됩니다.
+        [1] 4GB/CPU    qwen3:1.7b          [2] 4GB/CPU    qwen3:4b
+        [3] 6GB VRAM   qwen3:4b            [4] 6GB VRAM   qwen3.5:4b-q4_K_M
+        [5] 8GB VRAM   qwen2.5-coder:7b (기본 추천)   [6] 8GB VRAM   qwen3:8b
+        [7] 12GB+ VRAM qwen2.5-coder:14b   [8] 12GB+ VRAM qwen3:14b
+    - 서버 오류·경고 자동 수정 전용 모델입니다. 허용 키 9개만 엄격 JSON 으로 제안하며
+      world/ · 비밀값 · 방화벽 끄기 · 19132/TCP 제거는 하지 않습니다.
+    - Python 3 가 없는 PC에서도 번들 Modelfile.crossplay(Tier 3 qwen2.5-coder:7b)만은
+      바로 설치할 수 있습니다.
+    - 설치 뒤 웹/AI 제어판 → API / 로컬 LLM 연동 → 제공자 Ollama → 모델 crossplay-admin.
+
+
+--------------------------------------------------------------------------------
+  11. 더 자세한 설명
 --------------------------------------------------------------------------------
 
   · 1순위 설명서.txt        — 전체 사용법 총괄 길잡이 (처음 5단계 체크리스트)
-  · 세부 설명.txt           — 초상세 백과사전급 매뉴얼 (4,616줄 · 원리 · 파일 구조 · 문제 해결)
+  · 세부 설명.txt           — 초상세 백과사전급 매뉴얼 (4,739줄 · 원리 · 파일 구조 · 문제 해결)
   · 주제별 정리.html        — 브라우저용 상세 매뉴얼 (아코디언 · 검색 · ☰ 도움말 메뉴)
   · PaperMC_AutoServer_Guide.html — 자동 서버 가이드 (브라우저)
   · 필수_준비물_및_유의점_가이드.txt — 필수/선택 체크리스트 · 오류 요약

@@ -540,6 +540,7 @@ export default function App() {
 
         {activeTab === 'ai-control' && (
           <AiControlCenterTab
+            config={config}
             onRequestPreview={requestAdaptivePreview}
             onRequestApply={requestAdaptiveApply}
             onRequestRollback={requestAdaptiveRollback}

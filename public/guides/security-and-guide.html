@@ -484,6 +484,7 @@
       <a href="#standalone-downloads"><span class="n">09</span> 단독 배포 2종</a>
       <a href="#profiles"><span class="n">10</span> 프로필·리소스팩 프리셋</a>
       <a href="#java-commands-tab"><span class="n">11</span> Java 명령어 · 모바일 Tab</a>
+      <a href="#safe-updater-log-ai"><span class="n">12</span> 안전 업데이터 · 로그 · AI 프리셋</a>
     </div>
   </nav>
 
@@ -517,6 +518,10 @@
       <a class="qa-card" href="#java-commands-tab">
         <span class="ico" aria-hidden="true">⌨️</span>
         <span><b>Java 명령어와 모바일 Tab 자동완성·접속자 목록은?</b><span>PaperMC Java 문법 · Floodgate .닉네임 · op·whitelist·gamemode·tp·save-all·list·tps · TAB (NEZNAMY) 기본 제공</span></span>
+      </a>
+      <a class="qa-card" href="#safe-updater-log-ai">
+        <span class="ico" aria-hidden="true">♻️</span>
+        <span><b>서버 팩을 안전하게 업데이트하고 로그·로컬 AI를 쓰려면?</b><span>update_pack.bat 안전 자동 업데이터(월드·설정 보호 · 백업 · 롤백 · SHA-256) · 웹 로그 파일(.log) 다운로드(비밀값 자동 마스킹) · ollama_setup_ai.bat VRAM별 로컬 AI 프리셋(crossplay-admin)</span></span>
       </a>
     </div>
   </section>
@@ -1789,6 +1794,70 @@ Get-Content -LiteralPath $p -Raw | ConvertFrom-Json | Out-Null
           <li>공식 릴리스 (GitHub): <a href="https://github.com/NEZNAMY/TAB/releases" target="_blank" rel="noopener noreferrer">https://github.com/NEZNAMY/TAB/releases</a></li>
         </ul>
         <p>Paper 1.20.5~1.21.4 구간만 전용 jar가 따로 배포되며, 빌더가 선택한 서버 버전에 맞는 파일을 자동으로 고릅니다(1.20.4·1.21.5~·26.x는 통합 jar). 2026-12-23 확인 기준 최신 버전은 6.3.0입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section class="acc" id="safe-updater-log-ai" aria-labelledby="btn-safe-updater-log-ai">
+    <h2 class="hd" style="margin:0">
+      <button class="acc-head" id="btn-safe-updater-log-ai" type="button" aria-expanded="false" aria-controls="panel-safe-updater-log-ai">
+        <span class="num" aria-hidden="true">12</span>
+        <span class="h-txt">
+          <span class="t">♻️ 안전 자동 업데이터 · 웹 로그 다운로드 · VRAM별 로컬 AI 프리셋</span>
+          <span class="s">update_pack.bat (월드·설정 보호 · 백업 · 롤백 · SHA-256 검증) · 로그 파일(.log) 다운로드 (비밀값 자동 마스킹) · ollama_setup_ai.bat + Modelfile.crossplay (crossplay-admin)</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </h2>
+    <div class="acc-panel" id="panel-safe-updater-log-ai" role="region" aria-labelledby="btn-safe-updater-log-ai" hidden>
+
+      <div class="callout ok">
+        <b>한 줄 결론</b>
+        <p>세 가지 모두 <strong>직접 누를 때만</strong> 동작합니다 — <code>update_pack.bat</code> 는 월드·플러그인·서버 설정을 그대로 두고 스크립트·설명서만 안전하게 갱신, 웹 <code>로그 파일(.log) 다운로드</code> 는 API 키·PIN 을 가린 진단 로그를 저장, <code>ollama_setup_ai.bat</code> 은 PC의 VRAM 에 맞는 로컬 AI 모델(<code>crossplay-admin</code>)을 설치합니다.</p>
+      </div>
+
+      <h3 class="sub">1) update_pack.bat — 안전 자동 업데이터</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>메뉴</th><th>동작</th><th>안전 장치</th></tr></thead>
+          <tbody>
+            <tr><td><code>[1]</code> 미리보기(드라이런)</td><td>무엇이 바뀔지 목록만 표시</td><td>파일 쓰기 0</td></tr>
+            <tr><td><code>[2]</code> 안전 업데이트</td><td>Release v12.3 ZIP 다운로드 → SHA-256 검증 → 적용</td><td><code>backups/update_YYYYMMDD_HHMMSS/</code> 자동 백업 · 실패 시 자동 롤백</td></tr>
+            <tr><td><code>[3]</code> 롤백</td><td>마지막 업데이트를 바이트 단위로 되돌리기</td><td>매니페스트 해시 검증</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <b>절대 건드리지 않는 보호 경로</b>
+        <p><code>world/</code> · <code>world_nether/</code> · <code>world_the_end/</code> · <code>plugins/</code> · <code>logs/</code> · <code>backups/</code> · <code>server.properties</code> · <code>ops.json</code> · <code>whitelist.json</code> · <code>banned-*.json</code> · <code>usercache.json</code> · <code>eula.txt</code> · <code>*.env</code> · <code>*.key</code> · <code>config.local.*</code> 는 <strong>100% 보호</strong>됩니다. 갱신 허용: 최상위 <code>*.bat/*.ps1/*.sh/*.txt/*.html</code> · 기능 <code>.py</code> 6종(<code>viewer.py</code> · <code>mobile_bridge.py</code> · <code>error_advisor.py</code> · <code>mod_converter.py</code> · <code>resource_pack_converter.py</code> · <code>bluetooth_bridge.py</code>) · <code>Modelfile.crossplay</code> · <code>tools/*</code> · <code>oracle_cloud/*</code>. 이미 최신이면 ZIP 을 받지 않습니다.</p>
+      </div>
+
+      <h3 class="sub">2) 웹 — 로그 파일(.log) 다운로드</h3>
+      <div class="callout">
+        <b>🤖 AI 제어판 상단 [로그 파일(.log) 다운로드]</b>
+        <p>44px+ 터치 타겟 · <strong>누를 때만 저장</strong>(자동 전송 없음). <code>crossplay-diagnostic-YYYYMMDD_HHMMSS.log</code> 로 저장되며 앱 버전(v12.3) · 브라우저/뷰포트 · AI 제어 상태 · 서버 빌더 설정 요약 · 최근 이벤트(최대 100건)가 담깁니다. <code>sk-…</code> · <code>AIza…</code> · <code>gsk_…</code> · JWT · <code>Bearer</code>/<code>Authorization</code> · <code>apiKey</code> · 비밀번호 · PIN · 토큰 · URL 자격 증명은 <code>[REDACTED]</code> 로 자동 마스킹됩니다. 저장 직후 1줄 확인문구: “crossplay-diagnostic-….log 저장을 시작했어요 (비밀값 자동 마스킹).”</p>
+      </div>
+
+      <h3 class="sub">3) ollama_setup_ai.bat + Modelfile.crossplay — VRAM별 로컬 AI 프리셋</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>메뉴</th><th>티어 / VRAM</th><th>모델 태그</th><th>크기 · num_ctx</th></tr></thead>
+          <tbody>
+            <tr><td><code>[1]</code></td><td>4GB / CPU</td><td><code>qwen3:1.7b</code></td><td>1.4GB · 4096 (추천)</td></tr>
+            <tr><td><code>[2]</code></td><td>4GB / CPU</td><td><code>qwen3:4b</code></td><td>2.5GB · 2048</td></tr>
+            <tr><td><code>[3]</code></td><td>6GB VRAM</td><td><code>qwen3:4b</code></td><td>2.5GB · 4096 (추천)</td></tr>
+            <tr><td><code>[4]</code></td><td>6GB VRAM</td><td><code>qwen3.5:4b-q4_K_M</code></td><td>3.3GB · 4096</td></tr>
+            <tr><td><code>[5]</code></td><td>8GB VRAM</td><td><code>qwen2.5-coder:7b</code></td><td>4.7GB · 8192 (기본 추천)</td></tr>
+            <tr><td><code>[6]</code></td><td>8GB VRAM</td><td><code>qwen3:8b</code></td><td>5.2GB · 4096</td></tr>
+            <tr><td><code>[7]</code></td><td>12GB+ VRAM</td><td><code>qwen2.5-coder:14b</code></td><td>9.0GB · 8192 (추천)</td></tr>
+            <tr><td><code>[8]</code></td><td>12GB+ VRAM</td><td><code>qwen3:14b</code></td><td>9.3GB · 8192</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <b>서버 오류·경고 자동 수정 전용</b>
+        <p>허용 키 9개(<code>view-distance</code> · <code>simulation-distance</code> · <code>max-players</code> · <code>jvm_ram_mb</code> · <code>difficulty</code> · <code>gamemode</code> · <code>geyser_transport=nethernet</code> · <code>bedrock_port</code> · <code>tab_enabled</code>)만 엄격한 JSON 으로 제안하며 <code>world/</code> · 세이브 · 비밀값 · 방화벽 끄기 · <code>19132/TCP</code> 제거는 금지합니다. 설치 뒤 <strong>AI 제어판 → API / 로컬 LLM 연동 → 제공자 Ollama → 모델 <code>crossplay-admin</code></strong> 을 고르면 됩니다.</p>
       </div>
     </div>
   </section>
