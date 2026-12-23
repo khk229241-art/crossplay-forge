@@ -6,6 +6,8 @@ import { helpCategoryLabel, searchHelpTopics } from '../utils/helpSearch';
 import { copyTextToClipboard } from '../utils/clipboard';
 import {
   AUTO_SERVER_GUIDE_HTML_URL,
+  QUICKSTART_HTML_LABEL,
+  QUICKSTART_HTML_NOTE,
   QUICKSTART_HTML_URL,
   SECURITY_GUIDE_HTML_URL,
   TOPIC_GUIDE_HTML_URL,
@@ -418,9 +420,10 @@ export function HelpMenuDrawer({ open, onClose }: HelpMenuDrawerProps) {
               target="_blank"
               rel="noopener noreferrer"
               data-testid="help-guide-quickstart"
-              className="inline-flex min-h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-hairline bg-white px-2.5 text-[11.5px] font-bold text-slate-600 transition-colors hover:border-emerald-300 hover:bg-emerald-50"
+              title={`${QUICKSTART_HTML_LABEL} · ${QUICKSTART_HTML_NOTE}`}
+              className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-hairline bg-white px-2.5 text-[11.5px] font-bold text-slate-600 transition-colors hover:border-emerald-300 hover:bg-emerald-50"
             >
-              빠른 시작
+              {QUICKSTART_HTML_LABEL}
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
             <a

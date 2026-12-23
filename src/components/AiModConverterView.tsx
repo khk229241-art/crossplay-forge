@@ -26,6 +26,8 @@ import {
   PLUGIN_JAR_FILE,
   PLUGIN_JAR_URL,
   PLUGIN_SOURCE_ZIP_URL,
+  QUICKSTART_HTML_LABEL,
+  QUICKSTART_HTML_NOTE,
   QUICKSTART_HTML_URL,
   RELEASE_TAG,
   RELEASE_URL,
@@ -1092,12 +1094,13 @@ export function AiModConverterView() {
           <a
             href={QUICKSTART_HTML_URL}
             data-testid="ai-dl-quickstart"
+            title={`${QUICKSTART_HTML_LABEL} · ${QUICKSTART_HTML_NOTE}`}
             className="group flex min-w-0 items-center gap-2.5 rounded-xl border border-hairline bg-white px-3.5 py-3 transition-colors hover:bg-slate-50"
           >
             <FileText className="h-4 w-4 shrink-0 text-slate-600" aria-hidden="true" />
             <span className="min-w-0">
-              <span className="block text-[12.5px] font-bold text-slate-800">PaperMC_v12.2_QuickStart.html</span>
-              <span className="block text-[11.5px] text-slate-500">빠른 시작 페이지 (같은 사이트)</span>
+              <span className="block text-[12.5px] font-bold text-slate-800">{QUICKSTART_HTML_LABEL}</span>
+              <span className="block text-[11.5px] text-slate-500">({QUICKSTART_HTML_NOTE} · 같은 사이트)</span>
             </span>
             <ExternalLink className="ml-auto h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
           </a>

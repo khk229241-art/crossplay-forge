@@ -6,6 +6,8 @@ import {
   MODCONVERTER_STANDALONE_ZIP_SIZE_LABEL,
   MODCONVERTER_STANDALONE_ZIP_URL,
   PC_EXTRAS_ZIP_SIZE_LABEL,
+  QUICKSTART_HTML_LABEL,
+  QUICKSTART_HTML_NOTE,
   QUICKSTART_HTML_URL,
   RELEASE_ASSETS,
   RELEASE_AUX_ASSETS,
@@ -83,10 +85,12 @@ export function ReleaseDownload() {
             target="_blank"
             rel="noopener noreferrer"
             id="quickStartLink"
+            data-testid="release-quickstart-link"
+            title={`${QUICKSTART_HTML_LABEL} · ${QUICKSTART_HTML_NOTE}`}
             className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-hairline bg-white px-4 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-slate-300 hover:bg-slate-50 sm:text-sm"
           >
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            빠른 시작 페이지 열기
+            {QUICKSTART_HTML_LABEL} 열기
           </a>
         </div>
       </div>

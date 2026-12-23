@@ -83,6 +83,59 @@ const PAPER_VERSIONS: PaperVersionOption[] = [
   },
 ];
 
+/**
+ * 실제 PaperMC 버전 목록에서 지원 버전 범위 문구를 동적으로 만든다.
+ *
+ * - 1.x 계열: 가장 낮은 버전 ~ 가장 높은 마이너 버전의 `x` (예: 1.20.4–1.21.x)
+ * - 26.x 처럼 1.x 가 아닌 주 버전: `${major}.x` (예: 26.x)
+ * - 목록이 바뀌면 배지 문구도 자동으로 따라가므로 드롭다운과 항상 일치한다.
+ *
+ * 예) ['26.3','26.2','26.1.2','1.21.11','1.21.8','1.21.4','1.21.1','1.20.4']
+ *   → 'PaperMC 1.20.4–1.21.x · 26.x'
+ */
+export function formatPaperVersionRange(versions: readonly string[]): string {
+  const parsed = versions
+    .map((raw) => String(raw || '').trim())
+    .map((raw) => {
+      const m = /^(\d+)\.(\d+)(?:\.(\d+))?/.exec(raw);
+      if (!m) return null;
+      return { major: Number(m[1]), minor: Number(m[2]), patch: Number(m[3] ?? 0) };
+    })
+    .filter(
+      (v): v is { major: number; minor: number; patch: number } => v !== null
+    );
+  if (parsed.length === 0) return 'PaperMC';
+
+  const parts: string[] = [];
+  const legacy = parsed.filter((v) => v.major === 1);
+  if (legacy.length > 0) {
+    const min = [...legacy].sort((a, b) => a.minor - b.minor || a.patch - b.patch)[0];
+    const maxMinor = Math.max(...legacy.map((v) => v.minor));
+    parts.push(
+      min.minor === maxMinor
+        ? `1.${maxMinor}.x`
+        : `1.${min.minor}.${min.patch}–1.${maxMinor}.x`
+    );
+  }
+  const modernMajors = Array.from(
+    new Set(parsed.filter((v) => v.major !== 1).map((v) => v.major))
+  ).sort((a, b) => a - b);
+  for (const major of modernMajors) {
+    parts.push(`${major}.x`);
+  }
+  return `PaperMC ${parts.join(' · ')}`;
+}
+
+/** 지원 버전 배지용 전체 문구 — 실제 PaperMC 버전 목록 + Bedrock NetherNet 안내 */
+export function buildSupportedVersionLabel(versions: readonly string[]): string {
+  return `${formatPaperVersionRange(versions)} · Bedrock 26.60+ (NetherNet)`;
+}
+
+/** 내장 표준 카탈로그의 실제 버전 목록에서 파생한 지원 버전 요약(정적 폴백·초기 배지용) */
+export const SUPPORTED_VERSION_SUMMARY = buildSupportedVersionLabel(
+  PAPER_VERSIONS.map((v) => v.version)
+);
+
 export const FALLBACK_CATALOG: CatalogPayload = {
   fetchedAt: STATIC_FETCHED_AT,
   source: 'fallback',

@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import type { ServerConfig } from '../types/server';
+import { DownloadSettingsSummary } from './DownloadSettingsSummary';
 import {
   PC_EXTRAS_ZIP_FILE,
   PC_EXTRAS_ZIP_ROLE,
@@ -33,11 +34,6 @@ interface DownloadFlowModalProps {
 }
 
 type FlowStep = 1 | 2;
-
-interface SummaryItem {
-  label: string;
-  value: string;
-}
 
 /**
  * 다운로드 2단계 안내 모달 (v12.3)
@@ -131,24 +127,6 @@ export function DownloadFlowModal({
 
   const slug = (config.serverName || 'crossplay-server').replace(/[^a-zA-Z0-9가-힣_-]/g, '-');
   const zipFileName = `${slug}-crossplay-pack.zip`;
-
-  const enabledPlugins: string[] = [];
-  if (config.includeViaVersion) enabledPlugins.push('ViaVersion');
-  if (config.includeSkinsRestorer) enabledPlugins.push('SkinsRestorer');
-  if (config.includeChunky) enabledPlugins.push('Chunky+spark');
-  if (config.includeTab) enabledPlugins.push('TAB');
-
-  const summaryItems: SummaryItem[] = [
-    { label: '버전', value: `Paper ${config.mcVersion}` },
-    { label: '서버 이름', value: config.serverName.trim() || '(기본값)' },
-    { label: 'MOTD', value: config.motd.trim() || '(기본값)' },
-    { label: '포트', value: `TCP ${config.javaPort} · UDP+TCP ${config.bedrockPort} (NetherNet)` },
-    {
-      label: '인증',
-      value: config.authMode === 'floodgate' ? 'Floodgate 통합 인증' : '오프라인 공용 모드',
-    },
-    { label: '플러그인', value: enabledPlugins.length > 0 ? enabledPlugins.join(' · ') : '기본 구성' },
-  ];
 
   const downloading = busy || isDownloading;
 
@@ -267,21 +245,10 @@ export function DownloadFlowModal({
               만들어집니다. 서버를 켜는 데 필요한 파일만 들어 있어요.
             </p>
 
-            <div className="mt-4 rounded-2xl border border-hairline bg-slate-50/70 p-3.5">
-              <p className="text-[11px] font-semibold text-slate-500">지금 선택한 설정</p>
-              <dl className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                {summaryItems.map((item) => (
-                  <div
-                    key={item.label}
-                    className="flex min-w-0 items-baseline gap-2 rounded-lg border border-hairline bg-white px-2.5 py-1.5"
-                  >
-                    <dt className="shrink-0 text-[11px] font-medium text-slate-500">{item.label}</dt>
-                    <dd className="min-w-0 break-all font-mono text-[12px] font-semibold text-slate-900">
-                      {item.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+            {/* 다운로드 직전 '현재 설정 요약' — 버전·포트·켜진 플러그인(TAB 포함)·EULA 동의 상태와
+                '반영됨 / 고정 패키지 — 폼 설정 미반영' 라벨을 한눈에 보여 준다. */}
+            <div className="mt-4">
+              <DownloadSettingsSummary config={config} variant="modal" showDetails />
             </div>
 
             <button

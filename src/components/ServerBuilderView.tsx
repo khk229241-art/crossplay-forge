@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, Download, RefreshCw, ShieldCheck, Smartphone, Monitor } from 'lucide-react';
+import { Check, Copy, Download, Package, RefreshCw, ShieldCheck, Smartphone, Monitor } from 'lucide-react';
 import type { CatalogPayload, ServerConfig } from '../types/server';
 import {
   generateFloodgateYamlPreview,
@@ -17,12 +17,21 @@ import { copyTextToClipboard } from '../utils/clipboard';
 import { ReleaseDownload } from './ReleaseDownload';
 import { ProductPreview } from './ProductPreview';
 import { DownloadModeGuide } from './DownloadModeGuide';
+import { DownloadSettingsSummary } from './DownloadSettingsSummary';
 import { ProfileAndPacksPanel } from './ProfileAndPacksPanel';
 import { JavaCommandsTabCheatSheet } from './JavaCommandsTabCheatSheet';
 import { RELEASE_DATE, RELEASE_TAG } from '../utils/releaseInfo';
+import {
+  SUPPORTED_VERSION_SUMMARY,
+  buildSupportedVersionLabel,
+} from '../utils/defaultCatalog';
 
-/** 히어로 상단에 항상 보여 주는 지원 버전 범위 — docs(1순위 설명서·세부 설명)의 "Paper 1.20.4~1.21.x · Bedrock 26.60+ NetherNet" 과 같은 표기 */
-export const SUPPORTED_VERSION_LABEL = 'PaperMC 1.20.4–1.21.x · Bedrock 26.60+ (NetherNet)';
+/**
+ * 히어로 상단 지원 버전 배지 — 실제 카탈로그 버전 목록에서 동적으로 만든 문구.
+ * 정적 폴백(index.html)도 SUPPORTED_VERSION_SUMMARY 와 같은 문자열을 사용한다.
+ * (드롭다운 버전 목록과 배지가 항상 100% 일치)
+ */
+export const SUPPORTED_VERSION_LABEL = SUPPORTED_VERSION_SUMMARY;
 
 interface ServerBuilderViewProps {
   config: ServerConfig;
@@ -103,6 +112,13 @@ export function ServerBuilderView({
   const selectedPaper =
     catalog?.paperVersions.find((v) => v.version === config.mcVersion) || catalog?.paperVersions[0];
 
+  // 배지 문구는 드롭다운과 같은 버전 목록에서 파생한다(라이브 카탈로그 → 내장 목록 순).
+  const dropdownVersions = (catalog?.paperVersions ?? []).map((v) => v.version).filter(Boolean);
+  const supportedVersionLabel =
+    dropdownVersions.length > 0
+      ? buildSupportedVersionLabel(dropdownVersions)
+      : SUPPORTED_VERSION_SUMMARY;
+
   const nameProfanity = detectProfanity(config.serverName);
   const motdProfanity = detectProfanity(config.motd);
 
@@ -167,7 +183,7 @@ export function ServerBuilderView({
           >
             <li className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200/70 bg-emerald-50/80 px-2.5 py-1 text-emerald-800">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
-              지원 버전 · {SUPPORTED_VERSION_LABEL}
+              지원 버전 · {supportedVersionLabel}
             </li>
             <li className="rounded-lg border border-hairline bg-white/80 px-2.5 py-1 text-slate-600">
               최종 업데이트 {RELEASE_DATE} ({RELEASE_TAG})
@@ -208,10 +224,15 @@ export function ServerBuilderView({
             type="button"
             onClick={() => onDownloadBundle(true)}
             disabled={isDownloading}
-            className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border border-emerald-200 bg-white px-4 text-[13px] font-semibold text-emerald-800 transition-colors hover:border-emerald-300 hover:bg-emerald-50/70 disabled:opacity-60 sm:text-sm"
+            data-testid="hero-fixed-package-download"
+            title="플러그인 JAR 포함 풀 패키지 · 고정 패키지 · 폼 설정 미반영"
+            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border border-teal-200 bg-white px-4 py-1.5 text-left text-[13px] font-semibold text-teal-900 transition-colors hover:border-teal-300 hover:bg-teal-50/70 disabled:opacity-60 sm:text-sm"
           >
-            <Download className="h-4 w-4" />
-            <span>플러그인 JAR 포함 풀 패키지</span>
+            <Package className="h-4 w-4 shrink-0" />
+            <span className="flex flex-col items-start leading-tight">
+              <span>① 기본 설치 (통합 ZIP)</span>
+              <span className="text-[10px] font-medium text-teal-700/85">고정 패키지 · 폼 설정 미반영</span>
+            </span>
           </button>
         </div>
       </section>
@@ -900,27 +921,55 @@ export function ServerBuilderView({
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {/* 다운로드 직전 '현재 설정 요약' — 버전·포트·켜진 플러그인(TAB 포함)·EULA 동의 상태와
+                  '✓ 반영됨 / 고정 패키지 — 폼 설정 미반영' 라벨을 버튼 바로 위에 보여 준다. */}
+              <DownloadSettingsSummary config={config} variant="builder" />
+
+              <div className="grid grid-cols-1 gap-2.5">
                 <button
                   type="button"
                   onClick={() => onDownloadBundle(false)}
                   disabled={isDownloading || !config.acceptEula}
+                  data-testid="builder-custom-zip-download"
                   aria-describedby={!config.acceptEula ? 'acceptEulaHelp' : undefined}
                   title={!config.acceptEula ? 'Minecraft EULA에 먼저 동의해 주세요' : undefined}
-                  className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white shadow-primary transition-all hover:bg-emerald-800 active:translate-y-px disabled:cursor-default disabled:opacity-60"
+                  className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-left text-white shadow-primary transition-all hover:bg-emerald-800 active:translate-y-px disabled:cursor-default disabled:opacity-60"
                 >
                   <Download className="h-4 w-4 shrink-0" />
-                  <span>빠른 설치 팩 (.zip)</span>
+                  <span className="flex min-w-0 flex-col leading-tight">
+                    <span className="text-[13.5px] font-semibold">② 설정 맞춤 (맞춤 ZIP)</span>
+                    <span className="text-[10.5px] font-medium text-emerald-50/95">
+                      ✓ 현재 폼 설정 반영됨 · 빠른 설치 팩 (.zip)
+                    </span>
+                  </span>
                 </button>
-                <button
-                  type="button"
-                  onClick={onGoToNetwork}
-                  className="inline-flex h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-xl border border-hairline bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
-                >
-                  포트 · 공유기 설정 보기
-                </button>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => onDownloadBundle(true)}
+                    disabled={isDownloading}
+                    data-testid="builder-fixed-zip-download"
+                    title="플러그인 JAR 포함 풀 패키지 · 고정 패키지 · 폼 설정 미반영"
+                    className="inline-flex min-h-11 cursor-pointer items-center justify-start gap-2 rounded-xl border border-teal-200 bg-teal-50/40 px-3.5 py-2 text-left text-teal-900 transition-colors hover:border-teal-300 hover:bg-teal-50 disabled:opacity-60"
+                  >
+                    <Package className="h-4 w-4 shrink-0" />
+                    <span className="flex min-w-0 flex-col leading-tight">
+                      <span className="text-[12.5px] font-semibold">① 기본 설치 (통합 ZIP)</span>
+                      <span className="text-[10px] font-medium text-teal-700/85">
+                        고정 패키지 · 폼 설정 미반영
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onGoToNetwork}
+                    className="inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-xl border border-hairline bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
+                  >
+                    포트 · 공유기 설정 보기
+                  </button>
+                </div>
               </div>
-              {/* 빠른 설치 팩 버튼 바로 아래 — 다운로드 2종 차이 안내 */}
+              {/* 빠른 설치 팩 버튼 바로 아래 — 다운로드 2종 컴팩트 리마인더 (상단 히어로의 긴 안내 반복을 축소) */}
               <DownloadModeGuide placement="builder" />
             </div>
           </div>

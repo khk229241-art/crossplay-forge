@@ -28,8 +28,14 @@ export const PC_EXTRAS_ZIP_ROLE =
 /** GitHub Pages 라이브 사이트 (메인 화면) */
 export const LIVE_SITE_URL = 'https://khk229241-art.github.io/crossplay-forge/';
 
-/** AI 모드 변환기 탭이 쓰는 다운로드 링크 (Release v12.3 자산 · Pages QuickStart) */
+/**
+ * 빠른 시작 가이드 HTML — v12.3 표기 통일.
+ * - 파일명은 북마크·pages.yml 호환을 위해 PaperMC_v12.2_QuickStart.html 그대로 유지한다.
+ * - 화면에 보이는 링크 라벨만 QUICKSTART_HTML_LABEL 로 바꿔 v12.2 혼선을 없앤다.
+ */
 export const QUICKSTART_HTML_URL = `${import.meta.env.BASE_URL}PaperMC_v12.2_QuickStart.html`;
+export const QUICKSTART_HTML_LABEL = '빠른 시작 가이드 (v12.3)';
+export const QUICKSTART_HTML_NOTE = '기존 파일명 호환 유지';
 /**
  * GitHub Pages(`.io`)에서 클릭 한 번으로 열리는 HTML 설명서 (ASCII 파일명 → URL 인코딩 오류 없음).
  * - public/guides/topic-guide.html  (주제별 정리.html)
