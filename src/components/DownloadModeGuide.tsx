@@ -1,4 +1,4 @@
-import { FileArchive, Package } from 'lucide-react';
+import { FileArchive, MousePointerClick, Package } from 'lucide-react';
 
 type DownloadModeGuidePlacement = 'hero' | 'builder';
 
@@ -15,6 +15,7 @@ interface DownloadModeGuideProps {
  */
 export function DownloadModeGuide({ placement }: DownloadModeGuideProps) {
   const titleId = `downloadModeGuideTitle-${placement}`;
+  const noCmdTitleId = `noCmdNoticeTitle-${placement}`;
   const isHero = placement === 'hero';
 
   return (
@@ -27,6 +28,49 @@ export function DownloadModeGuide({ placement }: DownloadModeGuideProps) {
           : 'min-w-0 space-y-3 rounded-xl border border-hairline bg-slate-50/70 p-4'
       }
     >
+      {/* CMD 불필요 안내 (v12.3) — "서버 설정할 때 CMD로 작업해야 하나?" 질문에 답하는 초보자용 콜아웃 */}
+      <div
+        role="note"
+        aria-labelledby={noCmdTitleId}
+        data-testid={`no-cmd-callout-${placement}`}
+        className="rounded-xl border border-emerald-200/80 bg-gradient-to-b from-emerald-50/90 to-white p-3.5 sm:p-4"
+      >
+        <div className="flex items-start gap-2.5">
+          <span
+            aria-hidden="true"
+            className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white shadow-sm shadow-emerald-900/15"
+          >
+            <MousePointerClick className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 space-y-1.5">
+            <h3
+              id={noCmdTitleId}
+              className="font-display text-[13.5px] font-bold tracking-tight text-emerald-950 sm:text-sm"
+            >
+              CMD를 직접 칠 필요는 없어요!
+            </h3>
+            <ul className="space-y-1 text-xs leading-relaxed text-slate-700 sm:text-[13px]">
+              <li className="break-words">
+                <strong className="font-semibold text-slate-900">평소 서버 설정</strong>은{' '}
+                <code className="break-all font-mono text-[11px]">PaperMC_PC_AllInOne_v12.3.zip</code>{' '}
+                압축을 풀고{' '}
+                <code className="break-all font-mono text-[11px]">0_여기만_누르세요_서버시작.bat</code>을
+                더블클릭 → 자동으로 열리는{' '}
+                <strong className="font-semibold text-slate-900">
+                  브라우저 대시보드(
+                  <code className="break-all font-mono text-[11px]">http://localhost:8787</code>)
+                </strong>
+                에서 마우스 클릭으로 하면 됩니다.
+              </li>
+              <li className="break-words">
+                <strong className="font-semibold text-slate-900">CMD는 예외 2가지만</strong>: ① Windows 스마트
+                앱 컨트롤·방화벽을 강제로 손볼 때, ② 대시보드 대신 수동 명령어로 직접 만지고 싶을 때.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
         <h2 id={titleId} className="font-display text-sm font-bold tracking-tight text-slate-900">
           다운로드 2종 차이 — 뭐가 다른가요?
