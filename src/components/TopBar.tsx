@@ -22,8 +22,8 @@ const NAV_ITEMS: Array<{ id: WorkspaceTab; label: string }> = [
 
 export function TopBar({ activeTab, onTabChange, onDownloadClick, onHelpClick, isDownloading }: TopBarProps) {
   return (
-    <header className="sticky top-0 z-40 border-b border-hairline bg-white/75 backdrop-blur-xl backdrop-saturate-150">
-      <div className="mx-auto flex h-14 max-w-[1320px] items-center justify-between gap-2 px-4 sm:h-16 sm:gap-5 sm:px-6">
+    <header className="cf-topbar sticky top-0 z-40 border-b border-hairline bg-white/75 backdrop-blur-xl backdrop-saturate-150">
+      <div className="cf-topbar-row mx-auto flex h-14 max-w-[1320px] items-center justify-between gap-2 px-4 sm:h-16 sm:gap-5 sm:px-6">
         {/* Zone 1: 로고 마크 + 워드마크 + 버전 배지 */}
         <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
           <button
@@ -99,7 +99,7 @@ export function TopBar({ activeTab, onTabChange, onDownloadClick, onHelpClick, i
 
       {/* 모바일 내비게이션 — 한 줄 가로 스크롤 칩, 터치 타겟 44px */}
       <nav
-        className="border-t border-hairline bg-white/55 lg:hidden"
+        className="cf-topbar-nav border-t border-hairline bg-white/55 lg:hidden"
         aria-label="모바일 작업 메뉴"
       >
         <div className="cf-no-scrollbar flex items-center gap-1.5 overflow-x-auto px-4 py-2">

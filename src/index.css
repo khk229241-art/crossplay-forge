@@ -122,6 +122,30 @@
   will-change: width;
 }
 
+/* ── 폰 가로(짧은 높이) 전용 헤더 최적화 ──
+   max-height: 500px + landscape에서만 적용된다. PC(1280×900)·세로(390×844)에는 영향 없음. */
+@media (max-height: 500px) and (orientation: landscape) {
+  /* 스크롤을 가로막던 고정 헤더를 일반 흐름으로 돌려 화면 전체를 스크롤에 내준다 */
+  header.cf-topbar {
+    position: static;
+  }
+
+  /* 상단 로고·버튼 줄: 64px(sm:h-16) → 44px */
+  .cf-topbar-row {
+    height: 2.75rem;
+  }
+
+  /* 모바일 칩 줄: 상하 패딩 8px → 4px (터치 타겟 44px 유지) */
+  .cf-topbar-nav > div {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+
+  html {
+    scroll-padding-top: 0.5rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
