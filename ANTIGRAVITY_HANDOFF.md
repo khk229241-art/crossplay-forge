@@ -32,16 +32,16 @@
 
 ## 2. 현재 배포 상태 (2026-12-23)
 
-- 기준 기능·배포 커밋: **`4dae426e46b46a50e44a4a8dc4aa0c427459e6f9`** — "fix(v12.3): 모든 .bat 순수 ASCII+CRLF 전수 수정 — 한글 CP949 cmd 줄밀림(바이트 오프셋) 버그 · buildStartBat 단일 생성기 · test_bat_safety 7/7" (직전 `1a6141e` = Terracotta/NetherNet 전수 패치 · 그 전 `4f0429c` = 폰 가로 UI 헤더 최적화 · `94a8a90` = 딸깍 1클릭·세부 설명·bat_실행방법)
-- 최근 커밋 계보: `06ca3c8` (로컬 LLM no-cap 통합) → `1dc099b` → `a71b666` → `d2374f5` → `1f1d770` → `015bd92` → `5f0a39c` → `c1c3f1a` (단독 배포 2종 · 보안 가이드 · 프로필/프리셋) → `edd80a9` → `94a8a90` (딸깍 1클릭 · 세부 설명 · bat_실행방법 · 자산 17개) → `4f0429c` (UI 가로 헤더) → `1a6141e` (Terracotta/NetherNet 전수 패치) → **`4dae426` (모든 .bat 순수 ASCII+CRLF 전수 수정 · 한글 CP949 줄밀림 버그)
-- GitHub Pages: <https://khk229241-art.github.io/crossplay-forge/> — workflow **Deploy GitHub Pages** run `51281718985` **success** (`4dae426` 배포 · 번들 `assets/index-BIFCRnbr.js`) · 직전 `1a6141e` run `51278953160` success
+- 기준 기능·배포 커밋: **`57a25ce9341f6bac34b878041c84d31dc932bf6b`** — "fix(v12.3): 설명서 3곳 .bat 인코딩 문구 정정(순수 ASCII+CRLF+BOM 없음+chcp 65001 >nul) · ZIP 3종·안내서 3종 재포장 + 해시·크기 동기화" (직전 `4dae426` = 모든 .bat 순수 ASCII+CRLF 전수 수정 · 그 전 `1a6141e` = Terracotta/NetherNet 전수 패치 · `4f0429c` = 폰 가로 UI 헤더 최적화 · `94a8a90` = 딸깍 1클릭·세부 설명·bat_실행방법)
+- 최근 커밋 계보: `06ca3c8` (로컬 LLM no-cap 통합) → `1dc099b` → `a71b666` → `d2374f5` → `1f1d770` → `015bd92` → `5f0a39c` → `c1c3f1a` (단독 배포 2종 · 보안 가이드 · 프로필/프리셋) → `edd80a9` → `94a8a90` (딸깍 1클릭 · 세부 설명 · bat_실행방법 · 자산 17개) → `4f0429c` (UI 가로 헤더) → `1a6141e` (Terracotta/NetherNet 전수 패치) → `4dae426` (모든 .bat 순수 ASCII+CRLF 전수 수정 · 한글 CP949 줄밀림 버그) → **`57a25ce` (설명서 3곳 .bat 인코딩 문구 정정 · ZIP 3종·안내서 3종 재포장 + 해시 동기화)**
+- GitHub Pages: <https://khk229241-art.github.io/crossplay-forge/> — workflow **Deploy GitHub Pages** run `51284411808` **success** (`57a25ce` 배포 · 번들 `assets/index-Ds8NP80A.js`) · 직전 `4dae426` run `51281718985` success
   - <https://khk229241-art.github.io/crossplay-forge/guides/topic-guide.html>
   - <https://khk229241-art.github.io/crossplay-forge/guides/auto-server-guide.html>
   - <https://khk229241-art.github.io/crossplay-forge/guides/security-and-guide.html> (🆕 보안·바로가기 가이드 · `#windows-security` `#smart-app-control` `#achievements` `#live-reload` 등 해시 앵커 자동 펼침)
   - QuickStart: <https://khk229241-art.github.io/crossplay-forge/PaperMC_v12.2_QuickStart.html>
 - GitHub Release **`v12.3`** (id `RE_kwDOWaDS2s4dXtsW`, 태그 `v12.3`): <https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.3>
 
-### Release `v12.3` 자산 17개 (2026-12-23 Terracotta/NetherNet 전수 패치 · 전부 비로그인 GET HTTP 200 · 크기·SHA-256 일치 확인)
+### Release `v12.3` 자산 17개 (2026-12-23 설명서 .bat 인코딩 문구 정정 · 전부 비로그인 GET HTTP 200 · 크기·SHA-256 일치 확인)
 
 | 자산 파일명 (Release) | 크기 (B) | SHA-256 |
 | --- | ---: | --- |
@@ -71,7 +71,7 @@
 2. **동기화** — `public/guides/topic-guide.html`·`public/guides/auto-server-guide.html` 사본 바이트 동일 · `주제별 정리.html` `cfFaqData` #14 = `src/data/helpTopics.ts` 문구 일치 · `세부 설명.txt` 4,660줄 유지 · 원본 인코딩(CRLF/LF·BOM 없음) 보존.
 3. **재빌드 ZIP 3종 · Release 자산 17개** — `PaperMC_PC_AllInOne_v12.3.zip` 2,003,856 B `5344b083…06dc`(47개) · `crossplay-server-pack.zip` 2,005,150 B `4a2235c1…7d0b`(47개 + 디렉터리 13) · `CrossPlay_Extras_v12.3.zip` 11,173,086 B `4b72b82a…81a6`(41개 · 공유 29/29 바이트 동일) · `guide_1st_ko.txt` 86,084 B `f9194dbc…ba24` · `detail_guide_ko.txt` 357,218 B `72c9285c…2b62` · `guide_by_topic_ko.html` 1,259,961 B `b86c6feb…d6ca` 교체. `releaseInfo.ts` `sizeBytes` 누락 2건(`pc-allinone` 2005968→2003856 · Actions 서버팩 2007262→2005150) 정정.
 4. **검증** — `npx tsc --noEmit` 0 · `npx vite build --base=/crossplay-forge/` 성공 · `ws-oneclick/tests/test_bat_safety.py` 7/7 · `test_nethernet.py` 42/42 · Release 자산 17개 비로그인 GET 17/17 HTTP 200 + SHA-256 일치.
-5. **커밋·배포** — 이 수정 커밋을 push 하면 Deploy GitHub Pages 가 자동 배포합니다(커밋 SHA·run ID 는 후속 인수인계 문서 커밋에 기록).
+5. **커밋·배포** — 커밋 `57a25ce9341f6bac34b878041c84d31dc932bf6b` · Deploy GitHub Pages run `51284411808` success (라이브 `guides/topic-guide.html`·`PaperMC_v12.2_QuickStart.html` SHA-256 로컬과 일치).
 
 ### 2026-12-23 모든 .bat 순수 ASCII + CRLF 전수 수정 (한글 CP949 줄밀림 버그)
 
