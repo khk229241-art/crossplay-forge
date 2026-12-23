@@ -1,5 +1,6 @@
 import argparse
 import atexit
+import hashlib
 import http.client
 import http.server
 import io
@@ -71,6 +72,10 @@ ALLOWED_HOST_RE = re.compile(r"^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?$
 MAX_CRASH_RESTARTS = 3
 CRASH_WINDOW_SEC = 60
 
+# 한 번 클릭 시작에 필요한 PaperMC 코어 자동 다운로드 (start_server.ps1 과 같은 버전·같은 공식 Fill v3 API)
+PAPER_MC_VERSION = "1.21.1"
+AUTO_DOWNLOAD_SERVER_JAR = True
+
 # Logging & error report settings
 MAX_LOG_FILE_BYTES = 5 * 1024 * 1024  # 5 MB per txt part
 MAX_LOG_DAYS = 14
@@ -110,6 +115,8 @@ metrics = {"cpu": 0, "ram": 0, "ping": -1, "java_ok": False, "java_version": "�
 crash_times = deque(maxlen=10)
 shutdown_event = threading.Event()
 restart_in_progress = False
+apply_restart_lock = threading.Lock()
+_apply_restart_active = False
 _error_cooldowns = {}
 _diag_cooldowns = {}
 _in_error_handler = threading.local()
@@ -1623,6 +1630,68 @@ def read_stdout(p):
             start_server()
 
 
+
+def provision_server_jar():
+    """server/server.jar 가 없으면 PaperMC 공식 Fill v3 API 로 받아 SHA256 검증 후 저장합니다.
+
+    start_server.ps1 의 자동 다운로드와 같은 버전(PAPER_MC_VERSION)·같은 공식 API 를 사용합니다.
+    반환: (성공 여부, 안내 메시지)
+    """
+    jar_path = os.path.join(SERVER_DIR, "server.jar")
+    if os.path.exists(jar_path):
+        return True, "server.jar가 이미 있습니다."
+    if not AUTO_DOWNLOAD_SERVER_JAR:
+        return False, "server/server.jar 파일이 없습니다. PaperMC를 먼저 넣어주세요."
+    os.makedirs(SERVER_DIR, exist_ok=True)
+    tmp_path = jar_path + ".download"
+    headers = {"User-Agent": f"PaperMC-AutoServer-Script/{APP_VERSION.lstrip('v')} (https://papermc.io/downloads/paper)"}
+    try:
+        builds_url = f"https://fill.papermc.io/v3/projects/paper/versions/{PAPER_MC_VERSION}/builds?channel=STABLE"
+        req = urllib.request.Request(builds_url, headers=headers)
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            builds = json.loads(resp.read().decode("utf-8", errors="replace"))
+        if not builds:
+            raise RuntimeError(f"PaperMC {PAPER_MC_VERSION} STABLE 빌드를 찾지 못했습니다.")
+        latest = builds[0]
+        build_num = latest.get("id")
+        dl = (latest.get("downloads") or {}).get("server:default") or {}
+        url = dl.get("url")
+        if not url:
+            raise RuntimeError("다운로드 주소(server:default)를 찾지 못했습니다.")
+        expected_sha = str((dl.get("checksums") or {}).get("sha256") or "").lower()
+        add_log(f"[준비] server.jar가 없어 PaperMC {PAPER_MC_VERSION} #{build_num} 다운로드를 시작합니다...", level="ACTION")
+        print(f"[다운로드 중] PaperMC {PAPER_MC_VERSION} #{build_num} ...")
+        req2 = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req2, timeout=120) as resp, open(tmp_path, "wb") as out:
+            shutil.copyfileobj(resp, out)
+        if not os.path.exists(tmp_path) or os.path.getsize(tmp_path) < 1024 * 1024:
+            raise RuntimeError("다운로드된 파일 크기가 비정상적으로 작습니다.")
+        if expected_sha:
+            h = hashlib.sha256()
+            with open(tmp_path, "rb") as fh:
+                for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                    h.update(chunk)
+            actual_sha = h.hexdigest().lower()
+            if actual_sha != expected_sha:
+                raise RuntimeError(f"SHA256 무결성 검증 실패 (기대값 {expected_sha} / 실제값 {actual_sha})")
+        os.replace(tmp_path, jar_path)
+        add_log(f"[준비 완료] server.jar 자동 다운로드 완료 (PaperMC {PAPER_MC_VERSION} #{build_num})", level="ACTION")
+        return True, f"PaperMC {PAPER_MC_VERSION} #{build_num} 서버 코어를 자동으로 받았습니다."
+    except Exception as e:
+        try:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+        except OSError:
+            pass
+        msg = (
+            f"server.jar 자동 다운로드 실패: {e}. "
+            "https://papermc.io/downloads/paper 에서 PaperMC 1.21.1 .jar 를 받아 "
+            "server 폴더에 server.jar 라는 이름으로 넣어 주세요."
+        )
+        add_log(f"[준비 실패] {msg}", level="ERROR")
+        return False, msg
+
+
 def start_server():
     global proc, manual_stop
     with proc_lock:
@@ -1631,10 +1700,12 @@ def start_server():
 
         jar_path = os.path.join(SERVER_DIR, "server.jar")
         if not os.path.exists(jar_path):
-            msg = "server/server.jar 파일이 없습니다. PaperMC를 먼저 넣어주세요."
-            add_log(f"[시작 실패] {msg}", level="ERROR")
-            save_error_report("server_jar_missing", msg)
-            return False, msg
+            ok_jar, jar_msg = provision_server_jar()
+            if not ok_jar:
+                add_log(f"[시작 실패] {jar_msg}", level="ERROR")
+                save_error_report("server_jar_missing", jar_msg)
+                return False, jar_msg
+            add_log(f"[준비] {jar_msg}", level="ACTION")
         if os.path.getsize(jar_path) < 512 * 1024 or not zipfile.is_zipfile(jar_path):
             msg = "Invalid or corrupt jarfile server.jar (파일이 너무 작거나 손상되었습니다. PaperMC를 다시 받으세요.)"
             add_log(f"[시작 실패] {msg}", level="ERROR")
@@ -1740,6 +1811,541 @@ def stop_server():
     add_log("[시스템] 안전 종료(stop) 요청", level="ACTION")
     ok, msg = send_command("stop")
     return ok, ("안전 종료(stop) 명령을 전송했습니다." if ok else msg)
+
+
+
+# ── 원클릭 "적용 + 자동 재시작" (POST /api/apply-and-restart) ──────────────────
+# 실시간 적용(서버가 켜져 있으면 바로 콘솔 명령): difficulty, defaultgamemode, gamerule, weather, time, effect
+# 재시작 필요(server.properties·서버 이름/MOTD·Geyser): 저장 → 5초 공지 → save-all flush → 안전 종료 → 재시작
+SIMPLE_DIFFICULTIES = ("peaceful", "easy", "normal", "hard")
+SIMPLE_GAMEMODES = ("survival", "creative", "adventure", "spectator")
+SIMPLE_WEATHERS = ("clear", "rain", "thunder")
+SIMPLE_TIME_NAMES = ("day", "noon", "night", "midnight")
+SIMPLE_TIME_TICKS = {"day": 1000, "noon": 6000, "night": 13000, "midnight": 18000}
+
+GAMERULE_BOOL_NAMES = {
+    "announceAdvancements", "blockExplosionDropDecay", "commandBlockOutput",
+    "disableElytraMovementCheck", "disableRaids", "doDaylightCycle", "doEntityDrops",
+    "doFireTick", "doImmediateRespawn", "doInsomnia", "doLimitedCrafting", "doMobLoot",
+    "doMobSpawning", "doPatrolSpawning", "doTileDrops", "doTraderSpawning", "doVinesSpread",
+    "doWardenSpawning", "doWeatherCycle", "drowningDamage", "enderPearlsVanishOnDeath",
+    "fallDamage", "fireDamage", "forgiveDeadPlayers", "freezeDamage", "globalSoundEvents",
+    "keepInventory", "lavaSourceConversion", "logAdminCommands", "mobExplosionDropDecay",
+    "mobGriefing", "naturalRegeneration", "projectilesCanBreakBlocks", "reducedDebugInfo",
+    "sendCommandFeedback", "showDeathMessages", "spectatorsGenerateChunks",
+    "tntExplosionDropDecay", "universalAnger", "waterSourceConversion",
+}
+GAMERULE_INT_RANGES = {
+    "commandModificationBlockLimit": (1, 2147483647),
+    "maxCommandChainLength": (0, 2147483647),
+    "maxCommandForkCount": (0, 2147483647),
+    "maxEntityCramming": (0, 1000),
+    "playersNetherPortalCreativeDelay": (0, 2147483647),
+    "playersNetherPortalDefaultDelay": (0, 2147483647),
+    "playersSleepingPercentage": (0, 100),
+    "randomTickSpeed": (0, 100000),
+    "snowAccumulationHeight": (0, 100),
+    "spawnChunkRadius": (0, 32),
+    "spawnRadius": (0, 1000),
+}
+
+EFFECT_NAMES = {
+    "speed", "slowness", "haste", "mining_fatigue", "strength", "instant_health",
+    "instant_damage", "jump_boost", "nausea", "regeneration", "resistance",
+    "fire_resistance", "water_breathing", "invisibility", "blindness", "night_vision",
+    "hunger", "weakness", "poison", "wither", "health_boost", "absorption", "saturation",
+    "glowing", "levitation", "luck", "unluck", "slow_falling", "conduit_power",
+    "dolphins_grace", "bad_omen", "hero_of_the_village", "darkness", "trial_omen",
+    "raid_omen", "wind_charged", "weaving", "oozing", "infested",
+}
+
+# server.properties 화이트리스트(재시작 필요 항목). 여기 없는 키는 절대 파일에 쓰지 않습니다.
+# view-distance·simulation-distance 등은 프로파일(스마트 모드)이 시작 때 덮어쓰므로 이 API 로 받지 않습니다.
+RESTART_PROPERTY_RULES = {
+    "motd": ("str", 128),
+    "max-players": ("int", 1, 100),
+    "spawn-protection": ("int", 0, 100),
+    "server-port": ("int", 1024, 65535),
+    "pvp": ("bool",),
+    "hardcore": ("bool",),
+    "allow-flight": ("bool",),
+    "enable-command-block": ("bool",),
+    "white-list": ("bool",),
+    "enforce-whitelist": ("bool",),
+    "force-gamemode": ("bool",),
+    "allow-nether": ("bool",),
+    "enable-status": ("bool",),
+    "hide-online-players": ("bool",),
+    "require-resource-pack": ("bool",),
+    "broadcast-console-to-ops": ("bool",),
+    "op-permission-level": ("int", 0, 4),
+    "player-idle-timeout": ("int", 0, 1440),
+    "max-tick-time": ("int", -1, 600000),
+    "difficulty": ("enum", SIMPLE_DIFFICULTIES),
+    "gamemode": ("enum", SIMPLE_GAMEMODES),
+}
+PROFILE_MANAGED_PROPERTIES = (
+    "view-distance",
+    "simulation-distance",
+    "network-compression-threshold",
+    "entity-broadcast-range-percentage",
+    "sync-chunk-writes",
+)
+
+
+def _as_bool(value):
+    """JSON true/false 또는 문자열 true/false 를 bool 로 바꿉니다. 아니면 None."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        low = value.strip().lower()
+        if low in ("true", "on", "yes", "1"):
+            return True
+        if low in ("false", "off", "no", "0"):
+            return False
+    return None
+
+
+def _as_int(value, lo, hi):
+    """bool 이 아닌 정수(또는 정수 문자열)를 lo~hi 범위로 검사합니다. 아니면 None."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        n = value
+    elif isinstance(value, str) and re.fullmatch(r"-?\d{1,10}", value.strip()):
+        n = int(value.strip())
+    else:
+        return None
+    if n < lo or n > hi:
+        return None
+    return n
+
+
+def _validate_restart_property(key, value):
+    """화이트리스트 server.properties 항목 하나를 검사해 파일에 쓸 문자열로 바꿉니다.
+    반환: (문자열 또는 None, 오류 메시지 또는 None)"""
+    rule = RESTART_PROPERTY_RULES.get(key)
+    if rule is None:
+        if key in PROFILE_MANAGED_PROPERTIES:
+            return None, f"'{key}'는 스마트 모드(프로필)가 관리하는 값이라 여기서 바꿀 수 없습니다."
+        return None, f"지원하지 않는 server.properties 항목입니다: {key}"
+    kind = rule[0]
+    if kind == "bool":
+        b = _as_bool(value)
+        if b is None:
+            return None, f"'{key}' 값은 true 또는 false 여야 합니다."
+        return ("true" if b else "false"), None
+    if kind == "int":
+        n = _as_int(value, rule[1], rule[2])
+        if n is None:
+            return None, f"'{key}' 값은 {rule[1]}~{rule[2]} 사이의 정수여야 합니다."
+        return str(n), None
+    if kind == "enum":
+        s = value.strip().lower() if isinstance(value, str) else ""
+        if s not in rule[1]:
+            return None, f"'{key}' 값은 {', '.join(rule[1])} 중 하나여야 합니다."
+        return s, None
+    if kind == "str":
+        if not isinstance(value, str):
+            return None, f"'{key}' 값은 문자열이어야 합니다."
+        clean = " ".join(value.split())
+        if len(clean) > rule[1]:
+            return None, f"'{key}' 값은 {rule[1]}자 이하여야 합니다."
+        if key == "motd":
+            prof = detect_profanity(clean)
+            if prof["blocked"]:
+                return None, PROFANITY_BLOCK_MESSAGE
+        return clean, None
+    return None, f"'{key}' 규칙을 해석할 수 없습니다."
+
+
+def validate_apply_payload(body):
+    """POST /api/apply-and-restart 본문을 검사합니다.
+    반환: (plan, errors). errors 가 비어 있지 않으면 아무것도 변경하지 않습니다."""
+    plan = {
+        "identity": None,
+        "live": [],          # [{"label": ..., "command": ...}]
+        "properties": {},    # {key: canonical_str}
+        "restart": True,
+        "countdown_seconds": 5,
+        "start_if_stopped": False,
+    }
+    errors = []
+    if not isinstance(body, dict):
+        return None, ["JSON 객체가 아닙니다."]
+
+    # 서버 이름 / MOTD (기존 /api/server-identity 와 같은 규칙·비속어 차단)
+    raw_name = body.get("serverName", body.get("server_name"))
+    raw_motd = body.get("motd")
+    if raw_name is not None or raw_motd is not None:
+        if raw_name is not None and not isinstance(raw_name, str):
+            errors.append("serverName 은 문자열이어야 합니다.")
+        if raw_motd is not None and not isinstance(raw_motd, str):
+            errors.append("motd 는 문자열이어야 합니다.")
+        if not errors:
+            name_val = " ".join((raw_name or "").split()) if raw_name is not None else None
+            motd_val = " ".join((raw_motd or "").split()) if raw_motd is not None else None
+            if name_val is not None and not name_val:
+                errors.append("서버 이름을 입력하세요.")
+            elif name_val is not None and len(name_val) > 64:
+                errors.append("서버 이름은 64자 이하로 입력하세요.")
+            if motd_val is not None and len(motd_val) > 128:
+                errors.append("소개 문구(MOTD)는 128자 이하로 입력하세요.")
+            for field, val in (("serverName", name_val), ("motd", motd_val)):
+                if val:
+                    result = detect_profanity(val)
+                    if result["blocked"]:
+                        errors.append(f"{field}: {PROFANITY_BLOCK_MESSAGE}")
+            if not errors:
+                plan["identity"] = {"serverName": name_val, "motd": motd_val}
+
+    # 실시간 적용 명령
+    if body.get("difficulty") is not None:
+        v = str(body.get("difficulty")).strip().lower()
+        if v not in SIMPLE_DIFFICULTIES:
+            errors.append("difficulty 는 peaceful/easy/normal/hard 중 하나여야 합니다.")
+        else:
+            plan["live"].append({"label": "난이도", "command": f"difficulty {v}"})
+    if body.get("defaultgamemode") is not None:
+        v = str(body.get("defaultgamemode")).strip().lower()
+        if v not in SIMPLE_GAMEMODES:
+            errors.append("defaultgamemode 는 survival/creative/adventure/spectator 중 하나여야 합니다.")
+        else:
+            plan["live"].append({"label": "기본 게임모드", "command": f"defaultgamemode {v}"})
+    if body.get("weather") is not None:
+        v = str(body.get("weather")).strip().lower()
+        if v not in SIMPLE_WEATHERS:
+            errors.append("weather 는 clear/rain/thunder 중 하나여야 합니다.")
+        else:
+            plan["live"].append({"label": "날씨", "command": f"weather {v}"})
+    if body.get("time") is not None:
+        tv = body.get("time")
+        if isinstance(tv, str) and tv.strip().lower() in SIMPLE_TIME_NAMES:
+            plan["live"].append({"label": "시간", "command": f"time set {SIMPLE_TIME_TICKS[tv.strip().lower()]}"})
+        else:
+            ticks = _as_int(tv, 0, 24000)
+            if ticks is None:
+                errors.append("time 은 day/noon/night/midnight 또는 0~24000 사이의 틱 수여야 합니다.")
+            else:
+                plan["live"].append({"label": "시간", "command": f"time set {ticks}"})
+
+    gamerules = body.get("gamerules")
+    if gamerules is not None:
+        if not isinstance(gamerules, dict):
+            errors.append("gamerules 는 {이름: 값} 객체여야 합니다.")
+        else:
+            for gname, gval in gamerules.items():
+                gname_s = str(gname)
+                if gname_s in GAMERULE_BOOL_NAMES:
+                    b = _as_bool(gval)
+                    if b is None:
+                        errors.append(f"gamerule '{gname_s}' 값은 true 또는 false 여야 합니다.")
+                    else:
+                        plan["live"].append({"label": f"게임 규칙 {gname_s}", "command": f"gamerule {gname_s} {'true' if b else 'false'}"})
+                elif gname_s in GAMERULE_INT_RANGES:
+                    lo, hi = GAMERULE_INT_RANGES[gname_s]
+                    n = _as_int(gval, lo, hi)
+                    if n is None:
+                        errors.append(f"gamerule '{gname_s}' 값은 {lo}~{hi} 사이의 정수여야 합니다.")
+                    else:
+                        plan["live"].append({"label": f"게임 규칙 {gname_s}", "command": f"gamerule {gname_s} {n}"})
+                else:
+                    errors.append(f"지원하지 않는 게임 규칙입니다: {gname_s}")
+
+    effects = body.get("effects")
+    if effects is not None:
+        if not isinstance(effects, list):
+            errors.append("effects 는 배열이어야 합니다.")
+        else:
+            for idx, eff in enumerate(effects[:20]):
+                if not isinstance(eff, dict):
+                    errors.append(f"effects[{idx}] 는 객체여야 합니다.")
+                    continue
+                target = str(eff.get("target", "@a")).strip() or "@a"
+                if not re.fullmatch(r"@[aeprs]|[A-Za-z0-9_]{1,16}", target):
+                    errors.append(f"effects[{idx}].target 은 @a/@p/@r/@s 또는 플레이어 이름이어야 합니다.")
+                    continue
+                effect = str(eff.get("effect", "")).strip().lower()
+                if effect not in EFFECT_NAMES:
+                    errors.append(f"effects[{idx}].effect 는 지원하지 않는 효과입니다: {effect}")
+                    continue
+                seconds = _as_int(eff.get("seconds", 30), 1, 3600)
+                amplifier = _as_int(eff.get("amplifier", 0), 0, 255)
+                if seconds is None or amplifier is None:
+                    errors.append(f"effects[{idx}] 의 seconds(1~3600)·amplifier(0~255) 를 확인하세요.")
+                    continue
+                hide = _as_bool(eff.get("hideParticles", True))
+                cmd = f"effect give {target} {effect} {seconds} {amplifier}" + (" false" if hide is False else "")
+                plan["live"].append({"label": f"효과 {effect} → {target}", "command": cmd})
+
+    props = body.get("properties", body.get("serverProperties"))
+    if props is not None:
+        if not isinstance(props, dict):
+            errors.append("properties 는 {항목: 값} 객체여야 합니다.")
+        else:
+            for pk, pv in props.items():
+                if pk == "motd" and plan["identity"] is not None:
+                    errors.append("motd 는 최상위 motd 와 properties.motd 중 한 곳에만 넣으세요.")
+                    continue
+                canonical, perr = _validate_restart_property(str(pk), pv)
+                if perr:
+                    errors.append(perr)
+                else:
+                    plan["properties"][str(pk)] = canonical
+
+    if body.get("restart") is not None:
+        rb = _as_bool(body.get("restart"))
+        if rb is None:
+            errors.append("restart 는 true 또는 false 여야 합니다.")
+        else:
+            plan["restart"] = rb
+    if body.get("startIfStopped") is not None:
+        sb = _as_bool(body.get("startIfStopped"))
+        if sb is None:
+            errors.append("startIfStopped 은 true 또는 false 여야 합니다.")
+        else:
+            plan["start_if_stopped"] = sb
+    if body.get("countdownSeconds") is not None:
+        cd = _as_int(body.get("countdownSeconds"), 0, 30)
+        if cd is None:
+            errors.append("countdownSeconds 는 0~30 사이의 정수여야 합니다.")
+        else:
+            plan["countdown_seconds"] = cd
+
+    if not (plan["identity"] is not None or plan["live"] or plan["properties"] or plan["start_if_stopped"]):
+        errors.append("적용할 설정이 없습니다.")
+    return plan, errors
+
+
+def apply_server_properties(updates):
+    """server.properties 에 updates(이미 검증된 문자열 값)를 원자적으로 반영합니다.
+    반환: (반영된 항목 목록, 오류 메시지 또는 None)"""
+    if not updates:
+        return [], None
+    with file_lock:
+        if os.path.exists(PROPS_FILE):
+            with open(PROPS_FILE, "r", encoding="utf-8", errors="ignore") as f:
+                existing = f.readlines()
+        else:
+            existing = [f"# Minecraft server properties (managed by MC Crossplay Panel {APP_VERSION})\n"]
+            for k, v in DEFAULT_PROPS.items():
+                existing.append(f"{k}={v}\n")
+        seen = set()
+        out = []
+        for raw in existing:
+            stripped = raw.strip()
+            if stripped and not stripped.startswith("#") and "=" in stripped:
+                k = stripped.split("=", 1)[0].strip()
+                if k in updates:
+                    out.append(f"{k}={updates[k]}\n")
+                    seen.add(k)
+                    continue
+                seen.add(k)
+            out.append(raw if raw.endswith("\n") else raw + "\n")
+        for k, v in updates.items():
+            if k not in seen:
+                out.append(f"{k}={v}\n")
+        new_text = "".join(out)
+        old_text = "".join(existing)
+        if new_text != old_text:
+            atomic_write_text(PROPS_FILE, new_text)
+    return sorted(updates.keys()), None
+
+
+def _read_simple_settings():
+    """간단 모드 화면을 채우기 위한 현재 값(server.properties 일부 + 서버 이름/MOTD)."""
+    vals = {"difficulty": "easy", "gamemode": "survival", "max-players": "20"}
+    wanted = ("difficulty", "gamemode", "max-players", "pvp", "white-list")
+    try:
+        if os.path.exists(PROPS_FILE):
+            with open(PROPS_FILE, "r", encoding="utf-8", errors="ignore") as f:
+                for raw in f:
+                    stripped = raw.strip()
+                    if not stripped or stripped.startswith("#") or "=" not in stripped:
+                        continue
+                    k, v = stripped.split("=", 1)
+                    k = k.strip()
+                    if k in wanted:
+                        vals[k] = v.strip()
+    except OSError:
+        pass
+    cname, cmotd = _current_server_identity()
+    with state_lock:
+        cur_mode = mode
+    return {
+        "ok": True,
+        "server_name": cname,
+        "motd": cmotd,
+        "properties": vals,
+        "running": is_running(),
+        "mode": cur_mode,
+    }
+
+
+def _apply_restart_worker(plan):
+    """저장된 설정을 반영하기 위해 카운트다운 공지 → save-all flush → 안전 종료 → 재시작."""
+    global restart_in_progress, _apply_restart_active
+    countdown = plan["countdown_seconds"]
+    try:
+        add_log(f"[원클릭 적용] 서버 재시작 시퀀스 시작 (카운트다운 {countdown}초)", level="ACTION")
+        if not is_running():
+            add_log("[원클릭 적용] 재시작 시점에 서버가 이미 꺼져 있어 재시작을 건너뜁니다.", level="WARN")
+            return
+        if countdown > 0:
+            ok_say, _ = send_command(f"say [안내] 서버 설정 적용을 위해 {countdown}초 뒤 재시작합니다")
+            if not ok_say:
+                add_log("[원클릭 적용] 재시작 공지 전송에 실패했습니다.", level="WARN")
+        remaining = countdown
+        while remaining > 0:
+            if not is_running():
+                add_log("[원클릭 적용] 서버가 먼저 종료되어 자동 재시작을 중단합니다.", level="WARN")
+                return
+            if shutdown_event.wait(1.0):
+                return
+            remaining -= 1
+            if remaining in (3, 2, 1) and countdown > 3:
+                send_command(f"say [안내] {remaining}초 뒤 재시작합니다")
+        if not is_running():
+            add_log("[원클릭 적용] 서버가 먼저 종료되어 자동 재시작을 중단합니다.", level="WARN")
+            return
+        send_command("save-all flush")
+        add_log("[원클릭 적용] 월드 저장(save-all flush) 후 안전 종료를 진행합니다.", level="ACTION")
+        if shutdown_event.wait(1.5):
+            return
+        ok_stop, stop_msg = stop_server()
+        if not ok_stop:
+            add_log(f"[원클릭 적용] 안전 종료 요청 안내: {stop_msg}", level="WARN")
+        for _ in range(60):
+            if not is_running():
+                break
+            if shutdown_event.wait(0.5):
+                return
+        if is_running():
+            err = "30초 안에 서버가 종료되지 않아 자동 재시작을 취소했습니다."
+            add_log(f"[원클릭 적용 실패] {err}", level="ERROR")
+            save_error_report("apply_restart_timeout", err)
+            return
+        ok_start, start_msg = start_server()
+        if ok_start:
+            add_log("[원클릭 적용] 설정을 반영해 서버를 다시 시작했습니다.", level="ACTION")
+            send_discord("⚙️ 서버 설정을 적용하고 안전하게 재시작했습니다.")
+        else:
+            add_log(f"[원클릭 적용 실패] 재시작 실패: {start_msg}", level="ERROR")
+    except Exception as e:
+        add_log(f"[원클릭 적용 예외] {e}", level="ERROR")
+        save_error_report("apply_restart_exception", f"원클릭 적용/재시작 예외: {e}", exc=e)
+    finally:
+        with state_lock:
+            restart_in_progress = False
+        with apply_restart_lock:
+            _apply_restart_active = False
+
+
+def apply_and_restart(plan):
+    """검증된 plan 을 실행합니다. 반환: (http_code, 응답 dict)."""
+    global _apply_restart_active, restart_in_progress
+    with apply_restart_lock:
+        if _apply_restart_active:
+            return 409, {"ok": False, "message": "이미 설정 적용/재시작이 진행 중입니다. 잠시 후 다시 시도하세요."}
+        _apply_restart_active = True
+    response = {
+        "ok": True,
+        "message": "",
+        "identity_saved": False,
+        "saved_properties": [],
+        "live_applied": [],
+        "live_skipped": False,
+        "restart_scheduled": False,
+        "countdown_seconds": plan["countdown_seconds"],
+    }
+    release = True
+    try:
+        # 1) 설정 저장 (server.properties → 서버 이름/MOTD·Geyser)
+        if plan["properties"]:
+            saved, _ = apply_server_properties(plan["properties"])
+            response["saved_properties"] = saved
+            add_log(f"[원클릭 적용] server.properties 저장: {', '.join(saved)}", level="ACTION")
+        if plan["identity"] is not None:
+            cur_name, cur_motd = _current_server_identity()
+            new_name = plan["identity"]["serverName"] if plan["identity"]["serverName"] is not None else cur_name
+            new_motd = plan["identity"]["motd"] if plan["identity"]["motd"] is not None else cur_motd
+            if not save_server_identity(new_name, new_motd):
+                response["ok"] = False
+                response["message"] = "서버 이름·MOTD 저장에 실패했습니다."
+                return 500, response
+            response["identity_saved"] = True
+
+        # 2) 서버가 꺼져 있으면: 실시간 명령은 건너뛰고, 원하면(startIfStopped) 서버를 시작
+        if not is_running():
+            if plan["live"]:
+                response["live_skipped"] = True
+            if plan["start_if_stopped"]:
+                ok_start, start_msg = start_server()
+                if ok_start:
+                    response["message"] = "설정을 저장하고 서버를 시작했습니다."
+                else:
+                    response["ok"] = False
+                    response["message"] = f"설정은 저장했지만 서버 시작에 실패했습니다: {start_msg}"
+                return 200, response
+            try:
+                external = is_port_in_use(get_configured_server_port())
+            except Exception:
+                external = False
+            if external:
+                response["message"] = (
+                    "설정을 저장했습니다. 다만 이 대시보드에서 켠 서버가 아니라(다른 창에서 실행 중) "
+                    "실시간 명령·자동 재시작은 할 수 없습니다. 기존 서버 콘솔 창에서 stop 후 다시 실행해 주세요."
+                )
+            else:
+                response["message"] = "설정을 저장했습니다. 서버가 꺼져 있어 재시작은 건너뜁니다. [서버 켜기]를 누르면 적용됩니다."
+            return 200, response
+
+        # 3) 서버가 켜져 있으면: 실시간 적용 명령을 즉시 전송
+        live_failed = 0
+        for item in plan["live"]:
+            ok_cmd, cmd_msg = send_command(item["command"])
+            response["live_applied"].append({
+                "label": item["label"],
+                "command": item["command"],
+                "ok": bool(ok_cmd),
+                "message": cmd_msg,
+            })
+            if not ok_cmd:
+                live_failed += 1
+        if live_failed:
+            response["warning"] = f"실시간 명령 {live_failed}개를 전송하지 못했습니다."
+
+        # 4) 재시작이 필요 없으면 여기서 끝
+        if not plan["restart"]:
+            if plan["live"]:
+                response["message"] = "실시간 설정을 적용했습니다. 파일에 저장한 설정은 다음 재시작 때 반영됩니다."
+            else:
+                response["message"] = "설정을 저장했습니다. 다음 재시작 때 반영됩니다."
+            return 200, response
+
+        # 5) 재시작 예약 (restart_in_progress 를 먼저 세워 /api/restart·watchdog 중복 실행 방지)
+        with state_lock:
+            if restart_in_progress:
+                response["ok"] = False
+                response["message"] = "이미 재시작이 진행 중입니다. 잠시 후 다시 시도하세요."
+                return 409, response
+            restart_in_progress = True
+        release = False  # 워커가 finally 에서 해제
+        cd = plan["countdown_seconds"]
+        response["restart_scheduled"] = True
+        response["message"] = "설정을 저장했습니다." + (
+            f" {cd}초 뒤 서버를 안전하게 재시작합니다." if cd > 0 else " 지금 서버를 안전하게 재시작합니다."
+        )
+        threading.Thread(target=_apply_restart_worker, args=(plan,), daemon=True, name="mc_apply_restart").start()
+        return 200, response
+    except Exception as e:
+        add_log(f"[원클릭 적용 오류] {e}", level="ERROR")
+        save_error_report("apply_and_restart", f"원클릭 적용/재시작 준비 실패: {e}", exc=e)
+        return 500, {"ok": False, "message": f"설정 적용 중 오류가 발생했습니다: {e}"}
+    finally:
+        if release:
+            with apply_restart_lock:
+                _apply_restart_active = False
 
 
 def restart_server_async():
@@ -2155,6 +2761,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if p.path == "/api/server-identity":
                 cname, cmotd = _current_server_identity()
                 return self.send_json({"ok": True, "server_name": cname, "motd": cmotd})
+            if p.path == "/api/simple-settings":
+                return self.send_json(_read_simple_settings())
             if p.path == "/api/backups":
                 return self.send_json({"backups": list_backups()})
             if p.path == "/api/logs/list":
@@ -2321,6 +2929,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if self.path == "/api/restart":
                 ok, msg = restart_server_async()
                 return self.send_json({"ok": ok, "message": msg})
+            if self.path == "/api/apply-and-restart":
+                plan, errors = validate_apply_payload(body)
+                if errors:
+                    add_log(f"[원클릭 적용 거부] {self.path}: {' / '.join(errors)}", level="WARN")
+                    return self.send_json({"ok": False, "message": errors[0], "errors": errors}, 400)
+                code, resp = apply_and_restart(plan)
+                return self.send_json(resp, code)
             if self.path == "/api/watchdog/toggle":
                 with state_lock:
                     watchdog_enabled = not watchdog_enabled
@@ -2459,6 +3074,7 @@ def parse_panel_args(argv=None):
     )
     parser.add_argument("--no-browser", action="store_true", help="브라우저/창을 자동으로 열지 않습니다.")
     parser.add_argument("--no-window", action="store_true", help="pywebview 독립 창 대신 기본 브라우저를 사용합니다.")
+    parser.add_argument("--auto-start", action="store_true", help="패널을 연 뒤 서버가 꺼져 있으면 자동으로 서버를 시작합니다 (1클릭 실행 파일용).")
     args, _unknown = parser.parse_known_args(argv)
     return args
 
@@ -2564,6 +3180,19 @@ def main(argv=None):
     threading.Thread(target=httpd.serve_forever, daemon=True, name="http_server").start()
     threading.Thread(target=adaptive_loop, daemon=True, name="adaptive_loop").start()
     url = f"http://127.0.0.1:{port}/dashboard.html"
+
+    # 1클릭 시작 파일(0_여기만_누르세요_서버시작.bat)이 넘기는 --auto-start 옵션:
+    # 대시보드를 먼저 띄우고, 서버가 꺼져 있으면 백그라운드에서 자동으로 시작합니다.
+    if args.auto_start:
+        def _auto_start_worker():
+            if is_running():
+                return
+            add_log("[1클릭 시작] --auto-start: 서버를 자동으로 시작합니다.", level="ACTION")
+            ok_auto, auto_msg = start_server()
+            print(f"[자동 시작] {auto_msg}")
+            if not ok_auto:
+                add_log(f"[자동 시작 실패] {auto_msg}", level="ERROR")
+        threading.Thread(target=_auto_start_worker, daemon=True, name="mc_auto_start").start()
     print("=" * 62)
     print(f"  {APP_NAME} {APP_VERSION} 실행 중")
     print("=" * 62)

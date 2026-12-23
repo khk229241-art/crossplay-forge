@@ -18,12 +18,12 @@ export const PC_ALLINONE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne
  */
 export const PC_EXTRAS_ZIP_FILE = 'CrossPlay_Extras_v12.3.zip';
 export const PC_EXTRAS_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/${PC_EXTRAS_ZIP_FILE}`;
-export const PC_EXTRAS_ZIP_SIZE_BYTES = 11027449;
-export const PC_EXTRAS_ZIP_SIZE_LABEL = '10.5 MB';
+export const PC_EXTRAS_ZIP_SIZE_BYTES = 11167381;
+export const PC_EXTRAS_ZIP_SIZE_LABEL = '10.6 MB';
 export const PC_EXTRAS_ZIP_SHA256 =
-  '33b9b5967d6d061c342d04c3e0597f83ad3bec2ea718994f98c95a21288841cd';
+  '5ba33d9d88314c031cca766740969e9ccc2cc8c2f23c51fbb94ae0e64bcb4fdc';
 export const PC_EXTRAS_ZIP_ROLE =
-  '대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 5단계 AI 파이프라인·Geyser Extension 스캐폴드 · 로컬 샌드박스 빌더(sandbox_builder) · 오라클 연동 · ☰ 28주제 도움말 메뉴 설명서까지 모은 34개 파일';
+  '딸깍 1클릭 시작(0_여기만_누르세요_서버시작.bat · 종료및백업 · 대시보드_열기 · tools/oneclick_ctl.ps1) · 대시보드(최신 viewer.py · dashboard.html) · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 5단계 AI 파이프라인·Geyser Extension 스캐폴드 · 로컬 샌드박스 빌더(sandbox_builder) · 오라클 연동 · 세부 설명.txt · bat_실행방법.txt · ☰ 28주제 도움말 메뉴 설명서까지 모은 41개 파일';
 
 /** GitHub Pages 라이브 사이트 (메인 화면) */
 export const LIVE_SITE_URL = 'https://khk229241-art.github.io/crossplay-forge/';
@@ -66,6 +66,20 @@ export const PLUGIN_SOURCE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/ModConverterPlugi
 export const PLUGIN_GUIDE_URL = `${RELEASE_DOWNLOAD_BASE}/modconverter_guide_ko.txt`;
 export const GUIDE_BY_TOPIC_URL = `${RELEASE_DOWNLOAD_BASE}/guide_by_topic_ko.html`;
 export const GUIDE_1ST_URL = `${RELEASE_DOWNLOAD_BASE}/guide_1st_ko.txt`;
+/** 세부 설명.txt (Release 파일명 detail_guide_ko.txt · 2026-12-23 신규) */
+export const DETAIL_GUIDE_FILE = 'detail_guide_ko.txt';
+export const DETAIL_GUIDE_URL = `${RELEASE_DOWNLOAD_BASE}/${DETAIL_GUIDE_FILE}`;
+export const DETAIL_GUIDE_SIZE_BYTES = 353214;
+export const DETAIL_GUIDE_SIZE_LABEL = '345 KB';
+export const DETAIL_GUIDE_SHA256 =
+  'bb9b1c4561b391a12624cdc584b0e74cd66dc436978c150382742ae561f0164d';
+/** bat_실행방법.txt (Release 파일명 bat_guide_ko.txt · 2026-12-23 신규) */
+export const BAT_GUIDE_FILE = 'bat_guide_ko.txt';
+export const BAT_GUIDE_URL = `${RELEASE_DOWNLOAD_BASE}/${BAT_GUIDE_FILE}`;
+export const BAT_GUIDE_SIZE_BYTES = 30137;
+export const BAT_GUIDE_SIZE_LABEL = '29 KB';
+export const BAT_GUIDE_SHA256 =
+  '86d19cb5066adde6a2e1668ec488fd8946ad6f79269f980119ca8d6a56585c02';
 /** 예시 도식 이미지 (Pages public/images) — 이해용 구조 비교 예시 도식(실제 게임 캡처 아님) */
 export const COMPARE_DIAGRAM_URL = `${import.meta.env.BASE_URL}images/java-vs-bedrock-flow.png`;
 
@@ -103,11 +117,11 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     id: 'pc-allinone',
     displayName: 'PaperMC_PC_AllInOne_v12.3.zip',
     fileName: 'PaperMC_PC_AllInOne_v12.3.zip',
-    sizeLabel: '1,815 KB',
-    sizeBytes: 1858290,
-    sha256: '696e186acb36b5fbfe1e2802dbb06baf19d8bf8856db7f7b0f2de6ee3d9c329d',
+    sizeLabel: '1,951 KB',
+    sizeBytes: 1997772,
+    sha256: '9755267363db85cbcd152f486498bf257e707bf0c799919911dc48116bce863c',
     description:
-      'PC 통합 패키지 v12.3 (2026-12-23 로컬 LLM no-cap · HTTP 500 컨텍스트 감지 보강 · ☰ 도움말 메뉴 갱신) — mod_converter.py v12.3 5단계 AI 파이프라인(청크 A~E · Geyser Extension 스캐폴드 · 출력 모드 5종 · BedrockBundler 안내) · ☰ 28개 미세 주제 실시간 검색 설명서 주입 · 왕초보 개편 설명서(필수/선택 체크리스트 · 비교 예시 도식 인라인 · 복사 버튼) · 비속어/패드립 차단 필터 · 스마트 앱 컨트롤 안내 · Fill v3 자동 다운로드(SHA-256 검증) · 로컬 LLM no-cap(출력 토큰 상한 생략 · 프롬프트 무제한 · --ai-max-retries 0)',
+      'PC 통합 패키지 v12.3 (2026-12-23 최종 통합 · 47개 파일) — 0_여기만_누르세요_서버시작.bat 하나만 더블클릭하면 Java·EULA 확인 후 대시보드와 서버가 자동 시작(초간단 모드 · POST /api/apply-and-restart 자동 공지 후 재시작) · 3줄_빠른시작.txt · bat_실행방법.txt(왕초보 .bat 실행 안내) · 세부 설명.txt(4,616줄 백과사전) · mod_converter.py v12.3 5단계 AI 파이프라인(청크 A~E · Geyser Extension 스캐폴드 · 출력 모드 5종 · BedrockBundler 안내) · ☰ 28개 미세 주제 실시간 검색 설명서 · 왕초보 개편 설명서 · 비속어/패드립 차단 필터 · 스마트 앱 컨트롤 안내 · Fill v3 자동 다운로드(SHA-256 검증) · 로컬 LLM no-cap',
     url: `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne_v12.3.zip`,
     kind: 'pc-zip',
   },
@@ -119,7 +133,7 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     sizeBytes: PC_EXTRAS_ZIP_SIZE_BYTES,
     sha256: PC_EXTRAS_ZIP_SHA256,
     description:
-      '부가 기능 전용 ZIP (맞춤 설정 ZIP만 받은 분용, 2026-12-23 갱신 — HTTP 500 컨텍스트 감지 보강) — 기본 서버 팩(start_server.ps1 · start-server.bat · server.properties 등)은 빼고 대시보드(viewer.py · dashboard.html) · 모바일 리모컨 앱(PaperMC_Remote_v12.3.apk) · 모드 변환기 플러그인(ModConverterPlugin-1.0.0.jar) · 오라클 클라우드 연동 · 상세 설명서(☰ 28주제 검색 메뉴) · 로컬 샌드박스 빌더(sandbox_builder/ — javac 자동 빌드·AI 재수정 러너 + paper_bridge 샘플) · 부가기능_구성안내.txt 만 모은 34개 파일 (맞춤 설정 ZIP과 같은 폴더에 풀면 겹치는 파일 덮어쓰기로 합쳐짐)',
+      '부가 기능 전용 ZIP (맞춤 설정 ZIP만 받은 분용, 2026-12-23 최종 통합 갱신 — 41개 파일) — 기본 서버 팩(start_server.ps1 · start-server.bat · server.properties 등)은 빼고 딸깍 1클릭(0_여기만_누르세요_서버시작.bat · 0_여기만_누르세요_종료및백업.bat · 1_대시보드_열기.bat · 3줄_빠른시작.txt · tools/oneclick_ctl.ps1) · 최신 대시보드(viewer.py · dashboard.html) · 모바일 리모컨 앱(PaperMC_Remote_v12.3.apk) · 모드 변환기 플러그인(ModConverterPlugin-1.0.0.jar) · 오라클 클라우드 연동 · 상세 설명서(1순위 설명서.txt · 세부 설명.txt · bat_실행방법.txt · 주제별 정리.html · ☰ 28주제 검색 메뉴) · 로컬 샌드박스 빌더(sandbox_builder/ — javac 자동 빌드·AI 재수정 러너 + paper_bridge 샘플) · 부가기능_구성안내.txt 를 모은 41개 파일. 통합 패키지와 겹치는 29개 파일은 바이트 단위 동일 (맞춤 설정 ZIP과 같은 폴더에 풀면 겹치는 파일 덮어쓰기로 합쳐짐)',
     url: PC_EXTRAS_ZIP_URL,
     kind: 'extras-zip',
   },
@@ -208,6 +222,30 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     kind: 'pc-manual',
   },
   {
+    id: 'detail-guide',
+    displayName: '세부 설명.txt',
+    fileName: DETAIL_GUIDE_FILE,
+    sizeLabel: DETAIL_GUIDE_SIZE_LABEL,
+    sizeBytes: DETAIL_GUIDE_SIZE_BYTES,
+    sha256: DETAIL_GUIDE_SHA256,
+    description:
+      '🆕 초상세 백과사전급 오프라인 매뉴얼 (4,616줄 · 353,214 B · 13개 챕터) — 초보자부터 서버 운영자·개발자까지 원리·전체 파일 구조·문제 해결·모드 변환·브리지·클라우드까지 가장 자세하게 설명 (zip 안의 세부 설명.txt 와 같은 파일)',
+    url: DETAIL_GUIDE_URL,
+    kind: 'pc-manual',
+  },
+  {
+    id: 'bat-guide',
+    displayName: 'bat_실행방법.txt',
+    fileName: BAT_GUIDE_FILE,
+    sizeLabel: BAT_GUIDE_SIZE_LABEL,
+    sizeBytes: BAT_GUIDE_SIZE_BYTES,
+    sha256: BAT_GUIDE_SHA256,
+    description:
+      '🆕 .bat 실행 방법 왕초보 설명서 (.bat란? · 압축 완전히 풀기 · SmartScreen “추가 정보 → 실행” · 속성 → 차단 해제 · PowerShell Unblock-File · C:\mcserver 권장 · 관리자 권한 구분 · 방화벽 개인/공용 · 창이 바로 꺼질 때 CMD로 확인 · .bat→.exe 비권장) (zip 안의 bat_실행방법.txt 와 같은 파일)',
+    url: BAT_GUIDE_URL,
+    kind: 'pc-manual',
+  },
+  {
     id: 'topic-html',
     displayName: '주제별 정리.html',
     fileName: 'guide_by_topic_ko.html',
@@ -274,10 +312,10 @@ export const RELEASE_AUX_ASSETS: ReleaseAssetInfo[] = [
     id: 'actions-server-pack',
     displayName: 'crossplay-server-pack.zip',
     fileName: 'crossplay-server-pack.zip',
-    sizeLabel: '1,816 KB',
-    sizeBytes: 1859496,
-    sha256: '1fa5f0178d8178c58e0b5af35f500d394fdc028a782fe742ac5b1ea9b5605fe7',
-    description: 'GitHub Actions 자동 생성 서버팩 (PaperMC_PC_AllInOne_v12.3.zip과 같은 40개 파일 · 이미 통합 ZIP을 받았다면 무시)',
+    sizeLabel: '1,952 KB',
+    sizeBytes: 1999066,
+    sha256: 'b2e2159a96d0044a1edaf6be1d279f722480375a7c769da41e03b610fabbb9f3',
+    description: 'GitHub Actions 자동 생성 서버팩 (PaperMC_PC_AllInOne_v12.3.zip과 같은 47개 파일 + 디렉터리 엔트리 · 이미 통합 ZIP을 받았다면 무시)',
     url: `${RELEASE_DOWNLOAD_BASE}/crossplay-server-pack.zip`,
     kind: 'server-pack-zip',
   },
@@ -292,6 +330,8 @@ export const RELEASE_PORTS: Array<{ port: string; proto: string; label: string }
 ];
 
 export const RELEASE_HIGHLIGHTS: string[] = [
+  '🖱️ 딸깍 1클릭 서버 시작 (신규) — 0_여기만_누르세요_서버시작.bat 하나만 더블클릭하면 Java 21·EULA 확인 → 대시보드 자동 열림 → 서버 자동 시작 · 0_여기만_누르세요_종료및백업.bat(월드 백업 + 안전 종료) · 1_대시보드_열기.bat · 3줄_빠른시작.txt · tools/oneclick_ctl.ps1 · 대시보드 초간단 모드(새 브라우저 기본 ON) · POST /api/apply-and-restart(설정 저장 → 공지 → save-all flush → 자동 재시작, 카운트다운 0~30초 · CSRF/DNS 리바인딩 방어 유지 · 화이트리스트 6종 명령)',
+  '📘 새 설명서 2종 — bat_실행방법.txt(29 KB · 467줄 · .bat가 뭔지부터 압축 풀기 · SmartScreen 추가 정보→실행 · 속성 차단 해제 · PowerShell Unblock-File · C:\mcserver 권장 · 관리자 권한 구분 · 방화벽 개인/공용 · 창이 바로 꺼질 때 CMD로 오류 확인 · .bat→.exe 비권장) · 세부 설명.txt(345 KB · 4,616줄 · 13챕터 초상세 매뉴얼) — Release 자산 detail_guide_ko.txt · bat_guide_ko.txt 로도 직접 다운로드 가능',
   '🛡️ 보안·바로가기·주제별 가이드 HTML (신규) — guides/security-and-guide.html: 10개 주제 아코디언(브라우저→CMD 원리 · .bat→.exe 3가지 · Windows 보안 바로가기 URI 4종(windowsdefender:// · ms-settings:windowsdefender) · SmartScreen · 스마트 앱 컨트롤 · Defender 폴더 제외 · Bedrock 도전과제 원리 · 실시간 적용 vs 재시작 비교표 · 단독 배포 2종 · 프로필/프리셋 4종) · 1클릭 복사 · 해시 앵커 자동 펼침 · 외부 CDN 0 · 390px/1280px 대응',
   '💾 프로필 저장·불러오기 (신규) — 서버 빌더 하단 패널에서 설정을 .crossplay-profile.json 으로 내보내기/불러오기(최대 512KB · 엄격 검증 · 한국어 오류 · 비밀값·EULA·JAR 미저장) · 기본 리소스팩 프리셋 4종(감마 Fullbright · 나이트 비전 대안 · 공학/자동화 · UI 최적화) · 실시간 적용 vs 서버 재시작 탭 표',
   '📦 단독 배포 2종 (신규) — PaperMC_Remote_Standalone_v12.3.zip(리모컨 전용 13개 파일 · 9.3 MB) · ModConverterPlugin_Standalone_v12.3.zip(모드 변환기 플러그인 전용 3개 파일 · 2.6 MB). 통합 패키지에는 둘 다 포함되어 있어 원하는 것만 따로 받을 때만 쓰면 됩니다',
@@ -301,8 +341,8 @@ export const RELEASE_HIGHLIGHTS: string[] = [
   '🧩 Chunk E Geyser Extension 스캐폴드 + 출력 모드 선택 (mod_converter.py · ModConverterPlugin 공통) — geyser_ext/extension.yml + GeyserDefineCustomItemsEvent · NonVanillaCustomItemDefinition Java 초안(비-바닐라 모드 아이템 등록, Geyser API 2.9.3+/2.11.0+) · BedrockBundler(Nexo/ItemsAdder, Java 21+·Paper 1.21.4+·Geyser 2.11.0+) 안내',
   '📚 설명서 왕초보 개편 — 1순위 설명서.txt · 필수_준비물_및_유의점_가이드.txt · 주제별 정리.html · PaperMC_AutoServer_Guide.html · QuickStart · 플러그인 사용법에 필수/선택 체크리스트, 용어 풀이, 복사-붙여넣기 4단계, 비교 도식 이미지 인라인',
   '🧩 ModConverterPlugin-1.0.0.jar (신규) — plugins/ 에 jar 하나만 넣으면 파이썬 없이 /modconvert analyze·convert·install·ai-rebuild · 모드 .jar 안전 분석(상한 15,000 엔트리·64MB·256MB·압축률 100x) · RP/BP 초안 · Geyser v2 매핑 · 한국어 호환성 리포트',
-  '🧩 CrossPlay_Extras_v12.3.zip (신규 · 10.5 MB) — 기본 서버 팩은 빼고 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 상세 설명서 · sandbox_builder 로컬 빌드 러너만 모은 부가 기능 ZIP(34개 파일). 웹 앱에서 맞춤 설정 ZIP을 받은 뒤 안내 모달 2단계에서 바로 받을 수 있습니다',
-  '📄 PC 패키지 v12.3 갱신 — 설명서를 1순위 설명서.txt(총괄 길잡이) + 주제별 정리.html(브라우저 상세 매뉴얼)로 개편, 대시보드·런처·viewer.py 라우팅을 새 파일명에 맞춤 (zip 40개 파일 = server-pack/ 과 바이트 동일)',
+  '🧩 CrossPlay_Extras_v12.3.zip (10.6 MB · 41개 파일 · 2026-12-23 최종 통합 갱신) — 기본 서버 팩은 빼고 딸깍 1클릭(0_여기만_누르세요_서버시작.bat 등) · 최신 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 세부 설명.txt · bat_실행방법.txt · sandbox_builder 로컬 빌드 러너만 모은 부가 기능 ZIP. 통합 패키지와 겹치는 29개 파일 바이트 동일. 웹 앱에서 맞춤 설정 ZIP을 받은 뒤 안내 모달 2단계에서 바로 받을 수 있습니다',
+  '📄 PC 패키지 v12.3 갱신 — 47개 파일(서버팩 40 + 딸깍 3 bat · 3줄_빠른시작.txt · tools/oneclick_ctl.ps1 · 세부 설명.txt · bat_실행방법.txt) = server-pack/ 과 바이트 동일 · 설명서 1순위 설명서.txt(총괄 길잡이) + 세부 설명.txt(4,616줄 백과사전) + bat_실행방법.txt + 주제별 정리.html(브라우저 상세 매뉴얼)',
   '🧩 mod_converter.py v12.3 — Zip-bomb 방어(15,000 엔트리·단일 64MB·누적 256MB·압축률 100x) · 경로 탈출 차단 · quilt.mod.json / 멀티라인 TOML / blockstates / 레시피 7종 · Geyser v2 식별자 정규화 · 손상·0바이트 자산 제외 (165/165 + 교차 패리티 112/112)',
   '📱 PaperMC_Remote_v12.3.apk (v1.2.0 · versionCode 3 · 9,353,068 B · 139/139) — 게임 접속 앱이 아닌 선택용 원격 관리 앱 · 🆕 알림 탭(서버/포트/백업/로그 오류 자동 기록 · 배지 · 필터 · 100건) · 🆕 연결된 AI/LLM 오류 자동 진단(7종 · 오류 로그 40줄 · 원인+해결 단계 · 마스킹) · 지수 백오프 재시도 · 배터리 보호 · InFlightGuard · 48dp 터치 타겟 · WCAG 대비',
   '🔥 로컬 LLM 진짜 no-cap — ollama/lmstudio/로컬 OpenAI 호환 + 예산 auto(unlimited)에서 출력 토큰 상한(max_tokens) 생략(Ollama 네이티브 options.num_predict=-1) · 프롬프트 12,000자 절단 해제 · --ai-max-retries 0/--max-rounds 0(오류가 바뀌면 계속, 같은 오류 3회 연속이면 STALLED_IDENTICAL_ERROR 안전 중단) · HTTP 400 컨텍스트 초과는 CONTEXT_LIMIT_EXCEEDED 로 정직 실패 · 유료 API 는 유한 상한 유지',

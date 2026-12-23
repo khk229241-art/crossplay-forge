@@ -655,6 +655,19 @@ netstat -ano | findstr :8787</code></pre>
         <p>어떤 방법으로 exe를 만들든, <strong>유료 코드 서명 인증서(OV/EV)로 Authenticode 서명</strong>을 하지 않은 파일은 Windows SmartScreen의 “Windows의 PC 보호” 창과 Windows 11 <strong>스마트 앱 컨트롤</strong> 차단이 <strong>똑같이</strong> 뜰 수 있습니다. 확장자만 <code>.exe</code>로 바꾼다고 신뢰가 생기는 게 아닙니다. 대응 방법은 <a href="#smartscreen">SmartScreen</a> · <a href="#smart-app-control">스마트 앱 컨트롤</a>을 보세요.</p>
       </div>
 
+      <div class="callout ok" id="bat-run-guide">
+        <b>⭐ 가장 쉬운 길 — .exe로 바꾸지 말고 <code>0_여기만_누르세요_서버시작.bat</code> 을 그대로 쓰세요</b>
+        <p>이 패키지에는 .bat 실행이 처음인 분을 위한 <strong><code>bat_실행방법.txt</code></strong> 가 <code>server-pack/</code> 안에 들어 있고, Release <code>v12.3</code> 에서는 <code>bat_guide_ko.txt</code>(표시 이름 <code>bat_실행방법.txt</code>)로도 받을 수 있습니다. 핵심만 먼저 확인하세요.</p>
+        <ul>
+          <li><strong>압축은 완전히 풀기</strong> — zip 안에서 bat을 바로 더블클릭하면 실패합니다. <code>C:\mcserver</code> 처럼 짧은 영문 경로를 권장합니다(한글·공백·OneDrive 경로 주의).</li>
+          <li><strong>“Windows의 PC 보호” 창</strong> → <a href="#smartscreen">추가 정보 → 실행</a>. 다시 안 뜨게 하려면 zip·파일 우클릭 → <strong>속성 → 차단 해제</strong> 또는 PowerShell <code>Unblock-File -LiteralPath "C:\mcserver\0_여기만_누르세요_서버시작.bat"</code>.</li>
+          <li><strong>관리자 권한은 대부분 필요 없음</strong> — <code>0_여기만_누르세요_서버시작.bat</code> · <code>1_대시보드_열기.bat</code> · <code>0_여기만_누르세요_종료및백업.bat</code> 은 일반 더블클릭. <code>firewall.bat</code> · <code>remove_firewall.bat</code> 만 “관리자 권한으로 실행”입니다.</li>
+          <li><strong>방화벽 팝업</strong>은 <strong>개인 네트워크만</strong> 체크하고 “공용 네트워크”는 체크 해제하세요(카페·학교 Wi-Fi 노출 방지).</li>
+          <li><strong>창이 바로 꺼질 때</strong> — 폴더 주소창에 <code>cmd</code> → Enter 로 CMD를 연 뒤 <code>"0_여기만_누르세요_서버시작.bat"</code> 을 직접 입력해 오류 문구를 확인합니다(<code>logs\launcher_log.txt</code> 도 확인).</li>
+        </ul>
+        <p>변환 방법 3가지(IExpress · Bat To Exe Converter · PyInstaller)는 “정말 .exe가 필요할 때만” 아래에서 확인하세요. 같은 서명 경고가 그대로 뜨고 백신 오탐·경로 문제가 더 생깁니다.</p>
+      </div>
+
       <div class="grid3">
         <div class="card">
           <h4>① IExpress <span class="badge info">Windows 내장</span></h4>
@@ -867,6 +880,11 @@ start ms-settings:windowsdefender</code></pre>
       </div>
       <p class="table-hint">표를 좌우로 밀면 전체 열이 보입니다.</p>
 
+
+      <div class="callout">
+        <b>처음 .bat을 여는 분께</b>
+        <p><code>0_여기만_누르세요_서버시작.bat</code> 이 막히면 위 ④ SmartScreen(추가 정보 → 실행 · 속성 → 차단 해제)을 먼저 보고, 그래도 안 되면 ⑤ 스마트 앱 컨트롤을 확인하세요. 실행 순서·CMD 오류 확인법·방화벽 “개인/공용” 구분은 <code>server-pack/bat_실행방법.txt</code>(Release <code>bat_guide_ko.txt</code>)와 <a href="#bat-to-exe">② .bat → .exe</a> 맨 위 안내에 정리해 두었습니다.</p>
+      </div>
       <div class="callout warn">
         <b>공통 원칙</b>
         <p>보안 기능은 <strong>정말 막힐 때만, 가장 좁은 범위로</strong> 잠시 완화하세요. 순서는 ① 파일 단위 차단 해제 → ② 신뢰한 폴더만 제외 → ③ 스마트 앱 컨트롤 끄기 → (Defender 영구 비활성화는 권장하지 않음)입니다. 작업이 끝나면 원래대로 되돌리는 명령도 같이 적어 두었습니다.</p>
