@@ -87,8 +87,8 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
 
 | # | 파일명 (Release 파일명) | 받아야 하나요? | 설명 |
 | ---: | --- | :---: | --- |
-| 1 | `PaperMC_PC_AllInOne_v12.5.zip` | **필수 (🪟 Windows · .bat)** | 윈도우 PC 통합 패키지 (**83개 파일**) — 풀고 **`0_여기만_누르세요_서버시작.bat` 하나만 더블클릭**하면 됩니다. 대시보드 초간단 모드 · `POST /api/apply-and-restart`(공지 → 저장 → 자동 재시작) · `1순위 설명서.txt` · `세부 설명.txt` · `bat_실행방법.txt` · `3줄_빠른시작.txt` · `주제별 정리.html` · `mod_converter.py` v12.5 포함 |
-| 2 | `PaperMC_Linux_AllInOne_v12.5.zip` | **필수 (🐧 Linux)** | 🐧 **Linux용 (.sh)** 통합 패키지 (**66개 파일** = server-pack 공용 59개 바이트 미러 + Linux 전용 7개) — `start_server.sh` · `stop_and_backup.sh` · `update_pack.sh` · `ollama_setup_ai.sh` · `ai_autotune.sh` · `firewall_linux.sh`(.sh 9개 전부 0755 · LF · `bash -n`) · `LINUX_QUICKSTART.txt` · `velocity_dual_server/start_velocity_all.sh` · `tools/apply_profile.sh` 포함 · Windows 전용 `.bat`/`.ps1` 없음 · 2,170,712 B `43a935d9…1e61` |
+| 1 | `PaperMC_PC_AllInOne_v12.5.zip` | **⭐ 가장 추천 (🪟 Windows · .bat)** | 윈도우 PC 통합 패키지 (**83개 파일**) — 풀고 **`0_여기만_누르세요_서버시작.bat` 하나만 더블클릭**하면 됩니다. 대시보드 초간단 모드 · `POST /api/apply-and-restart`(공지 → 저장 → 자동 재시작) · `1순위 설명서.txt` · `세부 설명.txt` · `bat_실행방법.txt` · `3줄_빠른시작.txt` · `주제별 정리.html` · `mod_converter.py` v12.5 포함 |
+| 2 | `PaperMC_Linux_AllInOne_v12.5.zip` | **⭐ 가장 추천 (🐧 Linux)** | 🐧 **Linux용 (.sh)** 통합 패키지 (**66개 파일** = server-pack 공용 59개 바이트 미러 + Linux 전용 7개) — `start_server.sh` · `stop_and_backup.sh` · `update_pack.sh` · `ollama_setup_ai.sh` · `ai_autotune.sh` · `firewall_linux.sh`(.sh 9개 전부 0755 · LF · `bash -n`) · `LINUX_QUICKSTART.txt` · `velocity_dual_server/start_velocity_all.sh` · `tools/apply_profile.sh` 포함 · Windows 전용 `.bat`/`.ps1` 없음 · 2,170,712 B `43a935d9…1e61` |
 | 3 | `CrossPlay_Extras_v12.5.zip` | **선택 (맞춤 ZIP만 받은 경우)** | 부가 기능 전용 ZIP (11.0 MB · 77개 파일 · 2026-12-23 최종 통합 갱신) — 기본 서버 팩은 빼고 딸깍 1클릭 · 최신 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 클라우드 연동 · 상세 설명서(`세부 설명.txt` · `bat_실행방법.txt` 포함)만 모음 (`부가기능_구성안내.txt` 포함). 겹치는 65개 파일은 통합 패키지와 바이트 동일 |
 | 4 | `PaperMC_Remote_Standalone_v12.5.zip` | **선택 (리모컨 단독)** | 🆕 리모컨만 필요할 때 — APK v12.5(5탭 · 214/214) + Rust 브리지 3종 + Python/블루투스 브리지 + 웹 화면 + 실행 `.bat` 2개 + `리모컨_단독_설치및사용법.txt` (13개 파일 · 9.5 MB). 서버·모드 변환기 없음. 통합 패키지에 이미 포함 |
 | 5 | `ModConverterPlugin_Standalone_v12.5.zip` | **선택 (모드 변환기 단독)** | 🆕 모드 변환기 플러그인만 필요할 때 — `ModConverterPlugin-1.0.0.jar` + 소스 ZIP + 단독판 설치·사용법 (3개 파일 · 2.6 MB). 리모컨·서버 도구 없음. 통합 패키지에 이미 포함 |
@@ -113,11 +113,12 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
 
 ---
 
-## 최신 릴리스 — `v12.5` (2026-12-22)
+## 최신 릴리스 — `v12.5` (2026-12-24)
 
 - Release 페이지: <https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.5>
-- 제목: `PaperMC Crossplay v12.5 (PC + mod_converter v12.5 + Mobile APK v12.5)`
+- 제목: `PaperMC Crossplay v12.5 (PC + mod_converter v12.5 + ModConverterPlugin v1.0.0 + Mobile APK 12.5)`
 - GitHub Pages 라이브 사이트: <https://khk229241-art.github.io/crossplay-forge/> (HTTP 200 확인 · `main` 푸시 시 자동 배포)
+- 🆕 **웹 앱 v12.5** — 「🧩 모드+플러그인」 전용 탭(상단 10개 탭 · 기본 **Velocity 2서버** · 서버 빌더와 상태 공유) · 다운로드 카드·모달·안내·모드+플러그인 탭에 **⭐ 가장 추천** 풀 패키지 배지
   - 빠른 시작 페이지(단일 HTML): <https://khk229241-art.github.io/crossplay-forge/PaperMC_v12.2_QuickStart.html>
   - 주제별 정리 HTML 뷰어: <https://khk229241-art.github.io/crossplay-forge/guides/topic-guide.html>
   - 자동 서버 가이드 HTML 뷰어: <https://khk229241-art.github.io/crossplay-forge/guides/auto-server-guide.html>
