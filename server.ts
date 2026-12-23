@@ -5,7 +5,7 @@ import dgram from 'dgram';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import JSZip from 'jszip';
-import { FALLBACK_CATALOG as SHARED_FALLBACK_CATALOG } from './src/utils/defaultCatalog.ts';
+import { FALLBACK_CATALOG as SHARED_FALLBACK_CATALOG, resolveTabAsset } from './src/utils/defaultCatalog.ts';
 import { detectProfanityInBundleFields } from './src/utils/profanityFilter.ts';
 import { buildStartBat } from './src/utils/bundleBuilder.ts';
 
@@ -44,6 +44,8 @@ interface CatalogPayload {
   skinsrestorer: PluginAssetInfo;
   chunky: PluginAssetInfo;
   spark: PluginAssetInfo;
+  tab: PluginAssetInfo;
+  tabLegacy: PluginAssetInfo;
 }
 
 interface BuildBundleRequest {
@@ -69,6 +71,7 @@ interface BuildBundleRequest {
   includeSkinsRestorer: boolean;
   includeChunky: boolean;
   includeSpark: boolean;
+  includeTab?: boolean;
   networkMode: 'playit' | 'port-forward' | 'lan';
   acceptEula: boolean;
   includeJars: boolean;
@@ -104,10 +107,17 @@ async function fetchJsonWithTimeout(url: string, timeoutMs = 5500): Promise<unkn
   }
 }
 
-async function fetchModrinthPlugin(slug: string, fallback: PluginAssetInfo): Promise<PluginAssetInfo> {
+async function fetchModrinthPlugin(
+  slug: string,
+  fallback: PluginAssetInfo,
+  gameVersion?: string
+): Promise<PluginAssetInfo> {
   try {
+    const gameFilter = gameVersion
+      ? `&game_versions=${encodeURIComponent(JSON.stringify([gameVersion]))}`
+      : '';
     const data = (await fetchJsonWithTimeout(
-      `https://api.modrinth.com/v2/project/${slug}/version?loaders=%5B%22paper%22%2C%22spigot%22%5D`,
+      `https://api.modrinth.com/v2/project/${slug}/version?loaders=%5B%22paper%22%2C%22spigot%22%5D${gameFilter}`,
       5000
     )) as Array<{
       version_number?: string;
@@ -119,7 +129,7 @@ async function fetchModrinthPlugin(slug: string, fallback: PluginAssetInfo): Pro
       if (file?.url && file?.filename) {
         return {
           ...fallback,
-          version: latest.version_number || fallback.version,
+          version: (latest.version_number || fallback.version).split(',')[0],
           downloadUrl: file.url,
           fileName: file.filename,
         };
@@ -137,7 +147,7 @@ async function getLiveCatalog(): Promise<CatalogPayload> {
   }
 
   try {
-    const [paperProject, geyserLatest, floodgateLatest, via, viaBack, skins, chunky, spark] = await Promise.allSettled([
+    const [paperProject, geyserLatest, floodgateLatest, via, viaBack, skins, chunky, spark, tab, tabLegacy] = await Promise.allSettled([
       fetchJsonWithTimeout('https://fill.papermc.io/v3/projects/paper', 5500),
       fetchJsonWithTimeout('https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest', 5500),
       fetchJsonWithTimeout('https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest', 5500),
@@ -146,6 +156,9 @@ async function getLiveCatalog(): Promise<CatalogPayload> {
       fetchModrinthPlugin('skinsrestorer', FALLBACK_CATALOG.skinsrestorer),
       fetchModrinthPlugin('chunky', FALLBACK_CATALOG.chunky),
       fetchModrinthPlugin('spark', FALLBACK_CATALOG.spark),
+      // TAB 은 버전 구간별로 jar가 달라서 두 구간을 각각 조회한다 (기본 버전 1.21.11 / 구간 1.20.5~1.21.4)
+      fetchModrinthPlugin('tab-was-taken', FALLBACK_CATALOG.tab, '1.21.11'),
+      fetchModrinthPlugin('tab-was-taken', FALLBACK_CATALOG.tabLegacy, '1.21.4'),
     ]);
 
     const paperVersions: PaperVersionOption[] = [];
@@ -227,6 +240,8 @@ async function getLiveCatalog(): Promise<CatalogPayload> {
       skinsrestorer: skins.status === 'fulfilled' ? skins.value : FALLBACK_CATALOG.skinsrestorer,
       chunky: chunky.status === 'fulfilled' ? chunky.value : FALLBACK_CATALOG.chunky,
       spark: spark.status === 'fulfilled' ? spark.value : FALLBACK_CATALOG.spark,
+      tab: tab.status === 'fulfilled' ? tab.value : FALLBACK_CATALOG.tab,
+      tabLegacy: tabLegacy.status === 'fulfilled' ? tabLegacy.value : FALLBACK_CATALOG.tabLegacy,
     };
 
     cachedCatalog = {
@@ -423,6 +438,17 @@ function buildStartSh(cfg: BuildBundleRequest, catalog: CatalogPayload): string 
     lines.push(
       `# spark: Modrinth 에 Paper/Spigot 빌드가 없어 자동 다운로드하지 않습니다. https://modrinth.com/plugin/spark 에서 직접 받아 plugins/ 에 넣어 주세요.`
     );
+  }
+  if (cfg.includeTab) {
+    const tab = resolveTabAsset(cfg.mcVersion, catalog);
+    if (tab?.downloadUrl && tab.downloadUrl.endsWith('.jar')) {
+      lines.push(
+        `if [ ! -f "plugins/TAB.jar" ]; then`,
+        `  echo "[CrossPlay] Downloading TAB..."`,
+        `  curl -fsSL "${tab.downloadUrl}" -o "plugins/TAB.jar"`,
+        `fi`
+      );
+    }
   }
 
   lines.push(
@@ -925,6 +951,12 @@ async function startServer() {
         }
         if (cfg.includeSpark && catalog.spark.downloadUrl.endsWith('.jar')) {
           jarTasks.push({ path: 'plugins/spark.jar', url: catalog.spark.downloadUrl });
+        }
+        if (cfg.includeTab) {
+          const tab = resolveTabAsset(cfg.mcVersion, catalog);
+          if (tab?.downloadUrl && tab.downloadUrl.endsWith('.jar')) {
+            jarTasks.push({ path: 'plugins/TAB.jar', url: tab.downloadUrl });
+          }
         }
 
         const downloaded = await Promise.all(

@@ -18,6 +18,7 @@ import { ReleaseDownload } from './ReleaseDownload';
 import { ProductPreview } from './ProductPreview';
 import { DownloadModeGuide } from './DownloadModeGuide';
 import { ProfileAndPacksPanel } from './ProfileAndPacksPanel';
+import { JavaCommandsTabCheatSheet } from './JavaCommandsTabCheatSheet';
 import { RELEASE_DATE, RELEASE_TAG } from '../utils/releaseInfo';
 
 /** 히어로 상단에 항상 보여 주는 지원 버전 범위 — docs(1순위 설명서·세부 설명)의 "Paper 1.20.4~1.21.x · Bedrock 26.60+ NetherNet" 과 같은 표기 */
@@ -34,6 +35,7 @@ interface ServerBuilderViewProps {
   isDownloading: boolean;
   onGoToNetwork: () => void;
   onGoToOptimization: () => void;
+  onGoToOracle: () => void;
 }
 
 type PreviewTab = 'properties' | 'geyser' | 'floodgate' | 'launcher';
@@ -88,6 +90,7 @@ export function ServerBuilderView({
   isDownloading,
   onGoToNetwork,
   onGoToOptimization: _onGoToOptimization,
+  onGoToOracle,
 }: ServerBuilderViewProps) {
   const [previewTab, setPreviewTab] = useState<PreviewTab>('properties');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -135,6 +138,12 @@ export function ServerBuilderView({
     }
   };
 
+  const scrollToCommandsCheatSheet = () => {
+    const el = document.getElementById('java-commands-tab');
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <div className="space-y-6 sm:space-y-8">
       {/* Hero — 정돈된 타이포그래피와 명확한 주·보조 버튼 위계 */}
@@ -164,6 +173,25 @@ export function ServerBuilderView({
               최종 업데이트 {RELEASE_DATE} ({RELEASE_TAG})
             </li>
           </ul>
+          {/* 빠른 이동 — 오라클 24시간(첫 화면에서 1초에 바로 보이는 강조 버튼) · Java 명령어/Tab 치트시트 */}
+          <div className="flex flex-wrap items-center gap-2 pt-1" data-testid="hero-quick-jump">
+            <button
+              type="button"
+              onClick={onGoToOracle}
+              data-testid="oracle-quick-jump"
+              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-sky-200 bg-sky-50/90 px-3.5 text-[12.5px] font-semibold text-sky-800 shadow-[0_1px_2px_rgba(3,105,161,0.08)] transition-colors hover:border-sky-300 hover:bg-sky-100"
+            >
+              ☁️ 오라클 무료 24시간 서버
+            </button>
+            <button
+              type="button"
+              onClick={scrollToCommandsCheatSheet}
+              data-testid="commands-quick-jump"
+              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-hairline bg-white px-3.5 text-[12.5px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-slate-300 hover:bg-slate-50"
+            >
+              ⌨️ Java 명령어 · 모바일 Tab
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -638,6 +666,54 @@ export function ServerBuilderView({
                   className="mt-1 h-[18px] w-[18px] shrink-0 cursor-pointer rounded-md border-slate-300 accent-emerald-600 focus:ring-emerald-500"
                 />
               </label>
+
+              {/* TAB (NEZNAMY) — 기본 제공(true). 체크를 끄면 start-server.bat 이 내려받지 않는다. */}
+              <div className="flex items-start justify-between gap-4 py-3.5 transition-colors hover:bg-slate-50/60">
+                <div className="min-w-0">
+                  <label
+                    htmlFor="includeTab"
+                    className="flex cursor-pointer flex-wrap items-center gap-1.5 text-sm font-medium text-slate-900"
+                  >
+                    TAB (NEZNAMY)
+                    <span className="rounded-md border border-emerald-200/70 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                      기본 제공
+                    </span>
+                    <span className="text-xs font-normal text-slate-500">· 접속자 목록·핑·TPS·머리말/꼬리말</span>
+                  </label>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                    접속자 수·핑·TPS·머리말/꼬리말·역할 색상을 표시합니다. start-server.bat이 plugins/TAB.jar로 자동
+                    다운로드하고, plugins/에 넣고 서버를 재시작하면 Java·Bedrock 모두 적용됩니다. 원치 않으면 체크를 끄세요.
+                  </p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+                    공식 배포:{' '}
+                    <a
+                      href="https://modrinth.com/plugin/tab-was-taken"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center font-semibold text-emerald-700 underline underline-offset-2 hover:text-emerald-800 sm:min-h-0"
+                    >
+                      Modrinth
+                    </a>
+                    {' · '}
+                    <a
+                      href="https://github.com/NEZNAMY/TAB/releases"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center font-semibold text-emerald-700 underline underline-offset-2 hover:text-emerald-800 sm:min-h-0"
+                    >
+                      GitHub Releases
+                    </a>
+                  </p>
+                </div>
+                <input
+                  id="includeTab"
+                  type="checkbox"
+                  checked={config.includeTab}
+                  onChange={(e) => onChange((prev) => ({ ...prev, includeTab: e.target.checked }))}
+                  aria-label="TAB (NEZNAMY) 플러그인 포함"
+                  className="mt-1 h-[18px] w-[18px] shrink-0 cursor-pointer rounded-md border-slate-300 accent-emerald-600 focus:ring-emerald-500"
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-3">
@@ -850,6 +926,9 @@ export function ServerBuilderView({
           </div>
         </div>
       </div>
+
+      {/* ⌨️ Java 명령어 & 모바일 Tab 치트시트 — 서버 빌더 하단(명령어·플러그인 안내 바로 뒤) */}
+      <JavaCommandsTabCheatSheet />
 
       {/* 4. 프로필 저장·불러오기 · 기본 프리셋(감마/공학/UI) · 실시간 적용 표기 */}
       <ProfileAndPacksPanel config={config} onChange={onChange} catalog={catalog} />

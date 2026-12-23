@@ -1,6 +1,7 @@
 import JSZip from 'jszip';
 import type { CatalogPayload, ServerConfig } from '../types/server';
 import { detectProfanityInBundleFields, PROFANITY_BLOCK_MESSAGE } from './profanityFilter';
+import { resolveTabAsset } from './defaultCatalog';
 
 /**
  * 브라우저에서 바로 생성하는 CrossPlay Forge "빠른 설치 팩" ZIP 빌더.
@@ -224,6 +225,8 @@ export interface StartBatConfig {
   includeSkinsRestorer: boolean;
   includeChunky: boolean;
   includeSpark: boolean;
+  /** TAB (NEZNAMY) — 기본 제공(true). 없으면 미포함으로 간주 */
+  includeTab?: boolean;
 }
 
 /**
@@ -292,6 +295,14 @@ export function buildStartBat(cfg: StartBatConfig, catalog: CatalogPayload): str
     lines.push('');
     lines.push('echo [CrossPlay] spark: no Paper/Spigot build on Modrinth, so it is not downloaded automatically.');
     lines.push('echo            Download it from https://modrinth.com/plugin/spark and put the jar in plugins\\.');
+  }
+  if (cfg.includeTab) {
+    // TAB (NEZNAMY) — Paper 버전 구간에 맞는 공식 배포 jar를 plugins\TAB.jar 로 자동 다운로드
+    const tab = resolveTabAsset(cfg.mcVersion, catalog);
+    if (tab?.downloadUrl && tab.downloadUrl.endsWith('.jar')) {
+      lines.push('');
+      download('plugins\\TAB.jar', 'TAB', tab.downloadUrl);
+    }
   }
 
   lines.push('');
@@ -366,6 +377,17 @@ function buildStartSh(cfg: BundleRequestPayload, catalog: CatalogPayload): strin
       `# spark: Modrinth 에 Paper/Spigot 빌드가 없어 자동 다운로드하지 않습니다. https://modrinth.com/plugin/spark 에서 직접 받아 plugins/ 에 넣어 주세요.`
     );
   }
+  if (cfg.includeTab) {
+    const tab = resolveTabAsset(cfg.mcVersion, catalog);
+    if (tab?.downloadUrl && tab.downloadUrl.endsWith('.jar')) {
+      lines.push(
+        `if [ ! -f "plugins/TAB.jar" ]; then`,
+        `  echo "[CrossPlay] Downloading TAB..."`,
+        `  curl -fsSL "${tab.downloadUrl}" -o "plugins/TAB.jar"`,
+        `fi`
+      );
+    }
+  }
 
   lines.push(
     `exec java -Xms${ramMb}M -Xmx${ramMb}M -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -jar server.jar nogui`
@@ -417,7 +439,7 @@ ${
 - 공격 쿨다운 표시: ${cfg.showCooldown}
 - 네더(지옥) 천장 위 건축: ${cfg.allowNetherRoof ? '허용' : '기본'}
 - 비행(Fly) 오탐 킥 방지: ${cfg.allowFlight ? '적용됨' : '미적용'}
-`;
+${cfg.includeTab ? '- TAB (NEZNAMY): 접속자 수·핑·TPS·머리말/꼬리말·역할 색상 표시 (기본 제공 — start-server.bat 이 plugins/TAB.jar 로 자동 다운로드, Java·Bedrock 공통)\n' : ''}`;
 }
 
 function buildPaperWorldDefaults(preset: string): string {

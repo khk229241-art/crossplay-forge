@@ -10,6 +10,9 @@ import type { CatalogPayload, PaperVersionOption, PluginAssetInfo } from '../typ
  *   STABLE 빌드만 담았다. (알파 채널뿐인 26.4.x 는 기본 목록에서 제외)
  * - 플러그인 메타데이터는 같은 날 GeyserMC API / Modrinth API 에서 확인한 최신 값이다.
  *   (spark 는 Modrinth 에 paper/spigot 로더 빌드가 없어 기존 server.ts 폴백 값을 그대로 둔다)
+ * - TAB (NEZNAMY, Modrinth slug `tab-was-taken`, project id `gG7VFbG0`) 은 2026-12-23 Modrinth API 로
+ *   실제 확인한 6.3.0 빌드 2종을 담았다. Paper 1.20.5~1.21.4 구간만 전용 jar(qR1tZ2Vf)를 쓰고,
+ *   그 외(1.20.4 · 1.21.5~ · 26.x)는 통합 jar(mhcHVbI0)를 쓴다 — `resolveTabAsset()` 참고.
  */
 const STATIC_FETCHED_AT = '2026-12-22T00:00:00.000Z';
 
@@ -144,7 +147,48 @@ export const FALLBACK_CATALOG: CatalogPayload = {
     fileName: 'spark.jar',
     summary: '실시간 TPS/메모리/네트워크 병목 진단 프로파일러',
   },
+  tab: {
+    id: 'tab',
+    name: 'TAB (NEZNAMY)',
+    version: '6.3.0',
+    downloadUrl: 'https://cdn.modrinth.com/data/gG7VFbG0/versions/mhcHVbI0/TAB%20v6.3.0.jar',
+    fileName: 'TAB v6.3.0.jar',
+    summary: '접속자 수·핑·TPS·머리말/꼬리말·역할 색상 표시 (Java·Bedrock 공통, 기본 제공)',
+  },
+  tabLegacy: {
+    id: 'tab',
+    name: 'TAB (NEZNAMY) · Paper 1.20.5–1.21.4',
+    version: '6.3.0',
+    downloadUrl:
+      'https://cdn.modrinth.com/data/gG7VFbG0/versions/qR1tZ2Vf/TAB%20v6.3.0%20-%20Paper%201.20.5%20-%201.21.4.jar',
+    fileName: 'TAB v6.3.0 - Paper 1.20.5 - 1.21.4.jar',
+    summary: 'Paper 1.20.5–1.21.4 전용 TAB 빌드 (이 구간만 jar가 따로 배포됨)',
+  },
 };
+
+/**
+ * TAB (NEZNAMY) 은 Paper 1.20.5~1.21.4 구간만 전용 jar를 따로 배포한다.
+ * (1.20.4 · 1.21.5~ · 26.x 는 하나의 통합 jar가 해당 버전을 모두 지원한다)
+ */
+export function isTabLegacyMinecraftVersion(mcVersion: string): boolean {
+  const m = /^(\d+)\.(\d+)(?:\.(\d+))?/.exec(String(mcVersion || '').trim());
+  if (!m) return false;
+  const major = Number(m[1]);
+  const minor = Number(m[2]);
+  const patch = Number(m[3] ?? 0);
+  if (major !== 1) return false;
+  // 1.20.5 → 20005, 1.21.4 → 21004 (1.21.5+ 는 통합 빌드가 지원)
+  const n = minor * 1000 + patch;
+  return n >= 20005 && n <= 21004;
+}
+
+/** 선택한 PaperMC 버전에 맞는 TAB (NEZNAMY) 배포본을 고른다. */
+export function resolveTabAsset(mcVersion: string, catalog: CatalogPayload): PluginAssetInfo {
+  if (isTabLegacyMinecraftVersion(mcVersion) && catalog.tabLegacy?.downloadUrl) {
+    return catalog.tabLegacy;
+  }
+  return catalog.tab ?? catalog.tabLegacy;
+}
 
 // ---------------------------------------------------------------------------
 // 브라우저 직접 호출 (GitHub Pages 정적 배포용)
@@ -279,11 +323,15 @@ async function fetchBrowserGeyserPlugin(
 
 async function fetchBrowserModrinthPlugin(
   slug: string,
-  fallback: PluginAssetInfo
+  fallback: PluginAssetInfo,
+  gameVersion?: string
 ): Promise<PluginAssetInfo> {
   try {
+    const gameFilter = gameVersion
+      ? `&game_versions=${encodeURIComponent(JSON.stringify([gameVersion]))}`
+      : '';
     const data = await fetchJsonWithTimeout(
-      `${MODRINTH_API_ROOT}/project/${slug}/version?loaders=%5B%22paper%22%2C%22spigot%22%5D`,
+      `${MODRINTH_API_ROOT}/project/${slug}/version?loaders=%5B%22paper%22%2C%22spigot%22%5D${gameFilter}`,
       PLUGIN_TIMEOUT_MS
     );
     if (Array.isArray(data) && data.length > 0) {
@@ -292,7 +340,8 @@ async function fetchBrowserModrinthPlugin(
       if (file?.url && file?.filename) {
         return {
           ...fallback,
-          version: latest.version_number || fallback.version,
+          // TAB 처럼 한 버전 번호에 여러 빌드가 있으면 `6.3.0,1.20.5-1.21.4` 형태 → 표시용은 `6.3.0`
+          version: (latest.version_number || fallback.version).split(',')[0],
           downloadUrl: file.url,
           fileName: file.filename,
         };
@@ -308,7 +357,7 @@ async function fetchBrowserModrinthPlugin(
  * GitHub Pages(정적 배포)에서 브라우저가 공식 API 들을 직접 호출해 카탈로그를 만든다.
  * - PaperMC Fill v3: 프로젝트 버전 목록 → 상위 후보들의 최신 STABLE 빌드
  * - GeyserMC API: Geyser / Floodgate 최신 빌드
- * - Modrinth API: ViaVersion / ViaBackwards / SkinsRestorer / Chunky / spark
+ * - Modrinth API: ViaVersion / ViaBackwards / SkinsRestorer / Chunky / spark / TAB (통합 + 1.20.5~1.21.4)
  * 하나라도 실패하면 해당 항목은 내장 표준 카탈로그 값으로 채우고,
  * PaperMC 버전 목록 자체를 얻지 못하면 null 을 돌려준다(호출부가 내장 카탈로그 유지).
  */
@@ -326,7 +375,7 @@ export async function fetchBrowserCatalog(): Promise<CatalogPayload | null> {
   }
   if (candidates.length === 0) return null;
 
-  const [paperVersions, geyser, floodgate, viaversion, viabackwards, skinsrestorer, chunky, spark] =
+  const [paperVersions, geyser, floodgate, viaversion, viabackwards, skinsrestorer, chunky, spark, tab, tabLegacy] =
     await Promise.all([
       fetchBrowserPaperVersions(candidates).catch(() => [] as PaperVersionOption[]),
       fetchBrowserGeyserPlugin('geyser', FALLBACK_CATALOG.geyser),
@@ -336,6 +385,9 @@ export async function fetchBrowserCatalog(): Promise<CatalogPayload | null> {
       fetchBrowserModrinthPlugin('skinsrestorer', FALLBACK_CATALOG.skinsrestorer),
       fetchBrowserModrinthPlugin('chunky', FALLBACK_CATALOG.chunky),
       fetchBrowserModrinthPlugin('spark', FALLBACK_CATALOG.spark),
+      // TAB 은 버전 구간별로 jar가 달라서 두 구간을 각각 조회한다 (기본 버전 1.21.11 / 구간 1.20.5~1.21.4)
+      fetchBrowserModrinthPlugin('tab-was-taken', FALLBACK_CATALOG.tab, '1.21.11'),
+      fetchBrowserModrinthPlugin('tab-was-taken', FALLBACK_CATALOG.tabLegacy, '1.21.4'),
     ]);
 
   if (paperVersions.length === 0) return null;
@@ -351,5 +403,7 @@ export async function fetchBrowserCatalog(): Promise<CatalogPayload | null> {
     skinsrestorer,
     chunky,
     spark,
+    tab,
+    tabLegacy,
   };
 }

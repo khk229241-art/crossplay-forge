@@ -463,6 +463,7 @@
     </div>
     <div class="hero-cta">
       <a class="primary" href="#windows-security">🛡 Windows 보안 바로가기</a>
+      <a href="#java-commands-tab">⌨️ Java 명령어 · 모바일 Tab</a>
       <a href="#live-reload">⚡ 실시간 적용 vs 재시작</a>
       <a href="#standalone-downloads">📦 단독 배포 선택</a>
     </div>
@@ -482,6 +483,7 @@
       <a href="#live-reload"><span class="n">08</span> 실시간 vs 재시작</a>
       <a href="#standalone-downloads"><span class="n">09</span> 단독 배포 2종</a>
       <a href="#profiles"><span class="n">10</span> 프로필·리소스팩 프리셋</a>
+      <a href="#java-commands-tab"><span class="n">11</span> Java 명령어 · 모바일 Tab</a>
     </div>
   </nav>
 
@@ -511,6 +513,10 @@
       <a class="qa-card" href="#profiles">
         <span class="ico" aria-hidden="true">💾</span>
         <span><b>설정을 저장·불러오기 하고 기본 프리셋을 쓰려면?</b><span>crossplay-forge-profile/v1 · 감마(Fullbright) · 나이트 비전 · 공학/자동화 · UI 프리셋 4종</span></span>
+      </a>
+      <a class="qa-card" href="#java-commands-tab">
+        <span class="ico" aria-hidden="true">⌨️</span>
+        <span><b>Java 명령어와 모바일 Tab 자동완성·접속자 목록은?</b><span>PaperMC Java 문법 · Floodgate .닉네임 · op·whitelist·gamemode·tp·save-all·list·tps · TAB (NEZNAMY) 기본 제공</span></span>
       </a>
     </div>
   </section>
@@ -1682,6 +1688,107 @@ Get-Content -LiteralPath $p -Raw | ConvertFrom-Json | Out-Null
       <div class="callout warn">
         <b>“리소스팩을 끼우면 모바일 도전과제가 안 된다”는 걱정에 대해</b>
         <p>순수 리소스팩(텍스처·사운드·UI·언어)은 게임 규칙을 바꾸지 않으므로 업적이 <strong>대체로 유지</strong>됩니다. 확실한 방법은 <strong>클라이언트에는 순수 리소스팩만</strong>, 기능은 <strong>Paper 서버 플러그인</strong>으로 넣는 것입니다. 자세한 원리는 <a href="#achievements">⑦ Bedrock 도전과제 원리</a>를 보세요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="acc" id="java-commands-tab" aria-labelledby="btn-java-commands-tab">
+    <h2 class="hd" style="margin:0">
+      <button class="acc-head" id="btn-java-commands-tab" type="button" aria-expanded="false" aria-controls="panel-java-commands-tab">
+        <span class="num" aria-hidden="true">11</span>
+        <span class="h-txt">
+          <span class="t">⌨️ Java 명령어 &amp; 모바일 Tab 치트시트 · TAB (NEZNAMY)</span>
+          <span class="s">PaperMC Java 문법 · Floodgate .닉네임 · 1클릭 복사 명령 · Tab 자동완성 vs 접속자 목록 · TAB 플러그인 기본 제공</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </h2>
+    <div class="acc-panel" id="panel-java-commands-tab" role="region" aria-labelledby="btn-java-commands-tab" hidden>
+
+      <div class="callout ok">
+        <b>한 줄 결론</b>
+        <p>서버 본체가 <strong>PaperMC(Java)</strong>이므로 <strong>PC·모바일·콘솔 모두 Java 문법</strong>을 씁니다. Floodgate를 쓰면 모바일 닉네임 앞에 <code>.</code>이 붙어 콘솔은 <code>op .닉네임</code>, 인게임 채팅은 <code>/op .닉네임</code>처럼 입력합니다. <strong>TAB (NEZNAMY)</strong> 플러그인은 접속자 수·핑·TPS·머리말/꼬리말·역할 색상 표시용으로, 이 빌더에서 <strong>기본 제공(체크 켜짐)</strong>입니다.</p>
+      </div>
+
+      <h3 class="sub">명령어 기준 &amp; Floodgate <code>.닉네임</code> 주의</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>입력 위치</th><th>표기</th><th>예시 (OP 주기)</th></tr></thead>
+          <tbody>
+            <tr><td>서버 콘솔 (명령 창)</td><td><code>/</code> 없이 입력</td><td><code>op .닉네임</code></td></tr>
+            <tr><td>인게임 채팅 (PC·모바일 공통)</td><td><code>/</code>를 붙여 입력</td><td><code>/op .닉네임</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-hint">표를 좌우로 밀면 전체 열이 보입니다.</p>
+      <div class="callout warn">
+        <b>모바일 유저 닉네임은 왜 <code>.</code>이 붙나요?</b>
+        <p>Floodgate 모드에서 모바일(Bedrock) 유저는 PC 유저와 닉네임이 겹치지 않도록 접두사를 붙입니다. 기본값은 <code>.</code>(예: <code>.Steve</code>)이고, 웹 앱 <strong>서버 빌더 2단계 → 모바일 유저 닉네임 접두사</strong>에서 <code>BE_</code>·<code>*</code>·없음으로 바꿀 수 있습니다. 접두사를 바꿨다면 명령어에도 그 접두사를 그대로 적으세요. 모바일 앱 채팅에 입력해도 Geyser가 Java 명령어로 전달합니다.</p>
+      </div>
+
+      <h3 class="sub">자주 쓰는 명령어 — 1클릭 복사</h3>
+      <p>콘솔 기준(슬래시 없음)입니다. 인게임 채팅에 붙여 넣을 때는 맨 앞에 <code>/</code>를 붙이세요. <code>.닉네임</code> 부분은 실제 모바일 유저 닉네임(예: <code>.Steve</code>)으로 바꿔 쓰세요.</p>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">관리자(OP) 권한 주기 — 모바일 유저는 . 포함</span><button class="copy" type="button">복사</button></div>
+        <pre><code>op .닉네임</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">화이트리스트에 추가 — 모바일 유저는 . 포함</span><button class="copy" type="button">복사</button></div>
+        <pre><code>whitelist add .닉네임</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">크리에이티브 모드로 전환</span><button class="copy" type="button">복사</button></div>
+        <pre><code>gamemode creative .닉네임</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">좌표로 이동시키기</span><button class="copy" type="button">복사</button></div>
+        <pre><code>tp .닉네임 0 100 0</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">월드 저장</span><button class="copy" type="button">복사</button></div>
+        <pre><code>save-all</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">접속자 목록 보기</span><button class="copy" type="button">복사</button></div>
+        <pre><code>list</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">TPS 확인 (Paper)</span><button class="copy" type="button">복사</button></div>
+        <pre><code>tps</code></pre>
+      </div>
+
+      <h3 class="sub">Tab 기능 2가지 — 자동완성 vs 접속자 목록</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>기능</th><th>PC (Java)</th><th>모바일 (Bedrock)</th><th>주의</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>자동완성</strong><br>(명령어·닉네임)</td>
+              <td><code>Tab</code> 키</td>
+              <td><code>/</code> 입력 후 키보드 위 후보 터치</td>
+              <td>베드락 UI 한계로 긴 인자(닉네임·좌표) 자동완성은 중간에 끊길 수 있음 → 위 복사 버튼 사용</td>
+            </tr>
+            <tr>
+              <td><strong>접속자 목록</strong><br>(플레이어 리스트)</td>
+              <td><code>Tab</code> 키를 <strong>꾹 누르기</strong></td>
+              <td>일시정지(메뉴) 화면 <strong>우측</strong>에서 표시</td>
+              <td>같은 <code>Tab</code> 키라도 <strong>입력 중</strong>이면 자동완성, <strong>길게 누르기</strong>면 접속자 목록</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-hint">표를 좌우로 밀면 전체 열이 보입니다.</p>
+
+      <h3 class="sub">TAB 플러그인 (NEZNAMY) — 기본 제공</h3>
+      <div class="callout">
+        <b>접속자 수·핑·TPS·머리말/꼬리말·역할 색상 표시</b>
+        <p>TAB (NEZNAMY)은 서버 접속자 목록(헤더/푸터·탭 리스트·보스바 등)을 꾸미는 선택 플러그인입니다. 이 빌더에서는 <strong>기본 제공(체크 켜짐)</strong>이라 <code>start-server.bat</code>이 <code>plugins/TAB.jar</code>로 자동 다운로드하고, <code>plugins/</code>에 넣고 서버를 재시작하면 <strong>Java·Bedrock 유저 모두에게 적용</strong>됩니다. 원치 않으면 웹 앱 <strong>서버 빌더 3단계</strong>에서 TAB 체크를 끄면 됩니다.</p>
+        <ul class="no-bullet">
+          <li>공식 배포 (Modrinth): <a href="https://modrinth.com/plugin/tab-was-taken" target="_blank" rel="noopener noreferrer">https://modrinth.com/plugin/tab-was-taken</a></li>
+          <li>공식 릴리스 (GitHub): <a href="https://github.com/NEZNAMY/TAB/releases" target="_blank" rel="noopener noreferrer">https://github.com/NEZNAMY/TAB/releases</a></li>
+        </ul>
+        <p>Paper 1.20.5~1.21.4 구간만 전용 jar가 따로 배포되며, 빌더가 선택한 서버 버전에 맞는 파일을 자동으로 고릅니다(1.20.4·1.21.5~·26.x는 통합 jar). 2026-12-23 확인 기준 최신 버전은 6.3.0입니다.</p>
       </div>
     </div>
   </section>

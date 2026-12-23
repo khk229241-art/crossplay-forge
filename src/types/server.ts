@@ -1,4 +1,4 @@
-export type WorkspaceTab = 'builder' | 'upgrader' | 'optimization' | 'network' | 'invite' | 'diagnostics' | 'ai-converter';
+export type WorkspaceTab = 'builder' | 'upgrader' | 'optimization' | 'network' | 'invite' | 'diagnostics' | 'ai-converter' | 'oracle';
 
 export type OptimizationPreset = 'low-latency' | 'balanced' | 'power-saver' | 'low-spec';
 
@@ -38,6 +38,10 @@ export interface CatalogPayload {
   skinsrestorer: PluginAssetInfo;
   chunky: PluginAssetInfo;
   spark: PluginAssetInfo;
+  /** TAB (NEZNAMY) — 최신 통합 빌드 (Paper 1.20.4 · 1.21.5~ · 26.x) */
+  tab: PluginAssetInfo;
+  /** TAB (NEZNAMY) — Paper 1.20.5~1.21.4 전용 빌드 (이 구간만 jar가 따로 배포됨) */
+  tabLegacy: PluginAssetInfo;
 }
 
 export interface ServerConfig {
@@ -63,6 +67,8 @@ export interface ServerConfig {
   includeSkinsRestorer: boolean;
   includeChunky: boolean;
   includeSpark: boolean;
+  /** TAB (NEZNAMY) 접속자 목록·핑·TPS·머리말/꼬리말 플러그인 — 기본 제공(true) */
+  includeTab: boolean;
   networkMode: NetworkMode;
   acceptEula: boolean;
   includeJars: boolean;

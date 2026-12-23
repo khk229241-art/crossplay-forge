@@ -10,8 +10,10 @@ interface TopBarProps {
   isDownloading: boolean;
 }
 
-const NAV_ITEMS: Array<{ id: WorkspaceTab; label: string }> = [
+const NAV_ITEMS: Array<{ id: WorkspaceTab; label: string; mobileLabel?: string; accent?: boolean }> = [
   { id: 'builder', label: '서버 빌더' },
+  // ☁️ 오라클 24시간 무료 서버 — 바로 찾기 쉬운 강조 탭(서버 빌더 바로 옆)
+  { id: 'oracle', label: '☁️ 오라클 24시간', mobileLabel: '☁️ 오라클 무료 24시간', accent: true },
   { id: 'upgrader', label: '서버 업그레이드' },
   { id: 'optimization', label: '최적화 · 절전' },
   { id: 'network', label: '네트워크' },
@@ -47,9 +49,9 @@ export function TopBar({ activeTab, onTabChange, onDownloadClick, onHelpClick, i
           </span>
         </div>
 
-        {/* Zone 2: 데스크톱 세그먼트형 내비게이션 */}
+        {/* Zone 2: 데스크톱 세그먼트형 내비게이션 — xl(1280px+)에서만 표시해 좁은 폭은 스크롤 칩으로 대체 */}
         <nav
-          className="hidden items-center gap-0.5 rounded-full border border-hairline bg-slate-100/70 p-1 lg:flex"
+          className="hidden items-center gap-0.5 rounded-full border border-hairline bg-slate-100/70 p-1 xl:flex"
           aria-label="주요 작업 메뉴"
         >
           {NAV_ITEMS.map((item) => {
@@ -59,11 +61,16 @@ export function TopBar({ activeTab, onTabChange, onDownloadClick, onHelpClick, i
                 key={item.id}
                 type="button"
                 aria-current={isActive ? 'page' : undefined}
+                data-testid={`nav-tab-${item.id}`}
                 onClick={() => onTabChange(item.id)}
-                className={`relative h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 text-[13px] transition-all duration-150 ${
+                className={`relative h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-2.5 text-[12.5px] transition-all duration-150 ${
                   isActive
-                    ? 'bg-white font-semibold text-emerald-700 shadow-[0_1px_2px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.04)]'
-                    : 'font-medium text-slate-600 hover:bg-white/60 hover:text-slate-900'
+                    ? item.accent
+                      ? 'bg-sky-600 font-semibold text-white shadow-[0_1px_2px_rgba(3,105,161,0.35)]'
+                      : 'bg-white font-semibold text-emerald-700 shadow-[0_1px_2px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.04)]'
+                    : item.accent
+                      ? 'border border-sky-200 bg-sky-50/80 font-semibold text-sky-800 hover:border-sky-300 hover:bg-sky-100'
+                      : 'font-medium text-slate-600 hover:bg-white/60 hover:text-slate-900'
                 }`}
               >
                 {item.label}
@@ -97,9 +104,9 @@ export function TopBar({ activeTab, onTabChange, onDownloadClick, onHelpClick, i
         </div>
       </div>
 
-      {/* 모바일 내비게이션 — 한 줄 가로 스크롤 칩, 터치 타겟 44px */}
+      {/* 모바일 내비게이션 — 한 줄 가로 스크롤 칩, 터치 타겟 44px (xl 미만에서 표시) */}
       <nav
-        className="cf-topbar-nav border-t border-hairline bg-white/55 lg:hidden"
+        className="cf-topbar-nav border-t border-hairline bg-white/55 xl:hidden"
         aria-label="모바일 작업 메뉴"
       >
         <div className="cf-no-scrollbar flex items-center gap-1.5 overflow-x-auto px-4 py-2">
@@ -113,11 +120,15 @@ export function TopBar({ activeTab, onTabChange, onDownloadClick, onHelpClick, i
                 onClick={() => onTabChange(item.id)}
                 className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full px-3.5 text-[13px] transition-colors duration-150 ${
                   isActive
-                    ? 'bg-emerald-700 font-semibold text-white shadow-[0_1px_2px_rgba(4,120,87,0.35)]'
-                    : 'border border-hairline bg-white/70 font-medium text-slate-600'
+                    ? item.accent
+                      ? 'bg-sky-600 font-semibold text-white shadow-[0_1px_2px_rgba(3,105,161,0.35)]'
+                      : 'bg-emerald-700 font-semibold text-white shadow-[0_1px_2px_rgba(4,120,87,0.35)]'
+                    : item.accent
+                      ? 'border border-sky-200 bg-sky-50/80 font-semibold text-sky-800'
+                      : 'border border-hairline bg-white/70 font-medium text-slate-600'
                 }`}
               >
-                {item.label}
+                {item.mobileLabel ?? item.label}
               </button>
             );
           })}

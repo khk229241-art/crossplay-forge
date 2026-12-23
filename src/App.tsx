@@ -9,6 +9,7 @@ import { MobileInviteView } from './components/MobileInviteView';
 import { LiveDiagnosticsView } from './components/LiveDiagnosticsView';
 import { OptimizationGuideView } from './components/OptimizationGuideView';
 import { AiModConverterView } from './components/AiModConverterView';
+import { OracleCloudView } from './components/OracleCloudView';
 import { DownloadFlowModal } from './components/DownloadFlowModal';
 import { HelpMenuDrawer } from './components/HelpMenuDrawer';
 import type { CatalogPayload, OptimizationPreset, ServerConfig, WorkspaceTab } from './types/server';
@@ -499,6 +500,7 @@ export default function App() {
             isDownloading={isDownloading}
             onGoToNetwork={() => setActiveTab('network')}
             onGoToOptimization={() => setActiveTab('optimization')}
+            onGoToOracle={() => setActiveTab('oracle')}
           />
         )}
 
@@ -527,6 +529,8 @@ export default function App() {
         {activeTab === 'diagnostics' && <LiveDiagnosticsView config={config} />}
 
         {activeTab === 'ai-converter' && <AiModConverterView />}
+
+        {activeTab === 'oracle' && <OracleCloudView />}
       </main>
 
       <footer className="border-t border-hairline bg-white/60 backdrop-blur-sm">

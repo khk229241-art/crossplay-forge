@@ -136,6 +136,7 @@ export function DownloadFlowModal({
   if (config.includeViaVersion) enabledPlugins.push('ViaVersion');
   if (config.includeSkinsRestorer) enabledPlugins.push('SkinsRestorer');
   if (config.includeChunky) enabledPlugins.push('Chunky+spark');
+  if (config.includeTab) enabledPlugins.push('TAB');
 
   const summaryItems: SummaryItem[] = [
     { label: '버전', value: `Paper ${config.mcVersion}` },

@@ -26,6 +26,8 @@ export function createDefaultConfig(): ServerConfig {
     includeSkinsRestorer: true,
     includeChunky: false,
     includeSpark: false,
+    // TAB (NEZNAMY) — 접속자 목록·핑·TPS·머리말/꼬리말은 기본 제공. 원치 않으면 빌더에서 체크 해제.
+    includeTab: true,
     networkMode: 'playit',
     // Mojang EULA(https://aka.ms/MinecraftEULA)는 기본값으로 미리 동의하지 않는다.
     // 사용자가 빌더의 EULA 체크박스로 명시적으로 동의한 경우에만 eula=true 로 생성된다.

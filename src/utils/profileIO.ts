@@ -50,7 +50,8 @@ export type ProfilePluginId =
   | 'viabackwards'
   | 'skinsrestorer'
   | 'chunky'
-  | 'spark';
+  | 'spark'
+  | 'tab';
 
 const PLUGIN_IDS: ProfilePluginId[] = [
   'geyser',
@@ -60,6 +61,7 @@ const PLUGIN_IDS: ProfilePluginId[] = [
   'skinsrestorer',
   'chunky',
   'spark',
+  'tab',
 ];
 
 const PLUGIN_LABELS: Record<ProfilePluginId, string> = {
@@ -70,6 +72,7 @@ const PLUGIN_LABELS: Record<ProfilePluginId, string> = {
   skinsrestorer: 'SkinsRestorer',
   chunky: 'Chunky',
   spark: 'spark',
+  tab: 'TAB (NEZNAMY)',
 };
 
 export interface ProfilePluginEntry {
@@ -393,6 +396,8 @@ function catalogPluginInfo(
       return { version: catalog.chunky?.version ?? '' };
     case 'spark':
       return { version: catalog.spark?.version ?? '' };
+    case 'tab':
+      return { version: catalog.tab?.version ?? '' };
   }
 }
 
@@ -409,6 +414,7 @@ export function buildPluginEntries(
     skinsrestorer: config.includeSkinsRestorer,
     chunky: config.includeChunky,
     spark: config.includeSpark,
+    tab: config.includeTab,
   };
   return PLUGIN_IDS.map((id) => {
     const info = catalogPluginInfo(catalog, id);
@@ -857,6 +863,8 @@ export function importProfileFromText(text: string, opts: ProfileImportOptions =
     configPatch.includeSkinsRestorer = isEnabled('skinsrestorer');
     configPatch.includeChunky = isEnabled('chunky');
     configPatch.includeSpark = isEnabled('spark');
+    // TAB 은 기본 제공(true). 이 항목이 없는 예전 프로필은 기본값(true)을 유지한다.
+    configPatch.includeTab = pluginById.tab ? isEnabled('tab') : true;
 
     if (server.authMode === 'floodgate' && pluginById.floodgate && !pluginById.floodgate.enabled) {
       warnings.push(

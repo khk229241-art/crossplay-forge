@@ -398,6 +398,14 @@ const RESTART_ENTRIES: ApplyModeEntry[] = [
     detail: '새 .jar 추가·교체는 서버 재시작이 필요합니다. 설치 후 /spark profiler start 는 실시간.',
   },
   {
+    id: 'includeTab',
+    label: '플러그인: TAB (NEZNAMY) — 기본 제공',
+    category: 'plugin',
+    mode: 'restart',
+    detail:
+      '접속자 목록·핑·TPS·머리말/꼬리말·역할 색상 플러그인. 새 .jar(plugins/TAB.jar)를 넣으면 서버 재시작 후 Java·Bedrock 모두 적용됩니다. 내부 설정은 /tab reload 로 실시간 가능.',
+  },
+  {
     id: 'resource-pack:java',
     label: 'Java 리소스팩 서버 배포 (resource-pack=)',
     category: 'resource-pack',
@@ -490,6 +498,7 @@ export const SERVER_CONFIG_APPLY_IDS = [
   'includeSkinsRestorer',
   'includeChunky',
   'includeSpark',
+  'includeTab',
 ] as const;
 
 /** 실시간으로 바로 쓸 수 있는 대표 운영 명령 모음 (패널의 '실시간 명령 치트시트') */
