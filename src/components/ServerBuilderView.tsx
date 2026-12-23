@@ -18,6 +18,10 @@ import { ReleaseDownload } from './ReleaseDownload';
 import { ProductPreview } from './ProductPreview';
 import { DownloadModeGuide } from './DownloadModeGuide';
 import { ProfileAndPacksPanel } from './ProfileAndPacksPanel';
+import { RELEASE_DATE, RELEASE_TAG } from '../utils/releaseInfo';
+
+/** 히어로 상단에 항상 보여 주는 지원 버전 범위 — docs(1순위 설명서·세부 설명)의 "Paper 1.20.4~1.21.x · Bedrock 26.60+ NetherNet" 과 같은 표기 */
+export const SUPPORTED_VERSION_LABEL = 'PaperMC 1.20.4–1.21.x · Bedrock 26.60+ (NetherNet)';
 
 interface ServerBuilderViewProps {
   config: ServerConfig;
@@ -146,6 +150,20 @@ export function ServerBuilderView({
           <p className="max-w-xl text-sm leading-7 text-slate-600 sm:text-[15px]">
             GeyserMC와 Floodgate, ViaVersion 최신 빌드를 자동으로 결합해 PC와 스마트폰(안드로이드·iOS) 유저가 하나의 월드에서 함께 플레이할 수 있는 실행 패키지를 생성합니다.
           </p>
+          {/* 지원 MC 버전 · 최종 업데이트 배지 — 초보자가 게임 버전 범위를 첫 화면에서 바로 확인 */}
+          <ul
+            aria-label="지원 버전 및 최종 업데이트"
+            data-testid="supported-version-badge"
+            className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] font-semibold"
+          >
+            <li className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200/70 bg-emerald-50/80 px-2.5 py-1 text-emerald-800">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
+              지원 버전 · {SUPPORTED_VERSION_LABEL}
+            </li>
+            <li className="rounded-lg border border-hairline bg-white/80 px-2.5 py-1 text-slate-600">
+              최종 업데이트 {RELEASE_DATE} ({RELEASE_TAG})
+            </li>
+          </ul>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -749,23 +767,70 @@ export function ServerBuilderView({
             </div>
 
             <div className="space-y-4 border-t border-hairline bg-white p-5">
-              <label className="flex min-h-11 cursor-pointer items-start gap-2.5 py-1 text-xs leading-relaxed text-slate-600">
-                <input
-                  type="checkbox"
-                  checked={config.acceptEula}
-                  onChange={(e) => onChange((prev) => ({ ...prev, acceptEula: e.target.checked }))}
-                  className="mt-0.5 h-[18px] w-[18px] shrink-0 cursor-pointer rounded-md border-slate-300 accent-emerald-600 focus:ring-emerald-500"
-                />
-                <span>
-                  Minecraft EULA(최종 사용자 라이선스 계약)에 동의하며 <code className="font-mono text-slate-800">eula=true</code>로 패키지를 생성합니다.
-                </span>
-              </label>
+              {/* Mojang EULA 명시적 동의 — 기본값은 미동의(false), 동의해야만 eula=true 로 생성·다운로드된다. */}
+              <div
+                data-testid="eula-consent-block"
+                data-eula-accepted={config.acceptEula ? 'true' : 'false'}
+                className={`rounded-xl border p-3 transition-colors ${
+                  config.acceptEula
+                    ? 'border-emerald-200/80 bg-emerald-50/50'
+                    : 'border-amber-200 bg-amber-50/60'
+                }`}
+              >
+                <div className="flex min-h-11 items-start gap-2.5 py-1">
+                  <input
+                    id="acceptEula"
+                    type="checkbox"
+                    checked={config.acceptEula}
+                    onChange={(e) => onChange((prev) => ({ ...prev, acceptEula: e.target.checked }))}
+                    aria-describedby="acceptEulaHelp"
+                    className="mt-0.5 h-[18px] w-[18px] shrink-0 cursor-pointer rounded-md border-slate-300 accent-emerald-600 focus:ring-emerald-500"
+                  />
+                  <div className="min-w-0 text-xs leading-relaxed text-slate-700">
+                    <label htmlFor="acceptEula" className="cursor-pointer">
+                      <strong className="font-semibold text-slate-900">
+                        Minecraft EULA(최종 사용자 라이선스 계약)에 동의합니다
+                      </strong>
+                      <span className="text-slate-600">
+                        {' '}— 동의한 경우에만 <code className="font-mono text-slate-800">eula=true</code> 로 패키지를
+                        생성합니다.
+                      </span>
+                    </label>
+                    <span className="mt-0.5 block text-[11px] text-slate-500">
+                      공식 약관:{' '}
+                      <a
+                        href="https://aka.ms/MinecraftEULA"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-emerald-700 underline underline-offset-2 hover:text-emerald-800"
+                      >
+                        https://aka.ms/MinecraftEULA
+                      </a>
+                    </span>
+                  </div>
+                </div>
+                <p
+                  id="acceptEulaHelp"
+                  role="status"
+                  className={`mt-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium leading-relaxed ${
+                    config.acceptEula
+                      ? 'bg-emerald-100/60 text-emerald-900'
+                      : 'bg-amber-100/80 text-amber-900'
+                  }`}
+                >
+                  {config.acceptEula
+                    ? 'eula.txt 에 eula=true 가 기록됩니다. 서버를 켜기 전에 위 공식 약관을 꼭 확인해 주세요.'
+                    : '위 Minecraft EULA 동의에 체크해야 서버 팩(ZIP)을 만들 수 있어요. 체크 전에는 다운로드 버튼이 잠깁니다.'}
+                </p>
+              </div>
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <button
                   type="button"
                   onClick={() => onDownloadBundle(false)}
-                  disabled={isDownloading}
+                  disabled={isDownloading || !config.acceptEula}
+                  aria-describedby={!config.acceptEula ? 'acceptEulaHelp' : undefined}
+                  title={!config.acceptEula ? 'Minecraft EULA에 먼저 동의해 주세요' : undefined}
                   className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white shadow-primary transition-all hover:bg-emerald-800 active:translate-y-px disabled:cursor-default disabled:opacity-60"
                 >
                   <Download className="h-4 w-4 shrink-0" />

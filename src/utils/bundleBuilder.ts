@@ -596,7 +596,12 @@ export async function buildClientBundleZip(
   const zip = new JSZip();
 
   zip.file('server.properties', buildServerProperties(cfg));
-  zip.file('eula.txt', `eula=${cfg.acceptEula ? 'true' : 'false'}\n`);
+  // eula=true 는 사용자가 빌더의 Minecraft EULA 체크박스로 동의한 경우에만 기록된다.
+  // (viewer.py 의 자동 동의 eula.txt 와 같은 주석 형식 · 공식 약관 https://aka.ms/MinecraftEULA)
+  zip.file(
+    'eula.txt',
+    `# By setting eula=true you agree to https://aka.ms/MinecraftEULA\neula=${cfg.acceptEula ? 'true' : 'false'}\n`
+  );
   zip.file('plugins/Geyser-Spigot/config.yml', buildGeyserConfig(cfg));
   if (cfg.authMode === 'floodgate') {
     zip.file('plugins/floodgate/config.yml', buildFloodgateConfig(cfg));

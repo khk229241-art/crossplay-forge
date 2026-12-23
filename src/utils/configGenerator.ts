@@ -27,7 +27,9 @@ export function createDefaultConfig(): ServerConfig {
     includeChunky: false,
     includeSpark: false,
     networkMode: 'playit',
-    acceptEula: true,
+    // Mojang EULA(https://aka.ms/MinecraftEULA)는 기본값으로 미리 동의하지 않는다.
+    // 사용자가 빌더의 EULA 체크박스로 명시적으로 동의한 경우에만 eula=true 로 생성된다.
+    acceptEula: false,
     includeJars: false,
     publicHost: 'play.example-server.gg',
     optimizationPreset: 'balanced',

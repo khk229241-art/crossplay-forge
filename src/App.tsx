@@ -25,6 +25,10 @@ import {
 
 const STORAGE_KEY = 'crossplay_forge_config_v1';
 
+/** EULA 미동의 상태에서 ZIP 다운로드를 시도했을 때 보여 주는 공통 안내 (서버 빌더 체크박스로 유도) */
+const EULA_REQUIRED_NOTICE =
+  'Minecraft EULA(https://aka.ms/MinecraftEULA)에 동의해야 서버 팩을 만들 수 있어요. 서버 빌더의 "Minecraft EULA 동의" 체크박스를 먼저 켜 주세요.';
+
 function downloadBlobFile(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -55,7 +59,9 @@ export default function App() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        return { ...createDefaultConfig(), ...JSON.parse(saved) };
+        const parsed = JSON.parse(saved) as Partial<ServerConfig>;
+        // Minecraft EULA 동의는 저장해 두지 않고, 페이지를 열 때마다 체크박스로 명시적으로 새로 받는다.
+        return { ...createDefaultConfig(), ...parsed, acceptEula: false };
       }
     } catch {
       // ignore storage errors
@@ -167,6 +173,13 @@ export default function App() {
     const effectiveConfig = opts?.configOverride ?? config;
     const effectiveOverrides = opts?.customOverridesOverride ?? customOverrides;
 
+    // Mojang EULA 명시적 동의 가드 — 체크박스에 동의하지 않으면 ZIP 을 생성하지 않는다.
+    // (eula=true 를 미리 켜 둔 채 패키지를 만들지 않도록 모든 다운로드 경로의 단일 관문)
+    if (!effectiveConfig.acceptEula) {
+      showNotice(EULA_REQUIRED_NOTICE, 'error');
+      return false;
+    }
+
     // 비속어·가족 지칭/패드립 필터 (강제 차단) — 서버 이름·MOTD 및 업그레이드 override 포함
     const profanity = detectProfanityInBundleFields({
       serverName: effectiveConfig.serverName,
@@ -269,6 +282,19 @@ export default function App() {
    * 먼저 비속어 검사를 통과해야만 다운로드 2단계 안내 모달을 연다(비속어면 기존 빨간 오류 배너로 즉시 차단).
    */
   const handleRequestQuickDownload = () => {
+    // EULA 미동의 시 모달을 열지 않고 빌더의 체크박스로 안내한다.
+    if (!config.acceptEula) {
+      setActiveTab('builder');
+      showNotice(EULA_REQUIRED_NOTICE, 'error');
+      window.setTimeout(() => {
+        const checkbox = document.getElementById('acceptEula') as HTMLInputElement | null;
+        if (checkbox) {
+          checkbox.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          checkbox.focus({ preventScroll: true });
+        }
+      }, 100);
+      return;
+    }
     const profanity = detectProfanityInBundleFields({
       serverName: config.serverName,
       motd: config.motd,
