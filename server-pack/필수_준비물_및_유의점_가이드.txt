@@ -9,7 +9,7 @@ PC(Java)와 모바일·콘솔(Bedrock)이 함께 접속하는 마인크래프트
 
   · PC 대시보드(내 PC 브라우저)   : http://127.0.0.1:8787  (포트 8787)
   · 휴대폰 리모컨 브리지(같은 Wi-Fi) : HTTP 8765 / UDP 8766  (포트 8765)
-  · 마크 서버 접속 포트            : PC(Java) TCP 25565 / 모바일(Bedrock) UDP 19132
+  · 마크 서버 접속 포트            : PC(Java) TCP 25565 / 모바일(Bedrock) 19132 TCP+UDP (NetherNet)
   * 8787(대시보드)과 8765(휴대폰 리모컨)는 포트가 달라 동시에 켜도 됩니다.
 
 
@@ -96,7 +96,7 @@ PC(Java)와 모바일·콘솔(Bedrock)이 함께 접속하는 마인크래프트
          * 블루투스 브리지(RFCOMM)는 Windows에서 Python 3.9 이상 필요
   [ ] 7. (선택) ViaVersion / ViaBackwards 플러그인 — 구/신버전 호환용
   [ ] 8. (선택) Python 부가 패키지: psutil, qrcode, pillow, pywebview
-  [ ] 9. 방화벽 개방 (firewall.bat 관리자 실행: TCP 25565 / UDP 19132)
+  [ ] 9. 방화벽 개방 (firewall.bat 관리자 실행: TCP 25565 / UDP 19132 / TCP 19132)
   [ ] 10. 외부 친구 접속용: 공유기 포트포워딩 또는 Playit.gg 무료 터널링
 
 
@@ -127,13 +127,14 @@ PC(Java)와 모바일·콘솔(Bedrock)이 함께 접속하는 마인크래프트
 
 3. GeyserMC & Floodgate 플러그인 — 크로스플레이 핵심 (필수)
    · 다운로드: https://geysermc.org/download
-   · Geyser-Spigot.jar : 모바일·콘솔(Bedrock, UDP 19132)의 말을 PC(Java, TCP 25565)가
+   · Geyser-Spigot.jar : 모바일·콘솔(Bedrock, 19132 TCP+UDP · NetherNet)의 말을 PC(Java, TCP 25565)가
      알아듣게 실시간 "통역"해 주는 플러그인입니다.
    · Floodgate-Spigot.jar : 모바일 유저가 PC 계정 없이 Xbox 계정만으로 정품 서버
      (online-mode=true)에 들어오게 인증을 통과시켜 주는 플러그인입니다.
    · 두 파일 모두  server\plugins\  폴더에 넣습니다. 항상 "한 쌍"으로!
    · 첫 실행 뒤 생기는 server\plugins\Geyser-Spigot\config.yml 의 auth-type 값이
-     floodgate 여야 합니다. (대시보드가 서버 시작 시 자동으로 고쳐 줍니다)
+     floodgate 여야 하고, bedrock.transport 는 nethernet 이어야 합니다.
+     (Bedrock 26.60+ NetherNet 필수 · raknet이면 Terracotta 오류 · 대시보드가 서버 시작 시 자동으로 고쳐 줍니다)
    · Floodgate가 켜져 있으면 모바일 유저 닉네임 앞에 점(.)이 붙습니다. 예: .Steve
    · 같은 플러그인의 구버전+신버전을 함께 넣으면 충돌합니다. 한 버전만 남기세요.
 
@@ -194,14 +195,15 @@ PC(Java)와 모바일·콘솔(Bedrock)이 함께 접속하는 마인크래프트
    · 다른 집 친구(외부망) 접속 시 두 가지가 필요합니다.
      1) Windows Defender 방화벽: firewall.bat 우클릭 -> [관리자 권한으로 실행]
         - PC(Java)     : TCP 25565 인바운드 허용
-        - 모바일(Bedrock): UDP 19132 인바운드 허용
+        - 모바일(Bedrock): UDP 19132 + TCP 19132 인바운드 허용 (NetherNet 시그널링+게임)
         (이미 규칙이 있으면 중복 등록하지 않습니다)
      2) 공유기 포트포워딩 (공유기 관리 페이지에서 설정)
         - 외부/내부 TCP 25565 -> 서버 여는 PC의 내부 IPv4 주소
         - 외부/내부 UDP 19132 -> 서버 여는 PC의 내부 IPv4 주소
+        - 외부/내부 TCP 19132 -> 서버 여는 PC의 내부 IPv4 주소 (Bedrock 26.60+ 필수)
    · 포트포워딩이 막혀 있거나 이중 공유기(통신사 모뎀+사설 공유기) 환경이라면
      Playit.gg 같은 무료 터널링으로 외부 주소를 받을 수 있습니다.
-     (TCP 25565와 UDP 19132 터널을 각각 설정)
+     (TCP 25565와 Bedrock TCP+UDP 19132 터널을 각각 설정)
    · 8787(대시보드), 8765/8766(휴대폰 리모컨)은 외부에 열지 마세요.
 
 5. 친구 접속이 안 될 때 점검 순서 (위에서부터 하나씩)
@@ -209,7 +211,7 @@ PC(Java)와 모바일·콘솔(Bedrock)이 함께 접속하는 마인크래프트
    2단계: PC 본인 마크에서 127.0.0.1:25565 로 접속되는가?
    3단계: 같은 Wi-Fi의 폰/다른 PC에서 내부 IP(예: 192.168.x.x)로 접속되는가?
    4단계: firewall.bat을 [관리자 권한으로 실행]했을 때 오류가 없었는가?
-   5단계: 외부 친구라면 공유기 포트포워딩(TCP 25565 / UDP 19132)과 공인 IP
+   5단계: 외부 친구라면 공유기 포트포워딩(TCP 25565 / UDP 19132 / TCP 19132)과 공인 IP
           (또는 Playit.gg 주소)를 정확히 전달했는가?
 
 
@@ -296,8 +298,8 @@ PC(Java)와 모바일·콘솔(Bedrock)이 함께 접속하는 마인크래프트
    · [전체 환경 자동 진단 실행] 이 검사하는 것:
      실행 폴더 위치(Temp/OneDrive/Program Files/긴 경로/한글 경로), Python·선택 패키지,
      Java 버전·64비트, server.jar 크기·무결성·매니페스트(플러그인/모드 오배치 감지),
-     EULA, plugins\*.jar 손상·중복·Geyser/Floodgate 짝, Geyser auth-type·remote.port,
-     server.properties online-mode, world\session.lock, TCP 25565·UDP 19132·
+     EULA, plugins\*.jar 손상·중복·Geyser/Floodgate 짝, Geyser auth-type·remote.port·transport,
+     server.properties online-mode, world\session.lock, TCP 25565·UDP 19132·TCP 19132·
      패널 8787·브리지 8765 포트, 디스크 여유, RAM/프로파일 궁합, panel_config.json,
      인터넷 연결, 최근 오류 리포트
    · [오류 문구 직접 진단기]: 콘솔·커뮤니티에서 본 오류 문구를 붙여넣으면 원인과
@@ -329,6 +331,9 @@ PC(Java)와 모바일·콘솔(Bedrock)이 함께 접속하는 마인크래프트
   no main manifest / 플러그인을 server.jar에 넣음 | server\plugins\ 로 옮기고 PaperMC 코어 넣기
   Failed to bind to port (TCP 25565)            | 켜져 있는 중복 java.exe/서버 종료
   Unable to start Geyser / UDP 19132             | 중복 서버 종료, firewall.bat 관리자 실행
+  Terracotta / InitialConnection-149              | Geyser 최신 + transport: nethernet + TCP 19132 열기
+  Door / InitialConnection-83                     | UDP 19132 열기 + advertise-addresses 공인 IP
+  Door / InitialConnection-83 또는 NetherNet 13·122 | Geyser 최신 빌드, TCP+UDP 19132, 서버 재시작
   OutOfMemoryError / Java heap space            | Eco 모드 전환, 다른 무거운 앱 종료
   You need to agree to the EULA                 | [EULA 자동 동의] 또는 eula=true 저장
   Invalid login / Geyser auth-type 오류         | Floodgate 설치 확인 + Geyser 자동 수정
@@ -353,7 +358,7 @@ PC(Java)와 모바일·콘솔(Bedrock)이 함께 접속하는 마인크래프트
   서버실행.bat                        start_server.ps1 로 서버만 실행
   build_exe.bat                      PaperMC_PC_Server_v12.3.exe 빌드
   자동진단_실행.bat                   패널 없이 단독 오류·환경 진단
-  firewall.bat / remove_firewall.bat 방화벽 규칙(TCP 25565 / UDP 19132) 추가·삭제
+  firewall.bat / remove_firewall.bat 방화벽 규칙(TCP 25565 / UDP 19132 / TCP 19132) 추가·삭제
   리소스팩_자동변환.bat               java_packs(.zip) -> bedrock_packs(.mcpack)
   PC모드_베드락변환_분석기.bat         java_mods(.jar) 분석·자산 초안·AI 초안
   설명서_바로열기.bat                 1순위 설명서.txt 열기

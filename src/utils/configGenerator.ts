@@ -66,6 +66,14 @@ bedrock:
   address: 0.0.0.0
   port: ${cfg.bedrockPort}
   clone-remote-port: false
+  # Bedrock 26.60+ 는 NetherNet 전용입니다. raknet 이면 Terracotta / InitialConnection-149 가 납니다.
+  transport: nethernet
+  webrtc-port: 0
+  signaling:
+    mode: builtin
+    stun-discovery: true
+    # 공유기(NAT) 뒤에서 Door / InitialConnection-83 이 나면 공인 IP 를 적으세요: ["내공인IP:${cfg.bedrockPort}"]
+    advertise-addresses: []
   motd1: "${cfg.serverName.replace(/"/g, '\\"')}"
   motd2: "${cfg.motd.replace(/"/g, '\\"')}"
   server-name: "${cfg.serverName.replace(/"/g, '\\"')}"

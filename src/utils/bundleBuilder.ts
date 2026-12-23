@@ -73,6 +73,14 @@ bedrock:
   address: 0.0.0.0
   port: ${cfg.bedrockPort}
   clone-remote-port: false
+  # Bedrock 26.60+ 는 NetherNet 전용입니다. raknet 이면 Terracotta / InitialConnection-149 가 납니다.
+  transport: nethernet
+  webrtc-port: 0
+  signaling:
+    mode: builtin
+    stun-discovery: true
+    # 공유기(NAT) 뒤에서 Door / InitialConnection-83 이 나면 공인 IP 를 적으세요: ["내공인IP:${cfg.bedrockPort}"]
+    advertise-addresses: []
   motd1: "${cfg.serverName.replace(/"/g, '\\"')}"
   motd2: "${cfg.motd.replace(/"/g, '\\"')}"
   server-name: "${cfg.serverName.replace(/"/g, '\\"')}"
@@ -224,7 +232,7 @@ chcp 65001 >nul
 title ${cfg.serverName} - CrossPlay Forge Server
 echo ===================================================
 echo  ${cfg.serverName} (PC Java + Mobile Bedrock)
-echo  Java Port: ${cfg.javaPort}/TCP  ^|  Mobile Port: ${cfg.bedrockPort}/UDP
+echo  Java Port: ${cfg.javaPort}/TCP  ^|  Mobile Port: ${cfg.bedrockPort}/UDP+TCP (NetherNet)
 echo ===================================================
 echo.
 
@@ -326,8 +334,10 @@ function buildReadmeGuide(cfg: BundleRequestPayload, catalog: CatalogPayload): s
 
 2. 포트 안내 (가장 중요!)
 - PC(자바 에디션) 접속 포트: ${cfg.javaPort} (반드시 TCP)
-- 모바일(베드락 에디션) 접속 포트: ${cfg.bedrockPort} (반드시 UDP)
-  * 대부분의 모바일 접속 실패 원인은 ${cfg.bedrockPort} 포트를 TCP로 열거나 방화벽에서 UDP를 막아두기 때문입니다.
+- 모바일(베드락 에디션) 접속 포트: ${cfg.bedrockPort} (TCP 와 UDP 를 둘 다 열어야 합니다!)
+  * 최신 Bedrock 26.60+ 는 NetherNet 을 쓰므로, 서버 찾기(TCP) + 게임 통신(UDP) 이 둘 다 필요합니다.
+  * TCP 가 막히면 Terracotta(InitialConnection-149), UDP 가 막히거나 공유기(NAT) 뒤면 Door(InitialConnection-83) 오류가 납니다.
+  * Geyser config.yml 의 bedrock.transport 는 nethernet 으로 설정되어 있어야 합니다(이 패키지에 이미 포함).
 
 3. 선택한 네트워크 방식: ${
     cfg.networkMode === 'playit'
@@ -338,15 +348,16 @@ function buildReadmeGuide(cfg: BundleRequestPayload, catalog: CatalogPayload): s
   }
 ${
   cfg.networkMode === 'playit'
-    ? `- playit.gg 에이전트를 PC에 설치하고 터널 2개를 생성하세요:
+    ? `- playit.gg 에이전트를 PC에 설치하고 터널을 만드세요:
   1) Minecraft Java (TCP -> localhost:${cfg.javaPort})
-  2) Minecraft Bedrock (UDP -> localhost:${cfg.bedrockPort})
+  2) Minecraft Bedrock (TCP+UDP -> localhost:${cfg.bedrockPort}) — NetherNet 은 같은 번호의 TCP 와 UDP 를 모두 씁니다.
 - 모바일 친구에게는 Bedrock 터널의 주소와 포트를 알려주시면 됩니다.`
     : cfg.networkMode === 'port-forward'
-      ? `- 공유기 관리자 페이지에서 이 PC의 내부 IP로 아래 2개 포트를 여세요:
+      ? `- 공유기 관리자 페이지에서 이 PC의 내부 IP로 아래 포트를 여세요:
   1) TCP ${cfg.javaPort}
-  2) UDP ${cfg.bedrockPort}`
-      : `- 같은 와이파이/공유기에 연결된 휴대폰에서 PC의 내부 IP(예: 192.168.0.x)와 포트 ${cfg.bedrockPort}로 접속하세요.`
+  2) UDP ${cfg.bedrockPort}
+  3) TCP ${cfg.bedrockPort} (NetherNet 시그널링 — Bedrock 26.60+ 필수)`
+      : `- 같은 와이파이/공유기에 연결된 휴대폰에서 PC의 내부 IP(예: 192.168.0.x)와 포트 ${cfg.bedrockPort}로 접속하세요. (방화벽에서 TCP·UDP ${cfg.bedrockPort} 둘 다 허용)`
 }
 
 4. 모바일 마인크래프트 적용된 편의 업그레이드

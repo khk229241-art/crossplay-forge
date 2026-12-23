@@ -60,6 +60,17 @@ def check_bedrock_raknet(port: int = 19132, host: str = "127.0.0.1", timeout: fl
         return False
 
 
+def check_bedrock_open(port: int = 19132) -> bool:
+    """Bedrock 26.60+ NetherNet 은 TCP(시그널링)를 쓰므로 TCP 19132 가 열려 있으면 생존으로 보고,
+    구버전 RakNet 만 쓰는 경우를 위해 UDP Unconnected Ping 도 확인합니다."""
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=0.4):
+            return True
+    except OSError:
+        pass
+    return check_bedrock_raknet(port=port, host="127.0.0.1", timeout=0.6)
+
+
 def get_ram_text() -> str:
     try:
         import ctypes
@@ -175,7 +186,7 @@ def handle_command(cmd_line: str, state: dict) -> str:
 
     if cmd == "STATUS":
         java_on = "열림" if check_java_port(25565) else "닫힘"
-        bed_on = "열림" if check_bedrock_raknet(19132) else "닫힘"
+        bed_on = "열림 (TCP+UDP NetherNet)" if check_bedrock_open(19132) else "닫힘"
         ram = get_ram_text()
         b_cnt = len(list(BACKUP_DIR.glob("world*.zip")))
         return (

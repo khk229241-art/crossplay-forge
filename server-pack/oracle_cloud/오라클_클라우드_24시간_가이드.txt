@@ -105,8 +105,9 @@ VM으로 들어오는 트래픽은 "OCI 보안 목록"과 "VM 내부 방화벽" 
      TCP      | 0.0.0.0/0   | 25565                  | Minecraft Java Edition
      UDP      | 0.0.0.0/0   | 19132                  | Bedrock/Geyser (플레이)
      TCP      | 0.0.0.0/0   | 19132                  | Bedrock/Geyser (NetherNet)
-   · GeyserMC 공식 문서(2026)는 Bedrock/Geyser가 UDP 19132와 함께 TCP 19132도 쓴다고
-     안내합니다. (최신 Bedrock은 TCP로 서버를 찾고 UDP로 플레이)
+   · Bedrock 26.60+ NetherNet 은 같은 번호의 TCP 19132(시그널링=서버 찾기)와 UDP 19132
+     (게임 통신)를 둘 다 씁니다. TCP 를 빼면 Terracotta(InitialConnection-149),
+     UDP·NAT 가 막히면 Door(InitialConnection-83) 오류가 납니다.
    · SSH 22는 기본으로 열려 있습니다. 그대로 두세요.
 3) 8765(휴대폰 브리지)는 여기서 열지 마세요. 필요하면 [7] SSH 터널을 씁니다.
    정말 직접 열어야 한다면 --open-bridge-port를 쓰고, Source CIDR을 0.0.0.0/0 대신
@@ -242,8 +243,12 @@ oracle_cloud\oracle_connect.bat 을 더블클릭합니다.
       (PC에서) scp -i "키" -r server\plugins ubuntu@공인IP:~/papermc/
   - GeyserMC 공식 문서 기준
     · 플러그인 위치: plugins 폴더
-    · Geyser 설정: /plugins/Geyser-Spigot/config.yml -> bedrock: port: 19132
-      (최신 NetherNet 사용 시 transport 설정은 공식 문서 안내를 따르세요)
+    · Geyser 설정: /plugins/Geyser-Spigot/config.yml -> bedrock: 아래에
+      port: 19132 · transport: nethernet · webrtc-port: 0 ·
+      signaling: {mode: builtin, stun-discovery: true}
+      (구버전 raknet 이면 Terracotta 오류 — Geyser 도 최신 빌드 1273+/1326+ 로 교체)
+      공유기(NAT)·도커 뒤에서 Door(83)가 나면 signaling.advertise-addresses 에
+      "공인 IP:19132" 를 적고 sudo systemctl restart papermc
     · Bedrock/Geyser 포트 19132는 UDP와 TCP를 모두 사용합니다. (OCI [3], iptables [5])
     · Floodgate를 쓰면 Bedrock 유저가 Java 계정 없이 접속할 수 있습니다.
       /plugins/Geyser-Spigot/config.yml 에서 auth-type: floodgate 로 변경

@@ -60,13 +60,13 @@ export function LiveDiagnosticsView({ config }: LiveDiagnosticsViewProps) {
       <section className="space-y-3">
         <p className="inline-flex items-start gap-2 break-keep rounded-full border border-hairline bg-white/70 px-3 py-1.5 text-[11px] font-semibold leading-[1.5] text-emerald-700 shadow-[0_1px_0_rgba(15,23,42,0.03)] backdrop-blur-sm sm:items-center sm:py-1">
           <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 sm:mt-0" aria-hidden="true" />
-          실시간 Java TCP 핸드셰이크 · Bedrock UDP RakNet 핑 검사
+          실시간 Java TCP 핸드셰이크 · Bedrock UDP(NetherNet) 핑 검사
         </p>
         <h1 className="font-display text-[28px] font-bold leading-[1.14] tracking-[-0.035em] text-slate-900 sm:text-4xl lg:text-[40px]">
           PC · 모바일 서버 접속 가능 여부 실시간 진단
         </h1>
         <p className="max-w-xl text-sm leading-7 text-slate-600 sm:text-[15px]">
-          내 컴퓨터에서 서버를 연 뒤 외부에서 모바일 친구가 실제로 들어올 수 있는지 검사합니다. PC 자바 포트(TCP)와 모바일 베드락 포트(UDP)를 동시에 핑 테스트하여 어느 쪽이 막혔는지 정확히 알려줍니다.
+          내 컴퓨터에서 서버를 연 뒤 외부에서 모바일 친구가 실제로 들어올 수 있는지 검사합니다. PC 자바 포트(TCP)와 모바일 베드락 포트를 동시에 핑 테스트하여 어느 쪽이 막혔는지 정확히 알려줍니다. (Bedrock 26.60+ NetherNet 은 같은 포트의 TCP·UDP 를 둘 다 씁니다)
         </p>
       </section>
 
@@ -103,7 +103,7 @@ export function LiveDiagnosticsView({ config }: LiveDiagnosticsViewProps) {
 
         <div className="sm:col-span-2">
           <label htmlFor="diag-bedrock" className="mb-1.5 block text-xs font-semibold text-slate-700">
-            모바일 포트 (UDP)
+            모바일 포트 (TCP+UDP)
           </label>
           <input
             id="diag-bedrock"
@@ -188,9 +188,9 @@ export function LiveDiagnosticsView({ config }: LiveDiagnosticsViewProps) {
             <div className="space-y-4 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs text-slate-500">모바일 베드락 에디션 (UDP {result.bedrockPort})</span>
+                  <span className="text-xs text-slate-500">모바일 베드락 에디션 (UDP+TCP {result.bedrockPort})</span>
                   <h2 className="font-display text-lg font-semibold text-slate-900">
-                    {result.bedrock.reachable ? '모바일 접속 가능' : '모바일 UDP 응답 없음'}
+                    {result.bedrock.reachable ? '모바일 접속 가능' : '모바일 Bedrock 응답 없음'}
                   </h2>
                 </div>
                 {result.bedrock.reachable ? (

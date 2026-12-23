@@ -20,7 +20,7 @@ echo   [4] 블루투스 리모컨 브리지    (RFCOMM 채널 4)
 echo   [5] 자동 오류·환경 진단       (error_advisor.py)
 echo   [6] 리소스팩 자동 변환        (java_packs -^> bedrock_packs)
 echo   [7] PC 모드(.jar) 분석기      (자산 추출 / AI 재구현 초안)
-echo   [8] 방화벽 규칙 추가          (TCP 25565 / UDP 19132)
+echo   [8] 방화벽 규칙 추가          (TCP 25565 / UDP·TCP 19132)
 echo   [9] 방화벽 규칙 삭제
 echo   [10] 설명서 열기              (1순위 설명서.txt / 주제별 정리.html / PaperMC 가이드)
 echo   [0] 종료

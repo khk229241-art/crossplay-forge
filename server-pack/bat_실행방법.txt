@@ -238,7 +238,7 @@
       -ExecutionPolicy Bypass 로 실행하므로, PowerShell 실행 정책을 바꿀 필요도 없습니다.
 
   ★ 관리자 권한이 "필요한" 파일
-      - firewall.bat          → Windows 방화벽에 TCP 25565 · UDP 19132 규칙 추가
+      - firewall.bat          → Windows 방화벽에 TCP 25565 · UDP 19132 · TCP 19132 규칙 추가
       - remove_firewall.bat   → 추가한 방화벽 규칙 삭제
       - (보안 설정을 직접 바꿀 때) 스마트 앱 컨트롤 끄기 · Defender 폴더 제외 등
 
@@ -273,7 +273,10 @@
 
   ★ 실수로 "취소"를 눌렀거나 팝업이 안 떴을 때
     1) firewall.bat 을 마우스 오른쪽 → "관리자 권한으로 실행".
-       (TCP 25565 · UDP 19132 규칙을 추가합니다.)
+       (TCP 25565 · UDP 19132 · TCP 19132 규칙을 추가합니다. TCP 19132 는 Bedrock 26.60+ NetherNet 시그널링용입니다.)
+    ※ Bedrock 26.60+ 는 NetherNet 전용이라 Geyser config.yml 의 bedrock.transport: nethernet 과
+       TCP 19132 + UDP 19132 둘 다 필요합니다. 빠지면 모바일에서 Terracotta(InitialConnection-149) /
+       Door(InitialConnection-83) 오류가 납니다.
     2) 또는 Windows 보안 → 방화벽 및 네트워크 보호 → 고급 설정 →
        인바운드 규칙 → 새 규칙, 으로 직접 추가할 수도 있습니다.
     3) 규칙을 지우려면 remove_firewall.bat 을 관리자 권한으로 실행합니다.
@@ -282,7 +285,7 @@
     - 내 PC 의 Wi-Fi 가 "공용"으로 설정되어 있으면 방화벽이 더 막습니다.
       설정 → 네트워크 및 인터넷 → Wi-Fi → 네트워크 프로필 유형 → "개인" 으로 변경.
     - 친구에게 알려 줄 주소는 대시보드의 [친구에게 보낼 주소 복사] 를 쓰세요.
-      (PC 주소: 내부 IP:25565 · 모바일 주소: 내부 IP / 포트 19132)
+      (PC 주소: 내부 IP:25565 · 모바일 주소: 내부 IP / 포트 19132 — 반드시 TCP+UDP 규칙 둘 다)
     - PC 와 친구가 "같은 공유기(Wi-Fi)" 에 있어야 내부 IP 로 접속됩니다.
 
 

@@ -1382,22 +1382,61 @@ def ensure_eula_accepted():
 
 
 def ensure_geyser_floodgate():
-    """Geyser config.yml이 존재하고 auth-type: online이면 auth-type: floodgate로 자동 보정합니다."""
+    """Geyser config.yml 의 auth-type: online 을 floodgate 로, bedrock.transport 가 nethernet/both 가 아니면 nethernet 으로 자동 보정합니다."""
     if not os.path.exists(GEYSER_CONFIG_FILE):
         return False
     with file_lock:
         try:
             with open(GEYSER_CONFIG_FILE, "r", encoding="utf-8", errors="ignore") as f:
                 content = f.read()
-            if re.search(r"(?m)^(\s*auth-type\s*:\s*)online\b", content):
+            new_content = content
+            changed_items = []
+            if re.search(r"(?m)^(\s*auth-type\s*:\s*)online\b", new_content):
                 new_content = re.sub(
                     r"(?m)^(\s*auth-type\s*:\s*)online\b",
                     r"\1floodgate",
-                    content,
+                    new_content,
                     count=1
                 )
+                changed_items.append("auth-type: floodgate")
+            # Bedrock 26.60+ NetherNet: bedrock.transport 가 nethernet 이 아니면(구버전 raknet/누락) 고칩니다.
+            m_bed = re.search(r"(?m)^([ \t]*)bedrock\s*:[ \t]*(\r?\n|$)", new_content)
+            if m_bed:
+                base_indent = len(m_bed.group(1))
+                nl = "\r\n" if m_bed.group(2) == "\r\n" else "\n"
+                after_header = m_bed.end()
+                # bedrock 섹션 범위 안에서 transport 줄 탐색
+                lines = new_content[after_header:].splitlines(keepends=True)
+                transport_line = None
+                transport_val = ""
+                for ln in lines:
+                    stripped = ln.strip()
+                    if not stripped:
+                        continue
+                    ind = len(ln) - len(ln.lstrip())
+                    if not stripped.startswith("#") and ind <= base_indent:
+                        break
+                    if stripped.startswith("#"):
+                        continue
+                    tm = re.match(r"^([ \t]*)transport\s*:\s*(.*?)\s*$", ln.rstrip("\r\n"))
+                    if tm:
+                        transport_line = ln
+                        transport_val = tm.group(2).strip().strip('"\'').lower()
+                        break
+                if transport_line is None:
+                    new_content = new_content[:after_header] + "  transport: nethernet" + nl + new_content[after_header:]
+                    changed_items.append("transport: nethernet")
+                elif transport_val not in ("nethernet", "both"):
+                    line_nl = "\r\n" if transport_line.endswith("\r\n") else ("\n" if transport_line.endswith("\n") else "")
+                    t_indent = re.match(r"^([ \t]*)", transport_line).group(1)
+                    new_line = f"{t_indent}transport: nethernet{line_nl}"
+                    pos = new_content.find(transport_line, after_header)
+                    if pos != -1:
+                        new_content = new_content[:pos] + new_line + new_content[pos + len(transport_line):]
+                        changed_items.append("transport: nethernet")
+            if new_content != content:
                 atomic_write_text(GEYSER_CONFIG_FILE, new_content)
-                add_log("[Geyser] config.yml의 auth-type을 online -> floodgate로 자동 수정했습니다.", level="ACTION")
+                add_log("[Geyser] config.yml 자동 수정: " + ", ".join(changed_items), level="ACTION")
                 return True
         except Exception as e:
             add_log(f"[Geyser 경고] config.yml 자동 보정 실패: {e}", level="ERROR")
@@ -1750,6 +1789,8 @@ def start_server():
         br_port = get_configured_bedrock_port()
         if is_udp_port_in_use(br_port):
             add_log(f"[경고] 모바일(Bedrock) UDP 포트 {br_port}가 이미 사용 중일 수 있습니다. Geyser 시작 실패 시 중복 서버를 종료하세요.", level="WARN")
+        if is_port_in_use(br_port):
+            add_log(f"[경고] 모바일(Bedrock) TCP 포트 {br_port}(NetherNet 시그널링)가 이미 사용 중일 수 있습니다. Geyser 시작 실패 시 중복 서버를 종료하세요.", level="WARN")
 
         manual_stop = False
         ensure_eula_accepted()
@@ -2973,7 +3014,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     return self.send_json({"ok": False, "message": f"변환 오류: {e}", "diagnosis": active_diagnosis})
             if self.path == "/api/fix-geyser":
                 changed = ensure_geyser_floodgate()
-                msg = "auth-type을 floodgate로 수정했습니다." if changed else "수정할 항목이 없거나 config.yml이 아직 없습니다."
+                msg = "auth-type·transport(nethernet)을 수정했습니다. 서버를 재시작하세요." if changed else "수정할 항목이 없거나 config.yml이 아직 없습니다."
                 return self.send_json({"ok": True, "message": msg})
             if self.path == "/api/fix-eula":
                 changed = ensure_eula_accepted()

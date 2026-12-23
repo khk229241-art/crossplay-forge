@@ -22,7 +22,7 @@
 
   · PC 대시보드(내 PC 브라우저 전용) : http://127.0.0.1:8787
   · 휴대폰 리모컨 브리지(같은 Wi-Fi)  : HTTP 8765 / PC 자동 찾기 UDP 8766
-  · 마크 서버 접속                   : PC(Java) TCP 25565 / 모바일(Bedrock) UDP 19132
+  · 마크 서버 접속                   : PC(Java) TCP 25565 / 모바일(Bedrock) 19132 TCP+UDP (NetherNet)
   ※ 대시보드(8787)와 휴대폰 리모컨(8765)은 번호가 달라 동시에 켜도 충돌하지 않습니다.
 
   ※ 이 zip에는 서버 코어(server.jar)와 Geyser·Floodgate 플러그인,
@@ -68,7 +68,8 @@
   2) Geyser-Spigot + Floodgate  (실행 스크립트가 자동 다운로드)
        · Geyser = PC(Java) 서버에 모바일(Bedrock) 친구가 들어오게 해 주는 "통역 플러그인"
        · Floodgate = 모바일 친구가 PC 계정 없이도 들어오게 해 주는 짝꿍 플러그인
-  3) plugins/Geyser-Spigot/config.yml 에서 enable-custom-content: true 켜기
+  3) plugins/Geyser-Spigot/config.yml 에서 enable-custom-content: true 켜기 ·
+     bedrock.transport: nethernet (Bedrock 26.60+ NetherNet 필수 · raknet이면 Terracotta 오류)
        · 뜻: "서버의 커스텀 아이템·리소스팩을 모바일 친구에게도 보여 줘" 라는 스위치.
        · 순서: ① 메모장으로 config.yml 열기 → ② enable-custom-content: false 찾기
                → ③ false 를 true 로 바꿔 저장 → ④ 서버 재시작
@@ -194,9 +195,9 @@
   [ ] 5단계. 친구 초대 & 휴대폰 접속
       · 같은 Wi-Fi 친구: 대시보드 [🔗 초대·접속] → [카톡·디코용 초대장 복사]
           PC(Java) : 내부 IP:25565
-          모바일(Bedrock) : 주소 = 내부 IP / 포트 = 19132
+          모바일(Bedrock) : 주소 = 내부 IP / 포트 = 19132 (TCP+UDP · NetherNet)
       · 외부 친구: firewall.bat 관리자 실행 + 공유기 포트포워딩
-          (TCP 25565 / UDP 19132, 필요 시 TCP 19132도) → 4-2 참고
+          (TCP 25565 / UDP 19132 / TCP 19132) → 4-2 참고
       · 휴대폰 리모컨: 모바일앱_실행.bat 실행 → 검은 창의 PIN·주소를
           PaperMC_Remote_v12.3.apk 또는 브라우저(http://PC IP:8765)에 입력
       · 내 PC 접속 시험: PC 마크에서 127.0.0.1:25565 접속해 보기
@@ -237,7 +238,8 @@
                                  PyInstaller 자동 설치. EXE는 반드시 이 폴더 안에 둘 것.
   · firewall.bat                 방화벽 인바운드 규칙 추가(관리자 자동 요청):
                                  "Minecraft Java (TCP 25565)" / "Minecraft Bedrock (UDP 19132)"
-  · remove_firewall.bat          위 두 방화벽 규칙 삭제
+                                 / "Minecraft Bedrock TCP (TCP 19132)" (NetherNet)
+  · remove_firewall.bat          위 세 방화벽 규칙 삭제
   · 자동진단_실행.bat            error_advisor.py 단독 실행. 패널이 안 켜질 때.
   · 리소스팩_자동변환.bat        java_packs\*.zip → bedrock_packs\*.mcpack 변환.
                                  Y를 누르면 server\plugins\Geyser-Spigot\packs\ 로도 복사.
@@ -324,23 +326,23 @@
    1) PC와 친구 기기가 같은 공유기(Wi-Fi 이름)에 연결돼 있는지 확인
    2) 대시보드 [🔗 초대·접속] → [카톡·디코용 초대장 복사] → 친구에게 보내기
       · PC(Java): 내부 IP(192.168.x.x) + 포트 25565
-      · 모바일(Bedrock): 주소 = 내부 IP, 포트 = 19132
+      · 모바일(Bedrock): 주소 = 내부 IP, 포트 = 19132 (TCP+UDP · NetherNet)
       · 모바일 원클릭 링크·QR 코드도 같은 탭에서 확인
 
   [B] 외부(다른 집) 친구
    1) Windows 네트워크가 "개인 네트워크"인지 확인
       (설정 → 네트워크 및 인터넷 → 지금 쓰는 Wi-Fi → 개인 네트워크)
    2) firewall.bat 더블클릭 → UAC 창 [예]
-      → "Minecraft Java (TCP 25565)" + "Minecraft Bedrock (UDP 19132)" 규칙 추가
+      → "Minecraft Java (TCP 25565)" + "Minecraft Bedrock (UDP 19132)" + "Minecraft Bedrock TCP (TCP 19132)" 규칙 추가
    3) 공유기 관리 페이지(보통 192.168.0.1 / 192.168.1.1) → 포트포워딩
       · 외부 25565 → 내부 PC IP:25565 (TCP)
       · 외부 19132 → 내부 PC IP:19132 (UDP)
-      · 모바일이 안 되면 TCP 19132 도 함께 추가(구성에 따라 필요)
+      · 외부 19132 → 내부 PC IP:19132 (TCP) — NetherNet 시그널링, Bedrock 26.60+ 필수
       · PC 내부 IP가 바뀌지 않게 DHCP 고정(예약) 권장
    4) 공유기 WAN IP(또는 "내 IP" 검색) = 공인 IP 확인
    5) 친구에게 공인 IP:25565 (Java) / 공인 IP · 포트 19132 (모바일) 전달
    6) 공유기 설정이 어렵거나 이중 공유기(CGNAT)면 Playit.gg 같은 무료 터널 사용
-      (TCP 25565 / UDP 19132 각각 등록)
+      (TCP 25565 / Bedrock TCP+UDP 19132 각각 등록)
 
   [C] 안 될 때 점검 순서
    □ 서버 콘솔에 Done! 이 떴나요?
@@ -595,6 +597,7 @@
     수동(관리자 명령 프롬프트):
       netsh advfirewall firewall delete rule name="Minecraft Java (TCP 25565)"
       netsh advfirewall firewall delete rule name="Minecraft Bedrock (UDP 19132)"
+      netsh advfirewall firewall delete rule name="Minecraft Bedrock TCP (TCP 19132)"
     또는 Win+R → wf.msc → 인바운드 규칙에서 해당 항목 삭제·사용 안 함
   · 브리지 첫 실행 때 Windows Defender 방화벽 창이 뜨면
     "개인 네트워크"만 허용하세요.
@@ -708,7 +711,7 @@ Q3. 8787·8765·8766이 헷갈려요.
   → 8787=PC 대시보드(viewer.py, 내 PC 전용)
     8765=휴대폰 리모컨(mobile_bridge.py, HTTP, 같은 Wi-Fi)
     8766=휴대폰 앱의 PC 자동 찾기(UDP)
-    25565=PC(Java) 서버 / 19132=모바일(Bedrock) 서버
+    25565=PC(Java) 서버 / 19132=모바일(Bedrock) 서버 (TCP+UDP · NetherNet)
     하는 일과 번호가 달라 동시에 켜도 충돌하지 않습니다.
 
 Q4. 대시보드를 두 번 실행했더니 창이 두 개 떠요.
@@ -775,7 +778,7 @@ Q17. 친구가 접속하지 못할 때 점검 순서
     2) PC 본인 마크에서 127.0.0.1:25565 접속되나요?
     3) 같은 Wi-Fi의 폰/PC에서 내부 IP로 접속되나요?
     4) firewall.bat 관리자 실행이 정상인가요?
-    5) 외부 친구라면 공유기 포트포워딩(TCP 25565 / UDP 19132, 필요 시 TCP 19132)과
+    5) 외부 친구라면 공유기 포트포워딩(TCP 25565 / UDP 19132 / TCP 19132)과
        공인 IP 또는 Playit.gg 주소를 정확히 전달했나요?
 
 Q18. 한글·글자가 깨져요 / 글자가 네모로 보여요.
@@ -832,6 +835,22 @@ Q25. 오라클 VM 연결·SSH가 안 돼요.
   → oracle_connect.bat [1] 연결 설정 저장에서 공용 IP·ubuntu·키 경로를 확인하고,
     키 파일 권한이 너무 열려 있으면 icacls로 본인만 읽기로 바꾸세요.
     이 패키지의 실제 오라클 VM ssh/scp 실행은 확인하지 못했습니다(미검증).
+
+Q26. 모바일 마크에서 Terracotta / Door / NetherNet 오류가 나요.
+  → Bedrock 26.60+ 는 NetherNet 으로만 접속합니다. ① Geyser-Spigot.jar 를 최신
+    빌드로 교체(26.60+ 는 빌드 1273 이상, 26.70+ 는 1326 이상) ② server\plugins\
+    Geyser-Spigot\config.yml 의 bedrock: 아래에 transport: nethernet ·
+    webrtc-port: 0 · signaling: {mode: builtin, stun-discovery: true} ③ firewall.bat
+    관리자 실행으로 TCP 19132 와 UDP 19132 를 둘 다 허용 ④ 공유기 포트포워딩·
+    playit.gg Bedrock 터널도 TCP+UDP 19132 ⑤ 서버 안전 재시작 후 latest.log 에
+    "Built-in signaling started on http://0.0.0.0:19132" 확인.
+    · InitialConnection-149 = Terracotta (transport가 raknet/구버전이거나 TCP 19132 막힘)
+    · InitialConnection-83  = Door (UDP 19132 막힘·공유기 NAT → config.yml 의
+      bedrock.signaling.advertise-addresses 에 "내 공인 IP:19132" 를 적고 재시작)
+    · InitialConnection-13  = NetherNet (서버 응답 없음 — 주소/포트·서버 켜짐 확인)
+    · InitialConnection-122 = NetherNet (열린 뒤 끊김 — Geyser 최신 빌드로 교체)
+    대시보드 [🩺 진단·도움말]의 [Geyser floodgate 자동 수정] 버튼은 auth-type 과
+    transport 를 함께 nethernet 으로 고칩니다.
 
 
 ================================================================
@@ -960,6 +979,7 @@ Q25. 오라클 VM 연결·SSH가 안 돼요.
   ● 방화벽 규칙 삭제(관리자 cmd)
       netsh advfirewall firewall delete rule name="Minecraft Java (TCP 25565)"
       netsh advfirewall firewall delete rule name="Minecraft Bedrock (UDP 19132)"
+      netsh advfirewall firewall delete rule name="Minecraft Bedrock TCP (TCP 19132)"
   ● 오라클 VM 설치(VM 안에서)
       bash ~/papermc/setup_oracle_mc.sh --dry-run
       bash ~/papermc/setup_oracle_mc.sh --accept-eula --open-ports --install-service
@@ -992,7 +1012,9 @@ Q25. 오라클 VM 연결·SSH가 안 돼요.
   · 포트포워딩 : 공유기에서 "이 번호 손님은 이 PC로" 안내판을 세우는 일.
   · RFCOMM / SPP : 블루투스로 글자를 주고받는 시리얼 통신 방식. 채널 4 사용.
   · 바이트코드(*.class) : Java 프로그램의 중간 코드. Bedrock으로 자동 변환 불가.
-  · Bedrock : 모바일·콘솔·Windows 10 에디션. 접속 포트 UDP 19132.
+  · Bedrock : 모바일·콘솔·Windows 10 에디션. 접속 포트 19132 (TCP+UDP · NetherNet, 구버전 RakNet).
+  · NetherNet : Bedrock 26.60+ 전용 연결 방식. 서버 찾기 TCP 19132 + 게임 UDP 19132.
+    TCP가 막히면 Terracotta(InitialConnection-149), UDP·NAT면 Door(InitialConnection-83).
   · Java Edition : PC 정식 자바 에디션. 접속 포트 TCP 25565.
   · PIN : 휴대폰 리모컨 6자리 비밀번호.
   · UAC : Windows 관리자 권한 확인 창. [예]를 누름.

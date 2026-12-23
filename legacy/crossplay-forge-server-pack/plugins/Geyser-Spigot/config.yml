@@ -3,6 +3,12 @@ bedrock:
   address: 0.0.0.0
   port: 19132
   clone-remote-port: false
+  transport: nethernet
+  webrtc-port: 0
+  signaling:
+    mode: builtin
+    stun-discovery: true
+    advertise-addresses: []
   motd1: "우리들의 크로스플레이 서버"
   motd2: "PC 자바 + 모바일 베드락 통합 생존 서버"
   server-name: "우리들의 크로스플레이 서버"

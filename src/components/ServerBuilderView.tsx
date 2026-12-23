@@ -200,7 +200,7 @@ export function ServerBuilderView({
           <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
             <span>모바일 브리지</span>
             <span className="rounded-md border border-emerald-200/70 bg-emerald-50 px-1.5 py-0.5 font-mono tabular-nums text-emerald-700">
-              UDP {config.bedrockPort}
+              UDP+TCP {config.bedrockPort}
             </span>
           </div>
           <p className="mt-2.5 font-display text-[17px] font-semibold tracking-tight text-slate-900">
@@ -346,7 +346,7 @@ export function ServerBuilderView({
 
               <div>
                 <label htmlFor="bedrockPort" className={LABEL_CLASS}>
-                  모바일 포트 (UDP)
+                  모바일 포트 (TCP+UDP · NetherNet)
                 </label>
                 <input
                   id="bedrockPort"

@@ -158,6 +158,20 @@ export function analyzeExistingServer(input: ImportedFilesInput): ExistingServer
   const bedrockPort = Number(bedrockObj.port || 19132);
   const javaPort = Number(props['server-port'] || 25565);
 
+  const currentTransport = bedrockObj.transport === undefined ? '' : String(bedrockObj.transport).trim().toLowerCase();
+  if (currentTransport !== 'nethernet' && currentTransport !== 'both') {
+    issues.push({
+      id: 'nethernet-transport',
+      severity: 'error',
+      file: 'plugins/Geyser-Spigot/config.yml',
+      title: 'Bedrock 26.60+ NetherNet 전송 방식 누락 (Terracotta 오류 원인)',
+      description: `최신 모바일 마크는 NetherNet 으로만 접속합니다. bedrock.transport 가 ${currentTransport ? `'${currentTransport}'` : '없음'} 이면 Bedrock 26.60+ 에서 Terracotta / InitialConnection-149 오류가 납니다. transport: nethernet 으로 바꾸고 같은 번호의 TCP 와 UDP 를 모두 열어야 합니다.`,
+      beforeValue: `transport: ${currentTransport || '미설정 (구버전 기본값)'}`,
+      afterValue: 'transport: nethernet (TCP+UDP 같은 포트)',
+      autoFixable: true,
+    });
+  }
+
   if (geyserObj['show-cooldown'] === undefined || geyserObj['show-cooldown'] === false) {
     issues.push({
       id: 'mobile-cooldown-hud',
@@ -214,13 +228,26 @@ export function analyzeExistingServer(input: ImportedFilesInput): ExistingServer
       .map(([k, v]) => `${k}=${v}`)
       .join('\n');
 
+  const bedrockExtra = bedrockObj;
+  const existingSignaling =
+    bedrockExtra.signaling && typeof bedrockExtra.signaling === 'object'
+      ? (bedrockExtra.signaling as Record<string, unknown>)
+      : {};
   const upgradedGeyserObj: Record<string, unknown> = {
     ...geyserObj,
     bedrock: {
+      ...bedrockExtra,
       address: '0.0.0.0',
       port: upgradedConfig.bedrockPort,
       'clone-remote-port': false,
-      ...(bedrockObj || {}),
+      transport: 'nethernet',
+      'webrtc-port': bedrockExtra['webrtc-port'] ?? 0,
+      signaling: {
+        mode: 'builtin',
+        'stun-discovery': true,
+        'advertise-addresses': [],
+        ...existingSignaling,
+      },
     },
     remote: {
       ...(remoteObj || {}),
@@ -273,6 +300,7 @@ simulation-distance=8
 export const SAMPLE_BROKEN_GEYSER_YML = `bedrock:
   address: 0.0.0.0
   port: 19132
+  transport: raknet
 remote:
   address: auto
   port: 25565

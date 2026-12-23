@@ -158,6 +158,30 @@ def _read_geyser_ports(geyser_cfg):
     return bedrock_port, remote_port
 
 
+def _read_geyser_transport(geyser_cfg):
+    """Geyser config.yml 의 bedrock.transport 값을 돌려줍니다. 없으면 '' (구버전 기본값 raknet)."""
+    transport = ""
+    if not os.path.exists(geyser_cfg):
+        return transport
+    section = None
+    try:
+        with open(geyser_cfg, "r", encoding="utf-8", errors="ignore") as f:
+            for line in f:
+                if line.strip().startswith("#") or not line.strip():
+                    continue
+                indent = len(line) - len(line.lstrip())
+                stripped = line.strip()
+                if indent == 0 and stripped.endswith(":"):
+                    section = stripped[:-1].strip().lower()
+                    continue
+                if section == "bedrock" and stripped.startswith("transport:"):
+                    val = stripped.split(":", 1)[1].strip().strip('"\'').lower()
+                    transport = val
+    except Exception as exc:
+        _log_warning(f"Geyser config.yml transport 읽기 실패 ({os.path.basename(geyser_cfg)})", exc)
+    return transport
+
+
 def _inspect_jar_contents(jar_path):
     """JAR 내부 헤더를 가볍게 검사해 서버 코어 / Paper 플러그인 / Forge·Fabric 모드를 판별합니다."""
     info = {
@@ -418,7 +442,7 @@ def diagnose_error(text, tag="", exit_code=None, context=None):
             "모바일 접속용 UDP 19132 포트를 다른 프로그램(중복 실행된 마크 서버/Geyser 등)이 이미 사용 중입니다.",
             [
                 "작업 관리자(Ctrl+Shift+Esc)에서 실행 중인 다른 java.exe나 마인크래프트 서버 창이 있다면 모두 안전 종료하세요.",
-                "firewall.bat을 우클릭 → [관리자 권한으로 실행]으로 UDP 19132 허용 규칙을 다시 등록하세요.",
+                "firewall.bat을 우클릭 → [관리자 권한으로 실행]으로 UDP 19132 · TCP 19132 허용 규칙을 다시 등록하세요.",
                 "VPN/보안 프로그램이나 Hyper-V가 19132 포트를 점유하고 있지 않은지 확인하세요.",
                 "필요 시 server/plugins/Geyser-Spigot/config.yml의 bedrock.port를 다른 포트(예: 19133)로 변경할 수 있습니다.",
             ],
@@ -482,6 +506,109 @@ def diagnose_error(text, tag="", exit_code=None, context=None):
             clues=clues,
             quick_action="open_diag_tab",
             quick_label="포트 상태 다시 진단",
+            raw_summary=summary_line,
+        )
+
+    # 12-1. Bedrock 26.60+ NetherNet 접속 오류 (Terracotta / Door / NetherNet)
+    code_m = re.search(r"initialconnection\s*[-_ ]?\s*(\d+)", low)
+    conn_code = code_m.group(1) if code_m else ""
+    if (
+        "terracotta" in low
+        or "door" in low and ("initialconnection" in low or "nethernet" in low)
+        or "initialconnection" in low
+        or "unsupportedtransport" in low
+        or "nethernetice" in low
+        or "nethernetdatachannelclosed" in low
+        or "legacydisconnect" in low
+        or "nethernet" in low
+        or "raknet-only transport has now been removed" in low
+    ):
+        clues = [f"InitialConnection-{conn_code}"] if conn_code else []
+        if "raknet-only" in low or "raknet 전용" in low:
+            clues.append("Geyser 로그: RakNet-only transport removed")
+        if conn_code == "83" or "nethernetice" in low or ("door" in low and "initialconnection-149" not in low):
+            return _make_result(
+                "nethernet_door",
+                "모바일 Door 오류 (InitialConnection-83 · UDP 막힘/공유기 NAT)",
+                "ERROR",
+                "Bedrock 26.60+ NetherNet 의 서버 찾기(TCP 19132)는 통과했지만, 게임 통신(UDP 19132)이 서버까지 닿지 못했습니다. UDP 차단 또는 공유기(NAT) 뒤에서 주소를 잘못 알려주는 경우입니다.",
+                [
+                    "firewall.bat 을 [관리자 권한으로 실행]해 TCP 19132 와 UDP 19132 를 둘 다 허용하세요. (remove_firewall.bat 후 다시 실행 권장)",
+                    "공유기 포트포워딩에서 TCP 19132 와 UDP 19132 를 모두 같은 번호로 열고, playit.gg Bedrock 터널도 TCP+UDP 를 함께 쓰세요.",
+                    "공유기(NAT) 뒤라면 server\\plugins\\Geyser-Spigot\\config.yml 의 bedrock.signaling.advertise-addresses 에 \"내 공인 IP:19132\" 를 적고 재시작하세요 (stun-discovery: true 유지).",
+                    "서버 재시작 후 콘솔에 'Built-in signaling started on http://0.0.0.0:19132' 가 나오는지 확인하고, 모바일은 모바일 데이터(LTE/5G)로도 한 번 시험해 보세요.",
+                ],
+                clues=clues,
+                quick_action="fix_geyser",
+                quick_label="Geyser NetherNet 자동 수정",
+                raw_summary=summary_line,
+            )
+        if conn_code == "122" or "nethernetdatachannelclosed" in low:
+            return _make_result(
+                "nethernet_122",
+                "모바일 NetherNet 연결 끊김 (InitialConnection-122)",
+                "ERROR",
+                "시그널링으로 연결이 열렸다가 데이터 채널이 끊겼습니다. 구버전 Geyser(빌드 1273 미만, 특히 Alpine/musl 환경) 또는 서버 측 타임아웃·방화벽 문제입니다.",
+                [
+                    "Geyser-Spigot.jar 를 최신 빌드로 교체하세요 (Bedrock 26.60+ → 빌드 1273 이상, 26.70+ → 빌드 1326 이상).",
+                    "server\\plugins\\Geyser-Spigot\\config.yml 의 bedrock.transport 가 nethernet 인지 확인하고 서버를 재시작하세요.",
+                    "Docker/Alpine 이미지라면 glibc 기반 이미지(예: java25)로 바꾸거나 최신 Geyser 로그를 확인하세요.",
+                    "latest.log 에서 'NetherNetServerChannel' · 'timed out during handshake' · 'disconnect' 메시지가 반복되는지 확인하세요.",
+                ],
+                clues=clues,
+                quick_action="fix_geyser",
+                quick_label="Geyser NetherNet 자동 수정",
+                raw_summary=summary_line,
+            )
+        if conn_code == "13" or "legacydisconnect" in low or ("nethernet" in low and "응답 없음" in blob):
+            return _make_result(
+                "nethernet_13",
+                "모바일 NetherNet 응답 없음 (InitialConnection-13)",
+                "ERROR",
+                "NetherNet 과 RakNet 모두 서버에서 응답이 없었습니다. 주소/포트가 틀렸거나, 서버가 꺼져 있거나, TCP·UDP 19132 가 둘 다 막혀 있는 경우입니다.",
+                [
+                    "모바일 서버 주소를 다시 확인하세요: https:// 나 앞뒤 공백 없이 'IP 또는 도메인'과 포트 19132만 입력합니다.",
+                    "PC에서 서버가 실행 중이고 콘솔에 Geyser(NetherNet) 가 켜졌는지(latest.log) 확인하세요.",
+                    "firewall.bat 관리자 실행 + 공유기 포트포워딩에서 TCP 19132 와 UDP 19132 를 둘 다 열었는지 확인하세요.",
+                    "Geyser 를 최신 빌드로 올리고 config.yml 의 bedrock.transport 가 nethernet 인지 확인하세요.",
+                    "iPhone/iPad 에서만 이 오류가 나면 HTTPS 시그널링이 필요한 환경일 수 있습니다(같은 네트워크의 안드로이드/PC 로 먼저 시험).",
+                ],
+                clues=clues,
+                quick_action="open_diag_tab",
+                quick_label="포트·환경 자동 진단",
+                raw_summary=summary_line,
+            )
+        if "raknet-only" in low and "removed" in low:
+            return _make_result(
+                "raknet_transport_removed",
+                "Geyser RakNet 전송 제거됨 — transport: nethernet 필요",
+                "ERROR",
+                "최신 Geyser 는 RakNet 전용 전송을 제거했습니다. config.yml 이 여전히 raknet 이면 Bedrock 26.60+ 접속이 거부됩니다.",
+                [
+                    "아래 [Geyser floodgate 자동 수정] 버튼을 누르거나 config.yml 의 bedrock.transport 를 nethernet 으로 바꾸세요.",
+                    "같은 번호의 TCP 19132(NetherNet 시그널링) 와 UDP 19132(게임) 를 방화벽·공유기에서 둘 다 여세요.",
+                    "서버를 [안전 재시작]하고 콘솔에 'Built-in signaling started on http://0.0.0.0:19132' 가 나오는지 확인하세요.",
+                ],
+                clues=clues,
+                quick_action="fix_geyser",
+                quick_label="Geyser NetherNet 자동 수정",
+                raw_summary=summary_line,
+            )
+        return _make_result(
+            "nethernet_terracotta",
+            "모바일 Terracotta 오류 (InitialConnection-149 · NetherNet 미지원/TCP 차단)",
+            "CRITICAL",
+            "Bedrock 26.60+ 는 NetherNet 으로만 접속합니다. Geyser 가 구버전이거나(구버전 raknet 설정) bedrock.transport 가 nethernet 이 아니거나, TCP 19132 시그널링 포트가 막혀 있으면 이 오류가 납니다.",
+            [
+                "Geyser-Spigot.jar 를 최신 빌드로 교체하세요. (Bedrock 26.60+는 빌드 1273 이상, 26.70+는 빌드 1326 이상 필요)",
+                "server\\plugins\\Geyser-Spigot\\config.yml 의 bedrock: 아래에 transport: nethernet · webrtc-port: 0 · signaling(mode: builtin, stun-discovery: true) 를 넣으세요. 아래 [Geyser floodgate 자동 수정] 버튼도 transport 를 nethernet 으로 고칩니다.",
+                "firewall.bat 을 [관리자 권한으로 실행]해 TCP 19132 와 UDP 19132 를 둘 다 허용하고, 공유기·클라우드 방화벽에서도 TCP 19132 와 UDP 19132 를 모두 열세요.",
+                "서버를 [안전 재시작]한 뒤 콘솔에 'Built-in signaling started on http://0.0.0.0:19132' 가 뜨는지 확인하세요.",
+                "플레이어는 서버 주소를 IP/도메인과 포트 19132 로 다시 입력하고(https://·공백 금지), 계속되면 Show details 의 InitialConnection 번호(83·13·122)를 확인하세요.",
+            ],
+            clues=clues,
+            quick_action="fix_geyser",
+            quick_label="Geyser NetherNet 자동 수정",
             raw_summary=summary_line,
         )
 
@@ -847,7 +974,7 @@ def diagnose_error(text, tag="", exit_code=None, context=None):
             "인터넷 연결이 끊어졌거나, 방화벽/공유기/DNS가 요청을 차단해 응답이 오지 않았습니다.",
             [
                 "PC의 인터넷 연결 상태를 확인하세요.",
-                "외부 접속 문제라면 firewall.bat을 [관리자 권한으로 실행]하고 공유기 포트포워딩(TCP 25565 / UDP 19132)을 점검하세요.",
+                "외부 접속 문제라면 firewall.bat을 [관리자 권한으로 실행]하고 공유기 포트포워딩(TCP 25565 / UDP 19132 / TCP 19132)을 점검하세요.",
                 "이중 공유기 환경이거나 포트포워딩이 막혀 있다면 Playit.gg 무료 터널링을 사용하세요.",
             ],
             raw_summary=summary_line,
@@ -1331,9 +1458,10 @@ def run_health_check(base_dir=None, server_running=False, applied_profile="balan
     else:
         add("plugins", "크로스플레이 플러그인 (Geyser/Floodgate)", "ok", f"정상 ({len(jars)}개 검사 통과): {', '.join(jars[:6])}{' ...' if len(jars) > 6 else ''}")
 
-    # 7. Geyser auth-type & remote.port mismatch check
+    # 7. Geyser auth-type & remote.port & NetherNet transport check
     port_num = _read_server_port(props_path)
     bedrock_port, geyser_remote_port = _read_geyser_ports(geyser_cfg)
+    geyser_transport = _read_geyser_transport(geyser_cfg) if os.path.exists(geyser_cfg) else ""
     if os.path.exists(geyser_cfg):
         try:
             with open(geyser_cfg, "r", encoding="utf-8", errors="ignore") as f:
@@ -1356,8 +1484,25 @@ def run_health_check(base_dir=None, server_running=False, applied_profile="balan
                     f"Geyser remote.port({geyser_remote_port})가 server.properties의 server-port({port_num})와 다릅니다.",
                     ["server/plugins/Geyser-Spigot/config.yml의 remote.port를 'auto' 또는 server-port와 같은 번호로 맞추세요."],
                 )
+            elif geyser_transport in ("nethernet", "both"):
+                add("geyser_cfg", "Geyser 인증·연동 설정 (config.yml)", "ok", f"정상 (Bedrock TCP+UDP {bedrock_port} · transport={geyser_transport} / remote={geyser_remote_port})")
             else:
-                add("geyser_cfg", "Geyser 인증·연동 설정 (config.yml)", "ok", f"정상 (Bedrock UDP {bedrock_port} / remote={geyser_remote_port})")
+                add(
+                    "geyser_cfg",
+                    "Geyser NetherNet 전송 설정 (config.yml)",
+                    "error",
+                    f"bedrock.transport 가 '{geyser_transport or '미설정(구버전 기본 raknet)'}' 입니다. Bedrock 26.60+ 는 NetherNet 전용이라 Terracotta / InitialConnection-149 오류가 납니다.",
+                    [
+                        "[Geyser floodgate 자동 수정] 버튼을 눌러 transport: nethernet 으로 고치고 서버를 재시작하세요.",
+                        "server/plugins/Geyser-Spigot/config.yml 의 bedrock: 아래에 transport: nethernet · webrtc-port: 0 · signaling: {mode: builtin, stun-discovery: true} 를 두세요.",
+                        "Geyser-Spigot.jar 도 최신 빌드인지 확인하세요 (Bedrock 26.60+ 는 1273 이상, 26.70+ 는 1326 이상).",
+                        f"같은 번호의 TCP {bedrock_port} 와 UDP {bedrock_port} 를 방화벽·공유기에서 둘 다 여세요.",
+                    ],
+                    quick_action="fix_geyser",
+                    quick_label="Geyser NetherNet 자동 수정",
+                )
+            if geyser_transport in ("nethernet", "both") and not re.search(r"(?m)^\s*auth-type\s*:\s*online\b", gc):
+                add("geyser_transport", "Geyser NetherNet 전송 설정 (bedrock.transport)", "ok", f"정상 (transport: {geyser_transport} · Bedrock TCP+UDP {bedrock_port})")
         except Exception as e:
             add("geyser_cfg", "Geyser 인증 설정 (config.yml)", "warn", f"읽기 실패: {e}")
 
@@ -1409,7 +1554,7 @@ def run_health_check(base_dir=None, server_running=False, applied_profile="balan
     else:
         add("port_tcp", f"PC 서버 포트 ({port_num}/TCP)", "ok", "실행 중(정상)" if server_running else "사용 가능 (비어 있음)")
 
-    # 11. Real Bedrock UDP port bind check
+    # 11. Real Bedrock UDP + TCP(NetherNet) port bind check
     if not server_running and _check_udp_port_in_use(bedrock_port):
         add(
             "port_udp",
@@ -1423,6 +1568,20 @@ def run_health_check(base_dir=None, server_running=False, applied_profile="balan
         )
     else:
         add("port_udp", f"모바일 서버 포트 ({bedrock_port}/UDP)", "ok", "실행 중(정상)" if server_running else "사용 가능 (비어 있음)")
+
+    if not server_running and _check_tcp_port_in_use(bedrock_port):
+        add(
+            "port_bedrock_tcp",
+            f"모바일 서버 포트 ({bedrock_port}/TCP · NetherNet 시그널링)",
+            "error",
+            f"서버가 중지됨 상태인데 TCP 포트 {bedrock_port}가 이미 다른 프로그램에서 사용 중입니다! Bedrock 26.60+ NetherNet 은 같은 번호의 TCP 와 UDP 를 둘 다 씁니다.",
+            [
+                "다른 창에서 이미 켜진 마크 서버/Geyser 나 19132 TCP 를 쓰는 다른 프로그램을 종료하세요.",
+                f"cmd에서  netstat -ano | findstr {bedrock_port}  로 점유 PID를 확인하세요.",
+            ],
+        )
+    else:
+        add("port_bedrock_tcp", f"모바일 서버 포트 ({bedrock_port}/TCP · NetherNet 시그널링)", "ok", "실행 중(정상)" if server_running else "사용 가능 (비어 있음)")
 
     # 11-1. PC 대시보드(8787) / 모바일 브리지(8765) 포트 상태 안내
     panel_busy = _check_tcp_port_in_use(check_panel_port)

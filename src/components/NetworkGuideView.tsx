@@ -13,7 +13,7 @@ export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: Networ
   const [copiedCmd, setCopiedCmd] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
 
-  const windowsFirewallPs = `New-NetFirewallRule -DisplayName "Minecraft Java TCP" -Direction Inbound -Protocol TCP -LocalPort ${config.javaPort} -Action Allow; New-NetFirewallRule -DisplayName "Minecraft Bedrock UDP" -Direction Inbound -Protocol UDP -LocalPort ${config.bedrockPort} -Action Allow`;
+  const windowsFirewallPs = `New-NetFirewallRule -DisplayName "Minecraft Java TCP" -Direction Inbound -Protocol TCP -LocalPort ${config.javaPort} -Action Allow; New-NetFirewallRule -DisplayName "Minecraft Bedrock UDP" -Direction Inbound -Protocol UDP -LocalPort ${config.bedrockPort} -Action Allow; New-NetFirewallRule -DisplayName "Minecraft Bedrock TCP (NetherNet)" -Direction Inbound -Protocol TCP -LocalPort ${config.bedrockPort} -Action Allow`;
 
   const copyCommand = async () => {
     const ok = await copyTextToClipboard(windowsFirewallPs);
@@ -60,13 +60,13 @@ export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: Networ
         <div className="max-w-2xl space-y-2">
           <p className="inline-flex items-start gap-2 break-keep rounded-full border border-hairline bg-white/70 px-3 py-1.5 text-[11px] font-semibold leading-[1.5] text-emerald-700 shadow-[0_1px_0_rgba(15,23,42,0.03)] backdrop-blur-sm sm:items-center sm:py-1">
             <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 sm:mt-0" aria-hidden="true" />
-            TCP {config.javaPort} (PC) · UDP {config.bedrockPort} (모바일) 네트워크 개방 가이드
+            TCP {config.javaPort} (PC) · UDP+TCP {config.bedrockPort} (모바일 NetherNet) 네트워크 개방 가이드
           </p>
           <h1 className="font-display text-[28px] font-bold leading-[1.14] tracking-[-0.035em] text-slate-900 sm:text-4xl lg:text-[40px]">
             외부에서 모바일 친구가 내 컴퓨터로 들어오게 연결하기
           </h1>
           <p className="max-w-xl text-sm leading-7 text-slate-600 sm:text-[15px]">
-            PC 자바 서버는 <strong>TCP</strong>를 쓰지만, 모바일 마크(베드락)는 <strong>UDP</strong> 프로토콜을 사용합니다. 환경에 맞는 연결 방식을 선택하세요.
+            PC 자바 서버는 <strong>TCP</strong>를 쓰고, 모바일 마크(베드락 26.60+)는 <strong>NetherNet</strong>을 써서 <strong>같은 포트의 TCP(서버 찾기)와 UDP(게임 통신)를 둘 다</strong> 사용합니다. 환경에 맞는 연결 방식을 선택하세요.
           </p>
         </div>
         <button
@@ -143,10 +143,10 @@ export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: Networ
                 <td className="px-6 py-3.5 font-mono tabular-nums font-semibold text-emerald-700">
                   {config.bedrockPort}
                 </td>
-                <td className="px-6 py-3.5 font-mono font-semibold text-emerald-700">UDP</td>
-                <td className="px-6 py-3.5 text-slate-600">GeyserMC + Floodgate</td>
+                <td className="px-6 py-3.5 font-mono font-semibold text-emerald-700">UDP + TCP</td>
+                <td className="px-6 py-3.5 text-slate-600">GeyserMC(NetherNet) + Floodgate</td>
                 <td className="px-6 py-3.5 text-xs text-slate-500">
-                  공유기에서 TCP만 열고 UDP를 빼먹어 모바일에서만 연결 실패
+                  포트포워딩에서 UDP만 열고 TCP {config.bedrockPort}를 빼먹거나 transport가 raknet이면 Terracotta(InitialConnection-149)
                 </td>
               </tr>
             </tbody>
@@ -171,7 +171,7 @@ export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: Networ
                   터널 1 (PC용): Minecraft Java · 로컬 포트 <span className="font-semibold">{config.javaPort}</span> (TCP)
                 </div>
                 <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3">
-                  터널 2 (모바일용): Minecraft Bedrock · 로컬 포트 <span className="font-semibold">{config.bedrockPort}</span> (UDP)
+                  터널 2 (모바일용): Minecraft Bedrock · 로컬 포트 <span className="font-semibold">{config.bedrockPort}</span> (TCP+UDP · NetherNet)
                 </div>
               </div>
             </li>
@@ -189,10 +189,10 @@ export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: Networ
           </h3>
           <ol className="space-y-2.5 text-sm text-slate-700 list-decimal pl-5 leading-relaxed">
             <li>
-              공유기 관리자 페이지(iptime <code className="font-mono">192.168.0.1</code> 등)에서 포트포워드 규칙을 추가해 외부/내부 포트 <code className="font-mono">{config.javaPort} (TCP)</code>와 <code className="font-mono">{config.bedrockPort} (UDP)</code>를 모두 이 PC로 지정하세요.
+              공유기 관리자 페이지(iptime <code className="font-mono">192.168.0.1</code> 등)에서 포트포워드 규칙을 추가해 외부/내부 포트 <code className="font-mono">{config.javaPort} (TCP)</code>와 <code className="font-mono">{config.bedrockPort} (UDP 와 TCP 둘 다)</code>를 모두 이 PC로 지정하세요.
             </li>
             <li>
-              Windows 방화벽이 모바일 UDP 패킷을 막지 않도록 아래 PowerShell 명령어를 관리자 권한으로 한 번만 실행하세요.
+              Windows 방화벽이 모바일 UDP·TCP 패킷을 막지 않도록 아래 PowerShell 명령어를 관리자 권한으로 한 번만 실행하세요.
             </li>
           </ol>
 

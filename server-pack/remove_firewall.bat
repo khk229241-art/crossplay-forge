@@ -21,6 +21,7 @@ echo ============================================================
 echo [%date% %time%] remove_firewall.bat 실행 시작>> "%~dp0logs\launcher_log.txt"
 set "R1=0"
 set "R2=0"
+set "R3=0"
 
 netsh advfirewall firewall show rule name="Minecraft Java (TCP 25565)" >nul 2>nul
 if %errorlevel% equ 0 (
@@ -38,12 +39,20 @@ if %errorlevel% equ 0 (
     echo [안내] Minecraft Bedrock ^(UDP 19132^) 규칙이 이미 없습니다.
 )
 
-echo [%date% %time%] remove_firewall.bat 결과: TCP=%R1%, UDP=%R2%>> "%~dp0logs\launcher_log.txt"
+netsh advfirewall firewall show rule name="Minecraft Bedrock TCP (TCP 19132)" >nul 2>nul
+if %errorlevel% equ 0 (
+    netsh advfirewall firewall delete rule name="Minecraft Bedrock TCP (TCP 19132)"
+    set "R3=%errorlevel%"
+) else (
+    echo [안내] Minecraft Bedrock TCP ^(TCP 19132^) 규칙이 이미 없습니다.
+)
+
+echo [%date% %time%] remove_firewall.bat 결과: TCP=%R1%, UDP=%R2%, TCP19132=%R3%>> "%~dp0logs\launcher_log.txt"
 echo.
-if "%R1%"=="0" if "%R2%"=="0" (
+if "%R1%"=="0" if "%R2%"=="0" if "%R3%"=="0" (
     echo [완료] 방화벽 규칙 정리가 끝났습니다.
 ) else (
-    echo [오류] 일부 규칙 삭제에 실패했습니다. ^(TCP=%R1%, UDP=%R2%^) - 관리자 권한으로 다시 실행하세요.
+    echo [오류] 일부 규칙 삭제에 실패했습니다. ^(TCP=%R1%, UDP=%R2%, TCP19132=%R3%^) - 관리자 권한으로 다시 실행하세요.
 )
 echo.
 pause

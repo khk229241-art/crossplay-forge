@@ -141,7 +141,7 @@ echo   [Java]          %JAVA_VER%
 echo   [Java 경로]     %JAVA_PATH%
 echo.
 echo   [PC 주소]       %LOCAL_IP%:%GAME_PORT%   (TCP, Java 에디션)
-echo   [모바일 주소]   %LOCAL_IP%  /  포트 %BEDROCK_PORT%   (UDP, Bedrock 에디션)
+echo   [모바일 주소]   %LOCAL_IP%  /  포트 %BEDROCK_PORT%   (TCP+UDP · NetherNet, Bedrock 26.60+)
 echo.
 echo   [서버 파일]     %JAR_STATE%
 echo   [모바일 플러그인] %PLUGIN_STATE%

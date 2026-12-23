@@ -622,16 +622,17 @@ netstat -ano | findstr :8787</code></pre>
                 <tr><td><code>8787</code> (TCP)</td><td>PC 대시보드 <code>viewer.py</code> (<code>127.0.0.1</code> 전용)</td><td><span class="badge off">외부 노출 금지</span></td></tr>
                 <tr><td><code>8765</code> (HTTP) · <code>8766</code> (UDP)</td><td>휴대폰 리모컨 브리지 · PC 자동 찾기</td><td><span class="badge off">외부 노출 금지</span></td></tr>
                 <tr><td><code>25565</code> (TCP)</td><td>마인크래프트 Java 접속</td><td>공유기 포트포워딩 대상</td></tr>
-                <tr><td><code>19132</code> (UDP/TCP)</td><td>모바일 Bedrock 접속 (Geyser)</td><td>공유기 포트포워딩 대상</td></tr>
+                <tr><td><code>19132</code> (TCP+UDP)</td><td>모바일 Bedrock 접속 (Geyser NetherNet — TCP 시그널링 + UDP 게임)</td><td>공유기 포트포워딩 대상 (둘 다 필요)</td></tr>
               </tbody>
             </table>
           </div>
           <p class="table-hint">표를 좌우로 밀면 전체 열이 보입니다.</p>
+          <p class="table-hint"><b>Bedrock 26.60+ NetherNet</b>: 모바일은 같은 <code>19132</code> 번호의 <strong>TCP(시그널링=서버 찾기)와 UDP(게임)</strong>를 둘 다 씁니다. Geyser <code>config.yml</code>의 <code>bedrock.transport: nethernet</code> 과 <code>firewall.bat</code>의 TCP·UDP <code>19132</code> 허용이 필요합니다. TCP가 막히면 <code>Terracotta</code>(<code>InitialConnection-149</code>), UDP·NAT면 <code>Door</code>(<code>InitialConnection-83</code>) 오류가 나며, Geyser 최신 빌드(26.60+ ≥1273, 26.70+ ≥1326)로 올려야 합니다.</p>
         </div>
       </div>
       <div class="callout warn">
         <b>보안 기본</b>
-        <p><code>8787</code>·<code>8765</code>·<code>8766</code>은 <strong>절대 공유기 포트포워딩·외부 공개하지 마세요.</strong> <code>online-mode=true</code>와 <code>white-list=true</code>를 유지하고, 외부에 열어야 하는 건 <code>25565</code>(TCP)와 <code>19132</code>뿐입니다.</p>
+        <p><code>8787</code>·<code>8765</code>·<code>8766</code>은 <strong>절대 공유기 포트포워딩·외부 공개하지 마세요.</strong> <code>online-mode=true</code>와 <code>white-list=true</code>를 유지하고, 외부에 열어야 하는 건 <code>25565</code>(TCP)와 <code>19132</code>(TCP·UDP)뿐입니다.</p>
       </div>
     </div>
   </section>

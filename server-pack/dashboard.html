@@ -520,7 +520,7 @@
         <div><label for="srvName">서버 이름</label><input type="text" id="srvName" maxlength="64" value="MyCrossplayServer" autocomplete="off"></div>
         <div><label for="srvIp">서버 IP / 도메인</label><input type="text" id="srvIp" value="127.0.0.1" autocomplete="off"></div>
         <div><label for="jPort">PC(Java) 포트 (TCP)</label><input type="number" id="jPort" value="25565"></div>
-        <div><label for="bPort">모바일(Bedrock) 포트 (UDP)</label><input type="number" id="bPort" value="19132"></div>
+        <div><label for="bPort">모바일(Bedrock) 포트 (TCP+UDP · NetherNet)</label><input type="number" id="bPort" value="19132"></div>
       </div>
       <div style="margin-top:10px;">
         <label for="srvMotd">서버 소개 문구 (MOTD)</label>
@@ -804,7 +804,7 @@ function localQuickDiagnose(text) {
     return { title: '월드 잠금(session.lock) 충돌', severity: 'ERROR', cause: '중복 실행 또는 이전 비정상 종료로 잠금 파일이 남아 있습니다.', steps: ['java.exe가 꺼졌는지 확인한 뒤 server/world/session.lock을 삭제하세요.'] };
   }
   if (low.includes('failed to bind') || low.includes('address already in use')) {
-    return { title: '포트 충돌 (서버가 이미 실행 중일 수 있음)', severity: 'ERROR', cause: '25565(TCP) 또는 19132(UDP) 포트를 다른 프로그램이 쓰고 있습니다.', steps: ['이미 켜진 서버 창을 [안전 종료]로 끄세요.', 'netstat -ano | findstr 25565 로 점유 프로그램을 확인하세요.'] };
+    return { title: '포트 충돌 (서버가 이미 실행 중일 수 있음)', severity: 'ERROR', cause: '25565(TCP) 또는 19132(TCP+UDP · NetherNet) 포트를 다른 프로그램이 쓰고 있습니다.', steps: ['이미 켜진 서버 창을 [안전 종료]로 끄세요.', 'netstat -ano | findstr 19132 로 점유 프로그램을 확인하세요(Bedrock 26.60+ 는 TCP·UDP 둘 다 사용).'] };
   }
   if (low.includes('outofmemoryerror') || low.includes('heap space')) {
     return { title: '메모리(RAM) 부족', severity: 'CRITICAL', cause: 'JVM 힙 또는 PC RAM이 부족합니다.', steps: ['저전력(Eco) 모드로 바꾸세요.', '다른 무거운 프로그램을 닫으세요.'] };

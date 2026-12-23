@@ -141,7 +141,7 @@ export function DownloadFlowModal({
     { label: '버전', value: `Paper ${config.mcVersion}` },
     { label: '서버 이름', value: config.serverName.trim() || '(기본값)' },
     { label: 'MOTD', value: config.motd.trim() || '(기본값)' },
-    { label: '포트', value: `TCP ${config.javaPort} · UDP ${config.bedrockPort}` },
+    { label: '포트', value: `TCP ${config.javaPort} · UDP+TCP ${config.bedrockPort} (NetherNet)` },
     {
       label: '인증',
       value: config.authMode === 'floodgate' ? 'Floodgate 통합 인증' : '오프라인 공용 모드',

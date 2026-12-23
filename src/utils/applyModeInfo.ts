@@ -277,10 +277,10 @@ const RESTART_ENTRIES: ApplyModeEntry[] = [
   },
   {
     id: 'bedrockPort',
-    label: '모바일 포트 (UDP)',
+    label: '모바일 포트 (TCP+UDP · NetherNet)',
     category: 'geyser-config',
     mode: 'restart',
-    detail: 'Geyser 의 bedrock.port 는 포트를 여는 값이라 서버 재시작이 필요합니다.',
+    detail: 'Geyser 의 bedrock.port 는 NetherNet 시그널링(TCP)과 게임 통신(UDP)을 함께 여는 값이라 서버 재시작이 필요합니다. firewall.bat 로 TCP·UDP 를 다시 허용하세요.',
   },
   {
     id: 'authMode',

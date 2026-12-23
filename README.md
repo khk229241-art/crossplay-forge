@@ -24,7 +24,7 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
 > `plugins/` 폴더에 jar 하나만 넣고 서버를 재시작하면 파이썬 없이 `/modconvert` 명령이 생깁니다.
 > 사용법은 `ModConverterPlugin_설치및사용법.txt` (`modconverter_guide_ko.txt`), 전체 소스(빌드용 `libs/` 포함)는 `ModConverterPlugin-1.0.0-source.zip` 에 있습니다.
 
-> 🧩 **웹에서 '맞춤 설정 ZIP'만 받은 경우** → **`CrossPlay_Extras_v12.3.zip`** (10.6 MB · 41개 파일) — 딸깍 1클릭(`0_여기만_누르세요_서버시작.bat` · 종료및백업 · 대시보드_열기 · `3줄_빠른시작.txt` · `tools/oneclick_ctl.ps1`) · 최신 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · `세부 설명.txt` · `bat_실행방법.txt` · 상세 설명서만 따로 모은 부가 기능 ZIP. 통합 패키지와 겹치는 29개 파일은 바이트 동일이며, 맞춤 설정 ZIP과 같은 폴더에 풀면 겹치는 파일 덮어쓰기로 합쳐집니다.
+> 🧩 **웹에서 '맞춤 설정 ZIP'만 받은 경우** → **`CrossPlay_Extras_v12.3.zip`** (10.7 MB · 41개 파일) — 딸깍 1클릭(`0_여기만_누르세요_서버시작.bat` · 종료및백업 · 대시보드_열기 · `3줄_빠른시작.txt` · `tools/oneclick_ctl.ps1`) · 최신 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · `세부 설명.txt` · `bat_실행방법.txt` · 상세 설명서만 따로 모은 부가 기능 ZIP. 통합 패키지와 겹치는 29개 파일은 바이트 동일이며, 맞춤 설정 ZIP과 같은 폴더에 풀면 겹치는 파일 덮어쓰기로 합쳐집니다.
 
 > 📦 **리모컨만 / 모드 변환기만 따로 받고 싶을 때 (단독 배포 2종, v12.3 신규)** — 둘 다 통합 패키지(`PaperMC_PC_AllInOne_v12.3.zip`)에 이미 들어 있으니, 통합 패키지를 받았다면 필요 없습니다.
 > - **리모컨 단독** → **`PaperMC_Remote_Standalone_v12.3.zip`** (9.3 MB · 13개 파일) — 휴대폰 앱 v1.2.0 APK + Rust 브리지 3종 + Python/블루투스 브리지 + 웹 화면(PWA) + 실행 `.bat` 2개 + `리모컨_단독_설치및사용법.txt`. 서버 본체·모드 변환기·대시보드 없음.
@@ -59,7 +59,7 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
 | # | 파일명 (Release 파일명) | 받아야 하나요? | 설명 |
 | ---: | --- | :---: | --- |
 | 1 | `PaperMC_PC_AllInOne_v12.3.zip` | **필수 (PC)** | 윈도우 PC 통합 패키지 (**47개 파일**) — 풀고 **`0_여기만_누르세요_서버시작.bat` 하나만 더블클릭**하면 됩니다. 대시보드 초간단 모드 · `POST /api/apply-and-restart`(공지 → 저장 → 자동 재시작) · `1순위 설명서.txt` · `세부 설명.txt` · `bat_실행방법.txt` · `3줄_빠른시작.txt` · `주제별 정리.html` · `mod_converter.py` v12.3 포함 |
-| 2 | `CrossPlay_Extras_v12.3.zip` | **선택 (맞춤 ZIP만 받은 경우)** | 부가 기능 전용 ZIP (10.6 MB · 41개 파일 · 2026-12-23 최종 통합 갱신) — 기본 서버 팩은 빼고 딸깍 1클릭 · 최신 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 클라우드 연동 · 상세 설명서(`세부 설명.txt` · `bat_실행방법.txt` 포함)만 모음 (`부가기능_구성안내.txt` 포함). 겹치는 29개 파일은 통합 패키지와 바이트 동일 |
+| 2 | `CrossPlay_Extras_v12.3.zip` | **선택 (맞춤 ZIP만 받은 경우)** | 부가 기능 전용 ZIP (10.7 MB · 41개 파일 · 2026-12-23 최종 통합 갱신) — 기본 서버 팩은 빼고 딸깍 1클릭 · 최신 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 클라우드 연동 · 상세 설명서(`세부 설명.txt` · `bat_실행방법.txt` 포함)만 모음 (`부가기능_구성안내.txt` 포함). 겹치는 29개 파일은 통합 패키지와 바이트 동일 |
 | 3 | `PaperMC_Remote_Standalone_v12.3.zip` | **선택 (리모컨 단독)** | 🆕 리모컨만 필요할 때 — APK v1.2.0 + Rust 브리지 3종 + Python/블루투스 브리지 + 웹 화면 + 실행 `.bat` 2개 + `리모컨_단독_설치및사용법.txt` (13개 파일 · 9.3 MB). 서버·모드 변환기 없음. 통합 패키지에 이미 포함 |
 | 4 | `ModConverterPlugin_Standalone_v12.3.zip` | **선택 (모드 변환기 단독)** | 🆕 모드 변환기 플러그인만 필요할 때 — `ModConverterPlugin-1.0.0.jar` + 소스 ZIP + 단독판 설치·사용법 (3개 파일 · 2.6 MB). 리모컨·서버 도구 없음. 통합 패키지에 이미 포함 |
 | 5 | `PaperMC_Remote_v12.3.apk` | **선택 (휴대폰)** | 선택용 안드로이드 원격 관리 앱 **v1.2.0** — 게임 접속 앱 아님(마크는 공식 앱으로 접속) · `versionCode 3`, 기존 v11·v1.1.0과 동일 서명 키 |
@@ -67,8 +67,8 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
 | 7 | `ModConverterPlugin_설치및사용법.txt` (`modconverter_guide_ko.txt`) | 선택 | 플러그인 설치·명령어·AI provider·한계 고지 안내 |
 | 8 | `ModConverterPlugin-1.0.0-source.zip` | 개발자용 | 플러그인 전체 소스 + 빌드용 `libs/`(paper-api · adventure · examination · bungeecord-chat) + `build.sh` · `test.sh` |
 | 9 | `1순위 설명서.txt` (`guide_1st_ko.txt`) | 선택 | 맨 먼저 읽는 총괄 길잡이 — 3줄 요약 · 시작 5단계 체크리스트 · FAQ (zip 안의 `1순위 설명서.txt` 와 같은 파일) |
-| 10 | `세부 설명.txt` (`detail_guide_ko.txt`) | 선택 | 🆕 초상세 백과사전급 오프라인 매뉴얼 (4,616줄 · 13챕터 · 345 KB) — zip 안의 `세부 설명.txt` 와 같은 파일 |
-| 11 | `bat_실행방법.txt` (`bat_guide_ko.txt`) | 선택 | 🆕 `.bat` 실행 방법 왕초보 설명서 (29 KB · 467줄) — 압축 풀기 · SmartScreen · 차단 해제 · CMD 오류 확인 · `.bat`→`.exe` 비권장 (zip 안의 `bat_실행방법.txt` 와 같은 파일) |
+| 10 | `세부 설명.txt` (`detail_guide_ko.txt`) | 선택 | 🆕 초상세 백과사전급 오프라인 매뉴얼 (4,660줄 · 13챕터 · 349 KB) — zip 안의 `세부 설명.txt` 와 같은 파일 |
+| 11 | `bat_실행방법.txt` (`bat_guide_ko.txt`) | 선택 | 🆕 `.bat` 실행 방법 왕초보 설명서 (30 KB · 467줄) — 압축 풀기 · SmartScreen · 차단 해제 · CMD 오류 확인 · `.bat`→`.exe` 비권장 (zip 안의 `bat_실행방법.txt` 와 같은 파일) |
 | 12 | `주제별 정리.html` (`guide_by_topic_ko.html`) | 선택 | 브라우저용 상세 매뉴얼 v12.3 — 주제별 아코디언 정리 · 검색 (zip 안의 `주제별 정리.html` 과 같은 파일) |
 | 13 | `휴대폰용_사용설명서.txt` (`mobile_manual_ko.txt`) | 선택 | 휴대폰(APK)용 사용 설명서 |
 | 14 | `papermc-bridge-windows-x86_64.exe` | 선택 | 파이썬 설치 없이 가볍게 돌리는 Rust 브리지 단독 실행파일 (Windows) |
@@ -100,18 +100,18 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
 
 | 자산 (Release 파일명) | 표시 이름 | 크기 | SHA-256 | 다운로드 |
 | --- | --- | ---: | --- | --- |
-| `PaperMC_PC_AllInOne_v12.3.zip` | PC 통합 패키지 (47개 파일 · 딸깍 1클릭 · 세부 설명 · bat_실행방법) | 1,997,772 B (약 1,951 KB) | `9755267363db85cbcd152f486498bf257e707bf0c799919911dc48116bce863c` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_PC_AllInOne_v12.3.zip) |
-| `CrossPlay_Extras_v12.3.zip` | 부가 기능 전용 ZIP (맞춤 ZIP만 받은 경우 · 41개 파일) | 11,167,381 B (약 10.6 MB) | `5ba33d9d88314c031cca766740969e9ccc2cc8c2f23c51fbb94ae0e64bcb4fdc` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/CrossPlay_Extras_v12.3.zip) |
+| `PaperMC_PC_AllInOne_v12.3.zip` | PC 통합 패키지 (47개 파일 · 딸깍 1클릭 · 세부 설명 · bat_실행방법) | 2,006,099 B (약 1,959 KB) | `78f549bc76a4e22b282cd7544695cd20cc869c3e79d75b4817495b82a3768a52` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_PC_AllInOne_v12.3.zip) |
+| `CrossPlay_Extras_v12.3.zip` | 부가 기능 전용 ZIP (맞춤 ZIP만 받은 경우 · 41개 파일) | 11,175,537 B (약 10.7 MB) | `775981644a354959f147e21010e5b82873dee0b98be4b01140890958737b5c12` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/CrossPlay_Extras_v12.3.zip) |
 | `PaperMC_Remote_Standalone_v12.3.zip` | 리모컨 단독 (APK + 브리지 + 사용법, 13개 파일) | 9,781,677 B (약 9.3 MB) | `9c9acf1d0e359f274619fcd7ea79eca7de571aeab6991c3954906f85af57f612` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_Remote_Standalone_v12.3.zip) |
 | `ModConverterPlugin_Standalone_v12.3.zip` | 모드 변환기 단독 (JAR + 소스 + 단독판 사용법, 3개 파일) | 2,722,940 B (약 2.6 MB) | `3e97cd3cf400c77f152596429986f3a7d3ae61f61337b15fbf257069a56410f5` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/ModConverterPlugin_Standalone_v12.3.zip) |
 | `PaperMC_Remote_v12.3.apk` | 안드로이드 리모컨 앱 v1.2.0 (모던 UI + 알림 탭 + AI/LLM 오류 자동 진단 · 139/139) | 9,353,068 B (약 8.9 MB) | `baf3d967f2f30470dcd0319b6404fe5d8b1fc04405fff7704d9dd7fca290e1ed` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_Remote_v12.3.apk) |
 | `ModConverterPlugin-1.0.0.jar` | 단독 모드 변환 플러그인 v1.0.0 | 205,893 B (약 201 KB) | `7eb38d01d4bafbd6db22eb1d3a937d139cca5f86714be96ddffe766a6a7694e8` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/ModConverterPlugin-1.0.0.jar) |
 | `modconverter_guide_ko.txt` | ModConverterPlugin_설치및사용법.txt | 41,161 B (약 40 KB) | `0f596951ece6eabd9af6bfe8e7f0a75ca5487252a1a6630c86b51458759a2aa5` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/modconverter_guide_ko.txt) |
 | `ModConverterPlugin-1.0.0-source.zip` | 플러그인 전체 소스 + libs | 2,511,856 B (약 2.4 MB) | `a50014b14b32954da1085240f175c0a1289ff501de325dc43ab3483794d3c0c6` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/ModConverterPlugin-1.0.0-source.zip) |
-| `guide_1st_ko.txt` | 1순위 설명서.txt | 83,874 B (약 79 KB) | `a00252a2291a932f79eeda794b80373a5a2449e9abf0ba7d81cec9749b450619` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/guide_1st_ko.txt) |
-| `detail_guide_ko.txt` | 🆕 세부 설명.txt (4,616줄) | 353,214 B (약 345 KB) | `bb9b1c4561b391a12624cdc584b0e74cd66dc436978c150382742ae561f0164d` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/detail_guide_ko.txt) |
-| `bat_guide_ko.txt` | 🆕 bat_실행방법.txt | 30,137 B (약 29 KB) | `86d19cb5066adde6a2e1668ec488fd8946ad6f79269f980119ca8d6a56585c02` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/bat_guide_ko.txt) |
-| `guide_by_topic_ko.html` | 주제별 정리.html | 1,257,569 B (약 1.2 MB) | `820038ecbfb543978db95c9758a80e4d7ee5bb1c6b4cc8d1c7b4bb2ed948bcfd` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/guide_by_topic_ko.html) |
+| `guide_1st_ko.txt` | 1순위 설명서.txt | 85,944 B (약 84 KB) | `88728bba77fc7b742746e1c57b93b349e30238aa9548bdf830bb78f5c5a539fa` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/guide_1st_ko.txt) |
+| `detail_guide_ko.txt` | 🆕 세부 설명.txt (4,660줄) | 357,170 B (약 349 KB) | `34b74311a370862b1a55d1a6945bf8a69050693c294bb8cab47c9522b48a16e9` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/detail_guide_ko.txt) |
+| `bat_guide_ko.txt` | 🆕 bat_실행방법.txt | 30,544 B (약 30 KB) | `1404ef775c47ca5b3ae84684334a361c7ec3a242c18500b7877984d4ac5b2887` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/bat_guide_ko.txt) |
+| `guide_by_topic_ko.html` | 주제별 정리.html | 1,259,720 B (약 1.2 MB) | `08877659144b4f76168d2d42d55846766bc1af3dd1e2a255f92be78d3912c068` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/guide_by_topic_ko.html) |
 | `mobile_manual_ko.txt` | 휴대폰용_사용설명서.txt | 8,958 B (약 8.7 KB) | `bb966c23349fd111a402192a6f3016ca42e1e5b306b1a08c070df7d46150f998` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/mobile_manual_ko.txt) |
 
 > GitHub Release 자산 파일명은 한글을 `_` 로 치환해 ASCII 파일명(`guide_1st_ko.txt`, `detail_guide_ko.txt`,
@@ -129,13 +129,13 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
 | `papermc-bridge-windows-x86_64.exe` | 396,288 B | `83b5b2916354fc383ed12ac2d59279ac5fb29ef93f586b66678cc7882ea06d79` | Rust 휴대폰 리모컨 브리지 — Windows x86_64 단독 실행 파일 |
 | `papermc-bridge-linux-x86_64` | 572,128 B | `dfc62ebf21ecbc70778585a7df28f132ab333d393a40e86c92bb1f1c04b1c866` | Rust 브리지 — Linux x86_64 |
 | `papermc-bridge-linux-aarch64` | 594,912 B | `94ee08722ab5ee950522fe73778eedcb8d86fecd59dc9e8a182baf4079ad21d0` | Rust 브리지 — Linux ARM64 (오라클 클라우드 Always Free) |
-| `crossplay-server-pack.zip` | 1,999,066 B | `b2e2159a96d0044a1edaf6be1d279f722480375a7c769da41e03b610fabbb9f3` | `server-pack/` 폴더 zip (갱신) — 위 통합 zip과 **같은 47개 파일** + 디렉터리 엔트리(내용 동일, 압축 껍데기만 다름) |
+| `crossplay-server-pack.zip` | 2,007,393 B | `9bdf2055414937c1ec7888dd15eb45c4c403e94ce1fc8f4b580b76ea8d67b363` | `server-pack/` 폴더 zip (갱신) — 위 통합 zip과 **같은 47개 파일** + 디렉터리 엔트리(내용 동일, 압축 껍데기만 다름) |
 
 ### 🧩 부가 기능 전용 ZIP — `CrossPlay_Extras_v12.3.zip` (2026-12-23 최종 통합 갱신: 딸깍 1클릭 · 세부 설명 · bat_실행방법 포함 41개 파일)
 
 웹 앱에서 **맞춤 설정 ZIP**(기본 서버 설정 + 자동 다운로더)만 받은 분들을 위해, 기본 서버 팩(`start_server.ps1` · `start-server.bat` · `server.properties` 등)은 빼고 **딸깍 1클릭 · 최신 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 클라우드 연동 · 상세 설명서**만 따로 모은 41개 파일짜리 추가 패키지입니다.
 
-- **크기 · SHA-256** — 11,167,381 B (약 10.6 MB) · `5ba33d9d88314c031cca766740969e9ccc2cc8c2f23c51fbb94ae0e64bcb4fdc`
+- **크기 · SHA-256** — 11,175,537 B (약 10.7 MB) · `775981644a354959f147e21010e5b82873dee0b98be4b01140890958737b5c12`
 - **구성 (41개 파일)** — 🆕 딸깍 1클릭 `0_여기만_누르세요_서버시작.bat` · `0_여기만_누르세요_종료및백업.bat` · `1_대시보드_열기.bat` · `3줄_빠른시작.txt` · `tools/oneclick_ctl.ps1` · 🆕 `세부 설명.txt` · 🆕 `bat_실행방법.txt` · `sandbox_builder/sandbox_builder.py` · `sandbox_builder/사용법_왕초보.txt` · `sandbox_builder/paper_bridge/` 샘플(로컬 javac 자동 빌드·AI 재수정 러너) · `부가기능_구성안내.txt` · `1순위 설명서.txt` · `주제별 정리.html` · `PaperMC_AutoServer_Guide.html` · `필수_준비물_및_유의점_가이드.txt` · `ModConverterPlugin_설치및사용법.txt` · `viewer.py`(딸깍 패치 최신) · `dashboard.html`(초간단 모드 최신) · `error_advisor.py` · `PaperMC_Remote_v12.3.apk` · `mobile_bridge.py` · `mobile_app.html` · `bluetooth_bridge.py` · `mod_converter.py` · `PC모드_베드락변환_분석기.bat` · `resource_pack_converter.py` · `리소스팩_자동변환.bat` · `ModConverterPlugin-1.0.0.jar` · `oracle_cloud/`(3개) · `가이드열기.bat` · `설명서_바로열기.bat` · `모바일앱_실행.bat` · `자동진단_실행.bat` · `블루투스_실행.bat`
 - **사용법** — ① 맞춤 설정 ZIP(`<서버이름>-crossplay-pack.zip`)의 압축을 푼 폴더에 ② 이 ZIP을 같은 폴더로 풀면(겹치는 파일 덮어쓰기) 통합 패키지와 같은 상태가 됩니다. `PaperMC_PC_AllInOne_v12.3.zip` 을 이미 받았다면 필요 없습니다.
 - **바이트 동일** — 이 ZIP 안의 파일 중 통합 패키지(`PaperMC_PC_AllInOne_v12.3.zip`)와 공유하는 29개는 전부 바이트 단위로 같습니다(viewer.py · dashboard.html · 딸깍 bat 3종 · `3줄_빠른시작.txt` · `tools/oneclick_ctl.ps1` · `세부 설명.txt` · `bat_실행방법.txt` 포함. APK · JAR · 플러그인 설명서는 Release 자산과 동일).
@@ -157,13 +157,23 @@ PC 통합 패키지의 파이썬 변환기(`mod_converter.py` v12.3)를 **서버
 
 ## v12.3 핵심 변경 · 수정 사항
 
+### 🌐 2026-12-23 Terracotta / NetherNet 전수 패치 — Bedrock 26.60+ TCP+UDP 19132 · `bedrock.transport: nethernet` (47개 파일 · Release 자산 17개)
+
+- **원인** — Minecraft Bedrock 26.60+(2026-10) / 26.70+(2026-12)는 **NetherNet 전용**으로 접속합니다. 구버전 RakNet 설정이거나 TCP 시그널링이 막혀 있으면 `Terracotta` / `InitialConnection-149` 오류가 나고, UDP·NAT가 막히면 `Door` / `InitialConnection-83`이 납니다. Geyser 최신 빌드(26.60+ → 1273+, 26.70+ → 1326+) · `bedrock.transport: nethernet` · **같은 `19132` 번호의 TCP·UDP 둘 다 개방**이 필요합니다.
+- **Geyser 설정 생성·보정 5곳** — `src/utils/configGenerator.ts` · `src/utils/bundleBuilder.ts` · `server.ts` · `src/utils/optimizationGenerator.ts` · `src/utils/serverUpgrader.ts` 에 `transport: nethernet` · `webrtc-port: 0` · `signaling: { mode: builtin, stun-discovery: true, advertise-addresses: [] }` 추가. `server-pack/viewer.py` `ensure_geyser_floodgate()` 는 서버 시작 시·`[Geyser floodgate 자동 수정]` 버튼에서 `auth-type: online→floodgate` 와 함께 `transport: raknet/누락→nethernet` 도 자동 보정합니다.
+- **방화벽 TCP 19132 추가** — `server-pack/firewall.bat` 이 규칙 3개(`Minecraft Java (TCP 25565)` · `Minecraft Bedrock (UDP 19132)` · `Minecraft Bedrock TCP (TCP 19132)`)를 추가하고 `remove_firewall.bat` 이 삭제합니다. `start_all.bat` · `0_여기만_누르세요_서버시작.bat` · `dashboard.html` · `mobile_bridge.py`/`bluetooth_bridge.py`(TCP 19132 생존 확인) · `oracle_cloud`(`setup_oracle_mc.sh` 는 이미 TCP+UDP 19132) 도 동일하게 맞췄습니다.
+- **error_advisor.py NetherNet 진단** — `Terracotta`/`InitialConnection-149` · `Door`/`InitialConnection-83` · `NetherNet`/`InitialConnection-13` · `InitialConnection-122` · `Raknet-only transport has now been REMOVED` 패턴과 한국어 해결 단계 추가 · 자동 진단의 `bedrock.transport` 검사(`geyser_transport`) · Bedrock TCP 19132 포트 점검(`port_bedrock_tcp`) 추가.
+- **설명서·FAQ·웹 UI 동기화** — `1순위 설명서.txt`(Q26 추가) · `세부 설명.txt`(4,660줄 · C-10 추가) · `주제별 정리.html` · `PaperMC_AutoServer_Guide.html` · `bat_실행방법.txt` · `필수_준비물_및_유의점_가이드.txt` · `oracle_cloud/오라클_클라우드_24시간_가이드.txt` · `public/guides/security-and-guide.html` · `src/data/helpTopics.ts` · `NetworkGuideView`/`ServerBuilderView`/`LiveDiagnosticsView`/`DownloadFlowModal` · `PaperMC_v12.2_QuickStart.html` · `legacy/` 함께 갱신.
+- **ZIP 3종 재포장 · Release 자산 17개** — `PaperMC_PC_AllInOne_v12.3.zip` **2,006,099 B** `78f549bc…8a52`(47개 파일 · `server-pack/` 과 47/47 바이트 동일) · `crossplay-server-pack.zip` **2,007,393 B** `9bdf2055…b363` · `CrossPlay_Extras_v12.3.zip` **11,175,537 B** `77598164…5c12`(41개 · 공유 29/29 바이트 동일) · `guide_1st_ko.txt`(85,944 B) · `guide_by_topic_ko.html`(1,259,720 B) · `detail_guide_ko.txt`(357,170 B) · `bat_guide_ko.txt`(30,544 B) 교체.
+- **검증** — 딸깍 1클릭 **179/179** (37+12+27+61+42 NetherNet) · `py_compile` OK · `pyflakes` 0 · `tsc --noEmit` 0 · `vite build --base=/crossplay-forge/` 성공(1721 모듈) · 프로필 IO **61/61** · `tests/test_context_overflow_500.py` **13/13** · `ws-guides/verify_guides.py` **75/75**.
+
 ### 🖱️ 2026-12-23 최종 통합 2차 — 딸깍 1클릭 서버 시작 · 세부 설명.txt · bat_실행방법.txt · 자동 공지 후 재시작 (47개 파일 · Release 자산 17개)
 
 - **딸깍 1클릭** — `0_여기만_누르세요_서버시작.bat` 하나만 더블클릭하면 Java 21·EULA 확인 → 대시보드 자동 열림 → PaperMC 코어 자동 다운로드(Fill v3 + SHA-256) → 서버 자동 시작. `0_여기만_누르세요_종료및백업.bat`(월드 백업 + 안전 종료) · `1_대시보드_열기.bat` · `3줄_빠른시작.txt` · `tools/oneclick_ctl.ps1` 포함
 - **대시보드 초간단 모드 + `POST /api/apply-and-restart`** — 새 브라우저에서 초간단 모드 기본 ON · 설정 저장 → 공지 → `/save-all flush` → 자동 재시작(카운트다운 0~30초). CSRF/DNS 리바인딩 방어 유지 · 콘솔 명령 화이트리스트 6종 · `server.properties` 화이트리스트 원자적 쓰기 · 비속어/가족 지칭 필터 · `view-distance` 등 프로필 관리 키 5개는 400 거부
-- **새 설명서 2종** — `bat_실행방법.txt`(30,137 B · 467줄 · `.bat`란? · 압축 완전히 풀기 · SmartScreen `추가 정보 → 실행` · 속성 → `차단 해제` · PowerShell `Unblock-File` · `C:\mcserver` 권장 · 관리자 권한 구분 · 방화벽 개인/공용 · CMD로 오류 확인 · `.bat`→`.exe` 비권장) · `세부 설명.txt`(353,214 B · 4,616줄 · 13챕터). Release 자산 `bat_guide_ko.txt` · `detail_guide_ko.txt` 로도 받을 수 있습니다
-- **보안 가이드 갱신** — `public/guides/security-and-guide.html`(131,242 B) `#bat-to-exe` 에 “가장 쉬운 길 — `.bat` 그대로 쓰세요” 요약, `#windows-security` 에 처음 `.bat` 여는 분 안내
-- **ZIP 3종 재포장 · Release 자산 17개** — `PaperMC_PC_AllInOne_v12.3.zip` **1,997,772 B** `97552673…863c`(47개 파일 · `server-pack/` 과 47/47 바이트 동일) · `crossplay-server-pack.zip` **1,999,066 B** `b2e2159a…b9f3`(47개 + 디렉터리 13) · `CrossPlay_Extras_v12.3.zip` **11,167,381 B** `5ba33d9d…4fdc`(41개 · 딸깍 1클릭·최신 대시보드·새 설명서 2종 포함 · `sandbox_builder/` 8개 유지 · 통합 ZIP과 공유하는 29개 바이트 동일) · `detail_guide_ko.txt` **353,214 B** `bb9b1c45…164d` · `bat_guide_ko.txt` **30,137 B** `86d19cb5…5c02`
+- **새 설명서 2종** — `bat_실행방법.txt`(30,544 B · 467줄 · `.bat`란? · 압축 완전히 풀기 · SmartScreen `추가 정보 → 실행` · 속성 → `차단 해제` · PowerShell `Unblock-File` · `C:\mcserver` 권장 · 관리자 권한 구분 · 방화벽 개인/공용 · CMD로 오류 확인 · `.bat`→`.exe` 비권장) · `세부 설명.txt`(357,170 B · 4,660줄 · 13챕터). Release 자산 `bat_guide_ko.txt` · `detail_guide_ko.txt` 로도 받을 수 있습니다
+- **보안 가이드 갱신** — `public/guides/security-and-guide.html`(131,919 B) `#bat-to-exe` 에 “가장 쉬운 길 — `.bat` 그대로 쓰세요” 요약, `#windows-security` 에 처음 `.bat` 여는 분 안내
+- **ZIP 3종 재포장 · Release 자산 17개** — `PaperMC_PC_AllInOne_v12.3.zip` **2,006,099 B** `78f549bc…8a52`(47개 파일 · `server-pack/` 과 47/47 바이트 동일) · `crossplay-server-pack.zip` **2,007,393 B** `9bdf2055…b363`(47개 + 디렉터리 13) · `CrossPlay_Extras_v12.3.zip` **11,175,537 B** `77598164…5c12`(41개 · 딸깍 1클릭·최신 대시보드·새 설명서 2종 포함 · `sandbox_builder/` 8개 유지 · 통합 ZIP과 공유하는 29개 바이트 동일) · `detail_guide_ko.txt` **357,170 B** `34b74311…a16e9` · `bat_guide_ko.txt` **30,544 B** `1404ef77…2887`
 - **검증** — 딸깍 1클릭 **137/137**(37+12+27+61) · `py_compile` OK · `pyflakes` 0 · `tsc --noEmit` 0 · `vite build --base=/crossplay-forge/` 성공(1721 모듈 · 경고 0) · 프로필 IO **61/61** · `tests/test_context_overflow_500.py` **13/13** · 보안 가이드 Playwright **75/75** · Release 자산 17개 비로그인 GET **17/17 HTTP 200** + 크기·SHA-256 일치
 
 ### 🛠️ 2026-12-23 웹·변환기 후속 점검 (HTTP 500 컨텍스트 초과 감지 · 안전한 명령어 이스케이프 · 콘솔 오류 0)
@@ -190,7 +200,7 @@ PC 통합 패키지의 파이썬 변환기(`mod_converter.py` v12.3)를 **서버
 - **단독 배포 2종 (v12.3)** — `PaperMC_Remote_Standalone_v12.3.zip`(리모컨 전용 13개 파일 · 9,781,677 B) · `ModConverterPlugin_Standalone_v12.3.zip`(모드 변환기 전용 3개 파일 · 2,722,940 B). Release `v12.3` 자산으로 추가되고 `ReleaseDownload` 에 "뭘 받아야 하는지" 구분 카드로 연결.
 - **GitHub Pages HTML 뷰어** — `public/guides/topic-guide.html` · `public/guides/auto-server-guide.html` (ASCII 파일명). `https://khk229241-art.github.io/crossplay-forge/guides/topic-guide.html` · `.../guides/auto-server-guide.html` 로 클릭 한 번에 웹 화면 열림. `TopBar` ☰ · `ReleaseDownload` · `AiModConverterView` 에 **설명서 바로 열기** 버튼 연결. 설명서 CSS 여백·행간·제목 위계 정돈 + `a.back` 링크를 Pages에서 홈으로 자동 전환(404 제거).
 - **sandbox_builder 포함 재포장** — `CrossPlay_Extras_v12.3.zip` 에 `sandbox_builder/sandbox_builder.py` · `사용법_왕초보.txt` · `paper_bridge/` 샘플(8개 항목) 추가 → **34개 파일**. `부가기능_구성안내.txt` 의 "향후 추가 예정"을 "포함됨!"으로 갱신. `PaperMC_PC_AllInOne_v12.3.zip` · `crossplay-server-pack.zip` 은 최신 `주제별 정리.html`·`PaperMC_AutoServer_Guide.html` 포함 재포장(server-pack 40개 파일 바이트 동일). `private-feedback-app/` 포함 0건.
-- **ZIP 3종 (2026-12-23 갱신)** — `PaperMC_PC_AllInOne_v12.3.zip` **1,858,290 B** `696e186a…329d` · `crossplay-server-pack.zip` **1,859,496 B** `1fa5f017…5fe7` · `CrossPlay_Extras_v12.3.zip` **11,027,449 B** `33b9b596…41cd` (34개 파일) · `guide_by_topic_ko.html` **1,257,569 B** `820038ec…bcfd`.
+- **ZIP 3종 (2026-12-23 갱신)** — `PaperMC_PC_AllInOne_v12.3.zip` **1,858,290 B** `696e186a…329d` · `crossplay-server-pack.zip` **1,859,496 B** `1fa5f017…5fe7` · `CrossPlay_Extras_v12.3.zip` **11,027,449 B** `33b9b596…41cd` (34개 파일) · `guide_by_topic_ko.html` **1,259,720 B** `08877659…c068`.
 - **검증** — `tsc --noEmit` 0 · `vite build --base=/crossplay-forge/` 성공 · 로컬 FAQ Playwright **102/102** · 설명서 HTML 3종 **60/60** · Release 자산 13개 비로그인 GET **13/13 HTTP 200 & SHA-256 일치** · 라이브 Playwright(PC 1280×900 + 모바일 390×844) 통과.
 
 
@@ -280,7 +290,7 @@ PC 통합 패키지의 파이썬 변환기(`mod_converter.py` v12.3)를 **서버
 3. 또는 기존 방식: 준비물 3가지를 직접 넣고 `start_all.bat` → `[1] 대시보드 시작`.
    - **Java 21(64비트)** 설치 — <https://adoptium.net/temurin/releases/?version=21>
    - **PaperMC 코어** — `start_server.ps1` 자동 다운로드(Fill v3 · SHA-256 검증) 또는 <https://papermc.io/downloads/paper> 에서 받아 `server/server.jar` 로 넣기
-   - **크로스플레이 플러그인** — <https://geysermc.org/download> 에서 `Geyser-Spigot.jar` 와 `Floodgate-Spigot.jar` 를 `server/plugins/` 에 한 쌍으로 넣기
+   - **크로스플레이 플러그인** — <https://geysermc.org/download> 에서 `Geyser-Spigot.jar` 와 `Floodgate-Spigot.jar` 를 `server/plugins/` 에 한 쌍으로 넣기 (Bedrock 26.60+ NetherNet 은 `plugins/Geyser-Spigot/config.yml` 의 `bedrock.transport: nethernet` + 같은 `19132` 번호의 **TCP·UDP 둘 다** 필요 — 대시보드가 시작 시 자동 보정)
 3. `start_all.bat` 실행 → `[1] 대시보드 시작` (또는 최초 1회 `build_exe.bat` 으로 만든 `PaperMC_PC_Server_v12.3.exe` 실행, 또는 Actions `build-exe.yml` 아티팩트 사용)
 4. 브라우저에 <http://127.0.0.1:8787/dashboard.html> 이 열리면 **`▶ 서버 시작`** → 콘솔에 `Done (X.XXXs)! For help, type help` 확인
 5. 끌 때는 창을 X로 닫지 말고 반드시 **`■ 안전 종료`**
@@ -297,11 +307,12 @@ PC 통합 패키지의 파이썬 변환기(`mod_converter.py` v12.3)를 **서버
 | 휴대폰 리모컨 브리지 | **8765** | HTTP (같은 Wi-Fi) | `mobile_bridge.py` · Rust `papermc-bridge` (`모바일앱_실행.bat`) |
 | 휴대폰 리모컨 자동 검색 | **8766** | UDP | `mobile_bridge.py` · Rust `papermc-bridge` |
 | 마인크래프트 PC(Java) 접속 | **25565** | TCP | PaperMC |
-| 마인크래프트 모바일(Bedrock) 접속 | **19132** | UDP | GeyserMC + Floodgate |
+| 마인크래프트 모바일(Bedrock) 접속 | **19132** | **TCP + UDP** | GeyserMC + Floodgate — NetherNet 시그널링(TCP 19132) + 게임(UDP 19132) |
 | 블루투스 리모컨 (RFCOMM 채널 4) | — | Bluetooth SPP | `bluetooth_bridge.py` |
 
 > 대시보드(8787)와 휴대폰 리모컨(8765)은 포트가 달라 **동시에 켜도 충돌하지 않습니다.**
 > 8787이 이미 쓰이면 대시보드가 다음 빈 포트(8788~)를 자동으로 찾아 안내합니다.
+> **Bedrock 26.60+ NetherNet**: 모바일은 `19132/TCP`(시그널링=서버 찾기)와 `19132/UDP`(게임)를 **둘 다** 씁니다. `firewall.bat` 이 TCP·UDP 19132 를 모두 열고, Geyser `config.yml` 은 `bedrock.transport: nethernet` 이어야 합니다. TCP가 막히면 `Terracotta`(`InitialConnection-149`), UDP·NAT면 `Door`(`InitialConnection-83`) 오류가 납니다.
 
 ---
 
@@ -336,7 +347,7 @@ PC 통합 패키지의 파이썬 변환기(`mod_converter.py` v12.3)를 **서버
 │   ├── error_advisor.py · mod_converter.py (v12.3) · resource_pack_converter.py
 │   ├── start_all.bat · 서버실행.bat · start_server.ps1 · 모바일앱_실행.bat · firewall.bat · build_exe.bat …
 │   ├── oracle_cloud/        오라클 클라우드 24시간 서버 스크립트 + 가이드
-│   ├── 1순위 설명서.txt · 세부 설명.txt (4,616줄) · bat_실행방법.txt · 3줄_빠른시작.txt · 필수_준비물_및_유의점_가이드.txt
+│   ├── 1순위 설명서.txt · 세부 설명.txt (4,660줄) · bat_실행방법.txt · 3줄_빠른시작.txt · 필수_준비물_및_유의점_가이드.txt
 │   └── .github/workflows/build-exe.yml   (중첩 폴더 — GitHub Actions가 실행하지 않는 참고용 사본)
 ├── modconverter-plugin/     ModConverterPlugin v1.0.0 소스 (Java 17 · Paper API, build/ · libs/ 제외)
 │   ├── src/main/java/com/geonhu/modconverter/   22개 .java · ModConverterPlugin · ModConvertCommand · ModAnalyzer …
@@ -377,7 +388,7 @@ PC 통합 패키지의 파이썬 변환기(`mod_converter.py` v12.3)를 **서버
 | 최적화 · 절전 | 저지연·균형·저전력·저사양 프리셋과 `paper-world-defaults.yml` · `spigot.yml` · JVM 플래그 |
 | 네트워크 | playit.gg · 포트포워딩 · LAN 3가지 연결 모드 안내 |
 | 모바일 초대 | `minecraft://` 딥링크 + QR 코드 초대장 생성 |
-| 접속 진단 | PC(TCP)·모바일(UDP) 실시간 핑 테스트 |
+| 접속 진단 | PC(TCP)·모바일(TCP+UDP · NetherNet) 실시간 핑 테스트 |
 | AI 모드 변환기 (2026-12-23 신규) | 왕초보 명령어 생성기(실행 환경·출력 모드 5종·프로바이더·복합 라우팅·예산 6종) + 1클릭 복사 · 필수 vs 선택 체크리스트 · 비교 예시 도식 · 5단계 AI 파이프라인/90% 기준선/무거운 모드 판별 안내 · 설명서·플러그인 다운로드 링크 |
 
 v12.3 반영 사항 (웹 앱):
@@ -434,7 +445,7 @@ Node.js 22 이상을 권장합니다. 외부 API 없이도 내장 표준 카탈�
 | 웹 앱 프로덕션 빌드 `vite build` | **성공** |
 | GitHub Release `v12.3` 자산 17개 URL (비로그인 GET) | **HTTP 200** · 17개 전부 크기·SHA-256 일치 (단독 ZIP 2종 · 세부 설명 · bat_실행방법 포함) |
 | 프로필 IO · 프리셋 · 적용 방식 테스트 (`test_profile_io.mjs`) | **61 / 61 통과** |
-| `server-pack/` ↔ `PaperMC_PC_AllInOne_v12.3.zip` | 47개 파일 **바이트 단위 일치** (SHA-256 `97552673…863c`) · `CrossPlay_Extras_v12.3.zip` 공유 29개 바이트 일치 (`5ba33d9d…4fdc`) |
+| `server-pack/` ↔ `PaperMC_PC_AllInOne_v12.3.zip` | 47개 파일 **바이트 단위 일치** (SHA-256 `78f549bc…8a52`) · `CrossPlay_Extras_v12.3.zip` 공유 29개 바이트 일치 (`77598164…5c12`) |
 | GitHub Pages <https://khk229241-art.github.io/crossplay-forge/> | **HTTP 200** |
 | PC 패키지 회귀 (v12.2 기준 — v12.2 zip 40개와 비교해 v12.3 갱신본은 변경 26개 · 삭제 2개(`manual.html`·`사용설명서.txt`) · 추가 2개(`1순위 설명서.txt`·`주제별 정리.html`), 바이트 동일 12개) | `v12_test.py` 247 / 247 · `v122_extra.py` 45 / 45 · `converters_e2e.py` 292 / 292 · Chromium `verify_v122.py` 124 / 124 |
 | Rust 브리지 (v12.2 기준, `papermc-bridge-rs/` 변경 없음) | `cargo test` 57 / 57 · 정적 musl 빌드 성공 · E2E 61 / 61 |

@@ -179,6 +179,7 @@ export function generateGeyserOptimizationSnippet(preset: OptimizationPreset): s
 # [딜레이 최소화 및 모바일 렉 방지 핵심 섹션]
 
 bedrock:
+  transport: nethernet # Bedrock 26.60+ 필수 (raknet 은 Terracotta / InitialConnection-149 원인)
   compression-level: ${details.compressionLevel} # 0~1: 초저지연 (CPU 압축 생략) / 3: 균형 / 6: 과도한 CPU 사용
   enable-proxy-protocol: false
 

@@ -3,7 +3,7 @@ chcp 65001 >nul
 title 우리들의 크로스플레이 서버 - CrossPlay Forge Server
 echo ===================================================
 echo  우리들의 크로스플레이 서버 (PC Java + Mobile Bedrock)
-echo  Java Port: 25565/TCP  ^|  Mobile Port: 19132/UDP
+echo  Java Port: 25565/TCP  ^|  Mobile Port: 19132/UDP+TCP (NetherNet)
 echo ===================================================
 echo.
 

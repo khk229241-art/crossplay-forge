@@ -299,9 +299,20 @@ def check_bedrock_raknet(port: int = 19132, host: str = "127.0.0.1", timeout: fl
         return False
 
 
+def check_bedrock_open(port: int = 19132) -> bool:
+    """Bedrock 26.60+ NetherNet 은 TCP(시그널링) + UDP(게임) 19132 를 쓰므로, TCP 가 열려 있으면 생존으로 보고
+    구버전 RakNet 만 쓰는 경우를 위해 UDP Unconnected Ping 도 함께 확인합니다."""
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=0.4):
+            return True
+    except OSError:
+        pass
+    return check_bedrock_raknet(port=port, host="127.0.0.1", timeout=0.6)
+
+
 def is_port_open(port: int, is_udp: bool = False) -> bool:
     if is_udp:
-        return check_bedrock_raknet(port=port, host="127.0.0.1", timeout=0.6)
+        return check_bedrock_open(port=port)
     try:
         with socket.create_connection(("127.0.0.1", port), timeout=0.4):
             return True
