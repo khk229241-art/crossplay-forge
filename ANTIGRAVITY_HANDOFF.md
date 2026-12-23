@@ -33,7 +33,7 @@
 ## 2. 현재 배포 상태 (2026-12-23)
 
 - 최신 커밋 계보: `06ca3c8` (로컬 LLM no-cap) → `a71b666` → `d2374f5` → `1f1d770` → `015bd92` → `c1c3f1a` (단독 배포 2종 · 보안 가이드 · 프로필/프리셋) → `94a8a90` (딸깍 1클릭 · 세부 설명 · bat_실행방법) → `4f0429c` → `1a6141e` (Terracotta/NetherNet 전수 패치) → `4dae426` (모든 .bat 순수 ASCII+CRLF) → `57a25ce` (설명서 .bat 인코딩 문구 정정) → `7c77b80` (EULA 미동의 최상단 고정 경고 배너) → `85cb3a0` (Java 명령어·모바일 Tab 치트시트 · TAB(NEZNAMY) 기본 플러그인 · 오라클 24시간 무료 서버 강조) → `28fb9a2` (ChatGPT Top 5 UX 피드백) → `adae606` (3단계 스마트 적응형 AI · 🤖 AI 제어판 미러 탭 · `X / N` 탭 카운터 · `ai_autotune.bat` · `/api/adaptive`) → **`2c86474` (최종 동기화 — 새 APK 5탭 · 183/183 · Standalone ZIP 재포장 · 다운로드 모달 ① 기본 풀 패키지 바로 다운로드 버튼)** → 이번 `세부 설명.txt`·`ANTIGRAVITY_HANDOFF.md` 잔여 구 해시 정리 + ZIP 3종 재포장
-- GitHub Pages: <https://khk229241-art.github.io/crossplay-forge/> — workflow **Deploy GitHub Pages** run `51318526888` **success** (`2c86474` 배포 · 번들 `assets/index-BUqaUc7J.js`)
+- GitHub Pages: <https://khk229241-art.github.io/crossplay-forge/> — workflow **Deploy GitHub Pages** run `51323559067` **success** (`858e18a` 배포 · 번들 `assets/index-l5AQwo8i.js`) · 직전 `2c86474` run `51318526888` success
   - <https://khk229241-art.github.io/crossplay-forge/guides/topic-guide.html>
   - <https://khk229241-art.github.io/crossplay-forge/guides/auto-server-guide.html>
   - <https://khk229241-art.github.io/crossplay-forge/guides/security-and-guide.html> (`#windows-security` `#smart-app-control` `#achievements` `#live-reload` 등 해시 앵커 자동 펼침)
@@ -71,7 +71,8 @@
 3. **ZIP 3종 재포장** — `PaperMC_PC_AllInOne_v12.3.zip` **2,041,366 B** `9644fc69…e891`(49개) · `crossplay-server-pack.zip` **2,042,660 B** `e69ee085…0ee7`(49개 + 디렉터리 13) · `CrossPlay_Extras_v12.3.zip` **11,406,120 B** `fe950da2…cb9c`(43개 · 공유 31/31 바이트 동일). 3종 모두 `zipfile.testzip() == None`, `__pycache__`·`private-feedback-app/` 없음, 내부 `세부 설명.txt` SHA-256 `d55dfbb442a0649b1ff916dc038c02703efc7abc923fe7157ca0d1656f32486b`(모든 사본 동일).
 4. **`detail_guide_ko.txt`** — 358,245 B · 4,660줄 · `d55dfbb442a0649b1ff916dc038c02703efc7abc923fe7157ca0d1656f32486b`(UTF-8 no BOM + CRLF)로 갱신, Release 자산 교체.
 5. **문서 동기화** — `src/utils/releaseInfo.ts` · `README.md` · `CHANGELOG.md` · `PaperMC_v12.2_QuickStart.html` · Release 본문에 새 `detail_guide_ko.txt`·ZIP 3종 크기·SHA-256 반영. 활성 문서에서 구 APK·구 Standalone ZIP 해시·크기 **0건**.
-6. **검증** — `npx tsc --noEmit` 0 · `npx vite build --base=/crossplay-forge/` 성공 · `ws-oneclick/tests/test_bat_safety.py` 통과 · Release 자산 17개 비로그인 GET HTTP 200 + 크기·SHA-256 일치 · Deploy GitHub Pages success.
+6. **검증** — `npx tsc --noEmit` 0 · `npx vite build --base=/crossplay-forge/` 성공 · `ws-oneclick/tests/test_bat_safety.py` **7/7** 통과 · Release 자산 17개 비로그인 GET **17/17 HTTP 200** + 크기·SHA-256 일치 · 라이브 Playwright **50/50** (390×844 · 844×390 · 1280×900 · pageerror 0 · console error 0 · HTTP≥400 0 · 번들 `assets/index-l5AQwo8i.js` 새 해시 포함).
+7. **커밋·배포** — 커밋 `858e18a9d25514ada19535a077eb18ed0c61a0da`(`858e18a`) · Deploy GitHub Pages run `51323559067` **success** (푸시 직후 run `51320970579` 은 동시 실행 한도를 점유한 Codacy Security Scan 20개가 토큰 미설정으로 `in_progress` 고착 상태여서 대기 → 고착 run 정리 후 `workflow_dispatch` run `51323559067` 성공) · 라이브 <https://khk229241-art.github.io/crossplay-forge/> HTTP 200.
 
 ### 2026-12-23 설명서 3곳 `.bat` 인코딩 문구 정정 (한글 CP949 줄밀림 후속)
 
