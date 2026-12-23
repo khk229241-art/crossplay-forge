@@ -32,9 +32,9 @@
 
 ## 2. 현재 배포 상태 (2026-12-23)
 
-- 기준 기능·배포 커밋: **`1a6141e189aca45a20d56674a714eb60723c1b8f`** — "fix(v12.3): Terracotta/NetherNet 전수 패치 — bedrock.transport: nethernet · firewall TCP 19132 · InitialConnection 149/83/13/122 진단 · 설명서·ZIP 17자산 갱신" (직전 `4f0429c` = 폰 가로 UI 헤더 최적화 · 그 전 `94a8a90` = 딸깍 1클릭·세부 설명·bat_실행방법)
-- 최근 커밋 계보: `06ca3c8` (로컬 LLM no-cap 통합) → `1dc099b` (인수인계 문서 추가) → `a71b666` → `d2374f5` → `1f1d770` → `015bd92` → `5f0a39c` → `c1c3f1a` (단독 배포 2종 · 보안 가이드 HTML · 프로필/프리셋/적용 방식 통합) → `edd80a9` (문서화) → `94a8a90` (딸깍 1클릭 · 세부 설명 · bat_실행방법 · 자동 공지 후 재시작 · 자산 17개) → `4f0429c` (UI 가로 헤더 최적화) → `1a6141e` (Terracotta/NetherNet 전수 패치)
-- GitHub Pages: <https://khk229241-art.github.io/crossplay-forge/> — workflow **Deploy GitHub Pages** run `51278953160` **success** (`1a6141e` 배포 · 번들 `assets/index-ROToRuw7.js`) · 직전 `4f0429c` run `51273661946` success
+- 기준 기능·배포 커밋: **`4dae426e46b46a50e44a4a8dc4aa0c427459e6f9`** — "fix(v12.3): 모든 .bat 순수 ASCII+CRLF 전수 수정 — 한글 CP949 cmd 줄밀림(바이트 오프셋) 버그 · buildStartBat 단일 생성기 · test_bat_safety 7/7" (직전 `1a6141e` = Terracotta/NetherNet 전수 패치 · 그 전 `4f0429c` = 폰 가로 UI 헤더 최적화 · `94a8a90` = 딸깍 1클릭·세부 설명·bat_실행방법)
+- 최근 커밋 계보: `06ca3c8` (로컬 LLM no-cap 통합) → `1dc099b` → `a71b666` → `d2374f5` → `1f1d770` → `015bd92` → `5f0a39c` → `c1c3f1a` (단독 배포 2종 · 보안 가이드 · 프로필/프리셋) → `edd80a9` → `94a8a90` (딸깍 1클릭 · 세부 설명 · bat_실행방법 · 자산 17개) → `4f0429c` (UI 가로 헤더) → `1a6141e` (Terracotta/NetherNet 전수 패치) → **`4dae426` (모든 .bat 순수 ASCII+CRLF 전수 수정 · 한글 CP949 줄밀림 버그)
+- GitHub Pages: <https://khk229241-art.github.io/crossplay-forge/> — workflow **Deploy GitHub Pages** run `51281718985` **success** (`4dae426` 배포 · 번들 `assets/index-BIFCRnbr.js`) · 직전 `1a6141e` run `51278953160` success
   - <https://khk229241-art.github.io/crossplay-forge/guides/topic-guide.html>
   - <https://khk229241-art.github.io/crossplay-forge/guides/auto-server-guide.html>
   - <https://khk229241-art.github.io/crossplay-forge/guides/security-and-guide.html> (🆕 보안·바로가기 가이드 · `#windows-security` `#smart-app-control` `#achievements` `#live-reload` 등 해시 앵커 자동 펼침)
@@ -72,7 +72,8 @@
 3. **정적 `.bat` 전수 ASCII화** — `server-pack/` 15개 + `legacy/…/start-server.bat`(+ `ws-oneclick` 사본 3개). 한글 참조는 ASCII 와일드카드(`1*.txt`, `??? ??.html`, `????????????????.txt`)로 대체, 출력·프롬프트·제목 영어. `setlocal EnableExtensions` 3줄 통일.
 4. **신규 검증** — `ws-oneclick/tests/test_bat_safety.py` **7/7**(정적 전수 + tsx 생성 2케이스 + ZIP 3종 내부). `run_all.py` 단계 추가. `test_static_assets` 12/12 · `test_nethernet` 42/42 · `tsc --noEmit` 0 · `vite build --base=/crossplay-forge/` 성공(1721 모듈).
 5. **ZIP 3종 재포장 · Release `v12.3` 자산 17개** — `PaperMC_PC_AllInOne_v12.3.zip` 2,003,603 B `a2f50b67…5396`(47개) · `crossplay-server-pack.zip` 2,004,897 B `701ffc7a…2a0d`(47개 + 디렉터리 13) · `CrossPlay_Extras_v12.3.zip` 11,172,833 B `1a175f83…5934`(41개 · 공유 29/29 바이트 동일).
-6. **미확인** — 실제 한글 Windows 실기기 `cmd.exe` 에서의 더블클릭 실행(사용자 확인 필요).
+6. **검증·배포** — Release 자산 17개 비로그인 GET **17/17 HTTP 200 + SHA-256 일치** · Deploy GitHub Pages run `51281718985` **success** · 커밋 `4dae426`.
+7. **미확인** — 실제 한글 Windows 실기기 `cmd.exe` 에서의 더블클릭 실행(사용자 확인 필요).
 
 ### 2026-12-23 Terracotta / NetherNet 전수 패치 (Bedrock 26.60+ TCP+UDP 19132 · `bedrock.transport: nethernet`)
 
