@@ -1,4 +1,4 @@
-"""PC 모드(.jar, Fabric/Quilt/Forge/NeoForge) 분석·자산 추출·호환 리포트 도구 (v12.3).
+"""PC 모드(.jar, Fabric/Quilt/Forge/NeoForge) 분석·자산 추출·호환 리포트 도구 (v12.5).
 
 중요 - 기술적 한계 (정직 고지)
   Java 모드의 JVM 바이트코드(*.class, Mixin, 커스텀 AI/GUI/월드젠/셰이더)를 Bedrock으로
@@ -53,7 +53,7 @@ except ImportError:
     # 선택 모듈(error_advisor.py) 누락 시 자동 진단 없이 기본 분석만 수행합니다.
     error_advisor = None
 
-TOOL_VERSION = "v12.3"
+TOOL_VERSION = "v12.5"
 JAVA_MODS_DIRNAME = "java_mods"
 ADDONS_OUT_DIRNAME = "bedrock_addons_out"
 LOGS_DIRNAME = "logs"

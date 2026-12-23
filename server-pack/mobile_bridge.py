@@ -1,8 +1,8 @@
 """
-mobile_bridge.py - MC 서버 모바일 리모컨 PC 브리지 (v12.3)
+mobile_bridge.py - MC 서버 모바일 리모컨 PC 브리지 (v12.5)
 
 포트 안내:
-- 이 브리지는 휴대폰 앱(PaperMC_Remote_v12.3.apk v1.2.0, 기존 PaperMC_Remote_v11.apk 와 동일 프로토콜)과
+- 이 브리지는 휴대폰 앱(PaperMC_Remote_v12.5.apk v12.5, 기존 PaperMC_Remote_v11.apk 와 동일 프로토콜)과
   약속된 HTTP 8765 / UDP 8766 을 그대로 사용합니다. (APK 프로토콜 100% 호환을 위해 포트를 바꾸지 않습니다)
 - PC 대시보드(viewer.py)는 8787 을 사용하므로 둘을 동시에 켜도 충돌하지 않습니다.
 
@@ -10,7 +10,7 @@ mobile_bridge.py - MC 서버 모바일 리모컨 PC 브리지 (v12.3)
 마인크래프트 서버 상태 확인, 월드 백업, 최근 로그 조회를 할 수 있게 해 주는
 PC 측 HTTP 브리지 서버입니다.
 
-v12.3 변경 사항:
+v12.5 변경 사항:
 - 오프라인/LAN 전용 환경에서 로컬 IP가 127.0.0.1로 떨어지지 않도록 비루프백 IPv4 폴백 추가
 - QR 안내 문구를 현실에 맞게 정정 (APK에 카메라 스캐너 없음 -> 휴대폰 카메라/QR 스캐너로 열기)
 - PIN 5회 실패마다 1초 지연 (무제한 속도 시도 완화)
@@ -693,7 +693,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def parse_args(argv=None):
-    parser = argparse.ArgumentParser(description="MC 서버 모바일 리모컨 PC 브리지 (v12.3)")
+    parser = argparse.ArgumentParser(description="MC 서버 모바일 리모컨 PC 브리지 (v12.5)")
     parser.add_argument(
         "--reset-pin",
         action="store_true",
@@ -737,7 +737,7 @@ def main(argv=None) -> int:
     responder.ready.wait(timeout=2.0)
 
     print("=" * 60)
-    print("  MC 서버 모바일 리모컨 PC 브리지 v12.3 (같은 Wi-Fi 전용)")
+    print("  MC 서버 모바일 리모컨 PC 브리지 v12.5 (같은 Wi-Fi 전용)")
     print("=" * 60)
     print(f"  PC 이름 / IP              : {pc_name} / {ip}")
     print(f"  휴대폰 앱 원클릭 주소     : {deep_link}")

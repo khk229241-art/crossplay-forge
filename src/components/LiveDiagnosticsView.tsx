@@ -8,7 +8,7 @@ interface LiveDiagnosticsViewProps {
 
 /** GitHub Pages(정적 배포)에는 /api/ping-server 백엔드가 없다 — 404 일 때 보여 줄 안내 */
 export const STATIC_PING_UNAVAILABLE_MESSAGE =
-  '정적 웹페이지에서는 실시간 포트 점검 서버를 쓸 수 없습니다. PC 통합 패키지 v12.3의 방화벽·상태 점검을 이용해 주세요.';
+  '정적 웹페이지에서는 실시간 포트 점검 서버를 쓸 수 없습니다. PC 통합 패키지 v12.5의 방화벽·상태 점검을 이용해 주세요.';
 
 export function LiveDiagnosticsView({ config }: LiveDiagnosticsViewProps) {
   const [host, setHost] = useState(

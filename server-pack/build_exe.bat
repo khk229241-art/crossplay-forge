@@ -1,12 +1,12 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title PaperMC PC AllInOne v12.3 - Windows EXE Auto Build (PaperMC_PC_Server_v12.3.exe)
+title PaperMC PC AllInOne v12.5 - Windows EXE Auto Build (PaperMC_PC_Server_v12.5.exe)
 cd /d "%~dp0"
 
 echo ============================================================
-echo   PaperMC PC AllInOne v12.3 - Windows EXE Auto Build
-echo   Output: PaperMC_PC_Server_v12.3.exe
+echo   PaperMC PC AllInOne v12.5 - Windows EXE Auto Build
+echo   Output: PaperMC_PC_Server_v12.5.exe
 echo ============================================================
 echo.
 
@@ -64,31 +64,31 @@ if not errorlevel 1 set "QR_OPT=--collect-submodules qrcode"
 
 rem --- 3. PyInstaller onefile build, same options as build-exe.yml ---
 echo [3/5] Building EXE with PyInstaller... This can take 1-3 minutes.
-%PY_CMD% -m PyInstaller --noconfirm --clean --onefile --console --name PaperMC_PC_Server_v12.3 --hidden-import error_advisor --hidden-import resource_pack_converter --hidden-import mod_converter %QR_OPT% viewer.py
+%PY_CMD% -m PyInstaller --noconfirm --clean --onefile --console --name PaperMC_PC_Server_v12.5 --hidden-import error_advisor --hidden-import resource_pack_converter --hidden-import mod_converter %QR_OPT% viewer.py
 if errorlevel 1 goto :BUILD_FAIL
-if not exist "%~dp0dist\PaperMC_PC_Server_v12.3.exe" goto :BUILD_FAIL
+if not exist "%~dp0dist\PaperMC_PC_Server_v12.5.exe" goto :BUILD_FAIL
 
 rem --- 4. Copy the build result ---
 echo.
 echo [4/5] Copying the build result to this folder...
-copy /Y "%~dp0dist\PaperMC_PC_Server_v12.3.exe" "%~dp0PaperMC_PC_Server_v12.3.exe" >nul
+copy /Y "%~dp0dist\PaperMC_PC_Server_v12.5.exe" "%~dp0PaperMC_PC_Server_v12.5.exe" >nul
 if errorlevel 1 goto :COPY_FAIL
-if not exist "%~dp0PaperMC_PC_Server_v12.3.exe" goto :COPY_FAIL
+if not exist "%~dp0PaperMC_PC_Server_v12.5.exe" goto :COPY_FAIL
 
 rem --- 5. Clean temporary build files ---
 echo [5/5] Cleaning temporary files...
 if exist "%~dp0build" rmdir /S /Q "%~dp0build" >nul 2>nul
-if exist "%~dp0PaperMC_PC_Server_v12.3.spec" del /F /Q "%~dp0PaperMC_PC_Server_v12.3.spec" >nul 2>nul
+if exist "%~dp0PaperMC_PC_Server_v12.5.spec" del /F /Q "%~dp0PaperMC_PC_Server_v12.5.spec" >nul 2>nul
 if exist "%~dp0dist" rmdir /S /Q "%~dp0dist" >nul 2>nul
 
-for %%A in ("%~dp0PaperMC_PC_Server_v12.3.exe") do set "EXE_SIZE=%%~zA"
+for %%A in ("%~dp0PaperMC_PC_Server_v12.5.exe") do set "EXE_SIZE=%%~zA"
 echo.
 echo ============================================================
 echo   [SUCCESS] EXE build complete.
-echo   File: %~dp0PaperMC_PC_Server_v12.3.exe
+echo   File: %~dp0PaperMC_PC_Server_v12.5.exe
 echo   Size: %EXE_SIZE% bytes
 echo ============================================================
-echo   Double-click PaperMC_PC_Server_v12.3.exe to run it.
+echo   Double-click PaperMC_PC_Server_v12.5.exe to run it.
 echo   The dashboard opens at http://127.0.0.1:8787 . Do not move the EXE out of this folder.
 echo.
 pause
@@ -114,7 +114,7 @@ goto :FAIL
 
 :COPY_FAIL
 echo.
-echo [ERROR] Could not copy the built EXE to this folder. Copy dist\PaperMC_PC_Server_v12.3.exe manually.
+echo [ERROR] Could not copy the built EXE to this folder. Copy dist\PaperMC_PC_Server_v12.5.exe manually.
 goto :FAIL
 
 :FAIL

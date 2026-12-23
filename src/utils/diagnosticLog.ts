@@ -2,7 +2,7 @@
  * CrossPlay Browser Diagnostic Log Exporter (diagnosticLog.ts)
  *
  * 정적 GitHub Pages(.io)에서 백엔드 없이 동작하는 순수 TypeScript 도우미.
- *   - 현재 앱 버전(v12.3), 사용자 에이전트·뷰포트, AiControlState(모드·프로필·경고·
+ *   - 현재 앱 버전(v12.5), 사용자 에이전트·뷰포트, AiControlState(모드·프로필·경고·
  *     미리보기 diff 요약), 최근 UI/액션 이벤트, 서버 빌더 설정 요약을 타임스탬프가 붙은
  *     평문 .log 로 묶는다.
  *   - Blob 을 만들기 전에 API 키(sk-..., AIza..., gsk_..., sk-ant-...), apiKey/api_key,
@@ -18,7 +18,7 @@ import type { AiControlState } from '../components/aiControlStore';
 import type { ServerConfig } from '../types/server';
 
 /** 앱 버전 표기 — releaseInfo.ts 의 RELEASE_TAG 와 같은 값. */
-export const APP_VERSION = 'v12.3';
+export const APP_VERSION = 'v12.5';
 export const REDACTED = '[REDACTED]';
 export const DIAGNOSTIC_FILENAME_PREFIX = 'crossplay-diagnostic';
 export const MAX_EVENTS = 100;

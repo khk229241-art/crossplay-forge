@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title PaperMC PC AllInOne v12.3 - Bluetooth Remote Bridge, RFCOMM channel 4
+title PaperMC PC AllInOne v12.5 - Bluetooth Remote Bridge, RFCOMM channel 4
 cd /d "%~dp0"
 
 set "PY_CMD="

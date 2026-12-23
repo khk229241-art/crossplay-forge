@@ -26,7 +26,7 @@ const STATIC_COMMANDS: CheatSheetCommand[] = [
 ];
 
 /**
- * ⌨️ Java 명령어 & 모바일 Tab 치트시트 (v12.3)
+ * ⌨️ Java 명령어 & 모바일 Tab 치트시트 (v12.5)
  *
  * - 서버 본체는 PaperMC(Java) → PC·모바일·콘솔 모두 Java 문법.
  * - Floodgate 를 쓰면 모바일 닉네임에 `.` 접두사가 붙는다 → `op .닉네임`.

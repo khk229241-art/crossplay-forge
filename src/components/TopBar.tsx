@@ -13,6 +13,8 @@ interface TopBarProps {
 
 const NAV_ITEMS: Array<{ id: WorkspaceTab; label: string; mobileLabel?: string; accent?: boolean }> = [
   { id: 'builder', label: '서버 빌더' },
+  // 🧩 모드+플러그인 전용 탭 — 기본 Velocity 2서버 · 서버 빌더의 엔진 카드와 같은 상태 공유
+  { id: 'mods-plugins', label: '모드+플러그인' },
   // ☁️ 오라클 24시간 무료 서버 — 바로 찾기 쉬운 강조 탭(서버 빌더 바로 옆)
   { id: 'oracle', label: '☁️ 오라클 24시간', mobileLabel: '☁️ 오라클 무료 24시간', accent: true },
   { id: 'upgrader', label: '서버 업그레이드' },

@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="description" content="CrossPlay Forge v12.3 보안·바로가기·주제별 독립 가이드 — Windows 보안 설정 바로가기(URI), SmartScreen·스마트 앱 컨트롤·Defender 안전한 대응, .bat→.exe 3가지, Bedrock 도전과제 원리, 실시간 적용 vs 재시작 비교표, 단독 배포 선택, 프로필 저장·불러오기.">
-<title>보안·바로가기·주제별 가이드 — CrossPlay Forge v12.3</title>
+<meta name="description" content="CrossPlay Forge v12.5 보안·바로가기·주제별 독립 가이드 — Windows 보안 설정 바로가기(URI), SmartScreen·스마트 앱 컨트롤·Defender 안전한 대응, .bat→.exe 3가지, Bedrock 도전과제 원리, 실시간 적용 vs 재시작 비교표, 단독 배포 선택, 프로필 저장·불러오기.">
+<title>보안·바로가기·주제별 가이드 — CrossPlay Forge v12.5</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
   :root {
@@ -437,7 +437,7 @@
       <span class="brand-logo" aria-hidden="true">CF</span>
       <span class="brand-txt">
         <b>보안·바로가기 가이드</b>
-        <span>CrossPlay Forge v12.3</span>
+        <span>CrossPlay Forge v12.5</span>
       </span>
     </a>
     <nav class="top-actions" aria-label="상단 링크">
@@ -451,7 +451,7 @@
 
   <!-- 히어로 -->
   <section class="hero" id="top" aria-labelledby="hero-title">
-    <span class="kicker">📘 v12.3 · 주제별 독립 HTML</span>
+    <span class="kicker">📘 v12.5 · 주제별 독립 HTML</span>
     <h1 id="hero-title">보안 · 바로가기 ·<br><span class="hl">주제별 가이드</span></h1>
     <p class="lead">스마트 스크린(SmartScreen), 스마트 앱 컨트롤, Microsoft Defender 같은 Windows 보안 기능이 무엇을 막는지, 켜고 끄는 방법, Windows 보안 설정으로 <strong>바로 가는 버튼</strong>까지 한 페이지에 모았습니다. 궁금한 주제를 누르면 펼쳐지고, 주소 끝에 <code>#앵커</code>를 붙여 그 주제만 바로 열 수도 있습니다.</p>
     <div class="badges">
@@ -561,7 +561,7 @@
         <div class="card">
           <h4>📱 PaperMC_Remote.apk (선택)</h4>
           <p>폰에서 <strong>PC 서버 상태·접속자·백업을 원격으로 보는 선택용 앱</strong>입니다. 게임 접속 앱이 아니고, 없어도 PC 기능은 전부 쓸 수 있습니다.</p>
-          <div class="kv"><span>선택 사항</span><span>게임 접속 앱 아님</span><span>v1.2.0</span></div>
+          <div class="kv"><span>선택 사항</span><span>게임 접속 앱 아님</span><span>v12.5</span></div>
         </div>
       </div>
 
@@ -618,7 +618,7 @@ netstat -ano | findstr :8787</code></pre>
           <ul class="no-bullet">
             <li><strong>서버 실행:</strong> Java 17+ (Paper 1.21.4 이상이면 Java 21+) + PowerShell(<code>start_server.ps1</code>)이면 됩니다.</li>
             <li><strong>PC 대시보드:</strong> 설치 없이 브라우저로 <code>127.0.0.1:8787</code>만 열면 됩니다. 다만 <code>viewer.py</code> 구동에 <strong>Python 3.8+</strong>가 필요합니다.</li>
-            <li><strong>휴대폰 리모컨:</strong> <code>PaperMC_Remote_v12.3.apk</code>는 <strong>선택</strong>입니다. 앱 없이도 폰 브라우저로 <code>http://PC IP:8765</code>에 접속해 쓸 수 있고, Rust 브리지 exe를 쓰면 Python도 필요 없습니다.</li>
+            <li><strong>휴대폰 리모컨:</strong> <code>PaperMC_Remote_v12.5.apk</code>는 <strong>선택</strong>입니다. 앱 없이도 폰 브라우저로 <code>http://PC IP:8765</code>에 접속해 쓸 수 있고, Rust 브리지 exe를 쓰면 Python도 필요 없습니다.</li>
             <li><strong>게임 접속:</strong> 마인크래프트 공식 앱(모바일) 또는 PC 런처가 필요합니다. PaperMC_Remote APK는 게임 접속 앱이 아닙니다.</li>
           </ul>
         </div>
@@ -669,7 +669,7 @@ netstat -ano | findstr :8787</code></pre>
 
       <div class="callout ok" id="bat-run-guide">
         <b>⭐ 가장 쉬운 길 — .exe로 바꾸지 말고 <code>0_여기만_누르세요_서버시작.bat</code> 을 그대로 쓰세요</b>
-        <p>이 패키지에는 .bat 실행이 처음인 분을 위한 <strong><code>bat_실행방법.txt</code></strong> 가 <code>server-pack/</code> 안에 들어 있고, Release <code>v12.3</code> 에서는 <code>bat_guide_ko.txt</code>(표시 이름 <code>bat_실행방법.txt</code>)로도 받을 수 있습니다. 핵심만 먼저 확인하세요.</p>
+        <p>이 패키지에는 .bat 실행이 처음인 분을 위한 <strong><code>bat_실행방법.txt</code></strong> 가 <code>server-pack/</code> 안에 들어 있고, Release <code>v12.5</code> 에서는 <code>bat_guide_ko.txt</code>(표시 이름 <code>bat_실행방법.txt</code>)로도 받을 수 있습니다. 핵심만 먼저 확인하세요.</p>
         <ul>
           <li><strong>압축은 완전히 풀기</strong> — zip 안에서 bat을 바로 더블클릭하면 실패합니다. <code>C:\mcserver</code> 처럼 짧은 영문 경로를 권장합니다(한글·공백·OneDrive 경로 주의).</li>
           <li><strong>“Windows의 PC 보호” 창</strong> → <a href="#smartscreen">추가 정보 → 실행</a>. 다시 안 뜨게 하려면 zip·파일 우클릭 → <strong>속성 → 차단 해제</strong> 또는 PowerShell <code>Unblock-File -LiteralPath "C:\mcserver\0_여기만_누르세요_서버시작.bat"</code>.</li>
@@ -704,7 +704,7 @@ netstat -ano | findstr :8787</code></pre>
           <p>Python 프로그램(<code>viewer.py</code>) 자체를 <strong>단일 exe</strong>로 굽습니다. 패키지의 <code>build_exe.bat</code> 또는 GitHub Actions <code>build-exe.yml</code>이 이 방식입니다.</p>
           <ul>
             <li><strong>준비물:</strong> Python 3.8+ · 인터넷(최초 PyInstaller 설치) · 1~3분</li>
-            <li><strong>결과물:</strong> <code>PaperMC_PC_Server_v12.3.exe</code> (onefile·console)</li>
+            <li><strong>결과물:</strong> <code>PaperMC_PC_Server_v12.5.exe</code> (onefile·console)</li>
             <li><strong>주의:</strong> exe는 <strong>반드시 원래 폴더 안</strong>에 두세요. exe 하나로 서버 파일까지 들고 다니는 게 아닙니다.</li>
           </ul>
         </div>
@@ -754,9 +754,9 @@ netstat -ano | findstr :8787</code></pre>
           <ol>
             <li>패키지 폴더에서 <code>build_exe.bat</code> 더블클릭 (또는 <code>start_all.bat → [9]</code> 아님, 파일 직접 실행).</li>
             <li>Python 3.8+ 확인 → PyInstaller 자동 설치(최초 1회, 인터넷 필요) → 빌드(1~3분) 순으로 진행합니다.</li>
-            <li>완료되면 같은 폴더에 <code>PaperMC_PC_Server_v12.3.exe</code>가 생깁니다. <strong>반드시 이 폴더 안에서</strong> 실행하세요.</li>
+            <li>완료되면 같은 폴더에 <code>PaperMC_PC_Server_v12.5.exe</code>가 생깁니다. <strong>반드시 이 폴더 안에서</strong> 실행하세요.</li>
           </ol>
-          <p><strong>GitHub Actions에서 빌드:</strong> 저장소의 <code>.github/workflows/build-exe.yml</code>을 <code>workflow_dispatch</code>로 실행하거나 태그를 푸시하면, Actions 실행 결과의 artifact <code>PaperMC_PC_Server_v12.3_exe</code>로 받을 수 있습니다. (태그 푸시일 때만 Release에 자동 첨부)</p>
+          <p><strong>GitHub Actions에서 빌드:</strong> 저장소의 <code>.github/workflows/build-exe.yml</code>을 <code>workflow_dispatch</code>로 실행하거나 태그를 푸시하면, Actions 실행 결과의 artifact <code>PaperMC_PC_Server_v12.5_exe</code>로 받을 수 있습니다. (태그 푸시일 때만 Release에 자동 첨부)</p>
         </div>
       </details>
 
@@ -764,11 +764,11 @@ netstat -ano | findstr :8787</code></pre>
       <div class="cmd">
         <div class="cmd-top"><span class="label">CMD — PyInstaller 설치 후 단일 EXE 빌드</span><button class="copy" type="button">복사</button></div>
         <pre><code>py -3 -m pip install --upgrade pyinstaller
-py -3 -m PyInstaller --noconfirm --clean --onefile --console --name PaperMC_PC_Server_v12.3 --hidden-import error_advisor --hidden-import resource_pack_converter --hidden-import mod_converter viewer.py</code></pre>
+py -3 -m PyInstaller --noconfirm --clean --onefile --console --name PaperMC_PC_Server_v12.5 --hidden-import error_advisor --hidden-import resource_pack_converter --hidden-import mod_converter viewer.py</code></pre>
       </div>
       <div class="cmd">
         <div class="cmd-top"><span class="label">PowerShell — 만든 EXE의 Authenticode 서명 상태 확인</span><button class="copy" type="button">복사</button></div>
-        <pre><code>Get-AuthenticodeSignature -LiteralPath ".\PaperMC_PC_Server_v12.3.exe" | Format-List Status, StatusMessage, SignerCertificate</code></pre>
+        <pre><code>Get-AuthenticodeSignature -LiteralPath ".\PaperMC_PC_Server_v12.5.exe" | Format-List Status, StatusMessage, SignerCertificate</code></pre>
       </div>
 
       <h3 class="sub">3가지 방법 한눈에 비교</h3>
@@ -780,7 +780,7 @@ py -3 -m PyInstaller --noconfirm --clean --onefile --console --name PaperMC_PC_S
           <tbody>
             <tr><td>IExpress</td><td>없음 (Windows 내장)</td><td>자기 압축 런처 exe</td><td>원본 경로를 직접 적으면 됨</td><td><span class="badge off">SmartScreen·SAC 동일</span></td><td>간단한 런처 하나 만들 때</td></tr>
             <tr><td>Bat To Exe Converter</td><td>무료 외부 도구</td><td>배치 내장 exe</td><td>예 (작업 폴더 지정 필요)</td><td><span class="badge off">SmartScreen·SAC 동일</span></td><td>아이콘·간단 배포용</td></tr>
-            <tr><td>PyInstaller / Actions</td><td>Python 3.8+ · 인터넷</td><td><code>PaperMC_PC_Server_v12.3.exe</code></td><td>예 (원본 폴더 안에 둘 것)</td><td><span class="badge off">SmartScreen·SAC 동일</span></td><td>패키지 기본 제공 · 가장 검증됨</td></tr>
+            <tr><td>PyInstaller / Actions</td><td>Python 3.8+ · 인터넷</td><td><code>PaperMC_PC_Server_v12.5.exe</code></td><td>예 (원본 폴더 안에 둘 것)</td><td><span class="badge off">SmartScreen·SAC 동일</span></td><td>패키지 기본 제공 · 가장 검증됨</td></tr>
           </tbody>
         </table>
       </div>
@@ -1435,7 +1435,7 @@ start ms-settings:windowsdefender</code></pre>
       </details>
 
       <div class="callout">
-        <b>v12.3 웹 앱의 “적용 모드” 표시</b>
+        <b>v12.5 웹 앱의 “적용 모드” 표시</b>
         <p>서버 빌더의 프로필·리소스팩 패널은 각 설정·플러그인·프리셋에 <span class="badge live">실시간 적용</span> / <span class="badge restart">재시작 필요</span> 배지를 붙여 주고, 실시간 항목에는 실제 콘솔 명령을 함께 보여 줍니다. 자세한 내용은 <a href="#profiles">⑩ 프로필·리소스팩 프리셋</a>을 보세요.</p>
       </div>
     </div>
@@ -1448,7 +1448,7 @@ start ms-settings:windowsdefender</code></pre>
         <span class="num" aria-hidden="true">09</span>
         <span class="h-txt">
           <span class="t">단독 배포 2종 — 뭘 받아야 하나요?</span>
-          <span class="s">PaperMC_Remote_Standalone_v12.3.zip vs ModConverterPlugin_Standalone_v12.3.zip 선택 안내</span>
+          <span class="s">PaperMC_Remote_Standalone_v12.5.zip vs ModConverterPlugin_Standalone_v12.5.zip 선택 안내</span>
         </span>
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
@@ -1458,34 +1458,34 @@ start ms-settings:windowsdefender</code></pre>
       <div class="callout ok">
         <b>30초 선택 가이드</b>
         <ul class="no-bullet">
-          <li><strong>이미 서버가 있고, 휴대폰으로 서버 상태·백업·콘솔을 보고 싶다</strong> → <strong>리모컨 단독</strong> (<code>PaperMC_Remote_Standalone_v12.3.zip</code>)</li>
-          <li><strong>서버에 넣어 Java 모드(.jar)를 분석·변환만 하고 싶다 (리모컨 불필요)</strong> → <strong>모드 변환기 단독</strong> (<code>ModConverterPlugin_Standalone_v12.3.zip</code>)</li>
-          <li><strong>둘 다 필요하거나 서버를 처음 세팅한다</strong> → <strong>PC 통합 패키지</strong> (<code>PaperMC_PC_AllInOne_v12.3.zip</code>) 하나로 끝</li>
+          <li><strong>이미 서버가 있고, 휴대폰으로 서버 상태·백업·콘솔을 보고 싶다</strong> → <strong>리모컨 단독</strong> (<code>PaperMC_Remote_Standalone_v12.5.zip</code>)</li>
+          <li><strong>서버에 넣어 Java 모드(.jar)를 분석·변환만 하고 싶다 (리모컨 불필요)</strong> → <strong>모드 변환기 단독</strong> (<code>ModConverterPlugin_Standalone_v12.5.zip</code>)</li>
+          <li><strong>둘 다 필요하거나 서버를 처음 세팅한다</strong> → <strong>PC 통합 패키지</strong> (<code>PaperMC_PC_AllInOne_v12.5.zip</code>) 하나로 끝</li>
         </ul>
       </div>
 
       <div class="grid2">
         <div class="dl-card recommend">
           <h4>📱 리모컨 단독 — 폰으로 PC 서버 원격 관리</h4>
-          <span class="fname">PaperMC_Remote_Standalone_v12.3.zip</span>
+          <span class="fname">PaperMC_Remote_Standalone_v12.5.zip</span>
           <div class="kv"><span>리모컨 기능만 · 13개 파일</span><span>서버 설치·변환기 없음</span><span>기존 서버에 추가</span></div>
           <p style="font-size:.86rem;margin:2px 0 0"><strong>포함:</strong></p>
           <ul>
-            <li><code>PaperMC_Remote_v12.3.apk</code> (v1.2.0 · 5탭 대시보드/알림/로그/튜너/AI 제어 · 214/214 · 선택용 폰 앱)</li>
+            <li><code>PaperMC_Remote_v12.5.apk</code> (v12.5 · 5탭 대시보드/알림/로그/튜너/AI 제어 · 214/214 · 선택용 폰 앱)</li>
             <li>Rust 브리지 실행 파일 — Windows x86_64 · Linux x86_64 · Linux aarch64</li>
             <li><code>mobile_bridge.py</code> · <code>bluetooth_bridge.py</code> (Python · 블루투스 RFCOMM 4)</li>
             <li><code>mobile_app.html</code> · <code>manifest.json</code> · <code>icon-192/512.png</code> (폰 브라우저 PWA 화면)</li>
             <li><code>모바일앱_실행.bat</code> · <code>블루투스_실행.bat</code> (Windows 실행 바로가기)</li>
             <li><code>리모컨_단독_설치및사용법.txt</code></li>
           </ul>
-          <p style="font-size:.78rem;color:var(--muted);margin:2px 0 0"><strong>ZIP 크기</strong> 10,009,367 B (약 9.5 MB)<br><strong>SHA-256</strong> <code style="font-size:.7rem">d7bc0eda98fb01196472849ea2d9e71477095c335b259e421e9a5287e159655b</code></p>
+          <p style="font-size:.78rem;color:var(--muted);margin:2px 0 0"><strong>ZIP 크기</strong> 10,004,517 B (약 9.5 MB)<br><strong>SHA-256</strong> <code style="font-size:.7rem">6432cd828544690c67ae0a8d0bad6e4c342be9e867c9cc7fb5c0876005c86e43</code></p>
           <p style="font-size:.84rem;color:var(--muted);margin:2px 0 0"><strong>불포함:</strong> Paper 서버 설치·<code>start_all.bat</code>·모드 변환기·Extras</p>
-          <a class="dl-btn" href="https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_Remote_Standalone_v12.3.zip" target="_blank" rel="noopener noreferrer">⬇ 리모컨 단독 ZIP 받기</a>
+          <a class="dl-btn" href="https://github.com/khk229241-art/crossplay-forge/releases/download/v12.5/PaperMC_Remote_Standalone_v12.5.zip" target="_blank" rel="noopener noreferrer">⬇ 리모컨 단독 ZIP 받기</a>
         </div>
 
         <div class="dl-card">
           <h4>🧩 모드 변환기 단독 — 서버 플러그인 하나로 Java 모드 변환</h4>
-          <span class="fname">ModConverterPlugin_Standalone_v12.3.zip</span>
+          <span class="fname">ModConverterPlugin_Standalone_v12.5.zip</span>
           <div class="kv"><span>변환기 플러그인만 · 3개 파일</span><span>리모컨 없음</span><span>Python 불필요</span></div>
           <p style="font-size:.86rem;margin:2px 0 0"><strong>포함:</strong></p>
           <ul>
@@ -1493,29 +1493,29 @@ start ms-settings:windowsdefender</code></pre>
             <li><code>ModConverterPlugin-1.0.0-source.zip</code> (2,511,856 B · 전체 소스 + 빌드용 libs)</li>
             <li><code>ModConverterPlugin_설치및사용법.txt</code> (42,190 B · 단독판)</li>
           </ul>
-          <p style="font-size:.78rem;color:var(--muted);margin:2px 0 0"><strong>ZIP 크기</strong> 2,722,940 B (약 2.6 MB)<br><strong>SHA-256</strong> <code style="font-size:.7rem">3e97cd3cf400c77f152596429986f3a7d3ae61f61337b15fbf257069a56410f5</code></p>
+          <p style="font-size:.78rem;color:var(--muted);margin:2px 0 0"><strong>ZIP 크기</strong> 2,722,940 B (약 2.6 MB)<br><strong>SHA-256</strong> <code style="font-size:.7rem">ab03962124f09d2f5366c6bca3e605e21fd9d41fa65066fed5dc709b08f04884</code></p>
           <p style="font-size:.84rem;color:var(--muted);margin:2px 0 0"><strong>불포함:</strong> 리모컨 브리지·APK·서버 설치 스크립트</p>
-          <a class="dl-btn alt" href="https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/ModConverterPlugin_Standalone_v12.3.zip" target="_blank" rel="noopener noreferrer">⬇ 모드 변환기 단독 ZIP 받기</a>
+          <a class="dl-btn alt" href="https://github.com/khk229241-art/crossplay-forge/releases/download/v12.5/ModConverterPlugin_Standalone_v12.5.zip" target="_blank" rel="noopener noreferrer">⬇ 모드 변환기 단독 ZIP 받기</a>
         </div>
       </div>
 
       <div class="callout warn">
         <b>다운로드가 404라면</b>
-        <p>단독 ZIP은 Release <strong>v12.3</strong> 자산으로 업로드된 뒤에 이 링크가 동작합니다. 아직 안 보이면 <a href="https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.3" target="_blank" rel="noopener noreferrer">Release v12.3 페이지</a>에서 자산 이름을 확인하거나, 그동안 <code>PaperMC_PC_AllInOne_v12.3.zip</code>을 쓰세요(안에 같은 리모컨·변환기가 모두 들어 있습니다). 위에 적은 크기·SHA-256은 <strong>로컬에서 빌드한 단독 ZIP 기준</strong>입니다 — Release에 올라간 뒤에는 자산 페이지의 SHA-256과 같은지 확인하세요.</p>
+        <p>단독 ZIP은 Release <strong>v12.5</strong> 자산으로 업로드된 뒤에 이 링크가 동작합니다. 아직 안 보이면 <a href="https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.5" target="_blank" rel="noopener noreferrer">Release v12.5 페이지</a>에서 자산 이름을 확인하거나, 그동안 <code>PaperMC_PC_AllInOne_v12.5.zip</code>을 쓰세요(안에 같은 리모컨·변환기가 모두 들어 있습니다). 위에 적은 크기·SHA-256은 <strong>로컬에서 빌드한 단독 ZIP 기준</strong>입니다 — Release에 올라간 뒤에는 자산 페이지의 SHA-256과 같은지 확인하세요.</p>
       </div>
 
       <h3 class="sub">구성 비교표 — 무엇이 들어 있나요?</h3>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>기능 · 파일</th><th>리모컨 단독</th><th>모드 변환기 단독</th><th>PC 통합 v12.3</th><th>Extras v12.3</th></tr>
+            <tr><th>기능 · 파일</th><th>리모컨 단독</th><th>모드 변환기 단독</th><th>PC 통합 v12.5</th><th>Extras v12.5</th></tr>
           </thead>
           <tbody>
             <tr><td>서버 기본 세팅 (<code>start_all.bat</code>·<code>start_server.ps1</code>·<code>server.properties</code>)</td><td>✕</td><td>✕</td><td>✔</td><td>✕</td></tr>
             <tr><td>PC 대시보드 (<code>viewer.py</code>·<code>dashboard.html</code>)</td><td>✕</td><td>✕</td><td>✔</td><td>✔</td></tr>
-            <tr><td>휴대폰 리모컨 (<code>PaperMC_Remote_v12.3.apk</code> · 브리지)</td><td><strong>✔ 전용</strong></td><td>✕</td><td>✔</td><td>✔</td></tr>
+            <tr><td>휴대폰 리모컨 (<code>PaperMC_Remote_v12.5.apk</code> · 브리지)</td><td><strong>✔ 전용</strong></td><td>✕</td><td>✔</td><td>✔</td></tr>
             <tr><td>모드 변환기 플러그인 (<code>ModConverterPlugin-1.0.0.jar</code>)</td><td>✕</td><td><strong>✔ 전용</strong></td><td>✔</td><td>✔</td></tr>
-            <tr><td>PC 모드 변환기 <code>mod_converter.py</code> v12.3</td><td>✕</td><td>✕ (플러그인만)</td><td>✔</td><td>✔</td></tr>
+            <tr><td>PC 모드 변환기 <code>mod_converter.py</code> v12.5</td><td>✕</td><td>✕ (플러그인만)</td><td>✔</td><td>✔</td></tr>
             <tr><td>오라클 클라우드 연동</td><td>✕</td><td>✕</td><td>✔</td><td>✔</td></tr>
             <tr><td>설명서</td><td>리모컨_단독_설치및사용법.txt</td><td>ModConverterPlugin_설치및사용법.txt</td><td>1순위 설명서.txt · 주제별 정리.html 등</td><td>부가기능_구성안내.txt 등</td></tr>
           </tbody>
@@ -1531,7 +1531,7 @@ start ms-settings:windowsdefender</code></pre>
             <li>ZIP을 풀고 <code>리모컨_단독_설치및사용법.txt</code>를 먼저 엽니다.</li>
             <li>PC에서 브리지를 실행합니다. <strong>Windows는 <code>papermc-bridge-windows-x86_64.exe</code></strong> (Python 불필요 · HTTP 8765 / UDP 8766). 블루투스(RFCOMM 4)까지 쓰려면 <code>mobile_bridge.py</code>(Python 3.8+).</li>
             <li>브리지 창에 표시되는 <strong>6자리 PIN</strong>과 주소를 확인합니다. (PIN은 <code>mobile_config.json</code>에 저장되어 다음에도 유지)</li>
-            <li>휴대폰에 <code>PaperMC_Remote_v12.3.apk</code> 설치(기존 앱이 있으면 같은 서명이라 덮어 설치 가능) → PIN·주소 입력. 앱 없이 폰 브라우저로 <code>http://PC IP:8765</code>도 가능.</li>
+            <li>휴대폰에 <code>PaperMC_Remote_v12.5.apk</code> 설치(기존 앱이 있으면 같은 서명이라 덮어 설치 가능) → PIN·주소 입력. 앱 없이 폰 브라우저로 <code>http://PC IP:8765</code>도 가능.</li>
             <li>같은 Wi-Fi가 아닌 곳에서 쓰려면 별도 터널이 필요하며, <strong>8765/8766을 공유기에 그대로 열지 마세요.</strong></li>
           </ol>
         </div>
@@ -1588,7 +1588,7 @@ start ms-settings:windowsdefender</code></pre>
 
       <div class="callout ok">
         <b>한 줄 결론</b>
-        <p>v12.3 웹 앱의 <strong>프로필·리소스팩 패널</strong>에서 지금 설정을 <code>.crossplay-profile.json</code> 파일로 <strong>내보내기(저장)</strong>하고, 나중에 <strong>불러오기</strong>로 그대로 복원할 수 있습니다. 처음 쓰는 분을 위해 <strong>감마(Fullbright)</strong>·<strong>서버 나이트 비전</strong>·<strong>공학/자동화</strong>·<strong>UI/최적화</strong> 기본 프리셋 <strong>4종</strong>도 들어 있습니다. <strong>API 키 같은 비밀값은 프로필에 절대 저장되지 않습니다.</strong></p>
+        <p>v12.5 웹 앱의 <strong>프로필·리소스팩 패널</strong>에서 지금 설정을 <code>.crossplay-profile.json</code> 파일로 <strong>내보내기(저장)</strong>하고, 나중에 <strong>불러오기</strong>로 그대로 복원할 수 있습니다. 처음 쓰는 분을 위해 <strong>감마(Fullbright)</strong>·<strong>서버 나이트 비전</strong>·<strong>공학/자동화</strong>·<strong>UI/최적화</strong> 기본 프리셋 <strong>4종</strong>도 들어 있습니다. <strong>API 키 같은 비밀값은 프로필에 절대 저장되지 않습니다.</strong></p>
       </div>
 
       <h3 class="sub">Q&amp;A — 프로필 저장·불러오기</h3>
@@ -1823,7 +1823,7 @@ Get-Content -LiteralPath $p -Raw | ConvertFrom-Json | Out-Null
           <thead><tr><th>메뉴</th><th>동작</th><th>안전 장치</th></tr></thead>
           <tbody>
             <tr><td><code>[1]</code> 미리보기(드라이런)</td><td>무엇이 바뀔지 목록만 표시</td><td>파일 쓰기 0</td></tr>
-            <tr><td><code>[2]</code> 안전 업데이트</td><td>Release v12.3 ZIP 다운로드 → SHA-256 검증 → 적용</td><td><code>backups/update_YYYYMMDD_HHMMSS/</code> 자동 백업 · 실패 시 자동 롤백</td></tr>
+            <tr><td><code>[2]</code> 안전 업데이트</td><td>Release v12.5 ZIP 다운로드 → SHA-256 검증 → 적용</td><td><code>backups/update_YYYYMMDD_HHMMSS/</code> 자동 백업 · 실패 시 자동 롤백</td></tr>
             <tr><td><code>[3]</code> 롤백</td><td>마지막 업데이트를 바이트 단위로 되돌리기</td><td>매니페스트 해시 검증</td></tr>
           </tbody>
         </table>
@@ -1836,7 +1836,7 @@ Get-Content -LiteralPath $p -Raw | ConvertFrom-Json | Out-Null
       <h3 class="sub">2) 웹 — 로그 파일(.log) 다운로드</h3>
       <div class="callout">
         <b>🤖 AI 제어판 상단 [로그 파일(.log) 다운로드]</b>
-        <p>44px+ 터치 타겟 · <strong>누를 때만 저장</strong>(자동 전송 없음). <code>crossplay-diagnostic-YYYYMMDD_HHMMSS.log</code> 로 저장되며 앱 버전(v12.3) · 브라우저/뷰포트 · AI 제어 상태 · 서버 빌더 설정 요약 · 최근 이벤트(최대 100건)가 담깁니다. <code>sk-…</code> · <code>AIza…</code> · <code>gsk_…</code> · JWT · <code>Bearer</code>/<code>Authorization</code> · <code>apiKey</code> · 비밀번호 · PIN · 토큰 · URL 자격 증명은 <code>[REDACTED]</code> 로 자동 마스킹됩니다. 저장 직후 1줄 확인문구: “crossplay-diagnostic-….log 저장을 시작했어요 (비밀값 자동 마스킹).”</p>
+        <p>44px+ 터치 타겟 · <strong>누를 때만 저장</strong>(자동 전송 없음). <code>crossplay-diagnostic-YYYYMMDD_HHMMSS.log</code> 로 저장되며 앱 버전(v12.5) · 브라우저/뷰포트 · AI 제어 상태 · 서버 빌더 설정 요약 · 최근 이벤트(최대 100건)가 담깁니다. <code>sk-…</code> · <code>AIza…</code> · <code>gsk_…</code> · JWT · <code>Bearer</code>/<code>Authorization</code> · <code>apiKey</code> · 비밀번호 · PIN · 토큰 · URL 자격 증명은 <code>[REDACTED]</code> 로 자동 마스킹됩니다. 저장 직후 1줄 확인문구: “crossplay-diagnostic-….log 저장을 시작했어요 (비밀값 자동 마스킹).”</p>
       </div>
 
       <h3 class="sub">3) ollama_setup_ai.bat + Modelfile.crossplay — VRAM별 로컬 AI 프리셋</h3>
@@ -1869,9 +1869,9 @@ Get-Content -LiteralPath $p -Raw | ConvertFrom-Json | Out-Null
       <a href="https://khk229241-art.github.io/crossplay-forge/" target="_blank" rel="noopener noreferrer">↗ 웹 앱 홈 (GitHub Pages)</a>
       <a href="https://khk229241-art.github.io/crossplay-forge/guides/topic-guide.html" target="_blank" rel="noopener noreferrer">📚 주제별 정리</a>
       <a href="https://khk229241-art.github.io/crossplay-forge/guides/auto-server-guide.html" target="_blank" rel="noopener noreferrer">📗 자동 서버 가이드</a>
-      <a href="https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.3" target="_blank" rel="noopener noreferrer">📦 Release v12.3</a>
+      <a href="https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.5" target="_blank" rel="noopener noreferrer">📦 Release v12.5</a>
     </div>
-    <p><strong>CrossPlay Forge v12.3 · 보안·바로가기·주제별 가이드</strong> — 외부 CDN·외부 스크립트 없이 이 파일 하나로 동작합니다. 기준일 2026-12-23.</p>
+    <p><strong>CrossPlay Forge v12.5 · 보안·바로가기·주제별 가이드</strong> — 외부 CDN·외부 스크립트 없이 이 파일 하나로 동작합니다. 기준일 2026-12-23.</p>
     <p>Windows 보안 URI·KB5083769/26H2·Bedrock 업적 기준은 Microsoft·Minecraft·GeyserMC 공개 문서를 확인해 정리했습니다. Windows 버전에 따라 메뉴 이름과 동작이 조금 다를 수 있습니다. 보안 설정 완화는 출처를 아는 파일에만, 필요한 만큼만 적용하세요.</p>
   </footer>
 </main>

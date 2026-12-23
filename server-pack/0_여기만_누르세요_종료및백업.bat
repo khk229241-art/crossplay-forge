@@ -1,12 +1,12 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title CrossPlay Server - Safe Stop and Backup (v12.3)
+title CrossPlay Server - Safe Stop and Backup (v12.5)
 cd /d "%~dp0"
 
 cls
 echo ================================================================
-echo   CrossPlay Server - Safe Stop and Backup - v12.3
+echo   CrossPlay Server - Safe Stop and Backup - v12.5
 echo ================================================================
 echo.
 echo   * Saves the world and stops the server safely. Recommended.

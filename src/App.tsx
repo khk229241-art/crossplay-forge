@@ -3,6 +3,8 @@ import { ExternalLink, ShieldAlert, CheckCircle2, X } from 'lucide-react';
 import { TopBar } from './components/TopBar';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { ServerBuilderView } from './components/ServerBuilderView';
+import { DualServerTab } from './components/DualServerTab';
+import { EngineChoiceProvider } from './components/engineStore';
 import { ServerUpgraderView } from './components/ServerUpgraderView';
 import { NetworkGuideView } from './components/NetworkGuideView';
 import { MobileInviteView } from './components/MobileInviteView';
@@ -292,7 +294,7 @@ export default function App() {
       if (includeJars) {
         triggerReleaseZipDownload();
         showNotice(
-          `플러그인 JAR 포함 풀 패키지는 GitHub Release ${RELEASE_TAG}의 PaperMC_PC_AllInOne_v12.3.zip으로 다운로드됩니다. 서버 이름·포트 등 현재 설정을 반영한 설정 팩은 '빠른 설치 팩 (.zip)'을 눌러 주세요.`
+          `플러그인 JAR 포함 풀 패키지는 GitHub Release ${RELEASE_TAG}의 PaperMC_PC_AllInOne_v12.5.zip으로 다운로드됩니다. 서버 이름·포트 등 현재 설정을 반영한 설정 팩은 '빠른 설치 팩 (.zip)'을 눌러 주세요.`
         );
         return true;
       }
@@ -310,7 +312,7 @@ export default function App() {
         showNotice(PROFANITY_BLOCK_MESSAGE, 'error');
       } else {
         showNotice(
-          '패키지를 생성하지 못했습니다. 잠시 후 다시 시도하거나 GitHub Release에서 PC 통합 패키지(PaperMC_PC_AllInOne_v12.3.zip)를 내려받아 주세요.',
+          '패키지를 생성하지 못했습니다. 잠시 후 다시 시도하거나 GitHub Release에서 PC 통합 패키지(PaperMC_PC_AllInOne_v12.5.zip)를 내려받아 주세요.',
           'error'
         );
       }
@@ -391,6 +393,7 @@ export default function App() {
 
   return (
     <AiControlProvider>
+    <EngineChoiceProvider>
     <div className="relative flex min-h-screen flex-col text-slate-900">
       {/* 은은한 상단 광원 레이어 — 콘텐츠 뒤에만 깔린다 */}
       <div aria-hidden="true" className="cf-backdrop pointer-events-none fixed inset-0 -z-10" />
@@ -512,6 +515,20 @@ export default function App() {
           />
         )}
 
+        {activeTab === 'mods-plugins' && (
+          <DualServerTab
+            config={config}
+            onChange={(updater) => {
+              setCustomOverrides({});
+              setConfig(updater);
+            }}
+            catalog={catalog}
+            catalogLoading={catalogLoading}
+            onRefreshCatalog={fetchCatalog}
+            onGoToBuilder={() => setActiveTab('builder')}
+          />
+        )}
+
         {activeTab === 'upgrader' && (
           <ServerUpgraderView onApplyUpgradeToBuilder={handleApplyUpgradeToBuilder} />
         )}
@@ -584,6 +601,7 @@ export default function App() {
 
       <HelpMenuDrawer open={helpMenuOpen} onClose={() => setHelpMenuOpen(false)} />
     </div>
+    </EngineChoiceProvider>
     </AiControlProvider>
   );
 }

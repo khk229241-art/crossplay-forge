@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title CrossPlay Server - One-Click Start (v12.3)
+title CrossPlay Server - One-Click Start (v12.5)
 cd /d "%~dp0"
 
 set "JAVA_FOUND=0"
@@ -18,7 +18,7 @@ set "FLOODGATE_FOUND=0"
 
 cls
 echo ================================================================
-echo   CrossPlay Server - One-Click Start - v12.3
+echo   CrossPlay Server - One-Click Start - v12.5
 echo   Just double-click this file. That is all.
 echo ================================================================
 echo.

@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """CrossPlay 서버 '안전 자동 업데이터' (Python 3.8+ 표준 라이브러리 전용).
 
-기존 로컬 CrossPlay 서버 폴더를 GitHub Release v12.3 의
-PaperMC_PC_AllInOne_v12.3.zip 으로 안전하게 갱신한다.
+기존 로컬 CrossPlay 서버 폴더를 GitHub Release v12.5 의
+PaperMC_PC_AllInOne_v12.5.zip 으로 안전하게 갱신한다.
 
 안전 원칙
   1) SHA-256 검증을 통과하기 전에는 어떤 파일도 건드리지 않는다.
@@ -48,8 +48,10 @@ TOOL_VERSION = "1.0.0"
 USER_AGENT = "crossplay-safe-updater/1.0 (+https://github.com/khk229241-art/crossplay-forge)"
 
 DEFAULT_REPO = "khk229241-art/crossplay-forge"
-DEFAULT_TAG = "v12.3"
-DEFAULT_ASSET = "PaperMC_PC_AllInOne_v12.3.zip"
+# 기본은 'latest' — GitHub 의 최신 Release 를 자동으로 찾아가므로 앞으로의 v12.6+ 업데이트도
+# 서버 팩을 다시 받지 않고 이어서 받을 수 있습니다. 특정 태그는 --tag v12.5 로 고정할 수 있습니다.
+DEFAULT_TAG = "latest"
+DEFAULT_ASSET = "PaperMC_PC_AllInOne_v12.5.zip"
 DEFAULT_API_BASE = "https://api.github.com"
 
 STAMP_FILE = ".crossplay_pack_sha256"
@@ -486,7 +488,10 @@ def _download_small_text(url: str, timeout: float) -> str:
 
 
 def fetch_release_asset(repo: str, tag: str, asset_name: str, api_base: str, timeout: float) -> ReleaseAssetInfo:
-    url = f"{api_base.rstrip('/')}/repos/{repo}/releases/tags/{urllib.parse.quote(tag, safe='')}"
+    if str(tag).strip().lower() == "latest":
+        url = f"{api_base.rstrip('/')}/repos/{repo}/releases/latest"
+    else:
+        url = f"{api_base.rstrip('/')}/repos/{repo}/releases/tags/{urllib.parse.quote(tag, safe='')}"
     try:
         with _open_url(url, timeout, accept="application/vnd.github+json") as resp:
             raw = resp.read(MAX_API_BYTES + 1)

@@ -1,5 +1,5 @@
 """
-bluetooth_bridge.py - 마인크래프트 서버 블루투스 직접 조작 브리지 (Windows 10/11 + Android, v12.3)
+bluetooth_bridge.py - 마인크래프트 서버 블루투스 직접 조작 브리지 (Windows 10/11 + Android, v12.5)
 
 지원 방식:
 1) RFCOMM / SPP (시리얼 블루투스) 서버

@@ -39,7 +39,7 @@ exit /b 1
 :menu
 echo.
 echo ============================================================
-echo   CrossPlay Safe Pack Updater  v12.3
+echo   CrossPlay Safe Pack Updater  v12.5
 echo   Updates only safe script and guide files.
 echo   World, plugins, server.properties and configs stay intact.
 echo ============================================================

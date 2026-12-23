@@ -8,6 +8,21 @@ CrossPlay Forge / PaperMC Crossplay 패키지의 주요 변경 사항을 버전�
 
 ---
 
+## [v12.5] — 2026-12-24
+
+> 이 절은 v12.5 변경 기록입니다. 아래 `## [v12.3]` 이하는 v12.3 당시의 과거 기록 그대로 보존합니다(역사 기록).
+
+### Added — 🧩 「모드+플러그인」 전용 탭(기본 Velocity 2서버) · ⭐ 가장 추천 풀 패키지 배지 · 전체 v12.5 통일
+
+- **새 탭 「🧩 모드+플러그인」 (`src/components/DualServerTab.tsx` 신규)** — 상단 탭 10개(`X / 10`), `서버 빌더` 바로 옆. **기본 엔진 = Velocity 2서버(mods + plugins 둘 다 사용)** · `PaperMC 단독` · `NeoForge 26.3 단독` 선택 필. RAM 프로필 빠른 선택(`자동 감지` 기본 · `16GB 게임 병행` · `16GB 서버 전용` · `저사양` · `고사양`) · MC 버전 선택 + 자동 `ViaProxy` 브리지 상태(`26.3` 미만 안내) · 포트·명령어(`25565/TCP` · `19132/TCP+UDP` · `127.0.0.1:25566/25567` · `/server mods` ↔ `/server lobby`) · Windows(`PaperMC_PC_AllInOne_v12.5.zip`)/Linux(`PaperMC_Linux_AllInOne_v12.5.zip`) 빠른 다운로드 · 상세 설명은 `자세한 설명 보기` 기본 접힘 · 44px+ 터치 타겟 · 390px 가로 넘침 0.
+- **공유 상태 (`src/components/engineStore.tsx` 신규 · `EngineChoiceProvider`)** — 엔진·RAM 프로필 상태를 `서버 빌더`의 `NeoForgeVelocityCard` 와 같은 React Context 로 공유(중복 state 없음). 두 화면 중 한쪽에서 바꾸면 다른 쪽에 즉시 반영되며, 서버 빌더 카드 기본값도 Velocity 2서버로 변경했습니다. 엔진·RAM 프로필 선택은 UI 상태만 바꾸며 `ServerConfig` · ZIP 생성 · EULA 가드는 기존과 동일합니다.
+- **⭐ 가장 추천 배지** — `ReleaseDownload.tsx`(OS별 통합 패키지 카드 2장 · 통합 자산 행 2개) · `DownloadFlowModal.tsx` 1단계 풀 패키지 버튼 2종(`download-full-package` · `download-linux-full-package`) · `DownloadModeGuide.tsx`(기본 설치 통합 ZIP 카드 — hero·builder) · `DualServerTab.tsx` 빠른 다운로드에 `⭐ 가장 추천` 배지/문구. 맞춤 설정 ZIP보다 먼저 보입니다.
+- **전체 `v12.3 → v12.5` 버전 통일** — `src/utils/releaseInfo.ts`(Release URL·다운로드 URL `.../releases/download/v12.5/...`·파일명 `*_v12.5.*`·새 하이라이트) · `index.html` · `metadata.json` · `package.json`/`package-lock.json`(`12.5.0`) · `PaperMC_v12.2_QuickStart.html` · `public/guides/*` · `server-pack/` 문서·스크립트·`.bat`·`.ps1`·`.sh`·`.py` · `.github/workflows/build-exe.yml`(`PaperMC_PC_Server_v12.5.exe`) · `papermc-bridge-rs/README_KO.txt`. 과거 기록(`CHANGELOG.md` 의 v12.3 이하 절 · `ANTIGRAVITY_HANDOFF.md` 의 2026-12-23 이전 날짜 절 · `modconverter-plugin/` 의 "mod_converter v12.3 포팅" 주석)은 역사 기록으로 보존합니다.
+- **`server-pack/tools/safe_updater.py`** — 기본 태그 `latest`(GitHub `/releases/latest` 자동 추적)로 바꿔 앞으로의 새 Release 도 이어서 받게 했습니다(`--tag v12.5` 로 고정 가능). v12.3 안의 구 업데이터는 v12.3 으로 고정되어 있으므로 기존 사용자는 한 번만 새 v12.5 패키지를 직접 받으면 됩니다.
+- **`PaperMC_Remote_v12.5.apk`** — versionCode `4` · versionName `12.5` · **9,566,052 B** · SHA-256 `d369970ddad17b80462c8f11fb887b855fd8d704af5f6b3e20c3111eb1786e20` · 단위 테스트 214/214 · 같은 v2 서명 인증서(`8c71b9fb…654b9`)라 기존 앱 덮어 설치 가능 · 소스 ZIP `papermc-remote-android-v12.5.zip` **247,756 B** `e166bb31c635fc6b0be8a625f89e53f39e4a3081d525bd9366807655fc7b9a5f`.
+- **Release `v12.5` 자산 18개** — ZIP 4종(`PaperMC_PC_AllInOne_v12.5.zip` · `PaperMC_Linux_AllInOne_v12.5.zip` · `crossplay-server-pack.zip` · `CrossPlay_Extras_v12.5.zip`) · 단독 ZIP 2종(`PaperMC_Remote_Standalone_v12.5.zip` · `ModConverterPlugin_Standalone_v12.5.zip`) · `PaperMC_Remote_v12.5.apk` · `ModConverterPlugin-1.0.0.jar` · `ModConverterPlugin-1.0.0-source.zip` · `modconverter_guide_ko.txt` · `guide_1st_ko.txt` · `detail_guide_ko.txt` · `bat_guide_ko.txt` · `guide_by_topic_ko.html` · `mobile_manual_ko.txt` · Rust 브리지 3종. **기존 Release `v12.3` 는 삭제·덮어쓰기 없이 그대로 보존**합니다.
+- **검증** — `npx tsc --noEmit` 0 · `npx vite build --base=/crossplay-forge/` 성공 · `test_bat_safety.py` · `verify_linux_pack.py` · `py_compile`/`pyflakes` · ZIP 4종 `zipfile.testzip() == None` · Release 비로그인 GET 18/18 HTTP 200 + 크기·SHA-256 일치 · GitHub Pages `Deploy GitHub Pages` success · 라이브 Playwright 390×844 / 844×390 / 1280×900 (`overflow_px == 0` · 오류 0).
+
 ## [v12.3] — 2026-12-22 (2026-12-23 최종 통합: NeoForge 26.3 · ViaProxy · Velocity 2서버 · AI 반복 패리티 루프 · 경고 자동 수정 · `자세한 설명 보기` 접기 · 390px 헤더 · APK 214/214)
 
 ### Added — 🐧 2026-12-23 2단계 (최종): Linux 통합 패키지 신규 · 83개 파일 최신 미러 · 🪟 Windows용 / 🐧 Linux용 분리 · Release 자산 18개

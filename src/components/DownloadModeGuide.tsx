@@ -5,7 +5,7 @@ import { CollapsePanel, DetailToggle } from './AdaptiveWarningsSection';
 type DownloadModeGuidePlacement = 'hero' | 'builder';
 
 /**
- * 파일명 코드 스타일 (v12.3 모바일 줄바꿈 다듬기)
+ * 파일명 코드 스타일 (v12.5 모바일 줄바꿈 다듬기)
  * - inline-block + max-w-full: 파일명을 한 덩어리로 두어 줄 끝에서 확장자 중간(`..._서버시작.ba` / `t을`)에
  *   끊기지 않고, 남은 공간이 부족하면 통째로 다음 줄로 내려간다.
  * - break-keep + overflow-wrap: anywhere: 줄 폭보다 긴 파일명은 마지막 수단으로만 줄바꿈해 넘침을 막는다.
@@ -21,7 +21,7 @@ interface DownloadModeGuideProps {
 }
 
 /**
- * 다운로드 2종 차이 안내 (v12.3 Top 5 피드백 #3)
+ * 다운로드 2종 차이 안내 (v12.5 Top 5 피드백 #3)
  *
  * - hero: 초보자가 첫 화면에서 바로 고를 수 있는 2장 카드 + CMD 불필요 안내.
  *   ① 기본 설치 (통합 ZIP) — 고정 패키지 · 바로 실행 · 현재 폼 설정 미반영
@@ -51,6 +51,12 @@ export function DownloadModeGuide({ placement }: DownloadModeGuideProps) {
           <li className="min-w-0 rounded-lg border border-teal-200/70 bg-white px-2.5 py-2">
             <p className="flex flex-wrap items-center gap-1 text-[11.5px] font-bold text-teal-900">
               <span>① 기본 설치 (통합 ZIP)</span>
+              <span
+                data-testid="download-mode-builder-fixed-recommended"
+                className="rounded-full border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[9.5px] font-bold text-amber-900"
+              >
+                ⭐ 가장 추천
+              </span>
               <span className="rounded-full border border-teal-200 bg-teal-50 px-1.5 py-0.5 text-[9.5px] font-semibold text-teal-800">
                 고정 패키지 · 폼 설정 미반영
               </span>
@@ -75,7 +81,7 @@ export function DownloadModeGuide({ placement }: DownloadModeGuideProps) {
       data-testid="download-mode-guide-hero"
       className="@container min-w-0 space-y-3.5 rounded-2xl border border-hairline bg-white/90 p-4 shadow-card backdrop-blur-sm sm:p-5"
     >
-      {/* CMD 불필요 안내 (v12.3) — "서버 설정할 때 CMD로 작업해야 하나?" 질문에 답하는 초보자용 콜아웃 */}
+      {/* CMD 불필요 안내 (v12.5) — "서버 설정할 때 CMD로 작업해야 하나?" 질문에 답하는 초보자용 콜아웃 */}
       <div
         role="note"
         aria-labelledby={noCmdTitleId}
@@ -105,7 +111,7 @@ export function DownloadModeGuide({ placement }: DownloadModeGuideProps) {
               <ul className="mt-2 space-y-1 text-xs leading-relaxed text-slate-700 sm:text-[13px]">
                 <li className="break-words">
                   <strong className="font-semibold text-slate-900">평소 서버 설정</strong>은{' '}
-                  <code className={FILE_CODE_CLASS}>PaperMC_PC_AllInOne_v12.3.zip</code>{' '}
+                  <code className={FILE_CODE_CLASS}>PaperMC_PC_AllInOne_v12.5.zip</code>{' '}
                   압축을 풀고{' '}
                   <code className={FILE_CODE_CLASS}>0_여기만_누르세요_서버시작.bat</code>을
                   더블클릭 → 자동으로 열리는{' '}
@@ -143,6 +149,12 @@ export function DownloadModeGuide({ placement }: DownloadModeGuideProps) {
               <Package className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               ① 기본 설치 (통합 ZIP)
             </span>
+            <span
+              data-testid="download-mode-fixed-recommended"
+              className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900"
+            >
+              ⭐ 가장 추천
+            </span>
             <span className="rounded-full border border-teal-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-teal-800">
               고정 패키지 · 바로 실행 · 현재 폼 설정 미반영
             </span>
@@ -157,7 +169,7 @@ export function DownloadModeGuide({ placement }: DownloadModeGuideProps) {
               <p className="mt-2 break-words text-xs leading-relaxed text-slate-700 sm:text-[13px]">
                 Release의{' '}
                 <strong className="font-semibold text-slate-900">
-                  고정 통합 패키지(<code className={FILE_CODE_CLASS}>PaperMC_PC_AllInOne_v12.3.zip</code>)
+                  고정 통합 패키지(<code className={FILE_CODE_CLASS}>PaperMC_PC_AllInOne_v12.5.zip</code>)
                 </strong>
                 를 그대로 내려받아 압축만 풀면 바로 실행됩니다. (
                 <code className={SHORT_CODE_CLASS}>1순위 설명서.txt</code>,{' '}
@@ -196,7 +208,7 @@ export function DownloadModeGuide({ placement }: DownloadModeGuideProps) {
                 (설정 파일 + <code className={SHORT_CODE_CLASS}>start-server.bat</code>/
                 <code className={SHORT_CODE_CLASS}>.sh</code> 자동 다운로더)을 브라우저에서 바로
                 생성합니다. 다운로드 후에는 대시보드 · 모바일 리모컨 앱 · 모드 변환기 플러그인 · 설명서가 담긴
-                부가 기능 ZIP(<code className={FILE_CODE_CLASS}>CrossPlay_Extras_v12.3.zip</code>)을
+                부가 기능 ZIP(<code className={FILE_CODE_CLASS}>CrossPlay_Extras_v12.5.zip</code>)을
                 이어서 받도록 안내해 드려요.
               </p>
             </CollapsePanel>

@@ -50,7 +50,7 @@ interface ServerBuilderViewProps {
 
 type PreviewTab = 'properties' | 'geyser' | 'floodgate' | 'launcher';
 
-/** v12.3 리디자인 — 인풋·셀렉트 공통 표면 (11 = 44px 터치 타겟) */
+/** v12.5 리디자인 — 인풋·셀렉트 공통 표면 (11 = 44px 터치 타겟) */
 const FIELD_BASE =
   'h-11 w-full rounded-xl border bg-white px-3.5 text-sm text-slate-900 shadow-[0_1px_1px_rgba(15,23,42,0.03)] transition-colors focus:outline-none focus:ring-4';
 const FIELD_OK = 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/10';
@@ -241,10 +241,10 @@ export function ServerBuilderView({
       {/* 다운로드 2종 차이 안내 — 상단 히어로 다운로드 버튼(서버 팩 다운로드 · 플러그인 JAR 포함 풀 패키지) 바로 아래 */}
       <DownloadModeGuide placement="hero" />
 
-      {/* v12.3 GitHub Release 다운로드 안내 (ZIP·APK는 Release 자산으로만 배포) */}
+      {/* v12.5 GitHub Release 다운로드 안내 (ZIP·APK는 Release 자산으로만 배포) */}
       <ReleaseDownload />
 
-      {/* 제품 화면 미리보기 — 브라우저 창 목업 + 실제 v12.2 화면 캡처 (PC 대시보드 UI는 v12.3과 동일) */}
+      {/* 제품 화면 미리보기 — 브라우저 창 목업 + 실제 v12.2 화면 캡처 (PC 대시보드 UI는 v12.5과 동일) */}
       <ProductPreview />
 
       {/* Live Official Component Summary Row — 4장의 동일한 카드 */}

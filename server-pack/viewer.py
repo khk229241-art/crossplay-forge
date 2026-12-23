@@ -50,12 +50,12 @@ EULA_FILE = os.path.join(SERVER_DIR, "eula.txt")
 GEYSER_CONFIG_FILE = os.path.join(PLUGINS_DIR, "Geyser-Spigot", "config.yml")
 
 APP_NAME = "PaperMC PC 올인원 제어 패널"
-APP_VERSION = "v12.3"
+APP_VERSION = "v12.5"
 
 # 포트 안내:
 # - PC 대시보드(viewer.py): 기본 8787. 환경변수 PAPERMC_PANEL_PORT 또는 --port 로 변경 가능.
 #   이미 사용 중이면 기존 패널인지 확인해 브라우저만 열거나, 다음 빈 포트를 자동으로 찾습니다.
-# - 휴대폰 리모컨 브리지(mobile_bridge.py): 8765 고정 (PaperMC_Remote_v12.3.apk v1.2.0 / 기존 v11 APK 프로토콜 호환).
+# - 휴대폰 리모컨 브리지(mobile_bridge.py): 8765 고정 (PaperMC_Remote_v12.5.apk v12.5 / 기존 v11 APK 프로토콜 호환).
 #   두 포트가 분리되어 있어 대시보드와 모바일 브리지를 동시에 켜도 충돌하지 않습니다.
 DEFAULT_PANEL_PORT = 8787
 PANEL_PORT_ENV = "PAPERMC_PANEL_PORT"
@@ -170,7 +170,7 @@ PROFILES = {
 
 DEFAULT_PROPS = {
     "server-port": "25565",
-    "motd": "My Crossplay Server v12.3",
+    "motd": "My Crossplay Server v12.5",
     "online-mode": "true",
     "enable-command-block": "true",
     "max-tick-time": "60000",
@@ -1147,7 +1147,7 @@ def _current_server_identity():
             except Exception:
                 pass
     if not motd:
-        motd = DEFAULT_PROPS.get("motd", "My Crossplay Server v12.3")
+        motd = DEFAULT_PROPS.get("motd", "My Crossplay Server v12.5")
     return name, motd
 
 

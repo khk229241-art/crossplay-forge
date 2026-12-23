@@ -92,16 +92,24 @@ function ReleaseAssetRow({ asset }: { asset: ReleaseAssetInfo }) {
                 {asset.displayName}
               </span>
               {(asset.kind === 'pc-zip' || asset.kind === 'linux-zip') && (
-                <span
-                  data-testid={`release-asset-os-${asset.id}`}
-                  className={`inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${
-                    asset.kind === 'pc-zip'
-                      ? 'border-sky-200 bg-sky-50 text-sky-800'
-                      : 'border-amber-200 bg-amber-50 text-amber-900'
-                  }`}
-                >
-                  {asset.kind === 'pc-zip' ? '🪟 Windows용 (.bat)' : '🐧 Linux용 (.sh)'}
-                </span>
+                <>
+                  <span
+                    data-testid={`release-asset-os-${asset.id}`}
+                    className={`inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${
+                      asset.kind === 'pc-zip'
+                        ? 'border-sky-200 bg-sky-50 text-sky-800'
+                        : 'border-amber-200 bg-amber-50 text-amber-900'
+                    }`}
+                  >
+                    {asset.kind === 'pc-zip' ? '🪟 Windows용 (.bat)' : '🐧 Linux용 (.sh)'}
+                  </span>
+                  <span
+                    data-testid={`release-asset-recommended-${asset.id}`}
+                    className="inline-flex shrink-0 items-center rounded-md border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-900"
+                  >
+                    ⭐ 가장 추천
+                  </span>
+                </>
               )}
               {asset.displayName !== asset.fileName && (
                 <span className="break-all font-mono text-[11px] text-slate-400">
@@ -143,10 +151,12 @@ interface StandaloneCardProps {
   sizeLabel: string;
   sha256: string;
   description: string;
+  /** ⭐ 가장 추천 배지 (Windows/Linux 통합 패키지 카드) */
+  recommended?: boolean;
 }
 
 /** 단독 배포 카드 — 파일명 · 크기 · 다운로드 링크는 항상 보이고, 설명·SHA-256 은 기본 접힘 */
-function StandaloneCard({ testId, href, icon, title, file, sizeLabel, sha256, description }: StandaloneCardProps) {
+function StandaloneCard({ testId, href, icon, title, file, sizeLabel, sha256, description, recommended = false }: StandaloneCardProps) {
   const [open, setOpen] = useState(false);
   const toggleId = `${testId}-toggle`;
   return (
@@ -158,10 +168,18 @@ function StandaloneCard({ testId, href, icon, title, file, sizeLabel, sha256, de
         data-testid={testId}
         className="group flex min-w-0 flex-col gap-1"
       >
-        <span className="flex items-start justify-between gap-2">
-          <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
+        <span className="flex flex-wrap items-start justify-between gap-2">
+          <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs font-bold text-emerald-800">
             {icon}
             {title}
+            {recommended && (
+              <span
+                data-testid={`${testId}-recommended`}
+                className="inline-flex shrink-0 items-center rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900"
+              >
+                ⭐ 가장 추천
+              </span>
+            )}
           </span>
           <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700 group-hover:underline">
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -275,7 +293,7 @@ function ReleaseHighlightItem({ entry, index }: { entry: ReleaseHighlightEntry; 
 const RELEASE_HIGHLIGHT_ENTRIES = RELEASE_HIGHLIGHTS.map(parseReleaseHighlight);
 
 /**
- * GitHub Release v12.3 다운로드 안내
+ * GitHub Release v12.5 다운로드 안내
  * - ZIP · APK 실행 파일은 저장소에 커밋하지 않고 Release 자산 링크로만 배포합니다.
  * - 링크는 Release 자산의 실제(ASCII) 파일 이름을 사용합니다.
  * - 파일 설명·SHA-256 등 자세한 설명은 `자세한 설명 보기` 토글 뒤에 기본 접힘으로 둡니다.
@@ -305,9 +323,9 @@ export function ReleaseDownload() {
           </h2>
           <p className="break-words text-sm leading-relaxed text-slate-600">
             뭘 받아야 할지 헷갈리면 딱 2개만 — 컴퓨터는{' '}
-            <strong className="font-semibold text-slate-900">PaperMC_PC_AllInOne_v12.3.zip</strong>(🪟 Windows용 · .bat), Linux 는{' '}
-            <strong className="font-semibold text-slate-900">PaperMC_Linux_AllInOne_v12.3.zip</strong>(🐧 Linux용 · .sh), 휴대폰은{' '}
-            <strong className="font-semibold text-slate-900">PaperMC_Remote_v12.3.apk</strong> 입니다.
+            <strong className="font-semibold text-slate-900">PaperMC_PC_AllInOne_v12.5.zip</strong>(🪟 Windows용 · .bat), Linux 는{' '}
+            <strong className="font-semibold text-slate-900">PaperMC_Linux_AllInOne_v12.5.zip</strong>(🐧 Linux용 · .sh), 휴대폰은{' '}
+            <strong className="font-semibold text-slate-900">PaperMC_Remote_v12.5.apk</strong> 입니다.
           </p>
           <div>
             <DetailToggle
@@ -317,10 +335,10 @@ export function ReleaseDownload() {
             />
             <CollapsePanel id="release-intro-toggle-panel" open={introOpen}>
               <p className="mt-2 break-words text-sm leading-relaxed text-slate-600">
-                뭘 받아야 할지 헷갈리면 딱 2개만 — 컴퓨터는 PaperMC_PC_AllInOne_v12.3.zip, 휴대폰은
-                PaperMC_Remote_v12.3.apk 입니다. 웹 앱에서 '맞춤 설정 ZIP'만 받은 경우에는 대시보드 · 모바일
+                뭘 받아야 할지 헷갈리면 딱 2개만 — 컴퓨터는 PaperMC_PC_AllInOne_v12.5.zip, 휴대폰은
+                PaperMC_Remote_v12.5.apk 입니다. 웹 앱에서 '맞춤 설정 ZIP'만 받은 경우에는 대시보드 · 모바일
                 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 상세 설명서만 모은
-                CrossPlay_Extras_v12.3.zip({PC_EXTRAS_ZIP_SIZE_LABEL})을 추가로 받으세요. 서버에 단독으로 넣을 모드 변환
+                CrossPlay_Extras_v12.5.zip({PC_EXTRAS_ZIP_SIZE_LABEL})을 추가로 받으세요. 서버에 단독으로 넣을 모드 변환
                 플러그인이 필요하면 ModConverterPlugin-1.0.0.jar(201 KB)를 받아 plugins/ 폴더에
                 넣으세요. 리모컨만 · 모드 변환기만 따로 필요하면 아래 단독 배포 2종을 받으세요(통합 패키지에는 둘 다
                 포함). 나머지 설명서·브리지는 선택이며, ZIP · APK · JAR 실행 파일은 저장소에 커밋하지 않고
@@ -374,6 +392,7 @@ export function ReleaseDownload() {
             file={PC_ALLINONE_ZIP_FILE}
             sizeLabel={PC_ALLINONE_ZIP_SIZE_LABEL}
             sha256={PC_ALLINONE_ZIP_SHA256}
+            recommended
             description="Windows PC 통합 패키지 (83개 파일) — 0_여기만_누르세요_서버시작.bat 하나만 더블클릭 · 1순위 설명서.txt · 세부 설명.txt · bat_실행방법.txt · 주제별 정리.html · NeoForge 26.3/ViaProxy/Velocity 키트 전부 포함."
           />
           <StandaloneCard
@@ -384,6 +403,7 @@ export function ReleaseDownload() {
             file={LINUX_ALLINONE_ZIP_FILE}
             sizeLabel={LINUX_ALLINONE_ZIP_SIZE_LABEL}
             sha256={LINUX_ALLINONE_ZIP_SHA256}
+            recommended
             description={LINUX_ALLINONE_ZIP_ROLE}
           />
         </div>
@@ -446,7 +466,7 @@ export function ReleaseDownload() {
             file={REMOTE_STANDALONE_ZIP_FILE}
             sizeLabel={REMOTE_STANDALONE_ZIP_SIZE_LABEL}
             sha256={REMOTE_STANDALONE_ZIP_SHA256}
-            description="휴대폰 리모컨만 필요할 때 — 앱 v1.2.0 APK + Rust/Python/블루투스 브리지 + 웹 화면 + 설치·사용법(13개 파일). 서버 본체·모드 변환기·대시보드 없음."
+            description="휴대폰 리모컨만 필요할 때 — 앱 v12.5 APK + Rust/Python/블루투스 브리지 + 웹 화면 + 설치·사용법(13개 파일). 서버 본체·모드 변환기·대시보드 없음."
           />
           <StandaloneCard
             testId="release-standalone-modconverter"
@@ -468,7 +488,7 @@ export function ReleaseDownload() {
           <CollapsePanel id="release-standalone-toggle-panel" open={standaloneOpen}>
             <div className="mt-2 space-y-1 rounded-lg border border-hairline bg-white px-3 py-2.5 text-[11px] leading-relaxed text-slate-600">
               <p className="break-words">
-                리모컨만 / 모드 변환기만 따로 받고 싶을 때만 받으세요. 통합 패키지(PaperMC_PC_AllInOne_v12.3.zip)에는
+                리모컨만 / 모드 변환기만 따로 받고 싶을 때만 받으세요. 통합 패키지(PaperMC_PC_AllInOne_v12.5.zip)에는
                 둘 다 들어 있어 이미 받았다면 필요 없습니다.
               </p>
               <p className="break-words">
@@ -482,7 +502,7 @@ export function ReleaseDownload() {
       {/* 리모컨 앱 역할 1줄 명확화 — 핵심 경고 한 줄만 보이고 자세한 설명은 기본 접힘 */}
       <div className="rounded-xl border border-emerald-200/70 bg-emerald-50/50 px-4 py-3 text-xs leading-relaxed text-emerald-950 sm:text-sm">
         <p className="break-words">
-          <strong>PaperMC_Remote_v12.3.apk</strong>는 <strong>게임 접속 앱이 아닙니다.</strong>
+          <strong>PaperMC_Remote_v12.5.apk</strong>는 <strong>게임 접속 앱이 아닙니다.</strong>
         </p>
         <div className="mt-1.5">
           <DetailToggle
@@ -492,7 +512,7 @@ export function ReleaseDownload() {
           />
           <CollapsePanel id="release-remote-role-toggle-panel" open={remoteRoleOpen}>
             <p className="mt-2 break-words">
-              <strong>PaperMC_Remote_v12.3.apk</strong>는 <strong>게임 접속 앱이 아닙니다.</strong> 마인크래프트는
+              <strong>PaperMC_Remote_v12.5.apk</strong>는 <strong>게임 접속 앱이 아닙니다.</strong> 마인크래프트는
               공식 앱으로 접속하고, 이 APK는{' '}
               <strong>폰에서 PC 서버 상태·접속자·백업을 원격으로 보고 관리하는 선택용 앱</strong>입니다.
             </p>

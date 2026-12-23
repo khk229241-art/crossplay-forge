@@ -1,4 +1,4 @@
-﻿# oneclick_ctl.ps1 - 딸깍 1클릭 실행 도우미 (v12.3-oneclick-1)
+﻿# oneclick_ctl.ps1 - 딸깍 1클릭 실행 도우미 (v12.5-oneclick-1)
 # 0_여기만_누르세요_서버시작.bat / 0_여기만_누르세요_종료및백업.bat 에서 호출합니다.
 #   -Action precheck   : Java·IP·포트·EULA·서버 파일 상태를 KEY=VALUE 줄로 출력 (bat 가 읽어 감)
 #   -Action stop-backup: 대시보드(127.0.0.1:8787~8806)를 찾아 월드 백업 + 안전 종료

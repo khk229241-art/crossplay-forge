@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title Resource Pack Auto Converter v12.3 - Geyser sync
+title Resource Pack Auto Converter v12.5 - Geyser sync
 cd /d "%~dp0"
 if not exist "%~dp0logs" mkdir "%~dp0logs"
 if not exist "%~dp0java_packs" mkdir "%~dp0java_packs"
@@ -18,7 +18,7 @@ goto :NO_PY
 
 :RUN_CONV
 echo ============================================================
-echo   Java resource pack .zip to Bedrock .mcpack auto converter v12.3
+echo   Java resource pack .zip to Bedrock .mcpack auto converter v12.5
 echo   - Source: java_packs\*.zip   /   Result: bedrock_packs\*.mcpack
 echo   - Includes texture, language texts, and sound_definitions drafts
 echo   - Generated .mcpack files can be copied to the Geyser packs folder

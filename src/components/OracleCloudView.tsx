@@ -177,7 +177,7 @@ export function OracleCloudView() {
             oracle_cloud/ 폴더에 들어 있는 파일 3개
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-slate-500">
-            통합 패키지(<code className="font-mono">PaperMC_PC_AllInOne_v12.3.zip</code>)와 부가 기능 ZIP에 포함되어 있습니다.
+            통합 패키지(<code className="font-mono">PaperMC_PC_AllInOne_v12.5.zip</code>)와 부가 기능 ZIP에 포함되어 있습니다.
             <a
               href={PC_EXTRAS_ZIP_URL}
               target="_blank"

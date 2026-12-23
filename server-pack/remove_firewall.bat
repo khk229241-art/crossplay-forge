@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title PaperMC PC AllInOne v12.3 - Firewall Rule Remover
+title PaperMC PC AllInOne v12.5 - Firewall Rule Remover
 set "SCRIPT_PATH=%~f0"
 
 rem Check administrator rights and auto-elevate with UAC when double-clicked.

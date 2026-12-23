@@ -12,8 +12,9 @@ import { useMemo, useState } from 'react';
 import { Check, Copy, Cpu, Layers, Network, Server } from 'lucide-react';
 import { CollapsePanel, DetailToggle } from './AdaptiveWarningsSection';
 import { copyTextToClipboard } from '../utils/clipboard';
+import { useEngineChoice, type ServerEngineChoice } from './engineStore';
 
-export type ServerEngineChoice = 'paper' | 'neoforge' | 'velocity';
+export type { ServerEngineChoice }; 
 
 /** NeoForge 직접(Geyser-NeoForge) 대응 기준 버전 — 이보다 낮으면 ViaProxy 자동 브리지가 필요하다. */
 export const NEOFORGE_TARGET_VERSION = '26.3';
@@ -44,9 +45,9 @@ interface EngineOption {
 }
 
 const ENGINE_OPTIONS: readonly EngineOption[] = [
-  { id: 'paper', name: 'PaperMC', sub: '기본 · 플러그인' },
-  { id: 'neoforge', name: 'NeoForge 26.3', sub: '모드 서버 · mods/' },
-  { id: 'velocity', name: 'Velocity 2서버', sub: 'mods + plugins 동시 · RAM 자동 조절' },
+  { id: 'velocity', name: 'Velocity 2서버', sub: '기본 · mods + plugins 동시' },
+  { id: 'paper', name: 'PaperMC', sub: '플러그인만 · plugins/' },
+  { id: 'neoforge', name: 'NeoForge 26.3', sub: '모드만 · mods/' },
 ];
 
 export interface NeoForgeVelocityCardProps {
@@ -65,7 +66,8 @@ export function NeoForgeVelocityCard({
   bedrockPort,
   ramGb,
 }: NeoForgeVelocityCardProps) {
-  const [engine, setEngine] = useState<ServerEngineChoice>('paper');
+  // 엔진 선택은 `모드+플러그인` 탭(DualServerTab)과 같은 공유 상태(engineStore)를 씁니다.
+  const { engine, setEngine } = useEngineChoice();
   const [detailOpen, setDetailOpen] = useState(false);
   const [limitsOpen, setLimitsOpen] = useState(false);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
@@ -122,13 +124,13 @@ export function NeoForgeVelocityCard({
               서버 엔진 · 듀얼 서버 선택
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-500">
-              기본은 PaperMC(플러그인) — 모드 서버가 필요하거나 모드+플러그인을 한 서버로 묶고 싶을 때만
-              바꾸세요.
+              기본은 Velocity 2서버(mods + plugins 둘 다) — 플러그인만 쓰거나 모드만 쓰려면 아래에서
+              바꾸세요. 선택은 「모드+플러그인」 탭과 같은 상태입니다.
             </p>
           </div>
         </div>
         <span className="shrink-0 self-start rounded-full border border-hairline bg-slate-50 px-2 py-0.5 text-[10px] font-bold text-slate-600 sm:mt-0.5">
-          선택 사항 · 기본 PaperMC
+          기본 Velocity 2서버
         </span>
       </div>
 
@@ -186,7 +188,7 @@ export function NeoForgeVelocityCard({
       >
         {engine === 'paper' && (
           <p className="break-words">
-            <strong className="font-semibold text-emerald-900">PaperMC 기본 엔진</strong> — 지금 설정한
+            <strong className="font-semibold text-emerald-900">PaperMC 단독 엔진</strong> — 지금 설정한
             버전({mcVersion})·포트(TCP {javaPort} · UDP+TCP {bedrockPort})·플러그인 옵션 그대로 서버
             팩(ZIP)이 만들어집니다. 추가로 준비할 것은 없습니다.
           </p>
@@ -297,7 +299,7 @@ export function NeoForgeVelocityCard({
           만들고, 듀얼 서버 묶음은{' '}
           <code className="font-mono text-[11px]">velocity_dual_server/</code>, AI 반복 비교는{' '}
           <code className="font-mono text-[11px]">parity_loop_neoforge.py</code> 입니다.
-          {engine === 'paper' ? ' PaperMC 기본 엔진은 지금의 ZIP 다운로드·미리보기를 그대로 씁니다.' : ''}
+          {engine === 'paper' ? ' PaperMC 단독 엔진은 지금의 ZIP 다운로드·미리보기를 그대로 씁니다.' : ''}
         </p>
       </div>
 

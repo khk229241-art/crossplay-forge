@@ -3,10 +3,10 @@
  초보자용 사용 설명서 (v1.0.0)
 ================================================================
 
-이 프로그램은 기존 Python 브리지(mobile_bridge.py, PaperMC PC AllInOne v12.3)와
+이 프로그램은 기존 Python 브리지(mobile_bridge.py, PaperMC PC AllInOne v12.5)와
 "똑같은 약속(프로토콜)"으로 동작하는 Rust 단일 실행 파일입니다.
 Python 설치 없이 Windows(.exe) / Linux(x86_64) / Linux ARM64(aarch64)에서
-가볍게 24시간 돌릴 수 있고, 기존 PaperMC_Remote_v12.3.apk (v1.2.0) 와 그대로 호환됩니다.
+가볍게 24시간 돌릴 수 있고, 기존 PaperMC_Remote_v12.5.apk (v12.5) 와 그대로 호환됩니다.
 
   - HTTP 8765 : 휴대폰 앱 / 웹 브라우저용 브리지 서버 (X-PIN 인증)
   - UDP  8766 : 휴대폰 앱의 'PC 자동 찾기' 응답기
@@ -48,7 +48,7 @@ GitHub Actions 가 만들어 주는 실행 파일 3종 (또는 직접 빌드):
 
 2) 기존 PaperMC PC 폴더에 복사
    - 안에 server 폴더와 mobile_app.html, manifest.json, icon-192.png,
-     icon-512.png 가 들어 있는 폴더(예: PaperMC_PC_AllInOne_v12.3)에
+     icon-512.png 가 들어 있는 폴더(예: PaperMC_PC_AllInOne_v12.5)에
      papermc-bridge-windows-x86_64.exe 를 복사합니다.
    - 파일 이름은 바꿔도 되지만, 반드시 "실행 파일이 있는 폴더"에
      server 폴더와 mobile_app.html 이 있어야 합니다.

@@ -1,6 +1,6 @@
 ================================================================
    ★ 1순위 설명서 ★
-   PaperMC PC 올인원 통합 패키지 v12.3
+   PaperMC PC 올인원 통합 패키지 v12.5
    맨 먼저 이것만 읽으면 됩니다!
 ================================================================
 
@@ -85,7 +85,7 @@
   · 로컬 LLM(Ollama / LM Studio)은 API 키 없이 내 PC 내부(localhost:11434 / localhost:1234)에서
     직접 계산하므로 요금 대신 내 PC RAM/VRAM을 사용합니다.
   · 연동 범위: PC용 mod_converter.py/.bat 및 같은 PC의 ModConverterPlugin 에서는 바로 자동 연동
-    (실행 중인 모델 자동 감지)되지만, 공개 .io 웹사이트나 폰의 PaperMC_Remote_v12.3.apk 에서는
+    (실행 중인 모델 자동 감지)되지만, 공개 .io 웹사이트나 폰의 PaperMC_Remote_v12.5.apk 에서는
     내 PC localhost 에 직접 접근할 수 없습니다.
 
  [왕초보 1줄 용어 풀이]
@@ -114,7 +114,7 @@
        https://geysermc.org/download
        · Geyser-Spigot.jar      (Java ↔ Bedrock 통역사)
        · Floodgate-Spigot.jar   (모바일 Xbox 계정 출입증)
-   [ ] (휴대폰 앱으로 조작할 때) PaperMC_Remote_v12.3.apk (앱 v1.2.0, 별도 배포)
+   [ ] (휴대폰 앱으로 조작할 때) PaperMC_Remote_v12.5.apk (앱 v12.5, 별도 배포)
        ※ 앱을 설치하기 싫으면 휴대폰 브라우저(http://PC IP:8765)로도 됩니다.
    [ ] (선택) Python 3.8 이상(권장 3.10+) — 대시보드·진단·변환기 구동
        https://www.python.org/downloads/  → 설치 첫 화면 [Add python.exe to PATH] 체크
@@ -133,7 +133,7 @@
    │ 대시보드가 안 열린다        │ 자동진단_실행.bat                     │
    │ 대시보드 없이 서버만 켠다   │ 서버실행.bat                          │
    │ 외부 친구를 초대하고 싶다   │ firewall.bat + 대시보드 [🔗 초대·접속] │
-   │ 휴대폰으로 PC 서버를 조작   │ 모바일앱_실행.bat + v12.3 앱          │
+   │ 휴대폰으로 PC 서버를 조작   │ 모바일앱_실행.bat + v12.5 앱          │
    │ Wi-Fi 없이 블루투스로 조작 │ 블루투스_실행.bat                     │
    │ Java 리소스팩을 모바일용으로│ 리소스팩_자동변환.bat                 │
    │ PC 모드(.jar)를 분석·변환   │ PC모드_베드락변환_분석기.bat           │
@@ -160,7 +160,7 @@
       zip 파일을 우클릭 → "압축 풀기"(또는 "모두 압축 풀기")로
       C:\mc_server 같은 일반 폴더에 "완전히" 풉니다.
       · zip 안에서 바로 더블클릭하지 마세요! (설정·월드가 사라질 수 있음)
-      · 추천: C:\mc_server\PaperMC_PC_AllInOne_v12.3\
+      · 추천: C:\mc_server\PaperMC_PC_AllInOne_v12.5\
       · 피할 곳: OneDrive 동기화 폴더, C:\Program Files\, Temp,
                  너무 길거나 한글·공백이 많은 경로
 
@@ -199,7 +199,7 @@
       · 외부 친구: firewall.bat 관리자 실행 + 공유기 포트포워딩
           (TCP 25565 / UDP 19132 / TCP 19132) → 4-2 참고
       · 휴대폰 리모컨: 모바일앱_실행.bat 실행 → 검은 창의 PIN·주소를
-          PaperMC_Remote_v12.3.apk 또는 브라우저(http://PC IP:8765)에 입력
+          PaperMC_Remote_v12.5.apk 또는 브라우저(http://PC IP:8765)에 입력
       · 내 PC 접속 시험: PC 마크에서 127.0.0.1:25565 접속해 보기
 
 
@@ -236,7 +236,7 @@
                                  Python 불필요, Java 21 필요.
                                  server.jar 가 없으면 PaperMC Fill v3 API로
                                  1.21.1 최신 STABLE 자동 다운로드 + SHA256 검증.
-  · build_exe.bat                PaperMC_PC_Server_v12.3.exe 빌드(최초 1회, 1~3분, 인터넷 필요).
+  · build_exe.bat                PaperMC_PC_Server_v12.5.exe 빌드(최초 1회, 1~3분, 인터넷 필요).
                                  PyInstaller 자동 설치. EXE는 반드시 이 폴더 안에 둘 것.
   · firewall.bat                 방화벽 인바운드 규칙 추가(관리자 자동 요청):
                                  "Minecraft Java (TCP 25565)" / "Minecraft Bedrock (UDP 19132)"
@@ -267,7 +267,7 @@
   · tools\velocity_dual_server.py velocity_dual_server\ 폴더를 다시 만들어 주는 생성기
   · error_advisor.py             자동 오류 진단 엔진
   · resource_pack_converter.py   리소스팩 변환기 (--sync-geyser / --no-prompt)
-  · mod_converter.py (v12.3)     PC 모드 분석기·자산 초안·AI 초안
+  · mod_converter.py (v12.5)     PC 모드 분석기·자산 초안·AI 초안
   · mobile_bridge.py             Wi-Fi 리모컨 브리지 (--reset-pin, --port, --discovery-port, --no-qr)
   · bluetooth_bridge.py          블루투스 브리지
   · start_server.ps1             PC 사양 자동 감지·Aikar 플래그·자동 다운로드·재시작
@@ -387,7 +387,7 @@
      · UDP 자동 탐색: 8766 포트 응답 대기
      · qrcode+pillow 가 있으면 원클릭 주소 QR 코드도 표시
        (휴대폰 카메라·QR 스캐너로 찍기. 앱 자체에는 카메라 스캐너 없음)
-  2) 휴대폰 앱(PaperMC_Remote_v12.3.apk, 앱 v1.2.0 / versionCode 3)
+  2) 휴대폰 앱(PaperMC_Remote_v12.5.apk, 앱 v12.5 / versionCode 4)
      · Android 8.0(minSdk 26) 이상. 이전 앱과 같은 서명이라 그대로 덮어 설치 가능.
      · Wi-Fi (HTTP) 탭에서 연결 방법 4가지 중 하나:
         ① [PC 자동 찾기] — UDP 8766 응답, 없으면 같은 대역 8765 포트 검색
@@ -396,7 +396,7 @@
         ④ PC IP · 포트 8765 · PIN 6자리 수동 입력
      · 한 번 성공하면 저장 → 앱을 다시 열면 자동 재연결.
      · 최근 연결 PC 최대 3개 저장·탭 선택·삭제.
-     · v1.2.0 편의 기능:
+     · v12.5 편의 기능:
         - 로그 키워드 검색(대소문자 무시) + 최대 200줄 표시
         - 연결 상태 배너(ConnectionBanner)에 마지막 오류 + [다시 시도] 원클릭 재시도
         - 앱이 화면에 없을 때 10초 자동 갱신 중지(배터리 절약), 돌아오면 즉시 갱신
@@ -475,7 +475,7 @@
       · .mcpack을 만들었는데 안 보임 → 재시작/Geyser config 확인.
    8) 명령줄(선택): python resource_pack_converter.py --sync-geyser --no-prompt
 
-[B] PC 모드(.jar) 분석기 — PC모드_베드락변환_분석기.bat (mod_converter.py v12.3)
+[B] PC 모드(.jar) 분석기 — PC모드_베드락변환_분석기.bat (mod_converter.py v12.5)
    ※ 먼저 꼭 읽어주세요 (한계)
    · PC 모드의 코드(*.class, Mixin, 커스텀 AI·GUI·월드젠·셰이더·네트워킹)를
      Bedrock으로 완전 자동 변환하는 것은 불가능합니다.
@@ -509,7 +509,7 @@
    5) 콘솔 기본 실행(선택):
         python mod_converter.py --sync-geyser --no-prompt
 
-   [v12.3 분석기에서 좋아진 점]
+   [v12.5 분석기에서 좋아진 점]
    · 안전성: 항목 수 15,000개·단일 64MB·누적 256MB 상한,
      해제 1MB 이상에서 압축률 100배 초과면 zip-bomb 의심으로 중단.
      .. · 절대경로 · 드라이브 문자 · 널 바이트 · Windows 예약 이름 ·
@@ -667,9 +667,9 @@
 ────────────────────────────────────────────────────────────────
   [EXE 만들기 — build_exe.bat (최초 1회, 선택)]
    · build_exe.bat 더블클릭 → Python 3.8+ 확인 → PyInstaller 자동 설치
-     → 1~3분 뒤 같은 폴더에 PaperMC_PC_Server_v12.3.exe 가 만들어집니다.
+     → 1~3분 뒤 같은 폴더에 PaperMC_PC_Server_v12.5.exe 가 만들어집니다.
      (psutil·pillow·qrcode 설치를 시도하며 실패해도 빌드는 계속 진행)
-   · PaperMC_PC_Server_v12.3.exe 더블클릭 → 대시보드가 열립니다.
+   · PaperMC_PC_Server_v12.5.exe 더블클릭 → 대시보드가 열립니다.
      (pywebview가 있으면 독립 창, 없으면 기본 브라우저)
    · EXE는 반드시 HTML·가이드·server·logs 폴더들과 같은 위치에 두세요.
      밖으로 옮기면 데이터를 못 찾습니다.
@@ -775,8 +775,8 @@ Q13. PIN이 맞지 않을 때
     --reset-pin 을 썼다면 새 PIN을 다시 입력해야 합니다.
     PIN을 5회 연속 틀리면 1초 지연 후 다시 시도할 수 있습니다.
 
-Q14. 새 APK(PaperMC_Remote_v12.3.apk)가 덮어 설치가 안 돼요.
-  → v12.3 APK는 이전과 같은 서명이라 보통 그대로 덮어 설치됩니다.
+Q14. 새 APK(PaperMC_Remote_v12.5.apk)가 덮어 설치가 안 돼요.
+  → v12.5 APK는 이전과 같은 서명이라 보통 그대로 덮어 설치됩니다.
     안 되면 ① 기존 앱을 삭제 후 새 APK 설치(저장된 최근 PC·PIN은 지워짐 → 다시 입력)
     ② "출처를 알 수 없는 앱 설치"에서 파일 관리자·브라우저 허용 ③ 저장 공간 확인.
     서버 쪽 브리지·포트 8765·PIN 규칙은 그대로라 바꿀 필요 없습니다.
@@ -897,7 +897,7 @@ Q26. 모바일 마크에서 Terracotta / Door / NetherNet 오류가 나요.
       · PaperMC·start_server.ps1 원리 ... PaperMC_AutoServer_Guide.html
       · 준비물·포트·보안 체크리스트 .... 필수_준비물_및_유의점_가이드.txt
       · 오라클 24시간 서버 ............ oracle_cloud\오라클_클라우드_24시간_가이드.txt
-      · v12.3 변경 사항 ............... 주제별 정리.html → 11번 섹션 / 이 파일 [7]
+      · v12.5 변경 사항 ............... 주제별 정리.html → 11번 섹션 / 이 파일 [7]
 
   ● 가이드 연결 지도
       대시보드 상단 버튼 ── [📚 주제별 정리] → 주제별 정리.html
@@ -908,10 +908,10 @@ Q26. 모바일 마크에서 Terracotta / Door / NetherNet 오류가 나요.
 
 
 ================================================================
-[7] v12.3 바뀐 점 및 미확인 사항 (정직 안내)
+[7] v12.5 바뀐 점 및 미확인 사항 (정직 안내)
 ================================================================
-■ v12.3에서 바뀐 것
-  1) PC 모드 분석기 mod_converter.py v12.3
+■ v12.5에서 바뀐 것
+  1) PC 모드 분석기 mod_converter.py v12.5
      · 안전성: 항목 수 15,000개·단일 64MB·누적 해제 256MB 상한,
        해제 1MB 이상에서 압축률 100배 초과 차단. ..·절대경로·드라이브 문자·
        널 바이트·Windows 예약 이름·중복/대소문자 충돌·심볼릭 링크는
@@ -924,7 +924,7 @@ Q26. 모바일 마크에서 Terracotta / Door / NetherNet 오류가 나요.
      · --ai-rebuild + Ollama 자동 감지: /api/ps → /api/tags → /v1/models,
        Qwen·코딩 모델 우선, 선택 모델·근거 출력.
      · 깨진 JSON/0바이트 이미지/비UTF-8/빈 아카이브 안전 처리.
-  2) 휴대폰 앱 PaperMC_Remote_v12.3.apk (앱 v1.2.0 / versionCode 3)
+  2) 휴대폰 앱 PaperMC_Remote_v12.5.apk (앱 v12.5 / versionCode 4)
      · 기존과 동일 서명 → 그대로 덮어 설치 가능.
      · 최근 연결 PC 최대 3개 저장·탭 불러오기·삭제.
      · 로그 키워드 검색 + 최대 200줄 표시.
@@ -1155,7 +1155,8 @@ Q26. 모바일 마크에서 Terracotta / Door / NetherNet 오류가 나요.
 
 ■ 1) update_pack.bat — 안전 자동 업데이터 (설치된 서버 팩 갱신)
   · 서버 폴더의 update_pack.bat 을 더블클릭 → 메뉴 [1] 미리보기(드라이런) · [2] 안전 업데이트 · [3] 마지막 업데이트 롤백 · [0] 종료
-  · GitHub Release v12.3 의 PaperMC_PC_AllInOne_v12.3.zip 을 받아 SHA-256 검증을 통과한 뒤에만 적용합니다.
+  · GitHub Release 최신(latest)의 PaperMC_PC_AllInOne_v12.5.zip 을 받아 SHA-256 검증을 통과한 뒤에만 적용합니다.
+    (v12.5 부터 기본 태그가 latest 라서 앞으로의 v12.6+ 업데이트도 이어서 받습니다. 특정 태그는 --tag v12.5 로 고정)
   · 절대 덮어쓰지 않는 보호 경로: world/ · world_nether/ · world_the_end/ · plugins/ · logs/ · backups/ ·
     server.properties · ops.json · whitelist.json · banned-players.json · banned-ips.json · usercache.json ·
     eula.txt · *.env · *.key · config.local.* · .crossplay_pack_sha256
@@ -1167,7 +1168,7 @@ Q26. 모바일 마크에서 Terracotta / Door / NetherNet 오류가 나요.
 
 ■ 2) 웹 — 로그 파일(.log) 다운로드 (비밀값 자동 마스킹)
   · 웹 앱의 🤖 AI 제어판 상단 [로그 파일(.log) 다운로드] 버튼 — 44px+ 터치 타겟 · 누를 때만 저장(자동 전송 없음).
-  · 파일명 crossplay-diagnostic-YYYYMMDD_HHMMSS.log — 앱 버전(v12.3) · 브라우저/뷰포트/언어 · AI 제어 상태 ·
+  · 파일명 crossplay-diagnostic-YYYYMMDD_HHMMSS.log — 앱 버전(v12.5) · 브라우저/뷰포트/언어 · AI 제어 상태 ·
     서버 빌더 설정 요약 · 최근 이벤트(최대 100건) · 미리보기 diff 요약.
   · API 키(sk-… · sk-ant-… · AIza… · gsk_… 등) · apiKey/api_key · 비밀번호 · PIN · 토큰 · Bearer/Authorization 헤더 ·
     URL 자격 증명(?key= · user:pass@host)은 [REDACTED] 로 자동 마스킹되며 원문 키는 절대 기록하지 않습니다.
@@ -1193,15 +1194,30 @@ Q26. 모바일 마크에서 Terracotta / Door / NetherNet 오류가 나요.
   · 사용법: 웹/AI 제어판 → API / 로컬 LLM 연동 → 제공자 Ollama → 모델 crossplay-admin 선택.
 
 ================================================================
-[10] NeoForge 26.3 · 자동 ViaProxy · Velocity 2서버 · AI 반복 비교 (2026-12-23 1단계 신규)
+[10] NeoForge 26.3 · 자동 ViaProxy · Velocity 2서버 · AI 반복 비교 · 모드+플러그인 탭 (2026-12-24 v12.5 갱신)
 ================================================================
 
-■ 1) 웹 — "서버 엔진 · 듀얼 서버 선택" 카드 (기본은 PaperMC 그대로)
-  · 서버 빌더 1번 카드(서버 기본 설정 · MC 버전) 아래에 선택 카드가 생겼습니다.
-  · 선택 필 3개:
-      ① PaperMC        — 기본 · 플러그인 (지금까지와 똑같이 동작)
-      ② NeoForge 26.3  — 모드 서버 · mods\ 폴더
-      ③ Velocity 2서버 — mods + plugins 동시 · RAM 자동 조절
+■ 0) 웹 — 「🧩 모드+플러그인」 전용 탭 (2026-12-24 v12.5 신규 · 기본 Velocity 2서버)
+  · 상단 탭이 10개(X / 10)가 되었고, [서버 빌더] 바로 옆에 [🧩 모드+플러그인] 탭이 생겼습니다.
+  · 기본 엔진은 Velocity 2서버(mods + plugins 둘 다 사용)입니다.
+      선택 필 3개: ① Velocity 2서버(기본)  ② PaperMC 단독  ③ NeoForge 26.3 단독
+  · RAM 프로필 빠른 선택: 자동 감지(기본) · 16GB 게임 병행 · 16GB 서버 전용 · 저사양 · 고사양
+  · MC 버전을 바꾸면 26.3 미만일 때 ViaProxy 자동 브리지 상태가 바로 표시됩니다.
+  · 포트·명령어 요약: 25565/TCP · 19132/TCP+UDP · 127.0.0.1:25566(Paper lobby) ·
+    127.0.0.1:25567(NeoForge mods) · 게임 안 /server mods <-> /server lobby
+  · Windows용 PaperMC_PC_AllInOne_v12.5.zip · Linux용 PaperMC_Linux_AllInOne_v12.5.zip
+    바로 받기 버튼에 "⭐ 가장 추천" 배지가 붙어 있습니다(웹 다운로드 카드·모달도 동일).
+  · 엔진·RAM 프로필 상태는 서버 빌더의 "서버 엔진 · 듀얼 서버 선택" 카드와 같은 상태를
+    공유하므로, 한쪽에서 바꾸면 다른 쪽에도 즉시 반영됩니다.
+  · 긴 설명(포트 격리 · 버전 매트릭스 · AI 반복 비교 · RAM 배분표)은 "자세한 설명 보기"를
+    눌러야 열립니다(기본은 접힘).
+
+■ 1) 웹 — "서버 엔진 · 듀얼 서버 선택" 카드 (서버 빌더 · 기본 Velocity 2서버)
+  · 서버 빌더 1번 카드(서버 기본 설정 · MC 버전) 아래에 선택 카드가 있습니다.
+  · 선택 필 3개(모드+플러그인 탭과 같은 상태 공유):
+      ① Velocity 2서버 — 기본 · mods + plugins 동시 · RAM 자동 조절
+      ② PaperMC        — 플러그인만 · plugins\ 폴더
+      ③ NeoForge 26.3  — 모드만 · mods\ 폴더
   · 엔진 선택은 화면 안에서만 쓰는 안내용입니다. 서버 팩(ZIP) 생성·EULA 확인은
     기존 PaperMC 흐름 그대로라서 안심하고 눌러 보아도 됩니다.
   · 상세 설명(포트 격리 · 버전 매트릭스 · parity 한계)은 "자세한 설명 보기"를

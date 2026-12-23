@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title PaperMC PC AllInOne Launcher v12.3
+title PaperMC PC AllInOne Launcher v12.5
 cd /d "%~dp0"
 
 if not exist "%~dp0logs" mkdir "%~dp0logs"
@@ -10,7 +10,7 @@ if not exist "%~dp0logs\error_reports" mkdir "%~dp0logs\error_reports"
 :MENU
 cls
 echo ============================================================
-echo   PaperMC PC AllInOne Launcher v12.3
+echo   PaperMC PC AllInOne Launcher v12.5
 echo   Start and manage your Minecraft crossplay server easily.
 echo ============================================================
 echo.
@@ -53,7 +53,7 @@ call :FIND_PY
 if not defined PY_CMD goto :NO_PY_DASH
 echo [%date% %time%] start_all.bat - dashboard start %PY_CMD%>> "%~dp0logs\launcher_log.txt"
 echo.
-echo [v12.3] Starting Python control panel, auto log saving, and auto error diagnosis...
+echo [v12.5] Starting Python control panel, auto log saving, and auto error diagnosis...
 echo        Use the browser page that opens. Closing this window stops the dashboard.
 echo.
 %PY_CMD% "%~dp0viewer.py"
@@ -103,7 +103,7 @@ goto :MENU
 call :FIND_PY
 if not defined PY_CMD goto :NO_PY_TOOL
 if not exist "%~dp0mobile_bridge.py" goto :NO_MOBILE_PY
-echo [v12.3] Starting the phone remote bridge... HTTP 8765 / UDP 8766
+echo [v12.5] Starting the phone remote bridge... HTTP 8765 / UDP 8766
 %PY_CMD% "%~dp0mobile_bridge.py" %*
 echo.
 echo [INFO] Bridge closed. Press any key to close this window.
@@ -131,7 +131,7 @@ goto :MENU
 call :FIND_PY
 if not defined PY_CMD goto :NO_PY_TOOL
 if not exist "%~dp0error_advisor.py" goto :NO_DIAG_PY
-echo [v12.3] Checking environment and settings automatically. Please wait...
+echo [v12.5] Checking environment and settings automatically. Please wait...
 echo.
 %PY_CMD% "%~dp0error_advisor.py" %*
 echo.
@@ -147,7 +147,7 @@ call :FIND_PY
 if not defined PY_CMD goto :NO_PY_TOOL
 if not exist "%~dp0resource_pack_converter.py" goto :NO_RP_PY
 echo ============================================================
-echo   Java resource pack .zip to Bedrock .mcpack auto converter v12.3
+echo   Java resource pack .zip to Bedrock .mcpack auto converter v12.5
 echo   - Input: java_packs\*.zip   /   Output: bedrock_packs\*.mcpack
 echo   - Extracts texture, language texts, and sound_definitions drafts
 echo   - Generated .mcpack files can be copied to the Geyser packs folder
@@ -178,7 +178,7 @@ call :FIND_PY
 if not defined PY_CMD goto :NO_PY_TOOL
 if not exist "%~dp0mod_converter.py" goto :NO_MOD_PY
 echo ============================================================
-echo   PC mod .jar analyzer and converter v12.3
+echo   PC mod .jar analyzer and converter v12.5
 echo   - Input: java_mods\*.jar  - Fabric / Quilt / Forge / NeoForge
 echo   - Output: bedrock_addons_out\  - draft mcpack files per mod
 echo   - Report: mod_conversion_report.txt / mod_conversion_report.json

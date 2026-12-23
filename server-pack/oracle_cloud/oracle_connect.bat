@@ -1,11 +1,11 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title PaperMC Oracle Cloud 24h Server Connection Helper (v12.3)
+title PaperMC Oracle Cloud 24h Server Connection Helper (v12.5)
 cd /d "%~dp0"
 
 rem ============================================================
-rem  oracle_connect.bat - PaperMC PC AllInOne v12.3 [Optional] Oracle Cloud helper
+rem  oracle_connect.bat - PaperMC PC AllInOne v12.5 [Optional] Oracle Cloud helper
 rem  - Uses only the built-in Windows ssh / scp commands. No extra install needed.
 rem  - Connection settings (IP, user, key path) are stored only in oracle_config.bat
 rem    in this folder and are not included in the zip. Do not share keys or public IPs.
@@ -46,7 +46,7 @@ exit /b 1
 :MENU
 cls
 echo ============================================================
-echo   PaperMC Oracle Cloud 24h Server Connection Helper - v12.3
+echo   PaperMC Oracle Cloud 24h Server Connection Helper - v12.5
 echo ============================================================
 echo   Host IP     : %ORACLE_IP%
 if not defined ORACLE_IP echo   Host IP     : not set yet - run [1] first
@@ -332,7 +332,7 @@ echo         Get the PIN from [4] status or from ~/papermc/mobile_config.json on
 echo.
 echo  [A] This PC only - 127.0.0.1:8765      - use in the PC browser
 echo  [B] Same Wi-Fi phone too - bind this PC LAN IP:8765
-echo      - In the phone PaperMC_Remote_v12.3.apk enter the PC IPv4, port 8765, and PIN
+echo      - In the phone PaperMC_Remote_v12.5.apk enter the PC IPv4, port 8765, and PIN
 echo      - Use only on trusted home Wi-Fi. HTTP plain text plus PIN.
 echo  [0] Back to menu
 echo.

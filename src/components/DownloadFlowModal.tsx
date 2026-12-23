@@ -40,18 +40,18 @@ interface DownloadFlowModalProps {
 type FlowStep = 1 | 2;
 
 /**
- * 다운로드 2단계 안내 모달 (v12.3)
+ * 다운로드 2단계 안내 모달 (v12.5)
  *
  * 1단계 — '맞춤 설정 ZIP 안내' : 지금 선택한 버전·서버 이름·MOTD·포트·플러그인 옵션이 그대로 반영된
  *   기본 서버 설정 + 자동 다운로더 ZIP 을 만든다는 안내와 현재 선택 요약 배지.
- *   맨 위 ① '기본 풀 패키지 바로 다운로드 · Windows용'(PaperMC_PC_AllInOne_v12.3.zip 직링크 · 폼 설정 미반영) →
- *   그 아래 '🐧 Linux용 풀 패키지 바로 다운로드'(PaperMC_Linux_AllInOne_v12.3.zip 직링크) →
+ *   맨 위 ① '기본 풀 패키지 바로 다운로드 · Windows용'(PaperMC_PC_AllInOne_v12.5.zip 직링크 · 폼 설정 미반영) →
+ *   그 아래 '🐧 Linux용 풀 패키지 바로 다운로드'(PaperMC_Linux_AllInOne_v12.5.zip 직링크) →
  *   그 아래 주 버튼(맞춤 설정 ZIP 다운로드).
  * 2단계 — '부가 기능 추가 다운로드' : 다운로드를 시작하면 자동 전환. 방금 받은 ZIP 은 기본 서버 실행용이고,
  *   대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 상세 설명서는
- *   CrossPlay_Extras_v12.3.zip 으로 추가로 받는다는 안내 + 직링크 버튼.
+ *   CrossPlay_Extras_v12.5.zip 으로 추가로 받는다는 안내 + 직링크 버튼.
  *
- * 닫기: 우상단 X(44px) · ESC · 바깥 딤 클릭. 디자인 톤은 v12.3 매트 에메랄드 리디자인과 동일.
+ * 닫기: 우상단 X(44px) · ESC · 바깥 딤 클릭. 디자인 톤은 v12.5 매트 에메랄드 리디자인과 동일.
  */
 export function DownloadFlowModal({
   open,
@@ -287,10 +287,13 @@ export function DownloadFlowModal({
               data-testid="download-full-package"
               className="mt-4 flex min-h-[52px] w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl bg-slate-900 px-4 py-2.5 text-center text-sm font-bold leading-snug text-white shadow-[0_10px_24px_-12px_rgba(15,23,42,0.65)] transition-all hover:bg-slate-800 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
             >
-              <span className="inline-flex min-w-0 items-center justify-center gap-2">
+              <span className="inline-flex min-w-0 flex-wrap items-center justify-center gap-2">
                 <Package className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="inline-flex shrink-0 items-center rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900" data-testid="download-full-package-recommended">
+                  ⭐ 가장 추천
+                </span>
                 <span className="min-w-0 break-words">
-                  ① 기본 풀 패키지 바로 다운로드 · Windows용 (PaperMC_PC_AllInOne_v12.3.zip)
+                  ① 기본 풀 패키지 바로 다운로드 · Windows용 (PaperMC_PC_AllInOne_v12.5.zip)
                 </span>
               </span>
               <span className="text-[11px] font-medium leading-snug text-slate-300">
@@ -306,10 +309,13 @@ export function DownloadFlowModal({
               data-testid="download-linux-full-package"
               className="mt-3 flex min-h-[52px] w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-teal-600/70 bg-white px-4 py-2.5 text-center text-sm font-bold leading-snug text-slate-900 shadow-[0_6px_16px_-12px_rgba(15,118,110,0.55)] transition-all hover:border-teal-700 hover:bg-teal-50 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2"
             >
-              <span className="inline-flex min-w-0 items-center justify-center gap-2">
+              <span className="inline-flex min-w-0 flex-wrap items-center justify-center gap-2">
                 <Terminal className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+                <span className="inline-flex shrink-0 items-center rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900" data-testid="download-linux-full-package-recommended">
+                  ⭐ 가장 추천
+                </span>
                 <span className="min-w-0 break-words">
-                  🐧 Linux용 풀 패키지 바로 다운로드 (PaperMC_Linux_AllInOne_v12.3.zip)
+                  🐧 Linux용 풀 패키지 바로 다운로드 (PaperMC_Linux_AllInOne_v12.5.zip)
                 </span>
               </span>
               <span className="text-[11px] font-medium leading-snug text-teal-700">

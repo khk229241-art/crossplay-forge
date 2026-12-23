@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title PC Mod .jar Analyzer and Converter v12.3
+title PC Mod .jar Analyzer and Converter v12.5
 cd /d "%~dp0"
 if not exist "%~dp0logs" mkdir "%~dp0logs"
 if not exist "%~dp0java_mods" mkdir "%~dp0java_mods"
@@ -18,7 +18,7 @@ goto :NO_PY
 
 :RUN_MOD
 echo ============================================================
-echo   PC mod .jar analyzer, asset extract, and compatibility report v12.3
+echo   PC mod .jar analyzer, asset extract, and compatibility report v12.5
 echo   - Input: java_mods\*.jar  - Fabric / Quilt / Forge / NeoForge
 echo   - Output: bedrock_addons_out\  - draft mcpack files per mod
 echo   - Report: mod_conversion_report.txt / mod_conversion_report.json

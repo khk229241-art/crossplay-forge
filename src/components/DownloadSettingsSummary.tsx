@@ -22,7 +22,7 @@ interface DownloadSettingsSummaryProps {
 }
 
 /**
- * 다운로드 직전 '현재 설정 요약' 박스 (v12.3 Top 5 피드백 #4)
+ * 다운로드 직전 '현재 설정 요약' 박스 (v12.5 Top 5 피드백 #4)
  *
  * - PaperMC 버전 · Java/Bedrock 포트 · 켜진 플러그인(기본 제공 TAB 포함) · EULA 동의 상태를 한눈에.
  * - 어느 버튼이 이 폼 설정을 반영하는지 명시한다:

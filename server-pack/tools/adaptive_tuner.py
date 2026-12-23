@@ -130,7 +130,7 @@ SAFETY_GUARDRAILS_KO: tuple[str, ...] = (
     "AI 프롬프트와 자식 프로세스 환경변수에서 API 키·비밀값을 제거·마스킹합니다.",
 )
 
-# 내장 경량 금칙어(가족 지칭·패드립 포함). 통합 시 v12.3 profanityFilter 목록을 set_profanity_checker 로 주입.
+# 내장 경량 금칙어(가족 지칭·패드립 포함). 통합 시 v12.5 profanityFilter 목록을 set_profanity_checker 로 주입.
 _BUILTIN_PROFANITY = (
     "씨발", "시발", "ㅅㅂ", "개새끼", "병신", "지랄", "좆", "미친놈",
     "니애미", "니애비", "니엄마", "니아빠", "애미야", "애비야", "패드립", "엄마죽", "아빠죽",
@@ -1178,7 +1178,7 @@ def rule_build_plan(
             "ai_opt_in_required": True,
             "secrets_stripped_from_prompts": True,
             "subprocess_env_sanitized": True,
-            "profanity_check": "내장 금칙어 검사 + 통합 시 v12.3 profanityFilter 재사용(set_profanity_checker)",
+            "profanity_check": "내장 금칙어 검사 + 통합 시 v12.5 profanityFilter 재사용(set_profanity_checker)",
         },
     }
 

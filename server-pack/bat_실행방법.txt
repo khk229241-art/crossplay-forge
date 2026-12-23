@@ -1,6 +1,6 @@
 ================================================================================
-  ★ PaperMC CrossPlay Forge v12.3 — .bat 실행 방법 설명서 (왕초보용) ★
-  파일 이름: bat_실행방법.txt  ·  기준일: 2026-12-23 (KST)  ·  대상: v12.3
+  ★ PaperMC CrossPlay Forge v12.5 — .bat 실행 방법 설명서 (왕초보용) ★
+  파일 이름: bat_실행방법.txt  ·  기준일: 2026-12-23 (KST)  ·  대상: v12.5
 ================================================================================
 
 이 문서는 "bat 파일이 뭔지 전혀 모르는 분"도
@@ -16,7 +16,7 @@
     주제별 정리.html    … 브라우저에서 여는 상세 매뉴얼 (검색 · ☰ 메뉴)
 
   🐧 Linux 사용자는 이 문서 대신 LINUX_QUICKSTART.txt 를 보세요.
-     Linux 는 PaperMC_Linux_AllInOne_v12.3.zip (66개 파일 · .sh 스크립트 9개 0755) 을 받고,
+     Linux 는 PaperMC_Linux_AllInOne_v12.5.zip (66개 파일 · .sh 스크립트 9개 0755) 을 받고,
      .bat 대응 명령은 LINUX_QUICKSTART.txt 4절의 대응표에 있습니다.
 
   웹 자료 (인터넷이 될 때)
@@ -69,7 +69,7 @@
       [오류] 필수 파일을 찾을 수 없습니다. 가 뜨고 실패합니다.
 
     올바른 방법 (Windows 10/11 기본 압축 풀기):
-      1) 탐색기에서 PaperMC_PC_AllInOne_v12.3.zip 을 마우스 오른쪽 클릭.
+      1) 탐색기에서 PaperMC_PC_AllInOne_v12.5.zip 을 마우스 오른쪽 클릭.
       2) "압축 풀기..."(또는 "모두 압축 풀기...")를 누릅니다.
       3) 대상 폴더를 "C:\mcserver" 처럼 짧은 영문 경로로 바꾸고 [압축 풀기].
       4) 풀린 폴더 안에 0_여기만_누르세요_서버시작.bat · viewer.py ·
@@ -382,7 +382,7 @@
     - "검은 창"이 신경 쓰이면: 끌 때는 대시보드의 [안전하게 끄기] /
       0_여기만_누르세요_종료및백업.bat 을 쓰고, 평소에는 창을 최소화해 두세요.
     - 정말 .exe 가 필요하면 패키지에 포함된 build_exe.bat (PyInstaller) 로
-      viewer.py 만 PaperMC_PC_Server_v12.3.exe 로 만들 수 있습니다.
+      viewer.py 만 PaperMC_PC_Server_v12.5.exe 로 만들 수 있습니다.
       단, 만든 exe 도 이 폴더 안에서만 동작하고 같은 서명 경고가 뜹니다.
 
   ★ 자세한 3가지 변환 방법(IExpress · Bat To Exe Converter · PyInstaller)과
@@ -435,7 +435,7 @@
         (예: C:\Users\홍길동\OneDrive\바탕 화면\... → C:\mcserver)
 
   Q6. 백신(Defender 외 다른 백신 포함)이 bat 또는 zip 을 격리했습니다.
-      → Release v12.3 에서 받은 파일인지 크기 · SHA-256 을 확인하고,
+      → Release v12.5 에서 받은 파일인지 크기 · SHA-256 을 확인하고,
         백신의 "예외"에 서버 폴더(C:\mcserver)를 추가하세요.
         (security-and-guide.html#defender 참고)
         출처가 불분명한 파일이라면 절대 예외 처리하지 마세요.
@@ -447,7 +447,7 @@
 
   Q8. 3줄_빠른시작.txt · 세부 설명.txt · bat_실행방법.txt 는 어디에 있나요?
       → zip 을 풀면 server-pack 최상위(0_...bat 들과 같은 폴더)에 있습니다.
-        Release v12.3 에서는 각각 guide_1st_ko.txt · detail_guide_ko.txt ·
+        Release v12.5 에서는 각각 guide_1st_ko.txt · detail_guide_ko.txt ·
         bat_guide_ko.txt 파일명으로도 내려받을 수 있습니다.
         (표시 이름은 원래 한글 이름 그대로입니다.)
 
@@ -464,7 +464,7 @@
       [3] Rollback last update                       (마지막 업데이트 되돌리기)
       [0] Exit
 
-    - GitHub Release v12.3 의 PaperMC_PC_AllInOne_v12.3.zip 을 받아 SHA-256 검증을 통과한
+    - GitHub Release v12.5 의 PaperMC_PC_AllInOne_v12.5.zip 을 받아 SHA-256 검증을 통과한
       뒤에만 파일을 바꿉니다. 이미 최신이면 ZIP 을 받지 않고 끝납니다.
     - world/ · world_nether/ · world_the_end/ · plugins/ · logs/ · backups/ ·
       server.properties · ops.json · whitelist.json · banned-*.json · usercache.json ·
@@ -496,7 +496,7 @@
 --------------------------------------------------------------------------------
 
   · 1순위 설명서.txt        — 전체 사용법 총괄 길잡이 (처음 5단계 체크리스트)
-  · 세부 설명.txt           — 초상세 백과사전급 매뉴얼 (4,893줄 · 원리 · 파일 구조 · 문제 해결)
+  · 세부 설명.txt           — 초상세 백과사전급 매뉴얼 (4,926줄 · 원리 · 파일 구조 · 문제 해결)
   · 주제별 정리.html        — 브라우저용 상세 매뉴얼 (아코디언 · 검색 · ☰ 도움말 메뉴)
   · PaperMC_AutoServer_Guide.html — 자동 서버 가이드 (브라우저)
   · 필수_준비물_및_유의점_가이드.txt — 필수/선택 체크리스트 · 오류 요약
@@ -505,7 +505,7 @@
     웹 앱:        https://khk229241-art.github.io/crossplay-forge/
     보안·바로가기: https://khk229241-art.github.io/crossplay-forge/guides/security-and-guide.html
     빠른 시작:     https://khk229241-art.github.io/crossplay-forge/PaperMC_v12.2_QuickStart.html
-    Release v12.3: https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.3
+    Release v12.5: https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.5
 
 ================================================================================
   끝. 처음이라면 다시 맨 위의 "0. 3줄 요약"만 기억하세요.

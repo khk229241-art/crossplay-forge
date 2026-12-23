@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title CrossPlay Server - Open Dashboard (v12.3)
+title CrossPlay Server - Open Dashboard (v12.5)
 cd /d "%~dp0"
 
 echo ================================================================

@@ -1,5 +1,5 @@
 ================================================================
-  마크 크로스플레이 서버 올인원 패키지 (PC 통합 v12.3)
+  마크 크로스플레이 서버 올인원 패키지 (PC 통합 v12.5)
   [필수 준비물 및 실행 전·중 유의점 가이드]
 ================================================================
 
@@ -68,7 +68,7 @@ PC(Java)와 모바일·콘솔(Bedrock)이 함께 접속하는 마인크래프트
   · 로컬 LLM(Ollama / LM Studio)은 API 키 없이 내 PC 내부(localhost:11434 / localhost:1234)에서
     직접 계산하므로 요금 대신 내 PC RAM/VRAM을 사용합니다.
   · 연동 범위: PC용 mod_converter.py/.bat 및 같은 PC의 ModConverterPlugin 에서는 바로 자동 연동
-    (실행 중인 모델 자동 감지)되지만, 공개 .io 웹사이트나 폰의 PaperMC_Remote_v12.3.apk 에서는
+    (실행 중인 모델 자동 감지)되지만, 공개 .io 웹사이트나 폰의 PaperMC_Remote_v12.5.apk 에서는
     내 PC localhost 에 직접 접근할 수 없습니다.
 
  [왕초보 1줄 용어 풀이]
@@ -356,7 +356,7 @@ PC(Java)와 모바일·콘솔(Bedrock)이 함께 접속하는 마인크래프트
   필수_준비물_및_유의점_가이드.txt    지금 보고 계신 필수 준비물·유의점 안내서
   start_all.bat                      통합 메뉴 런처 ([1] 대시보드 시작 [추천])
   서버실행.bat                        start_server.ps1 로 서버만 실행
-  build_exe.bat                      PaperMC_PC_Server_v12.3.exe 빌드
+  build_exe.bat                      PaperMC_PC_Server_v12.5.exe 빌드
   자동진단_실행.bat                   패널 없이 단독 오류·환경 진단
   firewall.bat / remove_firewall.bat 방화벽 규칙(TCP 25565 / UDP 19132 / TCP 19132) 추가·삭제
   리소스팩_자동변환.bat               java_packs(.zip) -> bedrock_packs(.mcpack)

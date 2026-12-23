@@ -5,7 +5,7 @@
   --font-sans: 'Plus Jakarta Sans', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* v12.3 UI 리디자인 토큰 — 절제된 오프화이트 캔버스 · 1px 헤어라인 · 단일 에메랄드 포인트 */
+  /* v12.5 UI 리디자인 토큰 — 절제된 오프화이트 캔버스 · 1px 헤어라인 · 단일 에메랄드 포인트 */
   --color-canvas: #f8fafc;
   --color-hairline: rgba(15, 23, 42, 0.08);
   --color-terminal: #0f172a;
@@ -104,7 +104,7 @@
   }
 }
 
-/* ── 차오르는 스크롤 진행 바 (v12.1 → v12.3 단일 에메랄드 톤) ── */
+/* ── 차오르는 스크롤 진행 바 (v12.1 → v12.5 단일 에메랄드 톤) ── */
 .scroll-progress-bar {
   position: fixed;
   top: 0;

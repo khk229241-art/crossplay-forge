@@ -256,7 +256,7 @@ export function AiModConverterView() {
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            mod_converter v12.3 · ModConverterPlugin 1.0.0
+            mod_converter v12.5 · ModConverterPlugin 1.0.0
           </span>
           <span className="rounded-full border border-hairline bg-white px-2.5 py-0.5 font-mono text-[11px] text-slate-500">
             {RELEASE_TAG}
@@ -378,7 +378,7 @@ export function AiModConverterView() {
               <code className="font-mono text-[11.5px]">mod_converter.py</code>/<code className="font-mono text-[11.5px]">.bat</code>{' '}
               및 같은 PC의 <code className="font-mono text-[11.5px]">ModConverterPlugin</code>에서는 바로 자동 연동(실행 중인
               모델 자동 감지)되지만, 공개 <code className="font-mono text-[11.5px]">.io</code> 웹사이트나 폰의{' '}
-              <code className="break-all font-mono text-[11.5px]">PaperMC_Remote_v12.3.apk</code>에서는 내 PC{' '}
+              <code className="break-all font-mono text-[11.5px]">PaperMC_Remote_v12.5.apk</code>에서는 내 PC{' '}
               <code className="font-mono text-[11.5px]">localhost</code>에 직접 접근할 수 없습니다.
             </span>
           </p>

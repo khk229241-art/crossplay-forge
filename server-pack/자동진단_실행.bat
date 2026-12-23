@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title PaperMC PC AllInOne v12.3 - Auto Diagnostic
+title PaperMC PC AllInOne v12.5 - Auto Diagnostic
 cd /d "%~dp0"
 if not exist "%~dp0logs" mkdir "%~dp0logs"
 
@@ -16,7 +16,7 @@ goto :NO_PY
 
 :RUN_DIAG
 if not exist "%~dp0error_advisor.py" goto :NO_DIAG_FILE
-echo [v12.3] Checking environment and settings automatically. Please wait...
+echo [v12.5] Checking environment and settings automatically. Please wait...
 echo.
 %PY_CMD% "%~dp0error_advisor.py" %*
 echo.
