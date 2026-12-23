@@ -16,7 +16,7 @@
 | `src/` | 웹 앱 소스 (React 19 + TypeScript + Vite 8 + Tailwind 4). 주요 파일: `App.tsx`, `components/`(서버 빌더·설치 가이드·`AiModConverterView.tsx`·`ReleaseDownload.tsx`·`HelpMenuDrawer.tsx`·`DownloadFlowModal.tsx`·`ProfileAndPacksPanel.tsx`(프로필 저장/불러오기 · 기본 프리셋 4종 · 실시간/재시작 표) 등), `data/helpTopics.ts`(☰ 도움말 28개 주제 데이터) · `data/defaultPacks.ts`(기본 리소스팩 프리셋 4종 + FAQ), `utils/`(`releaseInfo.ts` = Release v12.3 자산 크기·SHA-256·단독 배포 URL 단일 출처, `configGenerator.ts`, `bundleBuilder.ts`, `profanityFilter.ts`, `helpSearch.ts`, `profileIO.ts`(crossplay-forge-profile/v1 내보내기·불러오기·검증), `applyModeInfo.ts`(실시간 vs 재시작 메타데이터) 등) |
 | `server.ts` · `index.html` · `metadata.json` · `package.json` | Express 서버(로컬 개발·임베드용) · 진입 HTML · 앱 메타데이터(`crossplay-forge@12.3.0`) |
 | `server-pack/` | **PC 통합 패키지 v12.3 정본 47개 파일** — 🆕 딸깍 1클릭 `0_여기만_누르세요_서버시작.bat` · `0_여기만_누르세요_종료및백업.bat` · `1_대시보드_열기.bat` · `3줄_빠른시작.txt` · `tools/oneclick_ctl.ps1`, `mod_converter.py`(PC 모드 .jar → Bedrock/Paper 재구현 5단계 AI 파이프라인), `viewer.py`(대시보드, 기본 포트 8787 · `--auto-start` · 초간단 모드 API · `POST /api/apply-and-restart`), `dashboard.html`(초간단 모드 · 자동 공지 후 재시작), `error_advisor.py`, `resource_pack_converter.py`, `mobile_bridge.py`(HTTP 8765 · UDP 8766), `bluetooth_bridge.py`(RFCOMM 4), `mobile_app.html`, `start_server.ps1`, `start-server.bat`, `*.bat` 런처, `oracle_cloud/`, `bedrock_packs/`, `java_mods/`, `server/` 자리표시자, 설명서(`1순위 설명서.txt`(CRLF) · 🆕 `세부 설명.txt`(4,660줄 CRLF) · 🆕 `bat_실행방법.txt`(467줄 CRLF) · `주제별 정리.html` · `PaperMC_AutoServer_Guide.html` · `필수_준비물_및_유의점_가이드.txt`(CRLF)) |
-| `PaperMC_v12.2_QuickStart.html` (저장소 루트) | 빠른 시작 페이지 — **파일명은 레거시 `v12.2` 그대로 유지**(기존 북마크·`pages.yml` 복사 경로 유지), 내용은 **v12.3**. Pages 빌드 시 `dist/` 루트로 복사되어 `/crossplay-forge/PaperMC_v12.2_QuickStart.html` 로 열립니다(server-pack 40개 파일에는 포함되지 않음) |
+| `PaperMC_v12.2_QuickStart.html` (저장소 루트) | 빠른 시작 페이지 — **파일명은 레거시 `v12.2` 그대로 유지**(기존 북마크·`pages.yml` 복사 경로 유지), 내용은 **v12.3**. Pages 빌드 시 `dist/` 루트로 복사되어 `/crossplay-forge/PaperMC_v12.2_QuickStart.html` 로 열립니다(server-pack 47개 파일에는 포함되지 않음) |
 | `modconverter-plugin/` | 단독 Paper 플러그인 **`ModConverterPlugin-1.0.0.jar`** 소스(Java 17, Paper API 1.20.4). `build.sh` · `test.sh` · `src/main/java` · `src/test/java` · `test-fixtures/` (컴파일용 `libs/` jar 는 git 제외, Release `ModConverterPlugin-1.0.0-source.zip` 에 포함). 명령어 `/modconvert`(=`/mc`) `analyze·convert·install·ai-rebuild·status` |
 | `papermc-bridge-rs/` | Rust 버전 리모컨 브리지(`mobile_bridge.py` 와 HTTP 8765 / UDP 8766 프로토콜 호환, Bluetooth 제외). `Cargo.toml`, `src/`, `tests/`, `ci-templates/build.yml`. GitHub Actions `papermc-bridge-build.yml` 가 Windows `.exe` / Linux x86_64 / Linux aarch64(정적 musl)를 빌드 |
 | `public/guides/` | GitHub Pages에서 여는 HTML 설명서 뷰어: `topic-guide.html`(= `주제별 정리.html`), `auto-server-guide.html`(= `PaperMC_AutoServer_Guide.html`), `security-and-guide.html`(보안·바로가기·주제별 가이드 10주제 · 131,919 B · 외부 CDN 0 · 해시 앵커 자동 펼침 · `#bat-to-exe`에 `bat_실행방법.txt` 요약 콜아웃), `icon-192.png` |
@@ -32,16 +32,16 @@
 
 ## 2. 현재 배포 상태 (2026-12-23)
 
-- 기준 기능·배포 커밋: **`94a8a90a8184fc021b55df71f001434b9603c09d`** — "feat(v12.3): 딸깍 1클릭(0번 bat·초간단 모드·apply-and-restart)·세부 설명·bat_실행방법 통합 및 Release 자산 17개 갱신" (직전 `edd80a9` = HANDOFF 문서화 · 기능 `c1c3f1a36ecc47d20bc0804fe4fa864167a82b8f` = 단독 배포 2종·보안 가이드 HTML·프로필 통합)
-- 최근 커밋 계보: `06ca3c8` (로컬 LLM no-cap 통합) → `1dc099b` (인수인계 문서 추가) → `a71b666` → `d2374f5` → `1f1d770` → `015bd92` → `5f0a39c` → `c1c3f1a` (단독 배포 2종 · 보안 가이드 HTML · 프로필/프리셋/적용 방식 통합) → `edd80a9` (문서화) → `94a8a90` (딸깍 1클릭 · 세부 설명 · bat_실행방법 · 자동 공지 후 재시작 · 자산 17개)
-- GitHub Pages: <https://khk229241-art.github.io/crossplay-forge/> — workflow **Deploy GitHub Pages** run `51272035190` **success** (`94a8a90` 배포 · 번들 `assets/index-CofxuVbu.js`) · 직전 `edd80a9` run `51267522933` success · `c1c3f1a` run `51267024141` success
+- 기준 기능·배포 커밋: **`1a6141e189aca45a20d56674a714eb60723c1b8f`** — "fix(v12.3): Terracotta/NetherNet 전수 패치 — bedrock.transport: nethernet · firewall TCP 19132 · InitialConnection 149/83/13/122 진단 · 설명서·ZIP 17자산 갱신" (직전 `4f0429c` = 폰 가로 UI 헤더 최적화 · 그 전 `94a8a90` = 딸깍 1클릭·세부 설명·bat_실행방법)
+- 최근 커밋 계보: `06ca3c8` (로컬 LLM no-cap 통합) → `1dc099b` (인수인계 문서 추가) → `a71b666` → `d2374f5` → `1f1d770` → `015bd92` → `5f0a39c` → `c1c3f1a` (단독 배포 2종 · 보안 가이드 HTML · 프로필/프리셋/적용 방식 통합) → `edd80a9` (문서화) → `94a8a90` (딸깍 1클릭 · 세부 설명 · bat_실행방법 · 자동 공지 후 재시작 · 자산 17개) → `4f0429c` (UI 가로 헤더 최적화) → `1a6141e` (Terracotta/NetherNet 전수 패치)
+- GitHub Pages: <https://khk229241-art.github.io/crossplay-forge/> — workflow **Deploy GitHub Pages** run `51278953160` **success** (`1a6141e` 배포 · 번들 `assets/index-ROToRuw7.js`) · 직전 `4f0429c` run `51273661946` success
   - <https://khk229241-art.github.io/crossplay-forge/guides/topic-guide.html>
   - <https://khk229241-art.github.io/crossplay-forge/guides/auto-server-guide.html>
   - <https://khk229241-art.github.io/crossplay-forge/guides/security-and-guide.html> (🆕 보안·바로가기 가이드 · `#windows-security` `#smart-app-control` `#achievements` `#live-reload` 등 해시 앵커 자동 펼침)
   - QuickStart: <https://khk229241-art.github.io/crossplay-forge/PaperMC_v12.2_QuickStart.html>
 - GitHub Release **`v12.3`** (id `RE_kwDOWaDS2s4dXtsW`, 태그 `v12.3`): <https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.3>
 
-### Release `v12.3` 자산 17개 (2026-12-23 최종 통합 2차 · 전부 비로그인 GET HTTP 200 · 크기·SHA-256 일치 확인)
+### Release `v12.3` 자산 17개 (2026-12-23 Terracotta/NetherNet 전수 패치 · 전부 비로그인 GET HTTP 200 · 크기·SHA-256 일치 확인)
 
 | 자산 파일명 (Release) | 크기 (B) | SHA-256 |
 | --- | ---: | --- |
