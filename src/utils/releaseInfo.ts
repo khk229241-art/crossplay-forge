@@ -308,6 +308,108 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
 ];
 
 /**
+ * 변경점(RELEASE_HIGHLIGHTS) 표시용 파싱 결과.
+ * - title: 목록에 보이는 짧은 제목 (원문의 첫 ' — ' 앞 구간 · 날짜 접두어는 요약 구간과 결합)
+ * - details: 항목을 펼쳤을 때 보이는 상세 본문 (원문의 사실 정보를 그대로 보존)
+ */
+export interface ReleaseHighlightEntry {
+  title: string;
+  details: string;
+}
+
+const HIGHLIGHT_SEP = ' — ';
+const HIGHLIGHT_TITLE_MAX = 80;
+
+/** 백틱(`코드`) 안쪽은 자르지 않고 ' · ' 구간 경계에서만 제목 문구를 줄인다. */
+function shortenHighlightClause(clause: string, maxLen: number): string {
+  if (clause.length <= maxLen) return clause;
+  let inCode = false;
+  let lastBreak = -1;
+  let lastSafeSpace = -1;
+  for (let i = 0; i < clause.length; i += 1) {
+    const ch = clause[i];
+    if (ch === '`') inCode = !inCode;
+    if (inCode) continue;
+    if (clause.startsWith(' · ', i)) {
+      if (i <= maxLen) lastBreak = i;
+      else break;
+    }
+    if (ch === ' ' && i <= maxLen) lastSafeSpace = i;
+  }
+  if (lastBreak > 0) return `${clause.slice(0, lastBreak).trimEnd()}…`;
+  if (lastSafeSpace > 0) return `${clause.slice(0, lastSafeSpace).trimEnd()}…`;
+  return `${clause.slice(0, maxLen).trimEnd()}…`;
+}
+
+/**
+ * 변경점 한 줄을 제목 + 접이식 상세로 나눈다.
+ * - "🐧 2026-12-23 2단계 (최종) — Linux 통합 패키지 신규 · … — 상세 …" → 날짜 접두어 + 요약 구간을 제목으로
+ * - 제목이 길면 괄호 부연을 상세 본문 앞으로 옮겨 제목을 짧게 유지(내용 손실 없음)
+ */
+export function parseReleaseHighlight(raw: string): ReleaseHighlightEntry {
+  const text = raw.trim();
+  const sepIndex = text.indexOf(HIGHLIGHT_SEP);
+  if (sepIndex < 0) {
+    return { title: text, details: '' };
+  }
+  let title = text.slice(0, sepIndex).trim();
+  let details = text.slice(sepIndex + HIGHLIGHT_SEP.length).trim();
+
+  if (/\d{4}-\d{2}-\d{2}/.test(title) && title.length <= 30) {
+    const nextSep = details.indexOf(HIGHLIGHT_SEP);
+    if (nextSep > 0) {
+      const clause = details.slice(0, nextSep).trim();
+      const rest = details.slice(nextSep + HIGHLIGHT_SEP.length).trim();
+      const combined = `${title}${HIGHLIGHT_SEP}${clause}`;
+      if (combined.length <= HIGHLIGHT_TITLE_MAX) {
+        title = combined;
+        details = rest;
+      } else {
+        const budget = HIGHLIGHT_TITLE_MAX - title.length - HIGHLIGHT_SEP.length;
+        title = `${title}${HIGHLIGHT_SEP}${shortenHighlightClause(clause, budget)}`;
+        // details 는 요약 구간까지 포함한 원문을 그대로 유지해 정보 손실이 없다.
+      }
+    }
+  }
+
+  if (title.length > HIGHLIGHT_TITLE_MAX) {
+    const paren = title.indexOf(' (');
+    if (paren > 0) {
+      const parenNote = title.slice(paren + 1).trim();
+      title = title.slice(0, paren).trim();
+      details = details ? `${parenNote}${HIGHLIGHT_SEP}${details}` : parenNote;
+    }
+  }
+
+  return { title, details };
+}
+
+export interface ReleaseHighlightPart {
+  kind: 'text' | 'code' | 'bold';
+  value: string;
+}
+
+/** 원문의 인라인 마크다운(`코드` · **굵게**)을 조각으로 분리한다 — 화면에 ` 나 ** 기호가 그대로 보이지 않게 한다. */
+export function splitHighlightInline(text: string): ReleaseHighlightPart[] {
+  const parts: ReleaseHighlightPart[] = [];
+  const pattern = /(`[^`]+`|\*\*[^*]+\*\*)/g;
+  let lastIndex = 0;
+  for (const match of text.matchAll(pattern)) {
+    const index = match.index ?? 0;
+    if (index > lastIndex) parts.push({ kind: 'text', value: text.slice(lastIndex, index) });
+    const token = match[0];
+    if (token.startsWith('`')) {
+      parts.push({ kind: 'code', value: token.slice(1, -1) });
+    } else {
+      parts.push({ kind: 'bold', value: token.slice(2, -2) });
+    }
+    lastIndex = index + token.length;
+  }
+  if (lastIndex < text.length) parts.push({ kind: 'text', value: text.slice(lastIndex) });
+  return parts;
+}
+
+/**
  * GitHub Actions 자동 첨부 보조 자산 4종 (Rust 리모컨 브리지 3종 + 서버팩 ZIP 사본).
  * 기본 다운로드 목록(9종)은 단순하게 유지하되, 단일 출처 정합성을 위해 크기·SHA-256을 함께 관리합니다.
  */

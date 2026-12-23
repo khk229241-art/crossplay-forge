@@ -1,5 +1,16 @@
 import { useState, type ReactNode } from 'react';
-import { Download, ExternalLink, FileArchive, FileText, Package, Puzzle, Smartphone, Terminal } from 'lucide-react';
+import {
+  ChevronDown,
+  ClipboardList,
+  Download,
+  ExternalLink,
+  FileArchive,
+  FileText,
+  Package,
+  Puzzle,
+  Smartphone,
+  Terminal,
+} from 'lucide-react';
 import {
   AUTO_SERVER_GUIDE_HTML_URL,
   LINUX_ALLINONE_ZIP_FILE,
@@ -31,8 +42,11 @@ import {
   REMOTE_STANDALONE_ZIP_URL,
   SECURITY_GUIDE_HTML_URL,
   TOPIC_GUIDE_HTML_URL,
+  parseReleaseHighlight,
+  splitHighlightInline,
   type ReleaseAssetInfo,
   type ReleaseAssetKind,
+  type ReleaseHighlightEntry,
 } from '../utils/releaseInfo';
 import { CollapsePanel, DetailToggle } from './AdaptiveWarningsSection';
 import { SmartAppControlNotice } from './SmartAppControlNotice';
@@ -172,6 +186,94 @@ function StandaloneCard({ testId, href, icon, title, file, sizeLabel, sha256, de
   );
 }
 
+/** 변경점 원문의 인라인 마크다운(`코드` → <code> · **굵게** → <strong>) 렌더링 */
+function InlineHighlightText({ text }: { text: string }) {
+  return (
+    <>
+      {splitHighlightInline(text).map((part, index) => {
+        if (part.kind === 'code') {
+          return (
+            <code
+              key={index}
+              className="break-all rounded-md border border-slate-200 bg-slate-100 px-1 py-0.5 font-mono text-[0.92em] text-slate-700"
+            >
+              {part.value}
+            </code>
+          );
+        }
+        if (part.kind === 'bold') {
+          return (
+            <strong key={index} className="font-semibold text-slate-800">
+              {part.value}
+            </strong>
+          );
+        }
+        return <span key={index}>{part.value}</span>;
+      })}
+    </>
+  );
+}
+
+/** 변경점 한 건 — 짧은 제목 + 접이식 상세(기본 접힘 · 44px+ 터치 타겟) */
+function ReleaseHighlightItem({ entry, index }: { entry: ReleaseHighlightEntry; index: number }) {
+  const [open, setOpen] = useState(false);
+  const toggleId = `release-highlight-${index}-toggle`;
+  if (!entry.details) {
+    return (
+      <li
+        data-testid={`release-highlight-${index}`}
+        className="rounded-lg border border-hairline bg-white px-3 py-2.5 text-xs leading-snug text-slate-800"
+      >
+        <InlineHighlightText text={entry.title} />
+      </li>
+    );
+  }
+  return (
+    <li
+      data-testid={`release-highlight-${index}`}
+      className="overflow-hidden rounded-lg border border-hairline bg-white"
+    >
+      <button
+        type="button"
+        data-testid={toggleId}
+        aria-expanded={open}
+        aria-controls={`${toggleId}-panel`}
+        onClick={() => setOpen((v) => !v)}
+        className="flex min-h-[44px] w-full items-start gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-emerald-50/50 active:translate-y-px"
+      >
+        <span
+          className="mt-[7px] h-1.5 w-1.5 shrink-0 rotate-45 rounded-[2px] bg-emerald-500"
+          aria-hidden="true"
+        />
+        <span className="min-w-0 flex-1">
+          <span className="block break-words text-xs font-bold leading-snug text-slate-800">
+            <InlineHighlightText text={entry.title} />
+          </span>
+          <span className="mt-1 inline-block text-[11px] font-semibold text-emerald-700">
+            {open ? '상세 접기' : '상세 보기'}
+          </span>
+        </span>
+        <ChevronDown
+          className={`mt-0.5 h-4 w-4 shrink-0 text-emerald-700 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+      <CollapsePanel id={`${toggleId}-panel`} open={open}>
+        <div
+          data-testid={`release-highlight-details-${index}`}
+          className="border-t border-hairline bg-slate-50/70 px-3 py-2.5 text-[11.5px] leading-relaxed text-slate-600"
+        >
+          <p className="break-words">
+            <InlineHighlightText text={entry.details} />
+          </p>
+        </div>
+      </CollapsePanel>
+    </li>
+  );
+}
+
+const RELEASE_HIGHLIGHT_ENTRIES = RELEASE_HIGHLIGHTS.map(parseReleaseHighlight);
+
 /**
  * GitHub Release v12.3 다운로드 안내
  * - ZIP · APK 실행 파일은 저장소에 커밋하지 않고 Release 자산 링크로만 배포합니다.
@@ -182,6 +284,7 @@ export function ReleaseDownload() {
   const [introOpen, setIntroOpen] = useState(false);
   const [standaloneOpen, setStandaloneOpen] = useState(false);
   const [remoteRoleOpen, setRemoteRoleOpen] = useState(false);
+  const [highlightsOpen, setHighlightsOpen] = useState(false);
 
   return (
     <section
@@ -418,17 +521,50 @@ export function ReleaseDownload() {
       </details>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <ul className="space-y-2 text-xs leading-relaxed text-slate-600 lg:col-span-7">
-          {RELEASE_HIGHLIGHTS.map((highlight) => (
-            <li key={highlight} className="flex gap-2.5">
-              <span
-                className="mt-[7px] h-1.5 w-1.5 shrink-0 rotate-45 rounded-[2px] bg-emerald-500"
-                aria-hidden="true"
-              />
-              <span className="min-w-0 break-words">{highlight}</span>
-            </li>
-          ))}
-        </ul>
+        <div
+          className="min-w-0 rounded-xl border border-hairline bg-slate-50/60 p-3 sm:p-4 lg:col-span-7"
+          data-testid="release-highlights"
+        >
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+              <ClipboardList className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+              📋 {RELEASE_TAG} 변경점
+            </p>
+            <span
+              data-testid="release-highlights-count"
+              className="rounded-md border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10.5px] font-bold text-emerald-800"
+            >
+              {RELEASE_HIGHLIGHTS.length}건의 변경 사항
+            </span>
+          </div>
+          <p className="mt-1 break-words text-[11px] leading-relaxed text-slate-500">
+            최신 항목부터 표시합니다. 전체 목록을 펼친 뒤 항목마다 상세를 따로 열어 볼 수 있습니다.
+          </p>
+          <button
+            type="button"
+            data-testid="release-highlights-toggle"
+            aria-expanded={highlightsOpen}
+            aria-controls="release-highlights-panel"
+            onClick={() => setHighlightsOpen((v) => !v)}
+            className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50/80 px-3.5 text-[12.5px] font-bold text-emerald-900 transition-colors hover:bg-emerald-100 active:translate-y-px"
+          >
+            <ClipboardList className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {highlightsOpen
+              ? '변경점 접기'
+              : `📋 ${RELEASE_TAG} 변경점 전체 보기 (${RELEASE_HIGHLIGHTS.length}건)`}
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 transition-transform duration-200 ${highlightsOpen ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
+          </button>
+          <CollapsePanel id="release-highlights-panel" open={highlightsOpen}>
+            <ul data-testid="release-highlights-list" className="mt-2.5 space-y-1.5">
+              {RELEASE_HIGHLIGHT_ENTRIES.map((entry, index) => (
+                <ReleaseHighlightItem key={index} entry={entry} index={index} />
+              ))}
+            </ul>
+          </CollapsePanel>
+        </div>
 
         <div className="rounded-xl border border-hairline bg-slate-50/60 p-4 lg:col-span-5">
           <p className="text-xs font-semibold text-slate-700">
