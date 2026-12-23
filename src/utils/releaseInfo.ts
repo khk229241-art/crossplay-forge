@@ -10,6 +10,25 @@ const RELEASE_DOWNLOAD_BASE =
 
 /** PC 통합 패키지(ZIP) 직접 다운로드 URL — 정적 GitHub Pages의 '플러그인 JAR 포함 풀 패키지' 버튼이 사용 */
 export const PC_ALLINONE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne_v12.3.zip`;
+export const PC_ALLINONE_ZIP_FILE = 'PaperMC_PC_AllInOne_v12.3.zip';
+export const PC_ALLINONE_ZIP_SIZE_BYTES = 2179875;
+export const PC_ALLINONE_ZIP_SIZE_LABEL = '2,129 KB';
+export const PC_ALLINONE_ZIP_SHA256 =
+  '2f67e8e4f559e048333a3e585d2c105bf0fa064e8f5761a9118a15265122dba7';
+export const PC_ALLINONE_ZIP_OS_LABEL = '🪟 Windows용 (.bat)';
+
+/** 🐧 Linux 통합 패키지(ZIP, 2026-12-23 2단계 신규) — Windows PC 통합 패키지의 Linux 동반 패키지 */
+export const LINUX_ALLINONE_ZIP_FILE = 'PaperMC_Linux_AllInOne_v12.3.zip';
+export const LINUX_ALLINONE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/${LINUX_ALLINONE_ZIP_FILE}`;
+export const LINUX_ALLINONE_ZIP_SIZE_BYTES = 2167509;
+export const LINUX_ALLINONE_ZIP_SIZE_LABEL = '2,117 KB';
+export const LINUX_ALLINONE_ZIP_SHA256 =
+  '79635086bc05d6bc5e86957f98001b7ae72710cc56751937de7125b6d004eb10';
+export const LINUX_ALLINONE_ZIP_OS_LABEL = '🐧 Linux용 (.sh)';
+export const LINUX_ALLINONE_ZIP_ROLE =
+  'Linux용 통합 패키지 (66개 파일 = server-pack 공용 59개 바이트 미러 + Linux 전용 7개) — start_server.sh · stop_and_backup.sh · update_pack.sh · ollama_setup_ai.sh · ai_autotune.sh · firewall_linux.sh(.sh 9개 전부 0755 · LF · bash -n) · LINUX_QUICKSTART.txt · NeoForge 26.3 · ViaProxy · Velocity 2서버 키트의 Linux 파일(start_velocity_all.sh · tools/apply_profile.sh) 포함 · Windows 전용 .bat/.ps1 24개 제외 · 검증 331 PASS / 0 FAIL';
+
+export const PC_EXTRAS_ZIP_FILE_LABEL = 'CrossPlay_Extras_v12.3.zip';
 
 /**
  * 부가 기능 전용 ZIP (v12.3 신규) — 기본 서버 팩(start_server.ps1 · server.properties 등)은 빼고
@@ -18,10 +37,10 @@ export const PC_ALLINONE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne
  */
 export const PC_EXTRAS_ZIP_FILE = 'CrossPlay_Extras_v12.3.zip';
 export const PC_EXTRAS_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/${PC_EXTRAS_ZIP_FILE}`;
-export const PC_EXTRAS_ZIP_SIZE_BYTES = 11568784;
+export const PC_EXTRAS_ZIP_SIZE_BYTES = 11574117;
 export const PC_EXTRAS_ZIP_SIZE_LABEL = '11.0 MB';
 export const PC_EXTRAS_ZIP_SHA256 =
-  '3096cf64ea3e851565899d082f117129127b5edb1e22ddefd501399a3c0aed36';
+  '9e30977753e61171af65530364dbfce66ba2c57e1ca8a8f49c16341bc8b59778';
 export const PC_EXTRAS_ZIP_ROLE =
   '딸깍 1클릭 시작(0_여기만_누르세요_서버시작.bat · 종료및백업 · 대시보드_열기 · tools/oneclick_ctl.ps1) · 스마트 적응형 자동 조절(ai_autotune.bat · tools/adaptive_tuner.py · mobile_bridge.py /api/adaptive) · 안전 자동 업데이터(update_pack.bat · tools/safe_updater.py) · VRAM별 로컬 AI 프리셋(ollama_setup_ai.bat · tools/ollama_vram_helper.py · Modelfile.crossplay) · 대시보드(최신 viewer.py · dashboard.html) · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 5단계 AI 파이프라인·Geyser Extension 스캐폴드 · 로컬 샌드박스 빌더(sandbox_builder) · 오라클 연동 · 세부 설명.txt · bat_실행방법.txt · ☰ 28주제 도움말 메뉴 설명서까지 모은 77개 파일';
 
@@ -75,22 +94,23 @@ export const GUIDE_1ST_URL = `${RELEASE_DOWNLOAD_BASE}/guide_1st_ko.txt`;
 /** 세부 설명.txt (Release 파일명 detail_guide_ko.txt · 2026-12-23 신규) */
 export const DETAIL_GUIDE_FILE = 'detail_guide_ko.txt';
 export const DETAIL_GUIDE_URL = `${RELEASE_DOWNLOAD_BASE}/${DETAIL_GUIDE_FILE}`;
-export const DETAIL_GUIDE_SIZE_BYTES = 365254;
-export const DETAIL_GUIDE_SIZE_LABEL = '357 KB';
+export const DETAIL_GUIDE_SIZE_BYTES = 379123;
+export const DETAIL_GUIDE_SIZE_LABEL = '370 KB';
 export const DETAIL_GUIDE_SHA256 =
-  '54c531ac219e8fe2285be833cca0029272cb36f8e1658f98f476c7a6bdf09a2c';
+  '667c27fb5eee1a4b28fdc5aee727370c2288194fd4b0cc5833b884aa194a6af6';
 /** bat_실행방법.txt (Release 파일명 bat_guide_ko.txt · 2026-12-23 신규) */
 export const BAT_GUIDE_FILE = 'bat_guide_ko.txt';
 export const BAT_GUIDE_URL = `${RELEASE_DOWNLOAD_BASE}/${BAT_GUIDE_FILE}`;
-export const BAT_GUIDE_SIZE_BYTES = 33344;
+export const BAT_GUIDE_SIZE_BYTES = 33617;
 export const BAT_GUIDE_SIZE_LABEL = '33 KB';
 export const BAT_GUIDE_SHA256 =
-  'e8f4f7c9fdff70914f959ee8d6e3fa5da46ef5733e8601a10c4561076feb2f3e';
+  '48a6f99a4c3c26eced58c3b8070128c2ccadc4e08aa7b493bbcb81de47f3ca63';
 /** 예시 도식 이미지 (Pages public/images) — 이해용 구조 비교 예시 도식(실제 게임 캡처 아님) */
 export const COMPARE_DIAGRAM_URL = `${import.meta.env.BASE_URL}images/java-vs-bedrock-flow.png`;
 
 export type ReleaseAssetKind =
   | 'pc-zip'
+  | 'linux-zip'
   | 'extras-zip'
   | 'standalone-remote'
   | 'standalone-modconverter'
@@ -123,13 +143,24 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     id: 'pc-allinone',
     displayName: 'PaperMC_PC_AllInOne_v12.3.zip',
     fileName: 'PaperMC_PC_AllInOne_v12.3.zip',
-    sizeLabel: '2,124 KB',
-    sizeBytes: 2174542,
-    sha256: '2308679d652e25a981306fc24726874869639a1fd93f508ac4c1a263d3fad59a',
+    sizeLabel: PC_ALLINONE_ZIP_SIZE_LABEL,
+    sizeBytes: PC_ALLINONE_ZIP_SIZE_BYTES,
+    sha256: PC_ALLINONE_ZIP_SHA256,
     description:
-      'PC 통합 패키지 v12.3 (2026-12-23 적응형 AI · Terracotta/NetherNet 패치 · 83개 파일) — 🆕 update_pack.bat + tools/safe_updater.py(안전 자동 업데이터 · SHA-256 검증 · 월드·설정 보호 · 자동 백업/롤백) · 🆕 ollama_setup_ai.bat + tools/ollama_vram_helper.py + Modelfile.crossplay(VRAM별 로컬 AI 프리셋 crossplay-admin · 4GB/CPU·6GB·8GB qwen2.5-coder:7b·12GB+ 티어) · 0_여기만_누르세요_서버시작.bat 하나만 더블클릭하면 Java·EULA 확인 후 대시보드와 서버가 자동 시작(초간단 모드 · POST /api/apply-and-restart 자동 공지 후 재시작) · 🆕 ai_autotune.bat(Windows 1-click · 순수 ASCII·CRLF) · tools/adaptive_tuner.py(3모드 rule/hybrid/ai_delegate · 가드레일 · 백업/롤백 · 🆕 --fix-all/--fix KEY 경고 자동 수정 · ai_autotune.bat 메뉴 [6][7]) · 3줄_빠른시작.txt · bat_실행방법.txt(왕초보 .bat 실행 안내) · 세부 설명.txt(4,739줄 백과사전) · mod_converter.py v12.3 5단계 AI 파이프라인(청크 A~E · Geyser Extension 스캐폴드 · 출력 모드 5종 · BedrockBundler 안내) · ☰ 28개 미세 주제 실시간 검색 설명서 · 왕초보 개편 설명서 · 비속어/패드립 차단 필터 · 스마트 앱 컨트롤 안내 · Fill v3 자동 다운로드(SHA-256 검증) · 로컬 LLM no-cap · 🆕 1단계 NeoForge 26.3(Geyser-NeoForge + Floodgate-NeoForge) · 26.3 미만 자동 ViaProxy + Geyser-ViaProxy(tools/neoforge_config.py) · Velocity 2서버 듀얼 스타터(velocity_dual_server/ 25개 파일 · start_velocity_all.bat · mods + plugins · /server mods ↔ /server lobby · 16GB 자동 RAM/CPU 감지 · forwarding.secret 자동 생성) · AI 반복 패리티 루프(tools/parity_loop_neoforge.py · parity_score 90% 목표 · manual_required 정직 분리) · tools/hardware_autotune.py',
+      '🪟 Windows용 (.bat) PC 통합 패키지 v12.3 (2026-12-23 2단계 최신 갱신 · 83개 파일) — 🆕 NeoForge 26.3 · 26.3 미만 자동 ViaProxy(`tools/neoforge_config.py`) · Velocity 2서버(`velocity_dual_server/` 25개 파일 · start_velocity_all.bat) · AI 반복 패리티 루프(`tools/parity_loop_neoforge.py`) · 0_여기만_누르세요_서버시작.bat 딸깍 1클릭 · update_pack.bat + tools/safe_updater.py(안전 자동 업데이터 · SHA-256 검증 · 월드·설정 보호 · 자동 백업/롤백) · ollama_setup_ai.bat + tools/ollama_vram_helper.py + Modelfile.crossplay(VRAM별 로컬 AI 프리셋 crossplay-admin) · ai_autotune.bat(Windows 1-click · 순수 ASCII·CRLF) · tools/adaptive_tuner.py(--fix-all/--fix KEY 경고 자동 수정) · 3줄_빠른시작.txt · bat_실행방법.txt(513줄) · 세부 설명.txt(4,893줄 · 83개 파일 전수 사전 · 18개 자산 표 · [F군] 키트 29개) · mod_converter.py v12.3 5단계 AI 파이프라인 · 주제별 정리.html(83개 파일 최신) · 비속어/패드립 차단 필터 · 스마트 앱 컨트롤 안내 · Fill v3 자동 다운로드(SHA-256 검증) · 로컬 LLM no-cap · tools/hardware_autotune.py · velocity_dual_server/ 25개(velocity.toml · forwarding.secret 자리표시자 · start_velocity_all.bat · VELOCITY_QUICKSTART.txt) · Linux 사용자는 PaperMC_Linux_AllInOne_v12.3.zip(🐧 Linux용 .sh · 66개 파일)',
     url: `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne_v12.3.zip`,
     kind: 'pc-zip',
+  },
+  {
+    id: 'linux-allinone',
+    displayName: LINUX_ALLINONE_ZIP_FILE,
+    fileName: LINUX_ALLINONE_ZIP_FILE,
+    sizeLabel: LINUX_ALLINONE_ZIP_SIZE_LABEL,
+    sizeBytes: LINUX_ALLINONE_ZIP_SIZE_BYTES,
+    sha256: LINUX_ALLINONE_ZIP_SHA256,
+    description: LINUX_ALLINONE_ZIP_ROLE,
+    url: LINUX_ALLINONE_ZIP_URL,
+    kind: 'linux-zip',
   },
   {
     id: 'pc-extras',
@@ -235,7 +266,7 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     sizeBytes: DETAIL_GUIDE_SIZE_BYTES,
     sha256: DETAIL_GUIDE_SHA256,
     description:
-      '🆕 초상세 백과사전급 오프라인 매뉴얼 (4,739줄 · 365,254 B · 13개 챕터) — 초보자부터 서버 운영자·개발자까지 원리·전체 파일 구조·문제 해결·모드 변환·브리지·클라우드까지 가장 자세하게 설명 (zip 안의 세부 설명.txt 와 같은 파일)',
+      '🆕 초상세 백과사전급 오프라인 매뉴얼 (4,893줄 · 379,123 B · 13개 챕터 + 13-12 NeoForge/ViaProxy/Velocity) — 초보자부터 서버 운영자·개발자까지 원리·전체 파일 구조(83개 [F군] 키트 29개 포함)·18개 자산 표·문제 해결·모드 변환·브리지·클라우드까지 가장 자세하게 설명 (zip 안의 세부 설명.txt 와 같은 파일)',
     url: DETAIL_GUIDE_URL,
     kind: 'pc-manual',
   },
@@ -256,8 +287,8 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     displayName: '주제별 정리.html',
     fileName: 'guide_by_topic_ko.html',
     sizeLabel: '1.2 MB',
-    sizeBytes: 1264825,
-    sha256: '370358622d34ec388756af48119221040a70ad7db06b5cd1467dd28d86d35a525',
+    sizeBytes: 1265097,
+    sha256: 'fc8570063710100017460da64f6627734cf1982b54f8a60f74c43f00a698f6c4',
     description:
       '브라우저용 왕초보 상세 매뉴얼 v12.3 — ☰ 전체 도움말·문제 해결 메뉴(28개 미세 주제 실시간 검색 · 동의어 · 1클릭 복사 · 오프라인 동작) · 2026-12-23 로컬 LLM no-cap 섹션 · 2026-12-23 최종 통합 섹션(필수/선택 체크리스트 · 비교 예시 도식 인라인 · 5단계 AI 파이프라인/복합 라우팅/토큰 예산/90% 기준선 · 복사 버튼) · 주제별 아코디언 · 검색 (zip 안의 주제별 정리.html 과 같은 파일)',
     url: `${RELEASE_DOWNLOAD_BASE}/guide_by_topic_ko.html`,
@@ -318,9 +349,9 @@ export const RELEASE_AUX_ASSETS: ReleaseAssetInfo[] = [
     id: 'actions-server-pack',
     displayName: 'crossplay-server-pack.zip',
     fileName: 'crossplay-server-pack.zip',
-    sizeLabel: '2,127 KB',
-    sizeBytes: 2177330,
-    sha256: 'aada8b98c253d5ceacf3ef409f16ea4bb6cef9a168b1e6b92eb5ee95166b1001',
+    sizeLabel: '2,131 KB',
+    sizeBytes: 2182663,
+    sha256: 'ebb52b05fd9668ff481cb9ae353f87d80ec42edf0b15c7e16263104bc15cedc6',
     description: 'GitHub Actions 자동 생성 서버팩 (PaperMC_PC_AllInOne_v12.3.zip과 같은 83개 파일 + 디렉터리 엔트리 · 이미 통합 ZIP을 받았다면 무시)',
     url: `${RELEASE_DOWNLOAD_BASE}/crossplay-server-pack.zip`,
     kind: 'server-pack-zip',
@@ -336,15 +367,16 @@ export const RELEASE_PORTS: Array<{ port: string; proto: string; label: string }
 ];
 
 export const RELEASE_HIGHLIGHTS: string[] = [
-  '🧩 2026-12-23 1단계 — NeoForge 26.3 · 자동 ViaProxy · Velocity 2서버(mods + plugins) · AI 반복 패리티 루프 — 웹 `서버 엔진 · 듀얼 서버 선택` 카드(src/components/NeoForgeVelocityCard.tsx): 기본 PaperMC 그대로 · 선택 필 ① PaperMC ② NeoForge 26.3(mods/) ③ Velocity 2서버(RAM 자동 조절) · MC 버전 26.3 미만이면 ViaProxy + Geyser-ViaProxy 자동 브리지 안내 배너 · 상세 2개(포트 격리·버전 매트릭스 / parity_score 루프·클라이언트 모드 한계)는 `자세한 설명 보기` 뒤로 기본 접힘(엔진 변경 시 다시 접힘 · 엔진 선택은 UI 로컬 상태만 변경해 ZIP 생성·EULA 가드 무변경). PC `server-pack/` 83개 파일: tools/neoforge_config.py(26.3 = Geyser-NeoForge + Floodgate-NeoForge · transport: nethernet · 19132/TCP+UDP / 26.3 미만 = ViaProxy 3.5.1 + Geyser-ViaProxy 브리지 자동 생성 · eula=false 유지) · tools/parity_loop_neoforge.py(portable ↔ manual_required 정직 분리 · parity_score 0–100% 목표 90% · TARGET_REACHED/MAX_ROUNDS/STALLED_NO_PROGRESS · PARITY_DIFF_REPORT.md · API 키 마스킹) · tools/hardware_autotune.py(RAM/CPU 자동 감지 · Low/16GB Gaming/16GB Dedicated/High) · velocity_dual_server/(25개 파일 · start_velocity_all.bat 하나로 Paper lobby 127.0.0.1:25566 + NeoForge mods 127.0.0.1:25567 + Velocity 25565/TCP · Bedrock 19132/TCP+UDP · `/server mods` ↔ `/server lobby` · forwarding.secret 첫 실행 자동 생성). ZIP 3종 재포장: PaperMC_PC_AllInOne_v12.3.zip **2,174,542 B** `2308679d…d59a`(83개) · crossplay-server-pack.zip **2,177,330 B** `aada8b98…1001`(83개 + 디렉터리 23) · CrossPlay_Extras_v12.3.zip **11,568,784 B** `3096cf64…ed36`(77개 · 공유 65/65) · guide_1st_ko.txt **98,694 B** `b0860794…ae76`(1,279줄). 검증: tsc 0 · vite build 성공 · test_neoforge_kit.py 37/37 · test_bat_safety.py 7/7 · 로컬 Playwright 114/114 · Release 자산 17개 유지 · 비로그인 GET 17/17 HTTP 200',
-  '♻️ 2026-12-23 최종 통합 2 — 안전 자동 업데이터(`update_pack.bat`) · 웹 `로그 파일(.log) 다운로드` · VRAM별 로컬 AI 프리셋(`ollama_setup_ai.bat` · `crossplay-admin`) — `update_pack.bat`(순수 ASCII·CRLF): `[1]` 미리보기 · `[2]` 안전 업데이트 · `[3]` 롤백 · SHA-256 검증 · world/·plugins/·server.properties·config 보호 · `backups/update_*` 자동 백업 · 실패 시 자동 롤백 · 기능 .py 6종·oracle_cloud·Modelfile.crossplay 안전 갱신 · 이미 최신이면 ZIP 다운로드 0. 🤖 AI 제어판 상단 `로그 파일(.log) 다운로드` 1-tap 버튼(44px+·누를 때만 저장) → `crossplay-diagnostic-YYYYMMDD_HHMMSS.log` (API 키·PIN·토큰 자동 `[REDACTED]` 마스킹 · "crossplay-diagnostic-….log 저장을 시작했어요 (비밀값 자동 마스킹)."). `ollama_setup_ai.bat` + `Modelfile.crossplay` + `tools/ollama_vram_helper.py` — NVIDIA VRAM 자동 감지 → 4GB/CPU · 6GB · 8GB `qwen2.5-coder:7b` 추천 · 12GB+ 티어 메뉴 8종 → `ollama pull` → `ollama create crossplay-admin` → `ollama ps` (오류·경고 자동 수정 전용 · 허용 키 9개 · 엄격 JSON). ZIP 3종 재포장: `PaperMC_PC_AllInOne_v12.3.zip` **2,174,542 B** `2308679d…d59a`(83개) · `crossplay-server-pack.zip` **2,177,330 B** `aada8b98…1001`(83개 + 디렉터리 23) · `CrossPlay_Extras_v12.3.zip` **11,568,784 B** `3096cf64…ed36`(77개 · 공유 65/65). 검증: tsc 0 · vite build 성공 · `test_safe_updater.py` 34/34 · `test_diagnostic_log.mjs` 19/19 · ollama 테스트 95/95 · bat 안전 전수 · adaptive tuner 101/101 · 라이브 Playwright(.log 실제 다운로드 포함) · Release 자산 17개 유지 · 17/17 HTTP 200',
+  '🐧 2026-12-23 2단계 (최종) — Linux 통합 패키지 신규 · 83개 파일 최신 미러 · 🪟 Windows용 / 🐧 Linux용 분리 · Release 자산 18개 — `PaperMC_Linux_AllInOne_v12.3.zip`(66개 파일 = server-pack 공용 59개 바이트 미러 + Linux 전용 7개 · 2,167,509 B `79635086…eb10`) · `.sh` 9개 전부 0755(LF · `bash -n` · shellcheck 무경고) · NeoForge 26.3 · ViaProxy · Velocity 키트의 Linux 파일 포함 · `verify_linux_pack.py` 331 PASS / 0 FAIL. 문서 정리: `세부 설명.txt` 379,123 B `667c27fb…6af6`(4,893줄 · 54개 → 83개 · `bd515546…` → `b0860794…ae76` · [F군] 29개 사전 · 13-12 섹션) · `주제별 정리.html` 1,265,097 B `fc857006…f6c4` · `bat_실행방법.txt` 33,617 B `48a6f99a…ca63`(513줄) · 웹 다운로드 카드 맨 위 🪟 Windows용 (.bat) / 🐧 Linux용 (.sh) 2장 분리 카드 + 각 자산 OS 배지(상세는 기본 접힘) · ZIP 4종 재포장: PC 2,179,875 B `2f67e8e4…dba7` · Linux 2,167,509 B `79635086…eb10` · server-pack 2,182,663 B `ebb52b05…edc6` · Extras 11,574,117 B `9e309777…9778` · Release `v12.3` 자산 17 → 18개 · 비로그인 GET 18/18 HTTP 200',
+  '🧩 2026-12-23 1단계 — NeoForge 26.3 · 자동 ViaProxy · Velocity 2서버(mods + plugins) · AI 반복 패리티 루프 — 웹 `서버 엔진 · 듀얼 서버 선택` 카드(src/components/NeoForgeVelocityCard.tsx): 기본 PaperMC 그대로 · 선택 필 ① PaperMC ② NeoForge 26.3(mods/) ③ Velocity 2서버(RAM 자동 조절) · MC 버전 26.3 미만이면 ViaProxy + Geyser-ViaProxy 자동 브리지 안내 배너 · 상세 2개(포트 격리·버전 매트릭스 / parity_score 루프·클라이언트 모드 한계)는 `자세한 설명 보기` 뒤로 기본 접힘(엔진 변경 시 다시 접힘 · 엔진 선택은 UI 로컬 상태만 변경해 ZIP 생성·EULA 가드 무변경). PC `server-pack/` 83개 파일: tools/neoforge_config.py(26.3 = Geyser-NeoForge + Floodgate-NeoForge · transport: nethernet · 19132/TCP+UDP / 26.3 미만 = ViaProxy 3.5.1 + Geyser-ViaProxy 브리지 자동 생성 · eula=false 유지) · tools/parity_loop_neoforge.py(portable ↔ manual_required 정직 분리 · parity_score 0–100% 목표 90% · TARGET_REACHED/MAX_ROUNDS/STALLED_NO_PROGRESS · PARITY_DIFF_REPORT.md · API 키 마스킹) · tools/hardware_autotune.py(RAM/CPU 자동 감지 · Low/16GB Gaming/16GB Dedicated/High) · velocity_dual_server/(25개 파일 · start_velocity_all.bat 하나로 Paper lobby 127.0.0.1:25566 + NeoForge mods 127.0.0.1:25567 + Velocity 25565/TCP · Bedrock 19132/TCP+UDP · `/server mods` ↔ `/server lobby` · forwarding.secret 첫 실행 자동 생성). ZIP 3종 재포장: PaperMC_PC_AllInOne_v12.3.zip **2,179,875 B** `2f67e8e4…dba7`(83개) · crossplay-server-pack.zip **2,182,663 B** `ebb52b05…edc6`(83개 + 디렉터리 23) · CrossPlay_Extras_v12.3.zip **11,574,117 B** `9e309777…9778`(77개 · 공유 65/65) · guide_1st_ko.txt **98,694 B** `b0860794…ae76`(1,279줄). 검증: tsc 0 · vite build 성공 · test_neoforge_kit.py 37/37 · test_bat_safety.py 7/7 · 로컬 Playwright 114/114 · Release 자산 18개 · 비로그인 GET 18/18 HTTP 200',
+  '♻️ 2026-12-23 최종 통합 2 — 안전 자동 업데이터(`update_pack.bat`) · 웹 `로그 파일(.log) 다운로드` · VRAM별 로컬 AI 프리셋(`ollama_setup_ai.bat` · `crossplay-admin`) — `update_pack.bat`(순수 ASCII·CRLF): `[1]` 미리보기 · `[2]` 안전 업데이트 · `[3]` 롤백 · SHA-256 검증 · world/·plugins/·server.properties·config 보호 · `backups/update_*` 자동 백업 · 실패 시 자동 롤백 · 기능 .py 6종·oracle_cloud·Modelfile.crossplay 안전 갱신 · 이미 최신이면 ZIP 다운로드 0. 🤖 AI 제어판 상단 `로그 파일(.log) 다운로드` 1-tap 버튼(44px+·누를 때만 저장) → `crossplay-diagnostic-YYYYMMDD_HHMMSS.log` (API 키·PIN·토큰 자동 `[REDACTED]` 마스킹 · "crossplay-diagnostic-….log 저장을 시작했어요 (비밀값 자동 마스킹)."). `ollama_setup_ai.bat` + `Modelfile.crossplay` + `tools/ollama_vram_helper.py` — NVIDIA VRAM 자동 감지 → 4GB/CPU · 6GB · 8GB `qwen2.5-coder:7b` 추천 · 12GB+ 티어 메뉴 8종 → `ollama pull` → `ollama create crossplay-admin` → `ollama ps` (오류·경고 자동 수정 전용 · 허용 키 9개 · 엄격 JSON). ZIP 3종 재포장: `PaperMC_PC_AllInOne_v12.3.zip` **2,179,875 B** `2f67e8e4…dba7`(83개) · `crossplay-server-pack.zip` **2,182,663 B** `ebb52b05…edc6`(83개 + 디렉터리 23) · `CrossPlay_Extras_v12.3.zip` **11,574,117 B** `9e309777…9778`(77개 · 공유 65/65). 검증: tsc 0 · vite build 성공 · `test_safe_updater.py` 34/34 · `test_diagnostic_log.mjs` 19/19 · ollama 테스트 95/95 · bat 안전 전수 · adaptive tuner 101/101 · 라이브 Playwright(.log 실제 다운로드 포함) · Release 자산 18개 · 18/18 HTTP 200',
   '🚀 2026-12-23 최종 통합 — 경고 자동 수정(웹·BAT·APK) · `자세한 설명 보기` 접기 · 390px 헤더 · APK 214/214 — 빨간 차단/노란 성능 경고 행마다 1-tap `자동 수정`(그 키 1개만 즉시 수정·변경 건수 갱신) · `모든 경고 일괄 해결` · `🤖 AI로 모든 오류 자동 수정`(AI 미연결 → 내장 규칙 엔진으로 즉시 전부 해결 + "AI 미연결 → 내장 규칙 엔진으로 경고 N건을 자동 해결했어요." 안내 · 연결 실패 시 규칙 폴백). 사용자가 버튼을 직접 클릭할 때만 실행(마운트·탭 전환·연결 상태 변경 자동 실행 0) · 최적화·절전 ↔ 🤖 AI 제어판 즉시 미러링 · 모드 설명/가드레일/무엇을·왜는 `자세한 설명 보기 / 접기`(44px+·기본 닫힘) 뒤로 · 미리보기 클릭 시 계획 미리보기로 스크롤+강조 · 390px `서버 팩 다운로드` 마지막 글자 잘림 제거·탭 화살표 frosted pill · adaptive_tuner `--fix-all`/`--fix KEY` + ai_autotune.bat [6][7] · APK 214/214(경고 자동 수정 31개 테스트) · ZIP 3종·detail 재포장',
   '⬇️ 다운로드 모달 1단계 맨 위에 ① 기본 풀 패키지 바로 다운로드 버튼 추가 — 서버 팩 다운로드 버튼을 누르면 뜨는 모달에서 맞춤 설정 없이 고정 통합 패키지(PaperMC_PC_AllInOne_v12.3.zip)를 한 번에 받을 수 있습니다(「고정 패키지 · 폼 설정 미반영 · 초보자 바로 실행」 안내 · 바로 아래에 기존 맞춤 설정 ZIP 다운로드 버튼 유지 · 52px+ 터치 타겟 · 390×844/844×390/1280×900에서 넘침 0)',
-  '🤖 3단계 스마트 적응형 자동 조절 + 🤖 AI 제어판 미러 탭 + `X / N` 탭 카운터/스크롤 힌트 (2026-12-23) — 원래 최적화 탭 하단의 «스마트 적응형 자동 조절» 컨트롤을 옮기지 않고 같은 공유 상태(useAiControl)를 구독하는 복제 탭 추가(상단 `API / 로컬 LLM 연동` 버튼 + 상태 알약 `미연결`/`로컬 LLM 연결됨 (키 불필요)`/`API 연결됨` · 로컬·클라우드 프리셋 · 연결 테스트/해제 · 3모드 rule/hybrid/ai_delegate · 예산·라우팅 · 자동진단 · 허용 10키 가드레일 · 드라이런·적용·1-click 롤백). TopBar 에 현재 탭 `X / N` 배지와 넘칠 때 좌우 페이드+44px 화살표 추가(모바일·가로·1024~1279px·1280px). PC 팩에 `ai_autotune.bat`(순수 ASCII+CRLF) · `tools/adaptive_tuner.py` 추가, `mobile_bridge.py` 에 기존 X-PIN 인증 재사용 `POST /api/adaptive/preview|apply|rollback` · `GET /api/adaptive/backups` 추가(기존 엔드포인트 무변경 · API 키 비노출 · 64KB 상한). ZIP 3종 재포장: `PaperMC_PC_AllInOne_v12.3.zip` **2,174,542 B** `2308679d…d59a`(83개) · `crossplay-server-pack.zip` **2,177,330 B** `aada8b98…1001`(83개 + 디렉터리 23) · `CrossPlay_Extras_v12.3.zip` **11,568,784 B** `3096cf64…ed36`(77개 · 공유 65/65 바이트 동일 · 새 APK 포함). 검증: tsc 0 · vite build 성공 · adaptive tuner 101/101 · bat 안전 3/3+7/7 · 브리지 실HTTP 21/21 · 로컬 Playwright 132/132. 🆕 2026-12-23 최종 통합: 경고 자동 수정(개별 1-tap · 일괄 · 🤖 AI 규칙 폴백) · `자세한 설명 보기` 접기 · `--fix-all`/`--fix KEY` · ai_autotune.bat [6][7].',
-  '📝 설명서 .bat 인코딩 문구 정정 (2026-12-23) — 1순위 설명서.txt Q18 · 세부 설명.txt [A-7] · 주제별 정리.html/PaperMC_AutoServer_Guide.html FAQ #14 에 남아 있던 “.bat은 UTF-8 + chcp 65001” 문구를 실제(100% 순수 ASCII + 엄격 CRLF + BOM 없음 + chcp 65001 >nul · 한글 출력은 .ps1/Python)로 정정. public/guides 사본·helpTopics 동기화 · ZIP 3종 + 안내서 자산 3종 갱신(Release 자산 17개)',
+  '🤖 3단계 스마트 적응형 자동 조절 + 🤖 AI 제어판 미러 탭 + `X / N` 탭 카운터/스크롤 힌트 (2026-12-23) — 원래 최적화 탭 하단의 «스마트 적응형 자동 조절» 컨트롤을 옮기지 않고 같은 공유 상태(useAiControl)를 구독하는 복제 탭 추가(상단 `API / 로컬 LLM 연동` 버튼 + 상태 알약 `미연결`/`로컬 LLM 연결됨 (키 불필요)`/`API 연결됨` · 로컬·클라우드 프리셋 · 연결 테스트/해제 · 3모드 rule/hybrid/ai_delegate · 예산·라우팅 · 자동진단 · 허용 10키 가드레일 · 드라이런·적용·1-click 롤백). TopBar 에 현재 탭 `X / N` 배지와 넘칠 때 좌우 페이드+44px 화살표 추가(모바일·가로·1024~1279px·1280px). PC 팩에 `ai_autotune.bat`(순수 ASCII+CRLF) · `tools/adaptive_tuner.py` 추가, `mobile_bridge.py` 에 기존 X-PIN 인증 재사용 `POST /api/adaptive/preview|apply|rollback` · `GET /api/adaptive/backups` 추가(기존 엔드포인트 무변경 · API 키 비노출 · 64KB 상한). ZIP 3종 재포장: `PaperMC_PC_AllInOne_v12.3.zip` **2,179,875 B** `2f67e8e4…dba7`(83개) · `crossplay-server-pack.zip` **2,182,663 B** `ebb52b05…edc6`(83개 + 디렉터리 23) · `CrossPlay_Extras_v12.3.zip` **11,574,117 B** `9e309777…9778`(77개 · 공유 65/65 바이트 동일 · 새 APK 포함). 검증: tsc 0 · vite build 성공 · adaptive tuner 101/101 · bat 안전 3/3+7/7 · 브리지 실HTTP 21/21 · 로컬 Playwright 132/132. 🆕 2026-12-23 최종 통합: 경고 자동 수정(개별 1-tap · 일괄 · 🤖 AI 규칙 폴백) · `자세한 설명 보기` 접기 · `--fix-all`/`--fix KEY` · ai_autotune.bat [6][7].',
+  '📝 설명서 .bat 인코딩 문구 정정 (2026-12-23) — 1순위 설명서.txt Q18 · 세부 설명.txt [A-7] · 주제별 정리.html/PaperMC_AutoServer_Guide.html FAQ #14 에 남아 있던 “.bat은 UTF-8 + chcp 65001” 문구를 실제(100% 순수 ASCII + 엄격 CRLF + BOM 없음 + chcp 65001 >nul · 한글 출력은 .ps1/Python)로 정정. public/guides 사본·helpTopics 동기화 · ZIP 3종 + 안내서 자산 3종 갱신(Release 자산 18개)',
   '🪟 모든 .bat 순수 ASCII + CRLF 전수 수정 (2026-12-23) — 웹 빌더 start-server.bat 생성기(bundleBuilder.ts·server.ts)가 LF+한글 UTF-8 이라 한글 Windows CP949 cmd.exe에서 줄이 밀리던 버그 해결. 정적 .bat 17개(server-pack 15·legacy 1·ws-oneclick 사본) 전부 0x80 이상 바이트 0개 · BOM 없음 · @echo off / chcp 65001 >nul / setlocal EnableExtensions · if(...) 블록 제거 · 한글 파일명은 ASCII 와일드카드 참조. 신규 test_bat_safety.py 7/7(정적·생성·ZIP 3종)',
   '🖱️ 딸깍 1클릭 서버 시작 (신규) — 0_여기만_누르세요_서버시작.bat 하나만 더블클릭하면 Java 21·EULA 확인 → 대시보드 자동 열림 → 서버 자동 시작 · 0_여기만_누르세요_종료및백업.bat(월드 백업 + 안전 종료) · 1_대시보드_열기.bat · 3줄_빠른시작.txt · tools/oneclick_ctl.ps1 · 대시보드 초간단 모드(새 브라우저 기본 ON) · POST /api/apply-and-restart(설정 저장 → 공지 → save-all flush → 자동 재시작, 카운트다운 0~30초 · CSRF/DNS 리바인딩 방어 유지 · 화이트리스트 6종 명령)',
-  '📘 새 설명서 2종 — bat_실행방법.txt(33 KB · 509줄 · .bat가 뭔지부터 압축 풀기 · SmartScreen 추가 정보→실행 · 속성 차단 해제 · PowerShell Unblock-File · C:\mcserver 권장 · 관리자 권한 구분 · 방화벽 개인/공용 · 창이 바로 꺼질 때 CMD로 오류 확인 · .bat→.exe 비권장) · 세부 설명.txt(357 KB · 4,739줄 · 13챕터 초상세 매뉴얼) — Release 자산 detail_guide_ko.txt · bat_guide_ko.txt 로도 직접 다운로드 가능',
+  '📘 새 설명서 2종 — bat_실행방법.txt(33 KB · 513줄 · .bat가 뭔지부터 압축 풀기 · SmartScreen 추가 정보→실행 · 속성 차단 해제 · PowerShell Unblock-File · C:\mcserver 권장 · 관리자 권한 구분 · 방화벽 개인/공용 · 창이 바로 꺼질 때 CMD로 오류 확인 · .bat→.exe 비권장) · 세부 설명.txt(370 KB · 4,893줄 · 13챕터 초상세 매뉴얼) — Release 자산 detail_guide_ko.txt · bat_guide_ko.txt 로도 직접 다운로드 가능',
   '🛡️ 보안·바로가기·주제별 가이드 HTML (신규) — guides/security-and-guide.html: 10개 주제 아코디언(브라우저→CMD 원리 · .bat→.exe 3가지 · Windows 보안 바로가기 URI 4종(windowsdefender:// · ms-settings:windowsdefender) · SmartScreen · 스마트 앱 컨트롤 · Defender 폴더 제외 · Bedrock 도전과제 원리 · 실시간 적용 vs 재시작 비교표 · 단독 배포 2종 · 프로필/프리셋 4종) · 1클릭 복사 · 해시 앵커 자동 펼침 · 외부 CDN 0 · 390px/1280px 대응',
   '💾 프로필 저장·불러오기 (신규) — 서버 빌더 하단 패널에서 설정을 .crossplay-profile.json 으로 내보내기/불러오기(최대 512KB · 엄격 검증 · 한국어 오류 · 비밀값·EULA·JAR 미저장) · 기본 리소스팩 프리셋 4종(감마 Fullbright · 나이트 비전 대안 · 공학/자동화 · UI 최적화) · 실시간 적용 vs 서버 재시작 탭 표',
   '📦 단독 배포 2종 (신규) — PaperMC_Remote_Standalone_v12.3.zip(리모컨 전용 13개 파일 · 10,009,367 B · 9.5 MB · `d7bc0eda…655b` · 경고 자동 수정 반영 새 APK 214/214) · ModConverterPlugin_Standalone_v12.3.zip(모드 변환기 플러그인 전용 3개 파일 · 2.6 MB). 통합 패키지에는 둘 다 포함되어 있어 원하는 것만 따로 받을 때만 쓰면 됩니다',
@@ -355,7 +387,7 @@ export const RELEASE_HIGHLIGHTS: string[] = [
   '📚 설명서 왕초보 개편 — 1순위 설명서.txt · 필수_준비물_및_유의점_가이드.txt · 주제별 정리.html · PaperMC_AutoServer_Guide.html · QuickStart · 플러그인 사용법에 필수/선택 체크리스트, 용어 풀이, 복사-붙여넣기 4단계, 비교 도식 이미지 인라인',
   '🧩 ModConverterPlugin-1.0.0.jar (신규) — plugins/ 에 jar 하나만 넣으면 파이썬 없이 /modconvert analyze·convert·install·ai-rebuild · 모드 .jar 안전 분석(상한 15,000 엔트리·64MB·256MB·압축률 100x) · RP/BP 초안 · Geyser v2 매핑 · 한국어 호환성 리포트',
   '🧩 CrossPlay_Extras_v12.3.zip (11.0 MB · 77개 파일 · 2026-12-23 최종 통합 갱신) — 기본 서버 팩은 빼고 딸깍 1클릭(0_여기만_누르세요_서버시작.bat 등) · 최신 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 세부 설명.txt · bat_실행방법.txt · sandbox_builder 로컬 빌드 러너만 모은 부가 기능 ZIP. 통합 패키지와 겹치는 65개 파일 바이트 동일. 웹 앱에서 맞춤 설정 ZIP을 받은 뒤 안내 모달 2단계에서 바로 받을 수 있습니다',
-  '📄 PC 패키지 v12.3 갱신 — 83개 파일(서버팩 45 + 딸깍 3 bat · 3줄_빠른시작.txt · tools/oneclick_ctl.ps1 · 세부 설명.txt · bat_실행방법.txt) = server-pack/ 과 바이트 동일 · 설명서 1순위 설명서.txt(총괄 길잡이) + 세부 설명.txt(4,739줄 백과사전) + bat_실행방법.txt + 주제별 정리.html(브라우저 상세 매뉴얼) · 🆕 Terracotta/NetherNet 전수 패치(bedrock.transport: nethernet · firewall.bat TCP 19132 · error_advisor InitialConnection 149/83/13/122 진단)',
+  '📄 PC 패키지 v12.3 갱신 — 83개 파일(서버팩 45 + 딸깍 3 bat · 3줄_빠른시작.txt · tools/oneclick_ctl.ps1 · 세부 설명.txt · bat_실행방법.txt) = server-pack/ 과 바이트 동일 · 설명서 1순위 설명서.txt(총괄 길잡이) + 세부 설명.txt(4,893줄 백과사전) + bat_실행방법.txt + 주제별 정리.html(브라우저 상세 매뉴얼) · 🆕 Terracotta/NetherNet 전수 패치(bedrock.transport: nethernet · firewall.bat TCP 19132 · error_advisor InitialConnection 149/83/13/122 진단)',
   '🧩 mod_converter.py v12.3 — Zip-bomb 방어(15,000 엔트리·단일 64MB·누적 256MB·압축률 100x) · 경로 탈출 차단 · quilt.mod.json / 멀티라인 TOML / blockstates / 레시피 7종 · Geyser v2 식별자 정규화 · 손상·0바이트 자산 제외 (165/165 + 교차 패리티 112/112)',
   '📱 PaperMC_Remote_v12.3.apk (v1.2.0 · versionCode 3 · 10,051,966 B · `5477fc34…e167` · 214/214) — 게임 접속 앱이 아닌 선택용 원격 관리 앱 · 🆕 5탭(대시보드/알림/로그/튜너/AI 제어) · 🆕 3단계 스마트 적응형 자동 조절(튜너 탭 · rule/hybrid/ai_delegate · 가드레일 10키 · 드라이런/적용/1-click 롤백) · 🆕 AI 제어 탭(튜너와 상태 공유 · [API / 로컬 LLM 연동] 버튼 + 상태 알약 · 로컬/클라우드 프리셋) · 알림 탭(서버/포트/백업/로그 오류 자동 기록 · 배지 · 필터 · 100건) · 연결된 AI/LLM 오류 자동 진단(7종 · 오류 로그 40줄 · 원인+해결 단계 · 마스킹) · 지수 백오프 재시도 · 배터리 보호 · InFlightGuard · 48dp 터치 타겟 · WCAG 대비',
   '🔥 로컬 LLM 진짜 no-cap — ollama/lmstudio/로컬 OpenAI 호환 + 예산 auto(unlimited)에서 출력 토큰 상한(max_tokens) 생략(Ollama 네이티브 options.num_predict=-1) · 프롬프트 12,000자 절단 해제 · --ai-max-retries 0/--max-rounds 0(오류가 바뀌면 계속, 같은 오류 3회 연속이면 STALLED_IDENTICAL_ERROR 안전 중단) · HTTP 400 컨텍스트 초과는 CONTEXT_LIMIT_EXCEEDED 로 정직 실패 · 유료 API 는 유한 상한 유지',

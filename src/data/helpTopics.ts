@@ -319,9 +319,9 @@ export const HELP_TOPICS: HelpTopic[] = [
     cat: "files",
     title: "CrossPlay_Extras_v12.3.zip vs AllInOne vs 맞춤 ZIP 차이",
     summary: "세 가지 ZIP의 역할이 달라서, 뭘 받아야 할지 헷갈릴 때 보는 표예요.",
-    cause: "역할 구분: **맞춤 ZIP**(`<서버이름>-crossplay-pack.zip`)은 내가 입력한 서버 이름·포트·MOTD가 들어간 기본 설정 + 자동 설치 런처. **AllInOne_v12.3.zip**은 서버 팩 54개 파일 전체(변환기·대시보드·설명서 포함)를 한 번에 담은 통합본. **CrossPlay_Extras_v12.3.zip**은 맞춤 ZIP만 받은 분을 위한 **부가 기능 전용**(대시보드·APK·JAR·변환기·설명서·sandbox_builder 등 48개 파일)으로, AllInOne을 이미 받았다면 필요 없습니다.",
+    cause: "역할 구분: **맞춤 ZIP**(`<서버이름>-crossplay-pack.zip`)은 내가 입력한 서버 이름·포트·MOTD가 들어간 기본 설정 + 자동 설치 런처. **PaperMC_PC_AllInOne_v12.3.zip**(🪟 Windows용 · .bat)은 서버 팩 83개 파일 전체(변환기·대시보드·설명서 포함)를 한 번에 담은 통합본이고, **PaperMC_Linux_AllInOne_v12.3.zip**(🐧 Linux용 · .sh)은 같은 83개 중 Windows 전용 .bat/.ps1/.github 를 뺀 66개 파일입니다. **CrossPlay_Extras_v12.3.zip**은 맞춤 ZIP만 받은 분을 위한 **부가 기능 전용**(대시보드·APK·JAR·변환기·설명서·sandbox_builder 등 77개 파일)으로, AllInOne을 이미 받았다면 필요 없습니다.",
     steps: [
-      "처음이면 **AllInOne_v12.3.zip** 하나만 받아 압축을 풉니다.",
+      "처음이면 **PaperMC_PC_AllInOne_v12.3.zip**(🪟 Windows용) 또는 **PaperMC_Linux_AllInOne_v12.3.zip**(🐧 Linux용) 하나만 받아 압축을 풉니다.",
       "웹에서 **맞춤 ZIP**만 받았다면 같은 폴더에 **CrossPlay_Extras_v12.3.zip**을 풀어 덮어쓰기(모두 예)로 합칩니다.",
       "휴대폰 리모컨은 별도로 **PaperMC_Remote_v12.3.apk**를, 서버 플러그인만 원하면 **ModConverterPlugin-1.0.0.jar**를 받습니다.",
     ],

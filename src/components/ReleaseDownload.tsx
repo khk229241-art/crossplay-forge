@@ -1,11 +1,20 @@
 import { useState, type ReactNode } from 'react';
-import { Download, ExternalLink, FileArchive, FileText, Package, Puzzle, Smartphone } from 'lucide-react';
+import { Download, ExternalLink, FileArchive, FileText, Package, Puzzle, Smartphone, Terminal } from 'lucide-react';
 import {
   AUTO_SERVER_GUIDE_HTML_URL,
+  LINUX_ALLINONE_ZIP_FILE,
+  LINUX_ALLINONE_ZIP_ROLE,
+  LINUX_ALLINONE_ZIP_SHA256,
+  LINUX_ALLINONE_ZIP_SIZE_LABEL,
+  LINUX_ALLINONE_ZIP_URL,
   MODCONVERTER_STANDALONE_ZIP_FILE,
   MODCONVERTER_STANDALONE_ZIP_SHA256,
   MODCONVERTER_STANDALONE_ZIP_SIZE_LABEL,
   MODCONVERTER_STANDALONE_ZIP_URL,
+  PC_ALLINONE_ZIP_FILE,
+  PC_ALLINONE_ZIP_SHA256,
+  PC_ALLINONE_ZIP_SIZE_LABEL,
+  PC_ALLINONE_ZIP_URL,
   PC_EXTRAS_ZIP_SIZE_LABEL,
   QUICKSTART_HTML_LABEL,
   QUICKSTART_HTML_NOTE,
@@ -30,6 +39,7 @@ import { SmartAppControlNotice } from './SmartAppControlNotice';
 
 function AssetIcon({ kind }: { kind: ReleaseAssetKind }) {
   if (kind === 'pc-zip') return <Package className="h-[18px] w-[18px]" aria-hidden="true" />;
+  if (kind === 'linux-zip') return <Terminal className="h-[18px] w-[18px]" aria-hidden="true" />;
   if (kind === 'extras-zip') return <FileArchive className="h-[18px] w-[18px]" aria-hidden="true" />;
   if (kind === 'standalone-remote') return <Smartphone className="h-[18px] w-[18px]" aria-hidden="true" />;
   if (kind === 'standalone-modconverter') return <Puzzle className="h-[18px] w-[18px]" aria-hidden="true" />;
@@ -67,6 +77,18 @@ function ReleaseAssetRow({ asset }: { asset: ReleaseAssetInfo }) {
               <span className="break-all font-mono text-xs font-semibold text-slate-900">
                 {asset.displayName}
               </span>
+              {(asset.kind === 'pc-zip' || asset.kind === 'linux-zip') && (
+                <span
+                  data-testid={`release-asset-os-${asset.id}`}
+                  className={`inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${
+                    asset.kind === 'pc-zip'
+                      ? 'border-sky-200 bg-sky-50 text-sky-800'
+                      : 'border-amber-200 bg-amber-50 text-amber-900'
+                  }`}
+                >
+                  {asset.kind === 'pc-zip' ? '🪟 Windows용 (.bat)' : '🐧 Linux용 (.sh)'}
+                </span>
+              )}
               {asset.displayName !== asset.fileName && (
                 <span className="break-all font-mono text-[11px] text-slate-400">
                   Release 파일명: {asset.fileName}
@@ -180,7 +202,8 @@ export function ReleaseDownload() {
           </h2>
           <p className="break-words text-sm leading-relaxed text-slate-600">
             뭘 받아야 할지 헷갈리면 딱 2개만 — 컴퓨터는{' '}
-            <strong className="font-semibold text-slate-900">PaperMC_PC_AllInOne_v12.3.zip</strong>, 휴대폰은{' '}
+            <strong className="font-semibold text-slate-900">PaperMC_PC_AllInOne_v12.3.zip</strong>(🪟 Windows용 · .bat), Linux 는{' '}
+            <strong className="font-semibold text-slate-900">PaperMC_Linux_AllInOne_v12.3.zip</strong>(🐧 Linux용 · .sh), 휴대폰은{' '}
             <strong className="font-semibold text-slate-900">PaperMC_Remote_v12.3.apk</strong> 입니다.
           </p>
           <div>
@@ -225,6 +248,41 @@ export function ReleaseDownload() {
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
             {QUICKSTART_HTML_LABEL} 열기
           </a>
+        </div>
+      </div>
+
+      {/* 🪟 Windows용 (.bat) / 🐧 Linux용 (.sh) — OS별 통합 패키지 분리 카드 (상세 설명·SHA-256 은 기본 접힘) */}
+      <div
+        className="rounded-xl border border-hairline bg-slate-50/60 p-3 sm:p-4"
+        data-testid="release-os-cards"
+      >
+        <p className="break-words text-xs font-semibold text-slate-700">
+          🖥️ OS별 통합 패키지 —{' '}
+          <span className="font-normal text-slate-500">
+            Windows 는 같은 이름의 <code className="font-mono">.bat</code> 실행 · Linux 는 <code className="font-mono">.sh</code> 실행 (둘 다 같은 기능)
+          </span>
+        </p>
+        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <StandaloneCard
+            testId="release-os-windows"
+            href={PC_ALLINONE_ZIP_URL}
+            icon={<Package className="h-4 w-4 shrink-0" aria-hidden="true" />}
+            title="🪟 Windows용 (.bat)"
+            file={PC_ALLINONE_ZIP_FILE}
+            sizeLabel={PC_ALLINONE_ZIP_SIZE_LABEL}
+            sha256={PC_ALLINONE_ZIP_SHA256}
+            description="Windows PC 통합 패키지 (83개 파일) — 0_여기만_누르세요_서버시작.bat 하나만 더블클릭 · 1순위 설명서.txt · 세부 설명.txt · bat_실행방법.txt · 주제별 정리.html · NeoForge 26.3/ViaProxy/Velocity 키트 전부 포함."
+          />
+          <StandaloneCard
+            testId="release-os-linux"
+            href={LINUX_ALLINONE_ZIP_URL}
+            icon={<Terminal className="h-4 w-4 shrink-0" aria-hidden="true" />}
+            title="🐧 Linux용 (.sh)"
+            file={LINUX_ALLINONE_ZIP_FILE}
+            sizeLabel={LINUX_ALLINONE_ZIP_SIZE_LABEL}
+            sha256={LINUX_ALLINONE_ZIP_SHA256}
+            description={LINUX_ALLINONE_ZIP_ROLE}
+          />
         </div>
       </div>
 

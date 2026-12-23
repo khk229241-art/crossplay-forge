@@ -97,9 +97,9 @@
       3-4 Java 17/21 · 3-5 PaperMC server.jar · 3-6 Geyser·Floodgate
       3-7 첫 기동과 대기 · 3-8 EULA · 3-9 정상 종료 · 3-10 일상 루틴
       3-11 "딸깍" 바로가기 표 · 3-12 Python이 필요한 것/필요 없는 것
- 4장  패키지 5종 & 파일 54개 전수 사전
-      4-1 Release v12.3 자산 17개 · 4-2 패키지 5종 비교 · 4-3 AllInOne 54개 전수
-      4-4 Extras 48개 · 4-5 단독 배포 2종(13+3개) · 4-6 자동 생성 파일
+ 4장  패키지 5종 + Linux 1종 & 파일 83개 전수 사전
+      4-1 Release v12.3 자산 18개 · 4-2 패키지 5종+Linux 1종 비교 · 4-3 AllInOne 83개 전수
+      4-4 Extras 77개 · 4-5 단독 배포 2종(13+3개) · 4-6 자동 생성 파일
       4-7 지워도 되는 것/지우면 안 되는 것/절대 공유 금지
  5장  네트워크 · 포트 · 방화벽 · 공유기 · 외부 접속 완전 정복
       5-1 포트 지도 · 5-2 포트 보안 원칙 · 5-3 연결 모드 3가지
@@ -141,9 +141,10 @@
  13장 백업·복구·업데이트·안전 운영 체크리스트 + 용어 사전 + 정직한 미확인 사항
       13-1 백업 전략 · 13-2 복구 · 13-3 업데이트 · 13-4 운영 체크리스트
       13-5 성능·자원 · 13-6 권한 · 13-7 재난 대비 · 13-8 용어 사전
-      13-9 정직한 미확인 사항 · 13-10 문서 정보
+      13-9 정직한 미확인 사항 · 13-11 안전 업데이터·진단 로그·VRAM 프리셋
+      13-12 NeoForge/ViaProxy/Velocity 키트 · 13-10 문서 정보
 
-  ※ 파일마다 무엇을 하는지 찾을 때: 4장 3절(AllInOne 54개 표)이 색인입니다.
+  ※ 파일마다 무엇을 하는지 찾을 때: 4장 3절(AllInOne 83개 표)이 색인입니다.
   ※ 오류 문구로 찾을 때: 12장이 색인입니다. Ctrl+F 로 영문 오류 문구를
      검색하면 해당 항목이 나옵니다.
 
@@ -176,9 +177,10 @@
 
 1-5. 이 문서에서 다루는 배포물 한눈에
 --------------------------------------------------------------------------------
-  · PC 통합 패키지   PaperMC_PC_AllInOne_v12.3.zip    (54개 파일 · 약 2.1 MB)
-  · 서버팩(자동)     crossplay-server-pack.zip         (54개 파일 · AllInOne과 내용 동일 · 약 2.1 MB)
-  · 부가 기능 전용   CrossPlay_Extras_v12.3.zip        (48개 파일 · 약 11.4 MB)
+  · PC 통합 패키지   PaperMC_PC_AllInOne_v12.3.zip    (🪟 Windows용 · 83개 파일 · 약 2.1 MB)
+  · Linux 통합 패키지 PaperMC_Linux_AllInOne_v12.3.zip (🐧 Linux용 · 66개 파일 · 약 2.1 MB · .sh 9개 0755)
+  · 서버팩(자동)     crossplay-server-pack.zip         (83개 파일 · AllInOne과 내용 동일 · 약 2.1 MB)
+  · 부가 기능 전용   CrossPlay_Extras_v12.3.zip        (77개 파일 · 약 11.0 MB)
   · 리모컨 단독      PaperMC_Remote_Standalone_v12.3.zip (13개 파일 · 9.5 MB)
   · 모드 변환기 단독 ModConverterPlugin_Standalone_v12.3.zip (3개 파일 · 2.6 MB)
   · 개별 자산        PaperMC_Remote_v12.3.apk(v1.2.0) · ModConverterPlugin-1.0.0.jar ·
@@ -344,9 +346,10 @@
 2-4. 무엇을 언제 받나 — 결정 트리
 --------------------------------------------------------------------------------
   Q1. 처음이고, 서버 + 대시보드 + 변환기 + 리모컨을 다 쓸래?
-      → PaperMC_PC_AllInOne_v12.3.zip (54개 파일) 하나면 끝.
+      → PaperMC_PC_AllInOne_v12.3.zip (🪟 Windows용 · 83개 파일) 하나면 끝.
+        Linux 라면 PaperMC_Linux_AllInOne_v12.3.zip (🐧 Linux용 · 66개 파일 · .sh) 하나면 끝.
   Q2. 웹(.io)에서 "맞춤 설정 ZIP"만 받았다.
-      → 같은 폴더에 CrossPlay_Extras_v12.3.zip(48개 파일)을 풀어 덮어쓰기.
+      → 같은 폴더에 CrossPlay_Extras_v12.3.zip(77개 파일)을 풀어 덮어쓰기.
         (맞춤 ZIP + Extras = AllInOne과 같은 상태. AllInOne을 받았다면 불필요)
   Q3. 이미 돌리는 서버가 있고, 휴대폰 리모컨만 추가하고 싶다.
       → PaperMC_Remote_Standalone_v12.3.zip(13개 파일 · 9.5 MB).
@@ -756,10 +759,10 @@
 
 
 ================================================================================
-[4장] 패키지 5종 & 파일 54개 전수 사전
+[4장] 패키지 5종 + Linux 1종 & 파일 83개 전수 사전
 ================================================================================
 
-4-1. Release v12.3 자산 전체 17개 (2026-12-23 최종 갱신 · 3종 ZIP 은 이 문서를 포함)
+4-1. Release v12.3 자산 전체 18개 (2026-12-23 최종 갱신 · 4종 ZIP 은 이 문서를 포함)
 --------------------------------------------------------------------------------
   Release 페이지: https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.3
   제목: PaperMC Crossplay v12.3 (PC + mod_converter v12.3 + Mobile APK v1.2.0)
@@ -770,49 +773,51 @@
 
   No │ Release 파일명                          │ 크기(B)      │ SHA-256 (앞 8…뒤 4)│ 받아야 하나?
   ───┼─────────────────────────────────────────┼──────────────┼────────────────────┼──────────────
-  1  │ PaperMC_PC_AllInOne_v12.3.zip          │ 약 2.1 MB    │ README 참고 ①      │ ★필수(PC·54개)
-  2  │ CrossPlay_Extras_v12.3.zip             │ 약 11.4 MB   │ README 참고 ①      │ 맞춤 ZIP만(48개)
+  1  │ PaperMC_PC_AllInOne_v12.3.zip          │ 약 2.1 MB    │ README 참고 ①      │ ★필수(🪟 Win·83개)
+  2  │ CrossPlay_Extras_v12.3.zip             │ 약 11.0 MB   │ README 참고 ①      │ 맞춤 ZIP만(77개)
   3  │ PaperMC_Remote_Standalone_v12.3.zip    │ 10,009,367    │ d7bc0eda…655b      │ 선택(리모컨·13개)
   4  │ ModConverterPlugin_Standalone_v12.3.zip│ 2,722,940    │ 3e97cd3c…10f5      │ 선택(변환기·3개)
   5  │ PaperMC_Remote_v12.3.apk               │ 10,051,966    │ 5477fc34…e167      │ 선택(휴대폰 앱)
   6  │ ModConverterPlugin-1.0.0.jar           │ 205,893      │ 7eb38d01…94e8      │ 선택(서버 플러그인)
   7  │ modconverter_guide_ko.txt              │ 41,161       │ 0f596951…2aa5      │ 설명서(플러그인)
   8  │ ModConverterPlugin-1.0.0-source.zip    │ 2,511,856    │ a50014b1…c0c6      │ 개발자용
-  9  │ guide_1st_ko.txt (= 1순위 설명서.txt)  │ 91,060       │ bd515546…5e1e      │ 설명서(1순위)
- 10  │ guide_by_topic_ko.html                 │ 1,264,825    │ 37035862…a525      │ 설명서(주제별)
+  9  │ guide_1st_ko.txt (= 1순위 설명서.txt)  │ 98,694       │ b0860794…ae76      │ 설명서(1순위)
+ 10  │ guide_by_topic_ko.html                 │ 1,265,097     │ fc857006…f6c4      │ 설명서(주제별)
      │ (= 주제별 정리.html)                    │ (약 1.2 MB)  │                    │
  11  │ mobile_manual_ko.txt                   │ 8,958        │ bb966c23…f998      │ 설명서(휴대폰)
      │ (= 휴대폰용_사용설명서.txt)             │              │                    │
  12  │ papermc-bridge-windows-x86_64.exe      │ 396,288      │ 83b5b291…6d79      │ Rust 브리지(Win)
  13  │ papermc-bridge-linux-x86_64            │ 572,128      │ dfc62ebf…c866      │ Rust 브리지(Linux)
  14  │ papermc-bridge-linux-aarch64           │ 594,912      │ 94ee0872…21d0      │ Rust 브리지(ARM64)
- 15  │ crossplay-server-pack.zip              │ 약 2.0 MB    │ README 참고 ①      │ 무시(같은 54개)
-     │ (GitHub Actions 자동 첨부)              │ (54개+디렉터리)│                  │
+ 15  │ crossplay-server-pack.zip              │ 약 2.1 MB    │ README 참고 ①      │ 무시(같은 83개)
+     │ (GitHub Actions 자동 첨부)              │ (83개+디렉터리)│                  │
  16  │ detail_guide_ko.txt (= 이 문서)        │ 이 문서      │ — (이 문서)        │ 설명서(세부 설명)
- 17  │ bat_guide_ko.txt (= bat_실행방법.txt)  │ 33,344       │ ea924ccf…08bb      │ 설명서(.bat 실행)
+ 17  │ bat_guide_ko.txt (= bat_실행방법.txt)  │ 33,617        │ 48a6f99a…ca63      │ 설명서(.bat 실행)
+ 18  │ PaperMC_Linux_AllInOne_v12.3.zip       │ 약 2.1 MB    │ README 참고 ①      │ ★필수(🐧 Linux·66개)
 
   ※ 크기는 B(바이트) 단위이고 괄호 안 파일 수는 ZIP 안 파일 수입니다.
-  ※ ① AllInOne·crossplay-server-pack·Extras 3종 ZIP 은 이 문서(세부 설명.txt)를 안에
+  ※ ①⑥ AllInOne(PC·Linux)·crossplay-server-pack·Extras 4종 ZIP 은 이 문서(세부 설명.txt)를 안에
      포함하고 있어, ZIP 자체의 최종 크기·SHA-256 은 이 문서 안에 적을 수 없습니다(자기 참조).
      정확한 값은 README.md 5장 · Release 페이지 Asset 표 · src/utils/releaseInfo.ts 참고.
   ※ 이 문서(detail_guide_ko.txt)의 최종 크기·SHA-256 도 README.md·Release 페이지에서 확인합니다.
   ※ 12~14번 Rust 브리지 3종은 태그 푸시에 반응해 GitHub Actions가 자동 첨부(작성자
-     github-actions[bot])했고, 나머지 14개 자산은 2026-12-23 최신 내용으로 교체·재포장했습니다.
+     github-actions[bot])했고, 나머지 15개 자산(18개 중 Rust 브리지 3종 제외)은 2026-12-23 최신
+     내용으로 교체·재포장·추가 업로드했습니다(18번 Linux ZIP 은 2단계 신규).
   ※ 위 SHA-256 은 앞 8자리…뒤 4자리 표기이며, 전체 64자리 해시는 README.md·Release 자산
      페이지에서 그대로 복사해 PowerShell로 대조할 수 있습니다. (13장 3절)
   ※ 옛 컴퓨터용_사용설명서.txt (pc_manual_ko.txt) 자산은 삭제되고 1순위 설명서.txt ·
      주제별 정리.html · 세부 설명.txt(detail_guide_ko.txt) · bat_실행방법.txt
      (bat_guide_ko.txt) 로 교체되었습니다.
-  ※ GitHub 자동 생성 Source code (zip) · Source code (tar.gz) 2개는 Release 자산 수 17개에
+  ※ GitHub 자동 생성 Source code (zip) · Source code (tar.gz) 2개는 Release 자산 수 18개에
      포함되지 않습니다(Release 페이지 하단에서 내려받기 가능).
 
-4-2. 패키지 5종 상세 비교 — 무엇이 들어 있고, 언제 받나
+4-2. 패키지 5종 + Linux 1종 상세 비교 — 무엇이 들어 있고, 언제 받나
 --------------------------------------------------------------------------------
   ┌────────────────────┬──────────────┬──────────┬──────────────────────────────┐
   │ 패키지             │ 크기 · 파일 수│ SHA-256  │ 포함 / 제외                  │
   ├────────────────────┼──────────────┼──────────┼──────────────────────────────┤
-  │ ① PaperMC_PC_      │ 약 2.0 MB    │ README   │ 포함: 서버 기본 세팅 런처 ·   │
-  │ AllInOne_v12.3.zip │ 54개 파일    │ 참고      │ 대시보드 · Python 리모컨      │
+  │ ① PaperMC_PC_      │ 약 2.1 MB    │ README   │ 포함: 서버 기본 세팅 런처 ·   │
+  │ AllInOne_v12.3.zip │ 83개 파일    │ 참고      │ 대시보드 · Python 리모컨      │
   │                    │              │          │ 브리지 · 리모컨 웹 화면 ·     │
   │                    │              │          │ mode/pack 변환기 · 진단기 ·   │
   │                    │              │          │ 오라클 클라우드 · 설명서 전부 │
@@ -822,12 +827,12 @@
   │                    │              │          │ Rust 브리지 exe · sandbox_    │
   │                    │              │          │ builder (Extras에 있음)       │
   ├────────────────────┼──────────────┼──────────┼──────────────────────────────┤
-  │ ② crossplay-server-│ 약 2.0 MB    │ README   │ 위 ①과 같은 54개 파일     │
-  │ pack.zip           │ 54개 파일    │ 참고      │ (바이트 동일, 압축 껍데기만   │
+  │ ② crossplay-server-│ 약 2.1 MB    │ README   │ 위 ①과 같은 83개 파일     │
+  │ pack.zip           │ 83개 파일    │ 참고      │ (바이트 동일, 압축 껍데기만   │
   │ (Actions 자동)     │              │          │ 다름). ①을 받으면 필요 없음.  │
   ├────────────────────┼──────────────┼──────────┼──────────────────────────────┤
-  │ ③ CrossPlay_Extras │ 약 11.4 MB   │ README   │ 부가 기능만 48개 파일:        │
-  │ _v12.3.zip         │ 48개 파일    │ 참고      │ 대시보드 · APK · 플러그인 jar │
+  │ ③ CrossPlay_Extras │ 약 11.0 MB   │ README   │ 부가 기능만 77개 파일:        │
+  │ _v12.3.zip         │ 77개 파일    │ 참고      │ 대시보드 · APK · 플러그인 jar │
   │                    │              │          │ · 변환기 · 진단기 · 오라클 ·  │
   │                    │              │          │ 설명서 · sandbox_builder(8개) │
   │                    │              │          │ · 부가기능_구성안내.txt        │
@@ -848,10 +853,22 @@
   │ Plugin_Standalone  │ 3개 파일     │ …10f5     │ ModConverterPlugin-1.0.0.jar │
   │ _v12.3.zip         │ (약 2.6 MB)  │          │ + 소스 zip + 단독판 사용법    │
   │                    │              │          │ 제외: 리모컨·서버 도구 일체   │
+  ├────────────────────┼──────────────┼──────────┼──────────────────────────────┤
+  │ ⑥ PaperMC_Linux_   │ 약 2.1 MB    │ README   │ 🐧 Linux용 (.sh) — PC 통합의 │
+  │ AllInOne_v12.3.zip │ 66개 파일    │ 참고     │ 83개 중 Windows 전용 24개    │
+  │                    │              │          │ (.bat 20·.ps1 3·.github 1)   │
+  │                    │              │          │ 를 빼고 공용 59개를 미러 +   │
+  │                    │              │          │ Linux 전용 7개(.sh 6 +       │
+  │                    │              │          │ LINUX_QUICKSTART.txt).       │
+  │                    │              │          │ .sh 9개 전부 0755 · bash -n. │
+  │                    │              │          │ NeoForge/ViaProxy/Velocity   │
+  │                    │              │          │ 키트(.sh 포함) 그대로 포함.  │
+  │                    │              │          │ 제외: Windows .bat/.ps1 전부.│
   └────────────────────┴──────────────┴──────────┴──────────────────────────────┘
 
   ▸ ③과 ④⑤·개별 자산의 바이트 관계
     · Extras 안의 파일은 AllInOne 안의 같은 이름 파일과 바이트 단위로 같고,
+    · Linux ZIP 의 공용 59개도 PC 통합 패키지와 바이트 단위로 같습니다(문서 동기화 포함).
       APK·JAR·플러그인 설명서는 Release 자산과 동일합니다.
     · 리모컨 단독 ④와 Extras ③의 리모컨 파일(브리지·웹 화면·APK 등)도 바이트 동일.
       → 두 곳에 각각 풀어 브리지를 동시에 켜면 8765 포트가 충돌합니다.
@@ -860,12 +877,13 @@
       __pycache__·예상치 못한 파일 0건 — 단독 ZIP의 모드 변환기 jar 클래스
       버전은 61(Java 17).
 
-4-3. ① PaperMC_PC_AllInOne_v12.3.zip — 54개 파일 전수 사전 (색인)
+4-3. ① PaperMC_PC_AllInOne_v12.3.zip — 83개 파일 전수 사전 (색인)
 --------------------------------------------------------------------------------
-  총 54개 = 기존 실행·설명 등 31개 + 2026-12-23 추가 14개 + 빈 폴더 유지용 .keep 8개 + 참고용 .github 1개.
+  총 83개 = 기존 실행·설명 등 31개 + 2026-12-23 추가 14개 + 빈 폴더 유지용 .keep 8개 + 참고용 .github 1개
+           + 2026-12-23 1단계 NeoForge 26.3 · 자동 ViaProxy · Velocity 2서버 키트 29개(F군).
   ★ 2026-12-23 추가 14개: 0_여기만_누르세요_서버시작.bat(8,000 B) · 0_여기만_누르세요_종료및백업.bat(1,104 B) ·
     1_대시보드_열기.bat(1,508 B) · 3줄_빠른시작.txt(654 B) · tools\oneclick_ctl.ps1(10,906 B) · ai_autotune.bat(4,290 B) ·
-    tools\adaptive_tuner.py(135,333 B) · bat_실행방법.txt(33,344 B) · 세부 설명.txt(이 문서 — Release 자산은 detail_guide_ko.txt).
+    tools\adaptive_tuner.py(135,333 B) · bat_실행방법.txt(33,617 B) · 세부 설명.txt(이 문서 — Release 자산은 detail_guide_ko.txt).
     ★ 2026-12-23 신규 5개(같은 날 최종 통합): update_pack.bat(2,369 B) · tools\safe_updater.py(44,370 B) ·
     ollama_setup_ai.bat(8,408 B) · tools\ollama_vram_helper.py(21,891 B) · Modelfile.crossplay(3,383 B).
 
@@ -874,19 +892,19 @@
      start_server.ps1 · 모바일앱_실행.bat
 
   ── [A군] 설명서·메뉴 (4개 + 별도 이 문서 1개)
-  ① 1순위 설명서.txt (91,060 B)
+  ① 1순위 설명서.txt (98,694 B)
       총괄 길잡이. 3줄 요약·5단계 체크리스트·FAQ 25문항·부록 명령 참조·
       용어 풀이·AI 파이프라인 요약. 처음이면 여기부터. 순수 텍스트(메모장).
       지우지 마세요.
   ② 필수_준비물_및_유의점_가이드.txt (37,744 B)
       준비물 체크리스트·PC 사양·운영 시 주의점·오류 요약표·폴더 구조·
       AI 변환기 요약. 대시보드 [📋 준비물 .txt] 버튼이 이 파일을 엽니다.
-  ③ 주제별 정리.html (1,264,825 B)
+  ③ 주제별 정리.html (1,265,097 B)
       브라우저용 상세 매뉴얼(v12.3). 아코디언 + 검색 + ☰ 28주제 드로어 +
       차오르는 스크롤 진행 바 + 코드 1클릭 복사 버튼. viewer.py 정적 허용
       목록에 등록되어 http://127.0.0.1:8787/주제별%20정리.html 로 열립니다.
       (한글 경로는 퍼센트 인코딩을 unquote 해 비교)
-  ④ PaperMC_AutoServer_Guide.html (1,117,926 B)
+  ④ PaperMC_AutoServer_Guide.html (1,122,422 B)
       PaperMC 개념·스크립트·자동 서버 가이드(브라우저용). 가이드열기.bat이
       이 파일을 엽니다.
   ★ (별도) 이 문서 세부 설명.txt
@@ -1046,13 +1064,86 @@
       워크플로 참고용 사본. 패키지 폴더 안(중첩)이라 GitHub Actions가 실행하지
       않습니다. 저장소 루트 .github\workflows\ 에 있는 것이 실제 동작.
 
-4-4. ③ CrossPlay_Extras_v12.3.zip — 48개 파일 (추가분 중심)
+  ── [F군] NeoForge 26.3 · 26.3 미만 자동 ViaProxy · Velocity 2서버 · AI 패리티 키트 (29개 · 2026-12-23 1단계 신규)
+  F-01 tools\neoforge_config.py (53,785 B)
+      NeoForge 26.3 / 26.3 미만 자동 ViaProxy 설정·시작 스크립트 생성기.
+      26.3: mods\ 에 Geyser-NeoForge + Floodgate-NeoForge, config\Geyser-NeoForge\config.yml
+      (bedrock.port 19132 · transport nethernet · java.auth-type floodgate).
+      26.3 미만: viaproxy_bridge\ (ViaProxy 3.5.1 + Geyser-ViaProxy · 127.0.0.1:25568→25565).
+      자동 설치·다운로드·EULA 동의·방화벽/포트 열기는 하지 않고 kit_plan.json ·
+      STARTUP_ORDER_KO.txt 에 수동 작업만 안내합니다. (1순위 설명서.txt [10] 2절)
+  F-02 tools\parity_loop_neoforge.py (79,650 B)
+      원본 PC 모드 .jar ↔ Bedrock 초안 AI 반복 비교 루프(parity_score 0~100 · 목표 90%).
+      portable / manual_required(셰이더·클라이언트 3D·커스텀 GUI·코어믹스) 정직 분리 ·
+      Bedrock behavior pack · Paper 데이터팩 초안 · PARITY_DIFF_REPORT.md ·
+      TARGET_REACHED / MAX_ROUNDS / STALLED_NO_PROGRESS · API 키 자동 마스킹.
+  F-03 tools\hardware_autotune.py (21,147 B)
+      공용 RAM/CPU 자동 감지 모듈(neoforge_config.py 와 Velocity 키트가 함께 사용).
+      프로필 Low / 16GB Gaming / 16GB Dedicated / High. 표준 라이브러리만 사용.
+  F-04 tools\velocity_dual_server.py (60,158 B)
+      velocity_dual_server\ 폴더(25개 파일)를 다시 만들어 주는 생성기(1.1.0).
+      start_velocity_all.bat/.sh · apply_profile.ps1/.sh · VELOCITY_PINS.json 갱신.
+
+  ▸ velocity_dual_server\ — Velocity 2서버 듀얼 키트 (25개)
+  F-05 velocity_dual_server\start_velocity_all.bat (3,655 B) — Windows 1클릭 런처(순수 ASCII·CRLF).
+      RAM/CPU 자동 감지 → 프로필 적용 → Paper lobby 127.0.0.1:25566 + NeoForge mods
+      127.0.0.1:25567 + Velocity 0.0.0.0:25565 시작(외부 공개 25565/TCP·19132/TCP+UDP 뿐).
+  F-06 velocity_dual_server\start_velocity_all.sh (3,276 B) — Linux용 런처(0755 · bash).
+      Windows .bat 과 같은 역할. 사용: bash velocity_dual_server/start_velocity_all.sh
+  F-07 velocity_dual_server\velocity.toml (1,663 B)
+      Velocity 4.4.1 프론트 프록시 설정(25565 TCP bind · lobby/mods 서버 등록).
+  F-08 velocity_dual_server\forwarding.secret (51 B)
+      자리표시자(REPLACE_WITH_RANDOM_SECRET__RUN_start_velocity_all). 첫 실행 때 무작위
+      48자로 자동 생성·교체되며 화면·로그에 출력하지 않습니다. 절대 공유 금지.
+  F-09 velocity_dual_server\tools\apply_profile.ps1 (8,843 B) — Windows 프로필 적용.
+  F-10 velocity_dual_server\tools\apply_profile.sh (9,289 B) — Linux 프로필 적용(0755).
+      RAM·코어를 읽어 Low / 16GB Gaming / 16GB Dedicated / High 중 선택 →
+      logs\profile_banner.txt · mods_backend\user_jvm_args.txt · 양쪽 server.properties
+      (view/sim/max-players) 조정 · forwarding.secret 첫 생성 · 템플릿 복사.
+  F-11 velocity_dual_server\tools\hardware_autotune.py (21,147 B)
+      키트에 동봉된 하드웨어 감지 사본(tools\hardware_autotune.py 와 같은 규칙).
+  F-12 velocity_dual_server\VELOCITY_QUICKSTART.txt (6,854 B)
+      무설정 하드웨어 자동 튜닝 · 16GB/24GB 프로필 빠른 설명서.
+  F-13 velocity_dual_server\VELOCITY_PINS.json (5,252 B)
+      버전·SHA-256 핀 목록(Velocity 4.4.1 · Geyser-Velocity 2.12.2 build 1351 ·
+      floodgate-velocity · Paper 26.3 · NeoForge 26.3). 자동 다운로드 없음.
+  F-14 velocity_dual_server\VELOCITY_KIT_MANIFEST.json (4,827 B)
+      키트 25개 파일의 생성기 버전·크기·SHA-256 매니페스트.
+  F-15 velocity_dual_server\proxy\VELOCITY_PINS.txt (1,858 B) — proxy\ 에 직접 넣을 파일 핀 안내.
+  F-16 velocity_dual_server\proxy\plugins\PLUGINS_PINS.txt (1,858 B) — proxy\plugins\ 플러그인 핀 안내.
+  F-17 velocity_dual_server\proxy\plugins\Geyser-Velocity\config.yml (1,461 B)
+      Bedrock 19132 TCP+UDP(transport nethernet)를 받아 Velocity 로 넘기는 Geyser 설정.
+  F-18 velocity_dual_server\proxy\plugins\floodgate-velocity\config.yml (473 B)
+      Bedrock 계정을 Java 계정 없이 통과시킵니다(key.pem 은 절대 공유 금지).
+  F-19 velocity_dual_server\lobby_backend\README_BACKEND.txt (689 B) — Paper 26.3 lobby 안내.
+  F-20 velocity_dual_server\lobby_backend\server.properties (680 B) — 127.0.0.1:25566 루프백 전용.
+  F-21 velocity_dual_server\lobby_backend\eula.txt (160 B) — eula=false(직접 동의해야 함).
+  F-22 velocity_dual_server\lobby_backend\config\paper-global.yml.template (390 B)
+      Paper 26.3 modern forwarding 템플릿(start 스크립트가 forwarding.secret 값으로 채움).
+  F-23 velocity_dual_server\mods_backend\README_BACKEND.txt (762 B) — NeoForge 26.3 mods 안내.
+  F-24 velocity_dual_server\mods_backend\server.properties (683 B) — 127.0.0.1:25567 루프백 전용.
+  F-25 velocity_dual_server\mods_backend\eula.txt (160 B) — eula=false(직접 동의해야 함).
+  F-26 velocity_dual_server\mods_backend\user_jvm_args.txt (128 B)
+      NeoForge 힙 기본값(dedicated_16g 6G: -Xms512M/-Xmx6144M) — apply_profile 이 다시 씀.
+  F-27 velocity_dual_server\mods_backend\VELOCITY_FORWARDING_KO.txt (1,453 B)
+      NeoVelocity/NeoForwarding modern forwarding 한국어 안내.
+  F-28 velocity_dual_server\mods_backend\config\neoforwarding-server.toml.template (318 B)
+      NeoForwarding modern forwarding 템플릿(enableForwarding = true).
+  F-29 velocity_dual_server\mods_backend\config\neovelocity-common.toml.template (482 B)
+      NeoVelocity modern forwarding 템플릿(시작 스크립트가 forwarding.secret 값으로 채움).
+
+  ℹ F군 29개 = tools\ 4개 + velocity_dual_server\ 25개. Linux 패키지에는 .bat/.ps1 2개를 뺀
+    23개(+ velocity .sh 2개는 0755)가 그대로 들어갑니다.
+    직접 넣어야 하는 것: proxy\velocity-4.4.1-1.jar · Geyser-Velocity.jar · floodgate-velocity.jar ·
+    lobby_backend\paper-26.3-277.jar · mods_backend NeoForge 26.3 설치 · eula.txt false→true.
+
+4-4. ③ CrossPlay_Extras_v12.3.zip — 77개 파일 (추가분 중심)
 --------------------------------------------------------------------------------
   기본 서버 팩(서버 기본 설정·런처)을 빼고 부가 기능만 모은 ZIP.
   맞춤 설정 ZIP(<서버이름>-crossplay-pack.zip)만 받은 경우에 같은 폴더에
   풀어 덮어쓰기 합니다. AllInOne을 이미 받았다면 필요 없습니다.
 
-  공통 36개(AllInOne과 바이트 동일): 0_여기만_누르세요_서버시작.bat ·
+  공통 65개(AllInOne과 바이트 동일): 0_여기만_누르세요_서버시작.bat ·
     0_여기만_누르세요_종료및백업.bat · 1_대시보드_열기.bat · 3줄_빠른시작.txt ·
     tools\oneclick_ctl.ps1 · ai_autotune.bat · tools\adaptive_tuner.py ·
     1순위 설명서.txt · 세부 설명.txt · bat_실행방법.txt · 주제별 정리.html ·
@@ -1060,8 +1151,10 @@
     viewer.py · dashboard.html · error_advisor.py · mobile_bridge.py · mobile_app.html ·
     bluetooth_bridge.py · mod_converter.py · PC모드_베드락변환_분석기.bat ·
     resource_pack_converter.py · 리소스팩_자동변환.bat · oracle_cloud\ 3개 ·
-    가이드열기.bat · 설명서_바로열기.bat · 모바일앱_실행.bat · 자동진단_실행.bat · 블루투스_실행.bat ·\r\n    update_pack.bat · tools\\safe_updater.py · ollama_setup_ai.bat · tools\\ollama_vram_helper.py · Modelfile.crossplay
-  확장자상 빠진 것: start_all.bat · 서버실행.bat · start_server.ps1 ·
+    가이드열기.bat · 설명서_바로열기.bat · 모바일앱_실행.bat · 자동진단_실행.bat · 블루투스_실행.bat ·
+    update_pack.bat · tools\safe_updater.py · ollama_setup_ai.bat · tools\ollama_vram_helper.py · Modelfile.crossplay ·
+    1단계 키트 29개(F군: tools\neoforge_config.py · parity_loop_neoforge.py · hardware_autotune.py · velocity_dual_server.py · velocity_dual_server\ 25개)
+  빠진 것(18개 = AllInOne 83 − Extras 공통 65): start_all.bat · 서버실행.bat · start_server.ps1 ·
     firewall.bat · remove_firewall.bat · build_exe.bat · manifest.json ·
     icon-*.png · .keep 8개(server\plugins\.keep 포함) · .github\workflows\build-exe.yml
 
@@ -3141,7 +3234,7 @@
   (--summary)을 만드는 Rust 단일 바이너리. JAR 안 파일을 디스크로 추출하거나
   원본을 바꾸지 않습니다.
   ※ 이 도구는 별도 프로젝트(jar-scan-rs)로 관리되며, Release v12.3의
-    17개 자산과 5개 패키지에는 들어 있지 않습니다. Windows용 exe도 미리
+    18개 자산과 6개 패키지(PC·Linux)에는 들어 있지 않습니다. Windows용 exe도 미리
     빌드돼 있지 않으니(GitHub Actions 또는 Rust 직접 빌드) 필요한 분만 별도로
     받아 쓰세요.
   감지 로더: fabric.mod.json(Quilt 포함 quilt.mod.json) / META-INF/mods.toml /
@@ -3287,7 +3380,7 @@
     로그·알림을 원격으로 보고 관리하는 선택용 리모컨입니다. 없어도 PC
     기능은 전부 쓸 수 있습니다.
   · 어디서 받나: PaperMC_Remote_Standalone_v12.3.zip(13개 파일) 안, 또는
-    CrossPlay_Extras_v12.3.zip(48개 파일) 안, 또는 Release 자산(PaperMC_Remote_v12.3.apk).
+    CrossPlay_Extras_v12.3.zip(77개 파일) 안, 또는 Release 자산(PaperMC_Remote_v12.3.apk).
   · 앱 화면: Material 3 · Jetpack Compose 매트 UI. 하단 5탭
     대시보드 / 알림 / 로그 / 튜너 / AI 제어, MC 모노그램 헤더, 상태 칩(온라인/대기/오프라인),
     2×2 지표 타일, 다크 로그 콘솔(테마 무관), ModalBottomSheet 연결 설정
@@ -4635,6 +4728,14 @@
      사용자 PC의 다양한 JDK·Paper 버전에서의 재현은 미확인
   □ Windows Smart App Control · SmartScreen · Defender 창의 실제 문구·동작은
      Windows 버전마다 다를 수 있음(공개 문서·Microsoft FAQ 기준 정리)
+  □ NeoForge 26.3 / ViaProxy 3.5.1 / Velocity 4.4.1 / Geyser-Velocity / Floodgate-Velocity
+     실제 서버 런타임 접속 · 인게임 `/server lobby` ↔ `/server mods` 이동 · NeoForge
+     modern forwarding 핸드셰이크 (설정·스크립트 생성과 mock 테스트까지만 확인)
+  □ velocity_dual_server\start_velocity_all.bat / .sh · apply_profile.ps1 / .sh 의
+     실제 Windows·Linux 실행(자동 프로필 적용·forwarding.secret 자동 생성) —
+     .sh 는 bash -n · Linux 패키지 검증까지만, .bat 은 정적 검사까지만 확인
+  □ Linux 패키지의 실제 Linux 서버 런타임(시스템 Java 21 · ufw 실제 적용 · viewer.py
+     브라우저 화면)은 이 환경에서 확인 불가 — bash -n · mock 실행 · 라이브 viewer 통합까지만 확인
 
   ※ 실제로 막히면: 창에 뜬 오류 메시지를 그대로 확인하거나
      자동진단_실행.bat → logs\error_reports\ 최신 리포트를 확인하세요.
@@ -4716,15 +4817,68 @@
       tools\ollama_vram_helper.py. 사용: AI 제어판 → API / 로컬 LLM 연동 →
       제공자 Ollama → 모델 crossplay-admin.
 
+13-12. NeoForge 26.3 · 자동 ViaProxy · Velocity 2서버 · AI 패리티 루프 (2026-12-23 1단계 신규)
+--------------------------------------------------------------------------------
+
+  ■ 13-12-1. 웹 — "서버 엔진 · 듀얼 서버 선택" 카드 (src/components/NeoForgeVelocityCard.tsx)
+    · 서버 빌더의 기본 카드 아래에 선택 필 3개가 생겼습니다.
+        ① PaperMC        — 기본 · 플러그인 (기존 흐름 100% 그대로)
+        ② NeoForge 26.3  — 모드 서버 · mods\ 폴더
+        ③ Velocity 2서버 — mods + plugins 동시 · RAM 자동 조절
+    · MC 버전이 26.3 미만이면 ViaProxy + Geyser-ViaProxy 자동 브리지 안내 배너가 나타납니다.
+    · 상세 2개(포트 격리·버전 매트릭스 / parity_score 루프·클라이언트 모드 한계)는
+      `자세한 설명 보기` 뒤로 기본 접힘 · 엔진을 바꾸면 다시 접힙니다. 복사 버튼은 44px+.
+    · 엔진 선택은 화면 안에서만 쓰는 안내용이며 ZIP 생성·EULA 가드·미리보기 탭은
+      기존 PaperMC 흐름 그대로입니다.
+
+  ■ 13-12-2. tools\neoforge_config.py — NeoForge 26.3 / ViaProxy 자동 연결
+    · 26.3 (직접 연결): mods\ 에 Geyser-NeoForge(2.12.2 build 1351) + Floodgate-NeoForge(2.2.7-b69),
+      config\Geyser-NeoForge\config.yml 에 bedrock.port 19132 · transport nethernet ·
+      java.auth-type floodgate. 포트: Java 25565/TCP · Bedrock 19132/TCP+UDP.
+    · 26.3 미만(1.21.11·1.21.8·1.20.4·1.20.1 …): viaproxy_bridge\ (ViaProxy 3.5.1 +
+      Geyser-ViaProxy · viaproxy.yml 127.0.0.1:25568 → 127.0.0.1:25565 · start_viaproxy.bat) 생성.
+    · 자동으로 하지 않는 것: NeoForge 서버 설치 · jar 다운로드 · EULA 동의(항상 eula=false) ·
+      방화벽/공유기 포트 열기 · key.pem 복사. 필요한 수동 작업은 kit_plan.json ·
+      STARTUP_ORDER_KO.txt 에 적힙니다.
+
+  ■ 13-12-3. velocity_dual_server\ — Velocity 2서버 (25개 파일)
+    · 구조: 친구 → 25565/TCP(Java) · 19132/TCP+UDP(Bedrock NetherNet) → Velocity 4.4.1 프록시
+          ├─ lobby = 127.0.0.1:25566 Paper 26.3      ← 게임에서 /server lobby
+          └─ mods  = 127.0.0.1:25567 NeoForge 26.3   ← 게임에서 /server mods
+    · 실행: Windows start_velocity_all.bat 더블클릭 / Linux bash velocity_dual_server/start_velocity_all.sh
+    · apply_profile.ps1 / .sh 가 RAM·코어를 감지해 Low / 16GB Gaming / 16GB Dedicated / High
+      프로필을 적용(logs\profile_banner.txt · user_jvm_args.txt · 양쪽 server.properties).
+    · forwarding.secret 은 자리표시자만 있고 첫 실행 때 무작위 48자로 생성(화면·로그 미출력).
+    · 직접 넣어야 하는 것: velocity-4.4.1-1.jar · Geyser-Velocity.jar · floodgate-velocity.jar ·
+      paper-26.3-277.jar · mods_backend NeoForge 26.3 설치 · eula.txt false→true · Java 25+.
+    · 자세한 안내: velocity_dual_server\VELOCITY_QUICKSTART.txt · VELOCITY_PINS.json.
+
+  ■ 13-12-4. tools\parity_loop_neoforge.py — AI 반복 패리티 루프
+    · 원본 .jar 를 portable / manual_required(셰이더·클라이언트 3D·커스텀 GUI·코어믹스)로
+      정직하게 나누고, Bedrock behavior pack · Paper 데이터팩 초안을 만든 뒤 AI 가 부족분을
+      채우고 다시 비교·채점합니다. parity_score 0~100%(목표 90%) ·
+      TARGET_REACHED / MAX_ROUNDS / STALLED_NO_PROGRESS · PARITY_DIFF_REPORT.md.
+    · 제공자: gemini · deepseek · openai · claude · ollama(crossplay-admin) · lmstudio · mock.
+      API 키는 환경변수로만 받고 리포트·초안·로그에 남기지 않습니다(마스킹).
+
+  ■ 13-12-5. tools\hardware_autotune.py — 공용 하드웨어 자동 감지
+    · Linux /proc/meminfo · Windows GlobalMemoryStatusEx → wmic → powershell 폴백 · CPU 코어.
+    · neoforge_config.py 와 velocity_dual_server\tools\hardware_autotune.py 가 같은 규칙을 씁니다.
+
+  ■ 13-12-6. 정직한 한계
+    · 실제 NeoForge/ViaProxy/Velocity/Geyser/Floodgate 인게임 접속 · Windows .bat/.ps1 ·
+      Linux .sh 실행은 이 환경에서 미검증입니다(정적 검사·bash -n · mock 테스트까지만).
+    · jar 자동 다운로드 0건 · EULA 자동 동의 0건 · 방화벽 자동 변경 0건.
+
 13-10. 문서 정보
 --------------------------------------------------------------------------------
   · 파일: 세부 설명.txt (UTF-8 · BOM 없음 · CRLF 줄바꿈)
-  · 대상: CrossPlay Forge v12.3 (PC 통합 패키지 · Extras · 단독 2종 ·
+  · 대상: CrossPlay Forge v12.3 (PC 통합 패키지 · Linux 통합 패키지 · Extras · 단독 2종 ·
     APK v1.2.0 · ModConverterPlugin v1.0.0 · Rust 브리지 · jar-scan-rs v1.0.0 ·
     sandbox_builder v1.0.0)
   · 기준일: 2026-12-23 (KST)
   · 근거: 저장소 crossplay-forge-repo(v12.3) README · CHANGELOG ·
-    ANTIGRAVITY_HANDOFF · server-pack 54개 파일 · modconverter-plugin 소스 ·
+    ANTIGRAVITY_HANDOFF · server-pack 83개 파일 · modconverter-plugin 소스 ·
     papermc-bridge-rs 소스 · ws-standalone/ws-profiles/ws-guides 산출물 ·
     papermc-remote-android 소스 · jar-scan-rs · mod-sandbox-builder.
   · 이 문서는 1순위 설명서.txt · 주제별 정리.html · 필수_준비물_및_유의점_
