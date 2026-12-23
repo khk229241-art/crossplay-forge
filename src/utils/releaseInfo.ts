@@ -37,6 +37,29 @@ export const QUICKSTART_HTML_URL = `${import.meta.env.BASE_URL}PaperMC_v12.2_Qui
  */
 export const TOPIC_GUIDE_HTML_URL = `${import.meta.env.BASE_URL}guides/topic-guide.html`;
 export const AUTO_SERVER_GUIDE_HTML_URL = `${import.meta.env.BASE_URL}guides/auto-server-guide.html`;
+/**
+ * GitHub Pages(`.io`)에서 클릭 한 번으로 열리는 보안·바로가기·주제별 HTML 가이드.
+ * - public/guides/security-and-guide.html
+ * - #windows-security / #smart-app-control / #achievements / #live-reload 등 해시 앵커로 주제 자동 펼침
+ */
+export const SECURITY_GUIDE_HTML_URL = `${import.meta.env.BASE_URL}guides/security-and-guide.html`;
+
+/**
+ * 단독 배포 ZIP 2종(v12.3 신규) — 원하는 기능만 따로 받을 때 사용.
+ * 통합 패키지(PaperMC_PC_AllInOne_v12.3.zip)에는 둘 다 들어 있으므로, 통합 패키지를 이미 받았다면 필요 없습니다.
+ */
+export const REMOTE_STANDALONE_ZIP_FILE = 'PaperMC_Remote_Standalone_v12.3.zip';
+export const REMOTE_STANDALONE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/${REMOTE_STANDALONE_ZIP_FILE}`;
+export const REMOTE_STANDALONE_ZIP_SIZE_BYTES = 9781677;
+export const REMOTE_STANDALONE_ZIP_SIZE_LABEL = '9.3 MB';
+export const REMOTE_STANDALONE_ZIP_SHA256 =
+  '9c9acf1d0e359f274619fcd7ea79eca7de571aeab6991c3954906f85af57f612';
+export const MODCONVERTER_STANDALONE_ZIP_FILE = 'ModConverterPlugin_Standalone_v12.3.zip';
+export const MODCONVERTER_STANDALONE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/${MODCONVERTER_STANDALONE_ZIP_FILE}`;
+export const MODCONVERTER_STANDALONE_ZIP_SIZE_BYTES = 2722940;
+export const MODCONVERTER_STANDALONE_ZIP_SIZE_LABEL = '2.6 MB';
+export const MODCONVERTER_STANDALONE_ZIP_SHA256 =
+  '3e97cd3cf400c77f152596429986f3a7d3ae61f61337b15fbf257069a56410f5';
 export const PLUGIN_JAR_FILE = 'ModConverterPlugin-1.0.0.jar';
 export const PLUGIN_JAR_URL = `${RELEASE_DOWNLOAD_BASE}/${PLUGIN_JAR_FILE}`;
 export const PLUGIN_SOURCE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/ModConverterPlugin-1.0.0-source.zip`;
@@ -49,6 +72,8 @@ export const COMPARE_DIAGRAM_URL = `${import.meta.env.BASE_URL}images/java-vs-be
 export type ReleaseAssetKind =
   | 'pc-zip'
   | 'extras-zip'
+  | 'standalone-remote'
+  | 'standalone-modconverter'
   | 'android-apk'
   | 'plugin-jar'
   | 'source-zip'
@@ -97,6 +122,30 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
       '부가 기능 전용 ZIP (맞춤 설정 ZIP만 받은 분용, 2026-12-23 갱신 — HTTP 500 컨텍스트 감지 보강) — 기본 서버 팩(start_server.ps1 · start-server.bat · server.properties 등)은 빼고 대시보드(viewer.py · dashboard.html) · 모바일 리모컨 앱(PaperMC_Remote_v12.3.apk) · 모드 변환기 플러그인(ModConverterPlugin-1.0.0.jar) · 오라클 클라우드 연동 · 상세 설명서(☰ 28주제 검색 메뉴) · 로컬 샌드박스 빌더(sandbox_builder/ — javac 자동 빌드·AI 재수정 러너 + paper_bridge 샘플) · 부가기능_구성안내.txt 만 모은 34개 파일 (맞춤 설정 ZIP과 같은 폴더에 풀면 겹치는 파일 덮어쓰기로 합쳐짐)',
     url: PC_EXTRAS_ZIP_URL,
     kind: 'extras-zip',
+  },
+  {
+    id: 'remote-standalone',
+    displayName: REMOTE_STANDALONE_ZIP_FILE,
+    fileName: REMOTE_STANDALONE_ZIP_FILE,
+    sizeLabel: REMOTE_STANDALONE_ZIP_SIZE_LABEL,
+    sizeBytes: REMOTE_STANDALONE_ZIP_SIZE_BYTES,
+    sha256: REMOTE_STANDALONE_ZIP_SHA256,
+    description:
+      '📦 리모컨 단독 — 휴대폰 리모컨만 필요할 때. PaperMC_Remote_v12.3.apk(v1.2.0) + Rust 브리지 3종(Windows/Linux x86_64/Linux ARM64) + mobile_bridge.py·bluetooth_bridge.py + mobile_app.html(PWA) + 실행 .bat 2개 + 리모컨_단독_설치및사용법.txt (13개 파일). 서버 본체·모드 변환기·대시보드 없음. 통합 패키지에는 이미 포함',
+    url: REMOTE_STANDALONE_ZIP_URL,
+    kind: 'standalone-remote',
+  },
+  {
+    id: 'modconverter-standalone',
+    displayName: MODCONVERTER_STANDALONE_ZIP_FILE,
+    fileName: MODCONVERTER_STANDALONE_ZIP_FILE,
+    sizeLabel: MODCONVERTER_STANDALONE_ZIP_SIZE_LABEL,
+    sizeBytes: MODCONVERTER_STANDALONE_ZIP_SIZE_BYTES,
+    sha256: MODCONVERTER_STANDALONE_ZIP_SHA256,
+    description:
+      '📦 모드 변환기 단독 — 서버 플러그인만 필요할 때. ModConverterPlugin-1.0.0.jar + ModConverterPlugin-1.0.0-source.zip(소스 · 선택) + ModConverterPlugin_설치및사용법.txt(단독판) (3개 파일). plugins/ 폴더에 JAR만 넣으면 파이썬 없이 /modconvert 사용. 리모컨·서버 실행 도구 없음. 통합 패키지에는 이미 포함',
+    url: MODCONVERTER_STANDALONE_ZIP_URL,
+    kind: 'standalone-modconverter',
   },
   {
     id: 'android-remote',
@@ -243,6 +292,9 @@ export const RELEASE_PORTS: Array<{ port: string; proto: string; label: string }
 ];
 
 export const RELEASE_HIGHLIGHTS: string[] = [
+  '🛡️ 보안·바로가기·주제별 가이드 HTML (신규) — guides/security-and-guide.html: 10개 주제 아코디언(브라우저→CMD 원리 · .bat→.exe 3가지 · Windows 보안 바로가기 URI 4종(windowsdefender:// · ms-settings:windowsdefender) · SmartScreen · 스마트 앱 컨트롤 · Defender 폴더 제외 · Bedrock 도전과제 원리 · 실시간 적용 vs 재시작 비교표 · 단독 배포 2종 · 프로필/프리셋 4종) · 1클릭 복사 · 해시 앵커 자동 펼침 · 외부 CDN 0 · 390px/1280px 대응',
+  '💾 프로필 저장·불러오기 (신규) — 서버 빌더 하단 패널에서 설정을 .crossplay-profile.json 으로 내보내기/불러오기(최대 512KB · 엄격 검증 · 한국어 오류 · 비밀값·EULA·JAR 미저장) · 기본 리소스팩 프리셋 4종(감마 Fullbright · 나이트 비전 대안 · 공학/자동화 · UI 최적화) · 실시간 적용 vs 서버 재시작 탭 표',
+  '📦 단독 배포 2종 (신규) — PaperMC_Remote_Standalone_v12.3.zip(리모컨 전용 13개 파일 · 9.3 MB) · ModConverterPlugin_Standalone_v12.3.zip(모드 변환기 플러그인 전용 3개 파일 · 2.6 MB). 통합 패키지에는 둘 다 포함되어 있어 원하는 것만 따로 받을 때만 쓰면 됩니다',
   '🧭 ☰ 전체 도움말·문제 해결 메뉴 (신규) — 우상단 ☰ 버튼으로 28개 미세 주제를 실시간 검색(한글 부분검색 · 동의어 · 에러 코드 매칭) · 카테고리 칩 8개 · 항목 펼침 + 1클릭 복사. 웹 앱과 오프라인 HTML 설명서 2종에 동일 적용.',
   '📖 GitHub Pages HTML 뷰어 정리 — guides/topic-guide.html · guides/auto-server-guide.html (ASCII 파일명으로 코드 화면 없이 웹 화면 바로 열기) · 웹 앱 TopBar·ReleaseDownload·AI 탭에 바로 열기 버튼 · 여백·행간·제목 위계 정돈.',
   '🤖 AI 모드 변환기 탭 (신규) — 왕초보 명령어 생성기(실행 환경·출력 모드 5종·프로바이더·복합 라우팅·예산 6종) + 1클릭 복사 · 필수 vs 선택 체크리스트 · Java(PC) vs Bedrock(모바일) 비교 예시 도식 · 5단계 AI 파이프라인/90% 기준선/무거운 모드 판별(UNCONVERTIBLE_STOP) 안내 · 설명서·플러그인 다운로드 링크',

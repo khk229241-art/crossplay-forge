@@ -1,6 +1,10 @@
 import { Download, ExternalLink, FileArchive, FileText, Package, Puzzle, Smartphone } from 'lucide-react';
 import {
   AUTO_SERVER_GUIDE_HTML_URL,
+  MODCONVERTER_STANDALONE_ZIP_FILE,
+  MODCONVERTER_STANDALONE_ZIP_SHA256,
+  MODCONVERTER_STANDALONE_ZIP_SIZE_LABEL,
+  MODCONVERTER_STANDALONE_ZIP_URL,
   PC_EXTRAS_ZIP_SIZE_LABEL,
   QUICKSTART_HTML_URL,
   RELEASE_ASSETS,
@@ -9,6 +13,11 @@ import {
   RELEASE_PORTS,
   RELEASE_TAG,
   RELEASE_URL,
+  REMOTE_STANDALONE_ZIP_FILE,
+  REMOTE_STANDALONE_ZIP_SHA256,
+  REMOTE_STANDALONE_ZIP_SIZE_LABEL,
+  REMOTE_STANDALONE_ZIP_URL,
+  SECURITY_GUIDE_HTML_URL,
   TOPIC_GUIDE_HTML_URL,
   type ReleaseAssetKind,
 } from '../utils/releaseInfo';
@@ -17,6 +26,8 @@ import { SmartAppControlNotice } from './SmartAppControlNotice';
 function AssetIcon({ kind }: { kind: ReleaseAssetKind }) {
   if (kind === 'pc-zip') return <Package className="h-[18px] w-[18px]" aria-hidden="true" />;
   if (kind === 'extras-zip') return <FileArchive className="h-[18px] w-[18px]" aria-hidden="true" />;
+  if (kind === 'standalone-remote') return <Smartphone className="h-[18px] w-[18px]" aria-hidden="true" />;
+  if (kind === 'standalone-modconverter') return <Puzzle className="h-[18px] w-[18px]" aria-hidden="true" />;
   if (kind === 'source-zip') return <Package className="h-[18px] w-[18px]" aria-hidden="true" />;
   if (kind === 'android-apk') return <Smartphone className="h-[18px] w-[18px]" aria-hidden="true" />;
   if (kind === 'plugin-jar') return <Puzzle className="h-[18px] w-[18px]" aria-hidden="true" />;
@@ -52,7 +63,8 @@ export function ReleaseDownload() {
             리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 상세 설명서만 모은
             CrossPlay_Extras_v12.3.zip({PC_EXTRAS_ZIP_SIZE_LABEL})을 추가로 받으세요. 서버에 단독으로 넣을 모드 변환
             플러그인이 필요하면 ModConverterPlugin-1.0.0.jar(201 KB)를 받아 plugins/ 폴더에
-            넣으세요. 나머지 설명서·브리지는 선택이며, ZIP · APK · JAR 실행 파일은 저장소에 커밋하지 않고
+            넣으세요. 리모컨만 · 모드 변환기만 따로 필요하면 아래 단독 배포 2종을 받으세요(통합 패키지에는 둘 다
+            포함). 나머지 설명서·브리지는 선택이며, ZIP · APK · JAR 실행 파일은 저장소에 커밋하지 않고
             GitHub Release {RELEASE_TAG} 자산으로만 배포합니다.
           </p>
         </div>
@@ -105,7 +117,94 @@ export function ReleaseDownload() {
             자동 서버 가이드 (웹 화면)
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
+          <a
+            href={SECURITY_GUIDE_HTML_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="release-guide-security"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-hairline bg-white px-3 text-xs font-bold text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 sm:min-h-9"
+          >
+            보안·바로가기 가이드 (웹 화면)
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
         </span>
+      </div>
+
+      {/* 단독 배포 2종 — 원하는 기능만 따로 받을 때 (뭘 받아야 하는지 한눈에 구분) */}
+      <div
+        className="rounded-xl border border-hairline bg-slate-50/60 p-3 sm:p-4"
+        data-testid="release-standalone-block"
+      >
+        <p className="text-xs font-semibold text-slate-700">
+          📦 단독 배포 2종 —{' '}
+          <span className="font-normal text-slate-500">
+            리모컨만 / 모드 변환기만 따로 받고 싶을 때만 받으세요. 통합 패키지(PaperMC_PC_AllInOne_v12.3.zip)에는
+            둘 다 들어 있어 이미 받았다면 필요 없습니다.
+          </span>
+        </p>
+        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <a
+            href={REMOTE_STANDALONE_ZIP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="release-standalone-remote"
+            className="group flex min-w-0 flex-col gap-1 rounded-lg border border-hairline bg-white p-3 transition-colors hover:border-emerald-300 hover:bg-emerald-50/60"
+          >
+            <span className="flex items-start justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
+                <Smartphone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                리모컨 단독
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700 group-hover:underline">
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                다운로드
+              </span>
+            </span>
+            <span className="break-all font-mono text-[11px] font-semibold text-slate-900">
+              {REMOTE_STANDALONE_ZIP_FILE}
+            </span>
+            <span className="text-xs leading-relaxed text-slate-600">
+              휴대폰 리모컨만 필요할 때 — 앱 v1.2.0 APK + Rust/Python/블루투스 브리지 + 웹 화면 + 설치·사용법(13개 파일).{' '}
+              서버 본체·모드 변환기·대시보드 없음.
+            </span>
+            <span className="text-[11px] tabular-nums text-slate-500">{REMOTE_STANDALONE_ZIP_SIZE_LABEL}</span>
+            <span className="break-all font-mono text-[10px] leading-relaxed text-slate-400" title="SHA-256">
+              SHA-256 {REMOTE_STANDALONE_ZIP_SHA256}
+            </span>
+          </a>
+          <a
+            href={MODCONVERTER_STANDALONE_ZIP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="release-standalone-modconverter"
+            className="group flex min-w-0 flex-col gap-1 rounded-lg border border-hairline bg-white p-3 transition-colors hover:border-emerald-300 hover:bg-emerald-50/60"
+          >
+            <span className="flex items-start justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
+                <Puzzle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                모드 변환기 단독
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700 group-hover:underline">
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                다운로드
+              </span>
+            </span>
+            <span className="break-all font-mono text-[11px] font-semibold text-slate-900">
+              {MODCONVERTER_STANDALONE_ZIP_FILE}
+            </span>
+            <span className="text-xs leading-relaxed text-slate-600">
+              서버 플러그인만 필요할 때 — ModConverterPlugin-1.0.0.jar + 소스 ZIP + 단독판 설치·사용법(3개 파일).{' '}
+              plugins/ 폴더에 JAR만 넣으면 파이썬 없이 /modconvert 사용. 리모컨·서버 도구 없음.
+            </span>
+            <span className="text-[11px] tabular-nums text-slate-500">{MODCONVERTER_STANDALONE_ZIP_SIZE_LABEL}</span>
+            <span className="break-all font-mono text-[10px] leading-relaxed text-slate-400" title="SHA-256">
+              SHA-256 {MODCONVERTER_STANDALONE_ZIP_SHA256}
+            </span>
+          </a>
+        </div>
+        <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+          리모컨과 모드 변환기는 서로 독립적이라 원하는 것만 단독으로 받아 쓸 수 있습니다.
+        </p>
       </div>
 
       {/* 리모컨 앱 역할 1줄 명확화 */}

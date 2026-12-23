@@ -10,6 +10,18 @@ CrossPlay Forge / PaperMC Crossplay 패키지의 주요 변경 사항을 버전�
 
 ## [v12.3] — 2026-12-22 (2026-12-23 필터 확장 · 모던 UI · 부가 기능 ZIP/모달 갱신)
 
+### Added — 📦 2026-12-23 단독 배포 2종 · 보안·바로가기 가이드 HTML · 프로필 저장/불러오기 · 기본 프리셋/실시간 적용 표
+
+- **단독 배포 ZIP 2종 (Release `v12.3` 자산 15개로 확장)**
+  - `PaperMC_Remote_Standalone_v12.3.zip` — **9,781,677 B** (약 9.3 MB) · SHA-256 `9c9acf1d0e359f274619fcd7ea79eca7de571aeab6991c3954906f85af57f612` · 13개 파일. 휴대폰 리모컨만 필요할 때: `PaperMC_Remote_v12.3.apk`(v1.2.0) + Rust 브리지 3종 + `mobile_bridge.py`·`bluetooth_bridge.py` + `mobile_app.html`(PWA) + `모바일앱_실행.bat`·`블루투스_실행.bat` + `리모컨_단독_설치및사용법.txt`. 서버 본체·모드 변환기·대시보드 없음.
+  - `ModConverterPlugin_Standalone_v12.3.zip` — **2,722,940 B** (약 2.6 MB) · SHA-256 `3e97cd3cf400c77f152596429986f3a7d3ae61f61337b15fbf257069a56410f5` · 3개 파일. 모드 변환기 플러그인만 필요할 때: `ModConverterPlugin-1.0.0.jar` + `ModConverterPlugin-1.0.0-source.zip` + 단독판 `ModConverterPlugin_설치및사용법.txt`. 리모컨·서버 실행 도구 없음.
+  - 두 ZIP 모두 통합 패키지(`PaperMC_PC_AllInOne_v12.3.zip`)에 이미 포함되어 있고 서로 독립적입니다. `releaseInfo.ts` (`REMOTE_STANDALONE_ZIP_*` · `MODCONVERTER_STANDALONE_ZIP_*`) 와 `ReleaseDownload.tsx` 에 "뭘 받아야 하는지" 구분 카드(`release-standalone-remote` · `release-standalone-modconverter`)로 연결했습니다.
+- **보안·바로가기·주제별 가이드 HTML — `public/guides/security-and-guide.html`** — 128,370 B · SHA-256 `94c7eabab5b5dd60976389eec739ad31e3021eaf74de14102b3896120b98c159` · 단일 파일 · 외부 CDN 0 · 390px/1280px 대응 · 다크/라이트 자동 · 10개 주제 아코디언(`#browser-cmd` `#bat-to-exe` `#windows-security` `#smartscreen` `#smart-app-control` `#defender` `#achievements` `#live-reload` `#standalone-downloads` `#profiles`, 해시 앵커 자동 펼침) · `windowsdefender://` · `windowsdefender://appbrowser/` · `windowsdefender://threat/` · `ms-settings:windowsdefender` URI 버튼 4종 · 1클릭 복사 버튼 32개. Pages URL: <https://khk229241-art.github.io/crossplay-forge/guides/security-and-guide.html>. `releaseInfo.ts` `SECURITY_GUIDE_HTML_URL` → `ReleaseDownload.tsx`(`release-guide-security`) · `HelpMenuDrawer.tsx`(`help-guide-security`) · `README.md` 링크 추가.
+- **프로필 저장·불러오기 — `src/utils/profileIO.ts` · `src/components/ProfileAndPacksPanel.tsx`** — 서버 빌더 하단에 패널 추가(`ServerBuilderView.tsx` 패치). `crossplay-forge-profile/v1` 스키마를 `.crossplay-profile.json`(최대 512KB)으로 내보내기/불러오기 · 엄격 검증(필수 9개 · 포트 범위 · 포트 중복 거부 · enum 검사 · 카탈로그 호환 경고) · 한국어 오류 코드(`INVALID_JSON` · `NOT_A_PROFILE` · `UNSUPPORTED_VERSION` · `MISSING_FIELDS` · `INVALID_FIELD` · `PROFANITY_BLOCKED` · `FILE_TOO_LARGE` · `READ_FAILED`) · 비밀값·EULA·JAR·publicHost 미저장 · 불러오기 시 비속어 재검사 · 안전 병합(`applyProfileToConfig`).
+- **기본 리소스팩 프리셋 4종 + FAQ — `src/data/defaultPacks.ts`** — `fullbright-gamma`(감마 Fullbright) · `server-night-vision`(나이트 비전 대안) · `engineering-automation`(공학·자동화) · `ui-optimization-base`(GeyserOptionalPack 공식 URL · 도전과제 유지 배지). 패널에 프리셋 카드(프로필에 포함 선택, `crossplay_forge_profile_extras_v1`)와 FAQ 3개.
+- **실시간 적용 vs 서버 재시작 메타데이터 — `src/utils/applyModeInfo.ts`** — 설정·플러그인·리소스팩·프리셋별 적용 방식 배지, 운영 명령 치트시트, `/reload` 주의 문구(`RELOAD_CAVEAT` — `/geyser reload` 는 접속자 강퇴, 데이터팩·server.properties 는 재시작 필요).
+- **검증** — `tsc --noEmit` 0 · `vite build --base=/crossplay-forge/` 성공(1721 모듈, `dist/guides/security-and-guide.html` 생성 확인) · 프로필 IO·프리셋·적용 방식 테스트 **61/61** · Release `v12.3` 자산 15개 비로그인 GET **15/15 HTTP 200** 및 크기·SHA-256 일치.
+
 ### Fixed — 🛠️ 2026-12-23 웹·변환기 후속 점검 (Antigravity 인수인계 `a71b666`·`d2374f5` 점검 후 보강)
 
 - **HTTP 500 컨텍스트 초과 감지 (로컬 LLM 실서버 대응)** — 실제 Ollama · LM Studio 가 컨텍스트 창/VRAM 초과 시 HTTP `500` + `context length` · `num_ctx` 문구를 보내는 경우를 `CONTEXT_LIMIT_EXCEEDED` + 한국어 해결 안내로 분류합니다(`server-pack/mod_converter.py` `_context_overflow_detail` · Extras `sandbox_builder/sandbox_builder.py` `_post_json`). **마커가 있을 때만** 500 을 컨텍스트 초과로 보고, 마커 없는 일반 500 은 기존처럼 HTTP 500 서버 오류로 유지합니다. 400/413/422 기존 판별은 그대로.

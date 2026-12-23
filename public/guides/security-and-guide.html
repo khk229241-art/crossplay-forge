@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="CrossPlay Forge v12.3 보안·바로가기·주제별 독립 가이드 — Windows 보안 설정 바로가기(URI), SmartScreen·스마트 앱 컨트롤·Defender 안전한 대응, .bat→.exe 3가지, Bedrock 도전과제 원리, 실시간 적용 vs 재시작 비교표, 단독 배포 선택, 프로필 저장·불러오기.">
+<title>보안·바로가기·주제별 가이드 — CrossPlay Forge v12.3</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+  :root {
+    --bg: #070d18;
+    --bg2: #0b1322;
+    --card: #111c30;
+    --card2: #0d1626;
+    --border: #24344f;
+    --text: #eef4fb;
+    --muted: #9db0c9;
+    --accent: #34d399;
+    --accent-ink: #04241a;
+    --blue: #38bdf8;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --chip: #13223a;
+    --code-bg: #050a14;
+    --code-top: #0a1730;
+    --code-text: #d7f7ea;
+    --shadow: 0 18px 50px rgba(0, 0, 0, .35);
+    --radius: 16px;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f2f6fb;
+      --bg2: #ffffff;
+      --card: #ffffff;
+      --card2: #f7fafd;
+      --border: #cfdbea;
+      --text: #0f1a2b;
+      --muted: #54677f;
+      --accent: #047857;
+      --accent-ink: #ffffff;
+      --blue: #0369a1;
+      --amber: #b45309;
+      --red: #b91c1c;
+      --chip: #e8f0fb;
+      --code-bg: #0b1424;
+      --code-top: #10203a;
+      --code-text: #d7f7ea;
+      --shadow: 0 18px 50px rgba(15, 35, 70, .12);
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    background-image:
+      radial-gradient(1100px 480px at 12% -8%, rgba(56, 189, 248, .14), transparent 60%),
+      radial-gradient(900px 420px at 100% 0%, rgba(52, 211, 153, .12), transparent 55%);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: "Malgun Gothic", "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    font-size: 16px;
+    line-height: 1.68;
+    letter-spacing: -.01em;
+    overflow-wrap: anywhere;
+  }
+  a { color: var(--blue); }
+  button { font-family: inherit; }
+  [hidden] { display: none !important; }
+  .skip {
+    position: absolute; left: -9999px; top: 0; z-index: 100;
+    background: var(--accent); color: var(--accent-ink); padding: 10px 14px; border-radius: 0 0 10px 0; font-weight: 800;
+  }
+  .skip:focus { left: 0; }
+
+  /* ── 상단 바 ── */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  @supports not (background: color-mix(in srgb, red 50%, blue)) {
+    .topbar { background: var(--bg); }
+  }
+  .topbar-in {
+    max-width: 1080px; margin: 0 auto; padding: 9px 14px;
+    display: flex; align-items: center; gap: 10px; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; min-width: 0; text-decoration: none; color: var(--text); }
+  .brand-logo {
+    width: 32px; height: 32px; border-radius: 9px; flex: 0 0 auto;
+    background: linear-gradient(135deg, var(--blue), var(--accent));
+    color: #04241a; display: grid; place-items: center; font-weight: 900; font-size: .82rem;
+  }
+  .brand-txt { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+  .brand-txt b { font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-txt span { font-size: .7rem; color: var(--muted); white-space: nowrap; }
+  .top-actions { display: flex; gap: 6px; flex: 0 0 auto; }
+  .top-actions a {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 36px; padding: 6px 10px; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    text-decoration: none; font-size: .76rem; font-weight: 800; white-space: nowrap;
+  }
+  .top-actions a:hover { border-color: var(--blue); color: var(--blue); }
+  .top-actions .home { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .top-actions .home:hover { color: var(--accent-ink); filter: brightness(1.06); }
+
+  /* ── 본문 컨테이너 ── */
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 16px 14px 70px; }
+  @media (min-width: 760px) { .wrap { padding: 26px 24px 90px; } }
+
+  /* ── 히어로 ── */
+  .hero {
+    background: linear-gradient(145deg, var(--card) 0%, var(--card2) 100%);
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 22px 18px; box-shadow: var(--shadow);
+  }
+  @media (min-width: 760px) { .hero { padding: 30px 30px 26px; } }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: .72rem; font-weight: 800; letter-spacing: .02em;
+    color: var(--accent); background: rgba(52, 211, 153, .1);
+    border: 1px solid rgba(52, 211, 153, .35); border-radius: 999px; padding: 3px 11px;
+  }
+  .hero h1 {
+    margin: 12px 0 8px; font-size: clamp(1.45rem, 5.4vw, 2.15rem);
+    line-height: 1.25; letter-spacing: -.03em; font-weight: 900;
+  }
+  .hero h1 .hl {
+    background: linear-gradient(120deg, var(--blue), var(--accent));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p.lead { margin: 0; color: var(--muted); font-size: .95rem; max-width: 70ch; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .pill {
+    font-size: .72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+    background: var(--chip); border: 1px solid var(--border); color: var(--muted);
+  }
+  .pill.on { color: var(--accent); border-color: rgba(52, 211, 153, .45); }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .hero-cta a {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 42px; padding: 8px 14px; border-radius: 11px;
+    font-size: .84rem; font-weight: 800; text-decoration: none;
+    border: 1px solid var(--border); background: var(--card2); color: var(--text);
+  }
+  .hero-cta a:hover { border-color: var(--blue); color: var(--blue); }
+  .hero-cta a.primary { background: var(--blue); border-color: var(--blue); color: #042235; }
+  .hero-cta a.primary:hover { filter: brightness(1.07); color: #042235; }
+
+  /* ── 빠른 목차 칩 ── */
+  .quicknav { margin: 18px 0 6px; }
+  .quicknav h2 { font-size: .78rem; color: var(--muted); margin: 0 0 8px; font-weight: 800; letter-spacing: .02em; }
+  .chip-row {
+    display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 8px;
+    scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+  }
+  .chip-row a {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
+    min-height: 34px; padding: 5px 11px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    text-decoration: none; font-size: .78rem; font-weight: 800; white-space: nowrap;
+  }
+  .chip-row a:hover, .chip-row a:focus-visible { border-color: var(--accent); color: var(--accent); }
+  .chip-row a .n { color: var(--muted); font-size: .7rem; }
+
+  /* ── Q&A 바로가기 카드 ── */
+  .qa-index { display: grid; grid-template-columns: 1fr; gap: 9px; margin: 12px 0 20px; }
+  @media (min-width: 760px) { .qa-index { grid-template-columns: 1fr 1fr; } }
+  .qa-card {
+    display: flex; gap: 11px; align-items: flex-start;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 13px 14px; text-decoration: none; color: var(--text);
+    transition: border-color .15s, transform .15s;
+  }
+  .qa-card:hover { border-color: var(--blue); transform: translateY(-1px); }
+  .qa-card .ico { font-size: 1.25rem; line-height: 1.2; flex: 0 0 auto; }
+  .qa-card b { display: block; font-size: .9rem; line-height: 1.4; }
+  .qa-card span { display: block; font-size: .78rem; color: var(--muted); margin-top: 2px; }
+
+  /* ── 아코디언 ── */
+  .acc {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    margin-bottom: 12px; scroll-margin-top: 68px; overflow: hidden;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .acc.open { border-color: rgba(52, 211, 153, .55); box-shadow: 0 10px 30px rgba(0, 0, 0, .14); }
+  .acc.flash { animation: ring .95s ease-out 1; }
+  @keyframes ring {
+    0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .65); }
+    100% { box-shadow: 0 0 0 14px rgba(52, 211, 153, 0); }
+  }
+  .acc-head {
+    width: 100%; display: flex; align-items: center; gap: 12px;
+    padding: 14px 14px; background: none; border: 0; color: inherit;
+    text-align: left; cursor: pointer; font-size: 1rem; min-height: 62px;
+  }
+  @media (min-width: 760px) { .acc-head { padding: 17px 20px; } }
+  .acc-head:hover { background: var(--card2); }
+  .acc-head:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+  .num {
+    flex: 0 0 auto; width: 36px; height: 36px; border-radius: 11px;
+    background: var(--chip); color: var(--accent);
+    display: grid; place-items: center; font-weight: 900; font-size: .82rem;
+    border: 1px solid var(--border);
+  }
+  .acc.open .num { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .h-txt { flex: 1; min-width: 0; }
+  .h-txt .t { display: block; font-weight: 900; font-size: 1.01rem; line-height: 1.35; letter-spacing: -.02em; }
+  .h-txt .s { display: block; color: var(--muted); font-size: .8rem; margin-top: 2px; line-height: 1.45; }
+  .chev { flex: 0 0 auto; width: 26px; height: 26px; color: var(--muted); transition: transform .2s; }
+  .acc.open .chev { transform: rotate(180deg); color: var(--accent); }
+  .acc-panel { padding: 4px 14px 18px; border-top: 1px solid var(--border); }
+  @media (min-width: 760px) { .acc-panel { padding: 6px 22px 22px; } }
+  .acc-panel > :first-child { margin-top: 12px; }
+
+  /* ── 본문 요소 ── */
+  h3.sub {
+    font-size: .95rem; margin: 20px 0 8px; font-weight: 900; letter-spacing: -.01em;
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  }
+  h3.sub::before { content: ""; width: 4px; height: 15px; border-radius: 2px; background: var(--accent); }
+  p { margin: 8px 0; font-size: .93rem; }
+  ul, ol { margin: 8px 0; padding-left: 20px; font-size: .92rem; }
+  li { margin: 4px 0; }
+  li::marker { color: var(--muted); }
+  strong { color: var(--text); }
+  code {
+    font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, "Liberation Mono", monospace;
+    font-size: .85em; background: var(--chip); border: 1px solid var(--border);
+    border-radius: 6px; padding: 1px 5px; color: var(--text); word-break: break-word;
+  }
+  .card {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 13px;
+    padding: 13px 14px; margin: 10px 0;
+  }
+  .card h4 { margin: 0 0 6px; font-size: .9rem; font-weight: 900; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 10px 0; }
+  .grid3 { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 10px 0; }
+  @media (min-width: 760px) {
+    .grid2 { grid-template-columns: 1fr 1fr; }
+    .grid3 { grid-template-columns: repeat(3, 1fr); }
+  }
+  .grid2 > .card, .grid3 > .card { margin: 0; }
+
+  .callout {
+    border: 1px solid var(--border); border-left: 4px solid var(--blue);
+    background: var(--card2); border-radius: 11px;
+    padding: 11px 13px; margin: 12px 0; font-size: .9rem;
+  }
+  .callout > b:first-child { display: block; margin-bottom: 3px; font-size: .9rem; }
+  .callout.ok { border-left-color: var(--accent); }
+  .callout.warn { border-left-color: var(--amber); }
+  .callout.danger { border-left-color: var(--red); }
+  .callout p { margin: 4px 0; font-size: .9rem; }
+  .callout p:last-child { margin-bottom: 0; }
+
+  /* ── 복사 가능한 명령어 블록 ── */
+  .cmd {
+    margin: 10px 0; border-radius: 12px; overflow: hidden;
+    border: 1px solid #1d2f4a; background: var(--code-bg);
+    max-width: 100%;
+  }
+  .cmd-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 5px 7px 5px 12px; background: var(--code-top);
+    color: #9db0c9; font-size: .72rem; font-weight: 800; letter-spacing: .01em;
+  }
+  .cmd-top .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .copy {
+    flex: 0 0 auto; min-height: 32px; padding: 4px 11px; border-radius: 8px;
+    border: 1px solid #2c4263; background: #13233d; color: #d7f7ea;
+    font-size: .75rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .copy:hover { border-color: var(--blue); }
+  .copy:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .copy.copied { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .cmd pre {
+    margin: 0; padding: 12px 13px; overflow-x: auto;
+    white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+    font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, "Liberation Mono", monospace;
+    font-size: .8rem; line-height: 1.65; color: var(--code-text);
+  }
+  .cmd pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+
+  /* ── Windows 보안 바로가기 버튼 ── */
+  .uri-grid { display: grid; grid-template-columns: 1fr; gap: 9px; margin: 12px 0; }
+  @media (min-width: 700px) { .uri-grid { grid-template-columns: 1fr 1fr; } }
+  .uri-btn {
+    display: flex; align-items: center; gap: 11px; min-height: 60px;
+    padding: 11px 13px; border-radius: 13px; text-decoration: none; color: var(--text);
+    background: linear-gradient(135deg, rgba(56, 189, 248, .13), rgba(52, 211, 153, .07));
+    border: 1px solid rgba(56, 189, 248, .55);
+    transition: transform .15s, box-shadow .15s, border-color .15s;
+  }
+  .uri-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0, 0, 0, .18); border-color: var(--blue); }
+  .uri-btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .uri-ico {
+    flex: 0 0 auto; width: 38px; height: 38px; border-radius: 11px;
+    background: var(--blue); color: #042235; display: grid; place-items: center; font-size: 1.1rem;
+  }
+  .uri-txt { min-width: 0; flex: 1; }
+  .uri-txt .u { display: block; font-weight: 900; font-size: .9rem; line-height: 1.35; }
+  .uri-txt .d { display: block; font-size: .76rem; color: var(--muted); line-height: 1.4; }
+  .uri-txt .scheme {
+    display: inline-block; margin-top: 3px; font-family: ui-monospace, Consolas, monospace;
+    font-size: .71rem; color: var(--blue); background: var(--chip);
+    border: 1px solid var(--border); border-radius: 6px; padding: 0 5px; word-break: break-all;
+  }
+  .uri-arrow { flex: 0 0 auto; color: var(--blue); font-weight: 900; font-size: 1rem; }
+  .uri-note {
+    display: flex; gap: 8px; align-items: flex-start;
+    font-size: .8rem; color: var(--muted);
+    border: 1px dashed var(--border); border-radius: 11px; padding: 9px 11px; margin: 8px 0 12px;
+    background: var(--card2);
+  }
+  .uri-note b { color: var(--text); }
+
+  /* ── GUI 단계별 드롭다운 ── */
+  details.gui {
+    margin: 11px 0; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--card2); overflow: hidden;
+  }
+  details.gui > summary {
+    cursor: pointer; padding: 11px 13px; font-weight: 900; font-size: .89rem;
+    list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    min-height: 46px;
+  }
+  details.gui > summary::-webkit-details-marker { display: none; }
+  details.gui > summary::after { content: "▾"; color: var(--muted); transition: transform .2s; flex: 0 0 auto; }
+  details.gui[open] > summary::after { transform: rotate(180deg); }
+  details.gui > summary:hover { color: var(--blue); }
+  details.gui > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+  .gui-body { padding: 4px 14px 14px; border-top: 1px solid var(--border); }
+  .gui-body ol, .gui-body ul { font-size: .89rem; }
+  .gui-body > :first-child { margin-top: 9px; }
+
+  /* ── 표 ── */
+  .table-wrap {
+    margin: 10px 0; border: 1px solid var(--border); border-radius: 12px;
+    overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch;
+    background: var(--card2);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: .84rem; min-width: 560px; }
+  table.compact { min-width: 460px; }
+  th {
+    text-align: left; padding: 9px 11px; background: var(--chip);
+    color: var(--muted); font-size: .76rem; font-weight: 800; white-space: nowrap;
+  }
+  td { padding: 9px 11px; border-top: 1px solid var(--border); vertical-align: top; line-height: 1.55; }
+  td:first-child { font-weight: 700; }
+  tr:hover td { background: rgba(56, 189, 248, .04); }
+  .table-hint { font-size: .72rem; color: var(--muted); margin: -4px 0 10px; }
+
+  /* ── 배지 ── */
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: .71rem; font-weight: 900; white-space: nowrap; border: 1px solid; line-height: 1.6;
+  }
+  .badge.live { color: var(--accent); border-color: rgba(52, 211, 153, .6); background: rgba(52, 211, 153, .1); }
+  .badge.restart { color: var(--amber); border-color: rgba(251, 191, 36, .6); background: rgba(251, 191, 36, .1); }
+  .badge.keep { color: var(--accent); border-color: rgba(52, 211, 153, .6); background: rgba(52, 211, 153, .1); }
+  .badge.off { color: var(--red); border-color: rgba(248, 113, 113, .6); background: rgba(248, 113, 113, .1); }
+  .badge.info { color: var(--blue); border-color: rgba(56, 189, 248, .6); background: rgba(56, 189, 248, .1); }
+
+  /* ── Q&A 블록 ── */
+  .qa { border-top: 1px dashed var(--border); padding-top: 11px; margin-top: 11px; }
+  .qa:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+  .q { font-weight: 900; font-size: .93rem; display: flex; gap: 7px; align-items: baseline; }
+  .q::before { content: "Q"; flex: 0 0 auto; font-size: .72rem; font-weight: 900; color: var(--accent-ink); background: var(--accent); border-radius: 6px; padding: 1px 5px; line-height: 1.5; }
+  .a { margin-top: 5px; font-size: .91rem; }
+  .a p:first-child { margin-top: 0; }
+
+  /* ── 다운로드 카드 ── */
+  .dl-card {
+    display: flex; flex-direction: column; gap: 8px;
+    background: var(--card2); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+  }
+  .dl-card.recommend { border-color: rgba(52, 211, 153, .55); }
+  .dl-card h4 { margin: 0; font-size: .92rem; font-weight: 900; line-height: 1.4; }
+  .dl-card .fname {
+    font-family: ui-monospace, Consolas, monospace; font-size: .77rem;
+    color: var(--blue); background: var(--chip); border: 1px solid var(--border);
+    border-radius: 7px; padding: 3px 7px; word-break: break-all; display: inline-block;
+  }
+  .dl-card ul { font-size: .86rem; margin: 4px 0; }
+  .dl-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; padding: 9px 14px; border-radius: 11px;
+    background: var(--accent); color: var(--accent-ink); font-weight: 900;
+    text-decoration: none; font-size: .86rem; margin-top: auto;
+  }
+  .dl-btn:hover { filter: brightness(1.07); }
+  .dl-btn.alt { background: var(--blue); color: #042235; }
+  .dl-btn.ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .dl-btn.ghost:hover { border-color: var(--blue); color: var(--blue); filter: none; }
+
+  .kv { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .kv span {
+    font-size: .75rem; padding: 3px 9px; border-radius: 8px;
+    background: var(--chip); border: 1px solid var(--border); color: var(--muted); font-weight: 700;
+  }
+
+  .checklist { list-style: none; padding-left: 0; }
+  .checklist li { position: relative; padding-left: 21px; display: block; }
+  .checklist li::before { content: "☐"; position: absolute; left: 1px; top: 0; color: var(--accent); font-weight: 900; }
+  .no-bullet { list-style: none; padding-left: 0; }
+  .no-bullet li { position: relative; padding-left: 19px; display: block; }
+  .no-bullet li::before { content: "▸"; position: absolute; left: 2px; top: 0; color: var(--blue); font-weight: 900; }
+
+  /* ── 푸터 ── */
+  footer {
+    margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: .8rem;
+  }
+  footer .foot-links { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 8px 0 10px; }
+  footer a { color: var(--blue); text-decoration: none; font-weight: 700; }
+  footer a:hover { text-decoration: underline; }
+  footer p { font-size: .78rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 바로가기</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#top" aria-label="맨 위로">
+      <span class="brand-logo" aria-hidden="true">CF</span>
+      <span class="brand-txt">
+        <b>보안·바로가기 가이드</b>
+        <span>CrossPlay Forge v12.3</span>
+      </span>
+    </a>
+    <nav class="top-actions" aria-label="상단 링크">
+      <a href="#windows-security">🛡 보안 바로가기</a>
+      <a class="home" href="https://khk229241-art.github.io/crossplay-forge/" target="_blank" rel="noopener noreferrer">↗ 웹 앱</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <!-- 히어로 -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <span class="kicker">📘 v12.3 · 주제별 독립 HTML</span>
+    <h1 id="hero-title">보안 · 바로가기 ·<br><span class="hl">주제별 가이드</span></h1>
+    <p class="lead">스마트 스크린(SmartScreen), 스마트 앱 컨트롤, Microsoft Defender 같은 Windows 보안 기능이 무엇을 막는지, 켜고 끄는 방법, Windows 보안 설정으로 <strong>바로 가는 버튼</strong>까지 한 페이지에 모았습니다. 궁금한 주제를 누르면 펼쳐지고, 주소 끝에 <code>#앵커</code>를 붙여 그 주제만 바로 열 수도 있습니다.</p>
+    <div class="badges">
+      <span class="pill on">외부 CDN 0 · 단일 파일</span>
+      <span class="pill">📱 390px 모바일 우선</span>
+      <span class="pill">💻 1280px 데스크톱</span>
+      <span class="pill">🌙 라이트/다크 자동</span>
+      <span class="pill">🔗 해시 앵커 자동 펼침</span>
+    </div>
+    <div class="hero-cta">
+      <a class="primary" href="#windows-security">🛡 Windows 보안 바로가기</a>
+      <a href="#live-reload">⚡ 실시간 적용 vs 재시작</a>
+      <a href="#standalone-downloads">📦 단독 배포 선택</a>
+    </div>
+  </section>
+
+  <!-- 빠른 목차 -->
+  <nav class="quicknav" aria-label="주제 빠른 이동">
+    <h2>주제별 빠른 이동 — 누르면 펼쳐집니다</h2>
+    <div class="chip-row">
+      <a href="#browser-cmd"><span class="n">01</span> 브라우저 설정 → CMD 원리</a>
+      <a href="#bat-to-exe"><span class="n">02</span> .bat → .exe 3가지</a>
+      <a href="#windows-security"><span class="n">03</span> Windows 보안 바로가기</a>
+      <a href="#smartscreen"><span class="n">04</span> SmartScreen</a>
+      <a href="#smart-app-control"><span class="n">05</span> 스마트 앱 컨트롤</a>
+      <a href="#defender"><span class="n">06</span> Defender</a>
+      <a href="#achievements"><span class="n">07</span> Bedrock 도전과제</a>
+      <a href="#live-reload"><span class="n">08</span> 실시간 vs 재시작</a>
+      <a href="#standalone-downloads"><span class="n">09</span> 단독 배포 2종</a>
+      <a href="#profiles"><span class="n">10</span> 프로필·리소스팩 프리셋</a>
+    </div>
+  </nav>
+
+  <!-- 질문 바로가기 -->
+  <section aria-label="자주 묻는 질문 바로가기">
+    <div class="qa-index">
+      <a class="qa-card" href="#browser-cmd">
+        <span class="ico" aria-hidden="true">🌐</span>
+        <span><b>브라우저 설정은 어떻게 CMD로 이어지나요?</b><span><code>.io</code> 정적 빌더 vs <code>localhost:8787</code> viewer.py · 앱 설치가 꼭 필요한가요?</span></span>
+      </a>
+      <a class="qa-card" href="#bat-to-exe">
+        <span class="ico" aria-hidden="true">📐</span>
+        <span><b>.bat을 .exe로 바꾸는 방법이 있나요?</b><span>IExpress · Bat To Exe Converter · PyInstaller/GitHub Actions 3가지와 코드 서명 경고</span></span>
+      </a>
+      <a class="qa-card" href="#achievements">
+        <span class="ico" aria-hidden="true">🏆</span>
+        <span><b>모바일 도전과제(업적)는 리소스팩을 끼면 안 되나요?</b><span>순수 리소스팩 vs 행동팩·치트 vs Paper 서버 플러그인</span></span>
+      </a>
+      <a class="qa-card" href="#live-reload">
+        <span class="ico" aria-hidden="true">⚡</span>
+        <span><b>서버 기능과 리소스팩, 실시간 적용되나요?</b><span>재시작 없이 반영되는 것 vs 서버 재시작이 필요한 것 비교표</span></span>
+      </a>
+      <a class="qa-card" href="#standalone-downloads">
+        <span class="ico" aria-hidden="true">📦</span>
+        <span><b>리모컨 단독 · 모드 변환기 단독, 뭘 받아야 하나요?</b><span>PaperMC_Remote_Standalone vs ModConverterPlugin_Standalone</span></span>
+      </a>
+      <a class="qa-card" href="#profiles">
+        <span class="ico" aria-hidden="true">💾</span>
+        <span><b>설정을 저장·불러오기 하고 기본 프리셋을 쓰려면?</b><span>crossplay-forge-profile/v1 · 감마(Fullbright) · 나이트 비전 · 공학/자동화 · UI 프리셋 4종</span></span>
+      </a>
+    </div>
+  </section>
+
+  <div class="acc-list">
+
+  <!-- 01 -->
+  <section class="acc" id="browser-cmd" aria-labelledby="btn-browser-cmd">
+    <h2 class="hd" style="margin:0">
+      <button class="acc-head" id="btn-browser-cmd" type="button" aria-expanded="false" aria-controls="panel-browser-cmd">
+        <span class="num" aria-hidden="true">01</span>
+        <span class="h-txt">
+          <span class="t">브라우저 설정 → CMD 작동 원리</span>
+          <span class="s">.io 정적 빌더 vs localhost:8787 viewer.py · 앱 설치 필수 여부</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </h2>
+    <div class="acc-panel" id="panel-browser-cmd" role="region" aria-labelledby="btn-browser-cmd" hidden>
+
+      <div class="callout ok">
+        <b>한 줄 결론</b>
+        <p><strong>GitHub Pages(.io)는 정적인 안내·빌더</strong>라서 내 PC를 직접 만질 수 없습니다. 화면에서 만들어 주는 <strong>설정 파일·ZIP·CMD 명령어를 내가 직접 실행</strong>해야 하죠. 반면 <strong><code>http://127.0.0.1:8787</code> 대시보드는 내 PC에서 <code>viewer.py</code>가 띄우는 로컬 서버</strong>라서 서버 시작·정지·콘솔·백업을 실제로 제어합니다.</p>
+      </div>
+
+      <div class="grid3">
+        <div class="card">
+          <h4>🌐 <code>.io</code> 웹 앱 (GitHub Pages)</h4>
+          <p>브라우저 안에서 <strong>서버 설정 폼 → 맞춤 ZIP 생성</strong>과 <strong>명령어·안내문 생성</strong>만 합니다. 내 PC 폴더·포트·Python을 읽거나 실행할 수 없습니다.</p>
+          <div class="kv"><span>정적 파일</span><span>PC 제어 불가</span><span>다운로드·복사만</span></div>
+        </div>
+        <div class="card">
+          <h4>🖥 <code>localhost:8787</code> (viewer.py)</h4>
+          <p><code>start_all.bat</code> → <code>[1]</code> 로 실행되는 <strong>내 PC 전용 로컬 대시보드</strong>. <code>/api/...</code>로 서버 시작·안전 종료·재시작, 콘솔 명령, 백업, 파일 목록을 실제로 처리합니다.</p>
+          <div class="kv"><span>내 PC 안에서만</span><span>실제 제어</span><span>Python 3.8+</span></div>
+        </div>
+        <div class="card">
+          <h4>📱 PaperMC_Remote.apk (선택)</h4>
+          <p>폰에서 <strong>PC 서버 상태·접속자·백업을 원격으로 보는 선택용 앱</strong>입니다. 게임 접속 앱이 아니고, 없어도 PC 기능은 전부 쓸 수 있습니다.</p>
+          <div class="kv"><span>선택 사항</span><span>게임 접속 앱 아님</span><span>v1.2.0</span></div>
+        </div>
+      </div>
+
+      <h3 class="sub">브라우저의 “설정”이 CMD까지 이어지는 순서</h3>
+      <ol>
+        <li><strong>웹 앱에서 폼 작성</strong> — 버전·서버 이름·MOTD·포트·게임 모드·난이도·플러그인 옵션을 고릅니다.</li>
+        <li><strong>맞춤 ZIP 다운로드</strong> — 브라우저가 그 자리에서 <code>server.properties</code>·<code>start-server.bat</code> 같은 설정 파일이 든 ZIP을 만들어 내려받습니다.</li>
+        <li><strong>압축 풀고 <code>start_all.bat</code> 실행</strong> — 여기서부터가 진짜 내 PC의 일입니다. <code>viewer.py</code>가 <code>127.0.0.1:8787/dashboard.html</code>을 열고, 대시보드가 서버(Java)와 플러그인을 켜고 끕니다.</li>
+        <li><strong>화면의 “CMD 명령 복사”는 대신 실행해 주는 게 아닙니다</strong> — 브라우저는 보안상 내 PC 명령을 실행하지 못하므로, 복사한 명령을 <code>Win + R</code> → <code>cmd</code> 또는 <strong>관리자 명령 프롬프트</strong>에 붙여 넣어 직접 실행해야 합니다.</li>
+      </ol>
+
+      <details class="gui">
+        <summary>🖱 GUI로 따라하기 — 웹 빌더에서 대시보드까지</summary>
+        <div class="gui-body">
+          <ol>
+            <li>웹 앱(<code>.io</code>)에서 서버 설정을 채우고 <strong>서버 팩 다운로드(.zip)</strong>를 누릅니다.</li>
+            <li>내려받은 ZIP을 <code>C:\PaperMC_Server</code> 같은 <strong>영문 폴더</strong>에 모두 풉니다.</li>
+            <li><code>start_all.bat</code> 더블클릭 → <code>[1] 대시보드 시작</code> (Enter만 쳐도 됩니다).</li>
+            <li>브라우저에 <code>http://127.0.0.1:8787/dashboard.html</code>이 자동으로 열립니다. 8787이 사용 중이면 8788~8807 중 빈 번호를 안내합니다.</li>
+            <li>대시보드 <code>[🏠 상태·전원] → [▶ 서버 시작]</code>, <code>[💻 콘솔]</code>에서 명령 입력, <code>[■ 안전 종료]</code>로 끄기(창 X로 강제 종료 금지).</li>
+          </ol>
+        </div>
+      </details>
+
+      <h3 class="sub">복사해서 쓰는 확인 명령어</h3>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">CMD — 서버 폴더로 이동 후 통합 런처 실행</span><button class="copy" type="button">복사</button></div>
+        <pre><code>cd /d C:\PaperMC_Server
+start_all.bat</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">CMD — 대시보드(viewer.py)만 직접 실행 · 포트 바꾸기</span><button class="copy" type="button">복사</button></div>
+        <pre><code>python viewer.py
+python viewer.py --port 8790</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">CMD — 로컬 대시보드가 응답하는지 확인</span><button class="copy" type="button">복사</button></div>
+        <pre><code>curl -I http://127.0.0.1:8787/dashboard.html
+netstat -ano | findstr :8787</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">PowerShell — 대시보드 상태 API 확인</span><button class="copy" type="button">복사</button></div>
+        <pre><code>Invoke-WebRequest http://127.0.0.1:8787/api/status -UseBasicParsing | Select-Object -ExpandProperty Content</code></pre>
+      </div>
+
+      <h3 class="sub">Q&amp;A — 자주 묻는 것</h3>
+      <div class="qa">
+        <p class="q">웹(.io)에서 설정을 바꾸면 내 PC 서버에 바로 적용되나요?</p>
+        <div class="a"><p>아니요. <code>.io</code>는 정적 페이지라 내 PC와 연결되어 있지 않습니다. 바뀐 설정은 <strong>맞춤 ZIP을 다시 내려받아 덮어쓰거나</strong>, 명령어를 직접 실행해야 반영됩니다. <strong>이미 켜진 서버</strong>에 즉시 반영되는 항목은 <a href="#live-reload">실시간 적용 vs 재시작 비교표</a>를 보세요.</p></div>
+      </div>
+      <div class="qa">
+        <p class="q">앱(APK)이나 프로그램을 꼭 설치해야 하나요?</p>
+        <div class="a">
+          <ul class="no-bullet">
+            <li><strong>서버 실행:</strong> Java 17+ (Paper 1.21.4 이상이면 Java 21+) + PowerShell(<code>start_server.ps1</code>)이면 됩니다.</li>
+            <li><strong>PC 대시보드:</strong> 설치 없이 브라우저로 <code>127.0.0.1:8787</code>만 열면 됩니다. 다만 <code>viewer.py</code> 구동에 <strong>Python 3.8+</strong>가 필요합니다.</li>
+            <li><strong>휴대폰 리모컨:</strong> <code>PaperMC_Remote_v12.3.apk</code>는 <strong>선택</strong>입니다. 앱 없이도 폰 브라우저로 <code>http://PC IP:8765</code>에 접속해 쓸 수 있고, Rust 브리지 exe를 쓰면 Python도 필요 없습니다.</li>
+            <li><strong>게임 접속:</strong> 마인크래프트 공식 앱(모바일) 또는 PC 런처가 필요합니다. PaperMC_Remote APK는 게임 접속 앱이 아닙니다.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="qa">
+        <p class="q">포트 번호가 여러 개 나오는데 뭐가 뭔가요?</p>
+        <div class="a">
+          <div class="table-wrap">
+            <table class="compact">
+              <thead><tr><th>포트</th><th>용도</th><th>밖에 열지 말 것</th></tr></thead>
+              <tbody>
+                <tr><td><code>8787</code> (TCP)</td><td>PC 대시보드 <code>viewer.py</code> (<code>127.0.0.1</code> 전용)</td><td><span class="badge off">외부 노출 금지</span></td></tr>
+                <tr><td><code>8765</code> (HTTP) · <code>8766</code> (UDP)</td><td>휴대폰 리모컨 브리지 · PC 자동 찾기</td><td><span class="badge off">외부 노출 금지</span></td></tr>
+                <tr><td><code>25565</code> (TCP)</td><td>마인크래프트 Java 접속</td><td>공유기 포트포워딩 대상</td></tr>
+                <tr><td><code>19132</code> (UDP/TCP)</td><td>모바일 Bedrock 접속 (Geyser)</td><td>공유기 포트포워딩 대상</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-hint">표를 좌우로 밀면 전체 열이 보입니다.</p>
+        </div>
+      </div>
+      <div class="callout warn">
+        <b>보안 기본</b>
+        <p><code>8787</code>·<code>8765</code>·<code>8766</code>은 <strong>절대 공유기 포트포워딩·외부 공개하지 마세요.</strong> <code>online-mode=true</code>와 <code>white-list=true</code>를 유지하고, 외부에 열어야 하는 건 <code>25565</code>(TCP)와 <code>19132</code>뿐입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="acc" id="bat-to-exe" aria-labelledby="btn-bat-to-exe">
+    <h2 class="hd" style="margin:0">
+      <button class="acc-head" id="btn-bat-to-exe" type="button" aria-expanded="false" aria-controls="panel-bat-to-exe">
+        <span class="num" aria-hidden="true">02</span>
+        <span class="h-txt">
+          <span class="t">.bat → .exe 변환 방법 3가지</span>
+          <span class="s">IExpress(내장) · Bat To Exe Converter · PyInstaller/GitHub Actions · 서명 없으면 경고는 똑같습니다</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </h2>
+    <div class="acc-panel" id="panel-bat-to-exe" role="region" aria-labelledby="btn-bat-to-exe" hidden>
+
+      <div class="callout warn">
+        <b>먼저 알아 두세요 — .exe로 바꿔도 경고가 사라지지 않습니다</b>
+        <p>어떤 방법으로 exe를 만들든, <strong>유료 코드 서명 인증서(OV/EV)로 Authenticode 서명</strong>을 하지 않은 파일은 Windows SmartScreen의 “Windows의 PC 보호” 창과 Windows 11 <strong>스마트 앱 컨트롤</strong> 차단이 <strong>똑같이</strong> 뜰 수 있습니다. 확장자만 <code>.exe</code>로 바꾼다고 신뢰가 생기는 게 아닙니다. 대응 방법은 <a href="#smartscreen">SmartScreen</a> · <a href="#smart-app-control">스마트 앱 컨트롤</a>을 보세요.</p>
+      </div>
+
+      <div class="grid3">
+        <div class="card">
+          <h4>① IExpress <span class="badge info">Windows 내장</span></h4>
+          <p><strong>설치할 프로그램 없이</strong> Windows에 기본 포함된 자기 압축 실행 파일 생성기. 간단한 “런처 exe”에 적합합니다.</p>
+          <ul>
+            <li><strong>준비물:</strong> 없음 (<code>iexpress.exe</code>)</li>
+            <li><strong>결과물:</strong> 지정 파일을 풀고 명령을 실행하는 <code>.exe</code></li>
+            <li><strong>주의:</strong> 내부 파일을 <strong>임시 폴더(%TEMP%)에 풀어 실행</strong>하므로, 원본 폴더의 다른 파일을 불러오는 <code>start_all.bat</code>은 Install Program에 <strong>원본 배치파일 절대경로</strong>를 적어야 같은 폴더 파일을 찾습니다.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>② Bat To Exe Converter <span class="badge info">외부 무료 도구</span></h4>
+          <p><code>.bat</code>을 실행파일로 감싸 주는 무료 유틸리티. 아이콘·관리자 권한 매니페스트·숨김 실행 같은 옵션이 있습니다.</p>
+          <ul>
+            <li><strong>준비물:</strong> 공식 배포처에서 받은 도구 (출처 확인 필수)</li>
+            <li><strong>결과물:</strong> 배치 내용을 내장한 <code>.exe</code></li>
+            <li><strong>주의:</strong> 작업 폴더를 <strong>exe가 있는 폴더</strong>로 지정해야 <code>%~dp0</code> 기준 상대경로가 맞습니다. 도구 자체가 백신 오탐을 받는 경우가 있으니 공식 사이트에서만 받으세요.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>③ PyInstaller / GitHub Actions <span class="badge live">패키지에 포함</span></h4>
+          <p>Python 프로그램(<code>viewer.py</code>) 자체를 <strong>단일 exe</strong>로 굽습니다. 패키지의 <code>build_exe.bat</code> 또는 GitHub Actions <code>build-exe.yml</code>이 이 방식입니다.</p>
+          <ul>
+            <li><strong>준비물:</strong> Python 3.8+ · 인터넷(최초 PyInstaller 설치) · 1~3분</li>
+            <li><strong>결과물:</strong> <code>PaperMC_PC_Server_v12.3.exe</code> (onefile·console)</li>
+            <li><strong>주의:</strong> exe는 <strong>반드시 원래 폴더 안</strong>에 두세요. exe 하나로 서버 파일까지 들고 다니는 게 아닙니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="sub">방법별 단계 — 펼쳐서 따라 하기</h3>
+
+      <details class="gui">
+        <summary>🖱 방법 ① IExpress — Win + R 한 줄로 시작</summary>
+        <div class="gui-body">
+          <ol>
+            <li><code>Win + R</code> → <code>iexpress</code> 입력 → Enter.</li>
+            <li><strong>Create new Self Extraction Directive file</strong> 선택 → <strong>Next</strong>.</li>
+            <li>Package purpose: <strong>Extract files and run an installation command</strong> → Next.</li>
+            <li>Package title: <code>CrossPlay Forge Launcher</code> → Next → <strong>No prompt</strong> → <strong>No license</strong>.</li>
+            <li><strong>Packaged files → Add</strong>: <code>start_all.bat</code> (또는 실행용 bat)을 추가 → Next.</li>
+            <li><strong>Install Program</strong>에 실행 명령을 적습니다. 같은 폴더의 다른 파일을 불러와야 한다면 원본 경로를 직접 적으세요:<br>
+              <code>cmd /c "C:\PaperMC_Server\start_all.bat"</code></li>
+            <li>Show window: <strong>Default</strong> → Next → Finish → 저장할 <code>.exe</code> 이름과 위치 지정.</li>
+            <li>완료 후 <strong>.exe가 만들어집니다.</strong> 서명하지 않았으므로 첫 실행 때 SmartScreen·스마트 앱 컨트롤 경고가 뜰 수 있습니다.</li>
+          </ol>
+          <div class="callout">
+            <b>IExpress에서 자주 하는 실수</b>
+            <p>Packaged files에 <code>start_all.bat</code>만 넣고 Install Program을 <code>cmd /c start_all.bat</code>로 적으면, 배치가 <strong>임시 폴더</strong>에서 실행되어 옆의 <code>start_server.ps1</code>·<code>viewer.py</code>를 찾지 못합니다. 그럴 땐 Install Program에 원본 폴더의 절대경로를 적거나 ③ PyInstaller 방식을 쓰세요.</p>
+          </div>
+        </div>
+      </details>
+
+      <details class="gui">
+        <summary>🖱 방법 ② Bat To Exe Converter — 여는 순서</summary>
+        <div class="gui-body">
+          <ol>
+            <li>공식 배포처에서 받은 도구를 실행합니다. (설치 없이 실행되는 버전도 있습니다.)</li>
+            <li><strong>Batch file</strong>에 <code>start_all.bat</code> 선택 → <strong>Save as</strong>에 <code>CrossPlay_Launcher.exe</code> 지정.</li>
+            <li><strong>Visibility</strong>: 콘솔 창이 보여야 하므로 <strong>Normal</strong>(보이기)로 둡니다. (숨김은 입력 메뉴가 안 보여 불편합니다.)</li>
+            <li>옵션에서 <strong>작업 폴더(Working directory)</strong>를 “<strong>exe가 있는 폴더</strong>”로 지정합니다. 배치파일이 <code>%~dp0</code> 기준 상대경로를 쓰기 때문입니다.</li>
+            <li>필요하면 아이콘·관리자 권한 매니페스트를 체크하고 <strong>Convert</strong>.</li>
+            <li>만들어진 exe를 <strong>원본 배치파일과 같은 폴더</strong>에 두고 실행합니다. 코드 서명이 없으면 경고는 동일하게 뜹니다.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details class="gui">
+        <summary>🖱 방법 ③ PyInstaller — build_exe.bat 또는 GitHub Actions</summary>
+        <div class="gui-body">
+          <p><strong>내 PC에서 빌드:</strong></p>
+          <ol>
+            <li>패키지 폴더에서 <code>build_exe.bat</code> 더블클릭 (또는 <code>start_all.bat → [9]</code> 아님, 파일 직접 실행).</li>
+            <li>Python 3.8+ 확인 → PyInstaller 자동 설치(최초 1회, 인터넷 필요) → 빌드(1~3분) 순으로 진행합니다.</li>
+            <li>완료되면 같은 폴더에 <code>PaperMC_PC_Server_v12.3.exe</code>가 생깁니다. <strong>반드시 이 폴더 안에서</strong> 실행하세요.</li>
+          </ol>
+          <p><strong>GitHub Actions에서 빌드:</strong> 저장소의 <code>.github/workflows/build-exe.yml</code>을 <code>workflow_dispatch</code>로 실행하거나 태그를 푸시하면, Actions 실행 결과의 artifact <code>PaperMC_PC_Server_v12.3_exe</code>로 받을 수 있습니다. (태그 푸시일 때만 Release에 자동 첨부)</p>
+        </div>
+      </details>
+
+      <p>③ 방식의 실제 명령(패키지의 <code>build_exe.bat</code>과 같은 옵션):</p>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">CMD — PyInstaller 설치 후 단일 EXE 빌드</span><button class="copy" type="button">복사</button></div>
+        <pre><code>py -3 -m pip install --upgrade pyinstaller
+py -3 -m PyInstaller --noconfirm --clean --onefile --console --name PaperMC_PC_Server_v12.3 --hidden-import error_advisor --hidden-import resource_pack_converter --hidden-import mod_converter viewer.py</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">PowerShell — 만든 EXE의 Authenticode 서명 상태 확인</span><button class="copy" type="button">복사</button></div>
+        <pre><code>Get-AuthenticodeSignature -LiteralPath ".\PaperMC_PC_Server_v12.3.exe" | Format-List Status, StatusMessage, SignerCertificate</code></pre>
+      </div>
+
+      <h3 class="sub">3가지 방법 한눈에 비교</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>방법</th><th>준비물</th><th>결과물</th><th>같은 폴더 파일 필요</th><th>코드 서명 없을 때 경고</th><th>추천 대상</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>IExpress</td><td>없음 (Windows 내장)</td><td>자기 압축 런처 exe</td><td>원본 경로를 직접 적으면 됨</td><td><span class="badge off">SmartScreen·SAC 동일</span></td><td>간단한 런처 하나 만들 때</td></tr>
+            <tr><td>Bat To Exe Converter</td><td>무료 외부 도구</td><td>배치 내장 exe</td><td>예 (작업 폴더 지정 필요)</td><td><span class="badge off">SmartScreen·SAC 동일</span></td><td>아이콘·간단 배포용</td></tr>
+            <tr><td>PyInstaller / Actions</td><td>Python 3.8+ · 인터넷</td><td><code>PaperMC_PC_Server_v12.3.exe</code></td><td>예 (원본 폴더 안에 둘 것)</td><td><span class="badge off">SmartScreen·SAC 동일</span></td><td>패키지 기본 제공 · 가장 검증됨</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-hint">표를 좌우로 밀면 전체 열이 보입니다.</p>
+
+      <div class="callout">
+        <b>코드 서명을 하려면 (선택)</b>
+        <p>경고를 없애는 정식 방법은 <strong>신뢰된 인증기관(CA)의 코드 서명 인증서</strong>로 <code>signtool.exe</code> 서명을 하는 것입니다. 개인용 EV/OV 인증서는 유료이고 발급 절차가 까다롭습니다. 개인 배포에서는 보통 <a href="#smartscreen">파일 단위 차단 해제</a>나 <a href="#smart-app-control">스마트 앱 컨트롤 끄기</a>로 대응합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="acc" id="windows-security" aria-labelledby="btn-windows-security">
+    <h2 class="hd" style="margin:0">
+      <button class="acc-head" id="btn-windows-security" type="button" aria-expanded="false" aria-controls="panel-windows-security">
+        <span class="num" aria-hidden="true">03</span>
+        <span class="h-txt">
+          <span class="t">Windows 보안 설정 바로가기 모음</span>
+          <span class="s">클릭 한 번으로 Windows 보안 · 앱 및 브라우저 컨트롤 · 바이러스 및 위협 방지 · 설정 앱 열기</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </h2>
+    <div class="acc-panel" id="panel-windows-security" role="region" aria-labelledby="btn-windows-security" hidden>
+
+      <div class="callout ok">
+        <b>이 페이지의 버튼은 진짜 Windows URI 주소입니다</b>
+        <p>Windows 10/11의 <strong>Windows 보안 앱</strong>과 <strong>설정 앱</strong>이 등록해 둔 공식 주소 체계(<code>windowsdefender://</code>, <code>ms-settings:</code>)를 씁니다. PC에서 누르면 해당 화면이 열리고, 브라우저가 한 번 “이 앱을 여시겠습니까?” 같은 확인을 띄울 수 있습니다 → <strong>허용</strong>을 누르세요.</p>
+      </div>
+
+      <div class="uri-note">
+        <span aria-hidden="true">ℹ️</span>
+        <span><b>정직한 안내:</b> 이 바로가기 버튼은 <b>Windows 10 · Windows 11에서만</b> 동작합니다. macOS·iPhone·Android·iPad에서는 클릭해도 아무 일도 일어나지 않습니다(보안상 오류도 나지 않음). 회사·학교 관리 PC는 그룹 정책으로 보안 설정이 숨겨져 있을 수 있습니다.</span>
+      </div>
+
+      <div class="uri-grid">
+        <a class="uri-btn" href="windowsdefender://" data-uri="windowsdefender://">
+          <span class="uri-ico" aria-hidden="true">🛡</span>
+          <span class="uri-txt">
+            <span class="u">Windows 보안 홈</span>
+            <span class="d">바이러스 및 위협 방지 · 계정 보호 · 방화벽의 첫 화면</span>
+            <span class="scheme">windowsdefender://</span>
+          </span>
+          <span class="uri-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="uri-btn" href="windowsdefender://appbrowser/" data-uri="windowsdefender://appbrowser/">
+          <span class="uri-ico" aria-hidden="true">🪟</span>
+          <span class="uri-txt">
+            <span class="u">앱 및 브라우저 컨트롤</span>
+            <span class="d">SmartScreen(평판 기반 보호) · 스마트 앱 컨트롤 · 익스플로잇 보호</span>
+            <span class="scheme">windowsdefender://appbrowser/</span>
+          </span>
+          <span class="uri-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="uri-btn" href="windowsdefender://threat/" data-uri="windowsdefender://threat/">
+          <span class="uri-ico" aria-hidden="true">🛰</span>
+          <span class="uri-txt">
+            <span class="u">바이러스 및 위협 방지</span>
+            <span class="d">Microsoft Defender 실시간 보호 · 검사 · 폴더 제외 항목</span>
+            <span class="scheme">windowsdefender://threat/</span>
+          </span>
+          <span class="uri-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="uri-btn" href="ms-settings:windowsdefender" data-uri="ms-settings:windowsdefender">
+          <span class="uri-ico" aria-hidden="true">⚙️</span>
+          <span class="uri-txt">
+            <span class="u">Windows 설정 → Windows 보안</span>
+            <span class="d">설정 앱의 “개인 정보 및 보안 → Windows 보안” 페이지</span>
+            <span class="scheme">ms-settings:windowsdefender</span>
+          </span>
+          <span class="uri-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <h3 class="sub">Win + R이나 CMD로 여는 같은 바로가기</h3>
+      <p>아래 글자를 <code>Win + R</code>(실행) 창에 붙여넣고 Enter를 눌러도 됩니다. CMD에서는 앞에 <code>start</code>를 붙입니다.</p>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">CMD — URI 바로가기를 명령으로 열기</span><button class="copy" type="button">복사</button></div>
+        <pre><code>start windowsdefender://
+start windowsdefender://appbrowser/
+start windowsdefender://threat/
+start ms-settings:windowsdefender</code></pre>
+      </div>
+
+      <details class="gui">
+        <summary>🖱 GUI로 따라하기 — Windows 보안 화면 찾기</summary>
+        <div class="gui-body">
+          <ol>
+            <li><strong>시작</strong> 버튼 → 검색창에 <code>Windows 보안</code> 입력 → 앱 실행.</li>
+            <li>왼쪽(또는 홈) 메뉴에서 <strong>바이러스 및 위협 방지</strong> / <strong>앱 및 브라우저 컨트롤</strong> / <strong>방화벽 및 네트워크 보호</strong> 중 원하는 항목을 선택합니다.</li>
+            <li><strong>앱 및 브라우저 컨트롤</strong> 안에서 — <strong>스마트 앱 컨트롤 설정</strong>, <strong>평판 기반 보호 설정</strong>(SmartScreen)을 찾을 수 있습니다.</li>
+            <li><strong>바이러스 및 위협 방지</strong> 안에서 — <strong>바이러스 및 위협 방지 설정 → 설정 관리</strong> → 스크롤 아래 <strong>제외 항목</strong>을 찾을 수 있습니다.</li>
+          </ol>
+        </div>
+      </details>
+
+      <h3 class="sub">어느 보안 기능이 나를 막나요? → 해당 주제로</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>증상</th><th>막는 기능</th><th>바로가기</th><th>우선 대응</th></tr></thead>
+          <tbody>
+            <tr><td>다운로드한 exe/bat를 열 때 파란 “Windows의 PC 보호” 창</td><td>Microsoft Defender SmartScreen</td><td><a href="#smartscreen">④ SmartScreen</a></td><td>속성 → <strong>차단 해제</strong> / “추가 정보 → 실행”</td></tr>
+            <tr><td>“이 앱을 실행할 수 없습니다. 스마트 앱 컨트롤로 차단됨”</td><td>스마트 앱 컨트롤 (Windows 11)</td><td><a href="#smart-app-control">⑤ 스마트 앱 컨트롤</a></td><td>스마트 앱 컨트롤 끄기 (또는 중지 후 다시 켜기)</td></tr>
+            <tr><td>압축을 풀자마자 파일이 사라지거나 격리됨</td><td>Microsoft Defender 바이러스 백신</td><td><a href="#defender">⑥ Defender</a></td><td>실시간 보호 끄기가 아니라 <strong>폴더 제외</strong></td></tr>
+            <tr><td>휴대폰에서 <code>8765</code> 접속이 안 됨</td><td>Windows Defender 방화벽</td><td><a href="#browser-cmd">① 포트 안내</a></td><td>개인 네트워크만 허용 / 브리지 규칙 확인</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-hint">표를 좌우로 밀면 전체 열이 보입니다.</p>
+
+      <div class="callout warn">
+        <b>공통 원칙</b>
+        <p>보안 기능은 <strong>정말 막힐 때만, 가장 좁은 범위로</strong> 잠시 완화하세요. 순서는 ① 파일 단위 차단 해제 → ② 신뢰한 폴더만 제외 → ③ 스마트 앱 컨트롤 끄기 → (Defender 영구 비활성화는 권장하지 않음)입니다. 작업이 끝나면 원래대로 되돌리는 명령도 같이 적어 두었습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="acc" id="smartscreen" aria-labelledby="btn-smartscreen">
+    <h2 class="hd" style="margin:0">
+      <button class="acc-head" id="btn-smartscreen" type="button" aria-expanded="false" aria-controls="panel-smartscreen">
+        <span class="num" aria-hidden="true">04</span>
+        <span class="h-txt">
+          <span class="t">Microsoft Defender SmartScreen (평판 기반 보호)</span>
+          <span class="s">“Windows의 PC 보호” 창 · 파일 단위 차단 해제 · 설정 화면 바로가기</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </h2>
+    <div class="acc-panel" id="panel-smartscreen" role="region" aria-labelledby="btn-smartscreen" hidden>
+
+      <div class="callout">
+        <b>무엇을 막나요?</b>
+        <p>인터넷에서 내려받은 파일의 <strong>평판(서명·다운로드 이력)</strong>을 Microsoft에 물어보고, 서명이 없거나 낯선 파일이면 실행 전에 “Windows의 PC 보호” 창으로 한 번 멈춥니다. <strong>바이러스라는 뜻이 아닙니다</strong> — 개인 배포용 무서명 파일이라 정상적으로 뜨는 경고입니다.</p>
+      </div>
+
+      <h3 class="sub">설정 바로가기</h3>
+      <div class="uri-grid">
+        <a class="uri-btn" href="windowsdefender://appbrowser/" data-uri="windowsdefender://appbrowser/">
+          <span class="uri-ico" aria-hidden="true">🪟</span>
+          <span class="uri-txt">
+            <span class="u">앱 및 브라우저 컨트롤 열기</span>
+            <span class="d">평판 기반 보호(SmartScreen)가 있는 화면</span>
+            <span class="scheme">windowsdefender://appbrowser/</span>
+          </span>
+          <span class="uri-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="uri-btn" href="windowsdefender://smartscreenpua/" data-uri="windowsdefender://smartscreenpua/">
+          <span class="uri-ico" aria-hidden="true">🔎</span>
+          <span class="uri-txt">
+            <span class="u">평판 기반 보호 설정 (하위 페이지)</span>
+            <span class="d">버전에 따라 안 열릴 수 있음 → 그때는 위 버튼 사용</span>
+            <span class="scheme">windowsdefender://smartscreenpua/</span>
+          </span>
+          <span class="uri-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="uri-note">
+        <span aria-hidden="true">ℹ️</span>
+        <span>이 버튼들은 <b>Windows 10/11에서만</b> 동작하며 브라우저가 확인을 물을 수 있습니다. macOS·휴대폰에서는 아무 일도 일어나지 않습니다.</span>
+      </div>
+
+      <h3 class="sub">가장 안전한 우회 — 파일 단위로 차단 해제</h3>
+      <details class="gui" open>
+        <summary>🖱 GUI로 따라하기 — “추가 정보 → 실행” / 속성에서 차단 해제</summary>
+        <div class="gui-body">
+          <p><strong>방법 A — 경고 창에서 바로 실행</strong></p>
+          <ol>
+            <li>“Windows의 PC 보호” 창에서 <strong>추가 정보</strong>를 누릅니다.</li>
+            <li>게시자를 확인하고 <strong>실행</strong>을 누릅니다. (출처를 아는 파일일 때만!)</li>
+          </ol>
+          <p><strong>방법 B — 파일 속성에서 차단 해제 (경고가 다시 안 뜸)</strong></p>
+          <ol>
+            <li>파일 우클릭 → <strong>속성</strong> → <strong>일반</strong> 탭.</li>
+            <li>맨 아래 <strong>보안: 이 파일은 다른 컴퓨터에서 왔으며…</strong> 옆의 <strong>차단 해제(Unblock)</strong> 체크 → <strong>확인</strong>.</li>
+            <li>ZIP은 <strong>압축 풀기 전에 ZIP 파일에 대해</strong> 차단 해제하면 안에 풀린 파일에도 적용됩니다.</li>
+          </ol>
+          <p><strong>방법 C — 평판 기반 보호 설정 확인</strong> (시스템 전체 끄기는 비권장)</p>
+          <ol>
+            <li>위 <strong>앱 및 브라우저 컨트롤</strong> 버튼 → <strong>평판 기반 보호</strong> → <strong>평판 기반 보호 설정</strong>.</li>
+            <li>“앱 및 파일 평판 확인”, “Microsoft Edge용 SmartScreen” 항목을 확인할 수 있습니다. (Windows 버전에 따라 항목 이름이 조금 다를 수 있음)</li>
+            <li>Microsoft Edge 브라우저 자체 설정은 주소창에 <code>edge://settings/privacy</code> → <strong>보안</strong> → <strong>Microsoft Defender SmartScreen</strong>.</li>
+          </ol>
+        </div>
+      </details>
+
+      <h3 class="sub">1클릭 복사 — 명령으로 처리하기</h3>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">PowerShell — 파일 하나 차단 해제 (관리자 불필요)</span><button class="copy" type="button">복사</button></div>
+        <pre><code>Unblock-File -LiteralPath "C:\PaperMC_Server\start_all.bat"</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">PowerShell — 서버 폴더 전체에서 다운로드 표시(차단)만 해제</span><button class="copy" type="button">복사</button></div>
+        <pre><code>Get-ChildItem -LiteralPath "C:\PaperMC_Server" -Recurse -File | Unblock-File</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">PowerShell — 차단 표시(Zone.Identifier)가 남아 있는지 확인</span><button class="copy" type="button">복사</button></div>
+        <pre><code>Get-Item -LiteralPath "C:\PaperMC_Server\start_all.bat" -Stream Zone.Identifier -ErrorAction SilentlyContinue</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">CMD — 앱 및 브라우저 컨트롤 화면 바로 열기</span><button class="copy" type="button">복사</button></div>
+        <pre><code>start windowsdefender://appbrowser/</code></pre>
+      </div>
+      <p>경로 <code>C:\PaperMC_Server</code>는 실제로 압축을 푼 폴더 경로로 바꿔 주세요.</p>
+
+      <div class="callout warn">
+        <b>주의</b>
+        <p>SmartScreen을 시스템 전체에서 끄면 다른 위험한 다운로드까지 그대로 실행될 수 있습니다. <strong>파일 단위 차단 해제</strong>가 가장 안전하고, 출처를 아는 파일(공식 Release에서 받은 파일, SHA-256 확인)에만 적용하세요. 브라우저마다 SmartScreen 설정이 따로 있습니다(Windows 보안의 평판 기반 보호 + Edge 자체 설정).</p>
+      </div>
+      <div class="qa">
+        <p class="q">차단 해제를 했는데도 또 경고가 뜹니다.</p>
+        <div class="a"><p>그 파일이 SmartScreen이 아니라 <strong>스마트 앱 컨트롤</strong>에 막혔을 수 있습니다. <a href="#smart-app-control">⑤ 스마트 앱 컨트롤</a>을 확인하세요. 또는 ZIP을 풀기 전에 ZIP에 차단 해제를 안 해서 안에 파일에 표시가 남은 경우이니, 위 폴더 전체 해제 명령을 실행해 보세요.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="acc" id="smart-app-control" aria-labelledby="btn-smart-app-control">
+    <h2 class="hd" style="margin:0">
+      <button class="acc-head" id="btn-smart-app-control" type="button" aria-expanded="false" aria-controls="panel-smart-app-control">
+        <span class="num" aria-hidden="true">05</span>
+        <span class="h-txt">
+          <span class="t">스마트 앱 컨트롤 (Smart App Control)</span>
+          <span class="s">Windows 11 차단 원리 · GUI로 끄기 · CMD 명령어 · KB5083769/26H2 다시 켜기 안내</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </h2>
+    <div class="acc-panel" id="panel-smart-app-control" role="region" aria-labelledby="btn-smart-app-control" hidden>
+
+      <div class="callout">
+        <b>무엇을 막나요?</b>
+        <p>Windows 11의 <strong>스마트 앱 컨트롤</strong>은 앱의 <strong>디지털 서명·평판</strong>을 보고 신뢰할 수 없다고 판단한 앱을 실행 자체를 막습니다. 한 앱만 예외로 허용하는 기능은 없습니다(2026년 기준 Microsoft FAQ). 그래서 코드 서명이 없는 개인 배포용 <code>.exe</code>·<code>.bat</code>이 막히면 <strong>스마트 앱 컨트롤을 끄거나, 서명된 앱을 쓰거나</strong> 둘 중 하나입니다. Windows 10에는 이 기능이 없습니다.</p>
+      </div>
+
+      <h3 class="sub">설정 바로가기</h3>
+      <div class="uri-grid">
+        <a class="uri-btn" href="windowsdefender://smartapp/" data-uri="windowsdefender://smartapp/">
+          <span class="uri-ico" aria-hidden="true">🧠</span>
+          <span class="uri-txt">
+            <span class="u">스마트 앱 컨트롤 설정 (하위 페이지)</span>
+            <span class="d">Windows 11 · 버전에 따라 안 열리면 아래 버튼 사용</span>
+            <span class="scheme">windowsdefender://smartapp/</span>
+          </span>
+          <span class="uri-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="uri-btn" href="windowsdefender://appbrowser/" data-uri="windowsdefender://appbrowser/">
+          <span class="uri-ico" aria-hidden="true">🪟</span>
+          <span class="uri-txt">
+            <span class="u">앱 및 브라우저 컨트롤 → 스마트 앱 컨트롤 설정</span>
+            <span class="d">모든 Windows 11의 기본 경로</span>
+            <span class="scheme">windowsdefender://appbrowser/</span>
+          </span>
+          <span class="uri-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="uri-note">
+        <span aria-hidden="true">ℹ️</span>
+        <span>이 버튼들은 <b>Windows 11에서만</b> 동작하며(Windows 10에는 스마트 앱 컨트롤이 없음) 브라우저가 확인을 물을 수 있습니다. macOS·휴대폰에서는 아무 일도 일어나지 않습니다.</span>
+      </div>
+
+      <div class="callout warn">
+        <b>끄기 전에 먼저 해 보세요 (최후 수단)</b>
+        <ul class="checklist">
+          <li>ZIP에 대해 <strong>속성 → 차단 해제</strong>를 한 뒤 압축을 풉니다.</li>
+          <li>다운로드 폴더에서 바로 실행하지 말고 <code>C:\PaperMC_Server</code>처럼 <strong>일반 폴더에 풀어서</strong> 실행합니다.</li>
+          <li>SmartScreen 경고라면 “추가 정보 → 실행”으로 통과될 수 있습니다 (<a href="#smartscreen">④ SmartScreen</a>).</li>
+          <li>스마트 앱 컨트롤은 <strong>개별 앱 예외가 없어서</strong>, 그래도 막히면 끄기 → 작업 → 다시 켜기 순서로 진행합니다.</li>
+        </ul>
+      </div>
+
+      <h3 class="sub">방법 1 — GUI에서 끄기</h3>
+      <details class="gui" open>
+        <summary>🖱 GUI로 따라하기 — 설정에서 끄기(Off)</summary>
+        <div class="gui-body">
+          <ol>
+            <li>시작 메뉴 → <strong>Windows 보안</strong> 실행 (또는 위 바로가기 버튼).</li>
+            <li><strong>앱 및 브라우저 컨트롤</strong> 선택.</li>
+            <li><strong>스마트 앱 컨트롤 설정</strong> 선택.</li>
+            <li>옵션을 <strong>끄기(Off)</strong>로 바꾸고, UAC 창이 뜨면 <strong>예</strong>.</li>
+            <li>작업이 끝나면 같은 화면에서 <strong>켬(On)</strong>으로 되돌립니다. (아래 KB5083769 안내 참고)</li>
+          </ol>
+        </div>
+      </details>
+
+      <h3 class="sub">방법 2 — CMD(관리자 권한)로 끄기 · 다시 켜기 · 상태 확인</h3>
+      <p>관리자 명령 프롬프트 여는 법: <code>Win + X</code> → <strong>터미널(관리자)</strong> 또는 <strong>명령 프롬프트(관리자)</strong>.</p>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">CMD (관리자) — 스마트 앱 컨트롤 끄기</span><button class="copy" type="button">복사</button></div>
+        <pre><code>reg add "HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy" /v VerifiedAndReputablePolicyState /t REG_DWORD /d 0 /f &amp;&amp; CiTool.exe -r</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">CMD (관리자) — 스마트 앱 컨트롤 다시 켜기</span><button class="copy" type="button">복사</button></div>
+        <pre><code>reg add "HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy" /v VerifiedAndReputablePolicyState /t REG_DWORD /d 1 /f &amp;&amp; CiTool.exe -r</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">CMD — 현재 상태 확인 (0=끔, 1=켬, 2=평가 모드)</span><button class="copy" type="button">복사</button></div>
+        <pre><code>reg query "HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy" /v VerifiedAndReputablePolicyState</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">PowerShell — 상태 값을 읽기 쉽게 확인</span><button class="copy" type="button">복사</button></div>
+        <pre><code>Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' -Name VerifiedAndReputablePolicyState -ErrorAction SilentlyContinue | Select-Object -ExpandProperty VerifiedAndReputablePolicyState</code></pre>
+      </div>
+      <p>명령은 <strong>Enter 또는 재부팅</strong>으로 반영됩니다. 관리자 권한이 없으면 “액세스가 거부되었습니다”가 나옵니다.</p>
+
+      <div class="callout warn">
+        <b>꼭 확인하세요 — KB5083769 / 26H2 이후 달라진 점</b>
+        <ul>
+          <li><strong>Windows 11 2026년 4월 업데이트(KB5083769, 24H2/25H2) 및 26H2 이상</strong>에서는 초기화(재설치) 없이 설정에서 다시 <strong>켬</strong>으로 되돌릴 수 있습니다.</li>
+          <li>그 <strong>이전 구버전 Windows 11</strong>에서는 한 번 끄면 <strong>초기화 전까지 다시 켜기 어려울 수 있습니다.</strong></li>
+          <li>스마트 앱 컨트롤을 꺼도 <strong>Microsoft Defender 기본 실시간 보호는 유지</strong>되지만, 출처를 알 수 없는 다른 파일은 주의해서 실행하세요.</li>
+          <li>업데이트가 설치되어 있는지 확인: <strong>설정 → Windows 업데이트 → 업데이트 기록</strong>에서 <code>KB5083769</code> 검색.</li>
+        </ul>
+      </div>
+
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">PowerShell — 설치된 KB5083769(2026-04 누적) 확인</span><button class="copy" type="button">복사</button></div>
+        <pre><code>Get-HotFix -Id KB5083769 -ErrorAction SilentlyContinue | Select-Object HotFixID, InstalledOn</code></pre>
+      </div>
+      <p class="table-hint">결과가 비어 있으면 그 업데이트가 없거나 다른 KB 번호(25H2·26H2)입니다. Windows 업데이트 기록에서 최신 누적 업데이트 날짜를 확인하세요.</p>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="acc" id="defender" aria-labelledby="btn-defender">
+    <h2 class="hd" style="margin:0">
+      <button class="acc-head" id="btn-defender" type="button" aria-expanded="false" aria-controls="panel-defender">
+        <span class="num" aria-hidden="true">06</span>
+        <span class="h-txt">
+          <span class="t">Microsoft Defender (바이러스 및 위협 방지)</span>
+          <span class="s">영구 끄기는 비권장 · 폴더 제외 항목 · PowerShell 명령 · 실시간 보호 상태 확인</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </h2>
+    <div class="acc-panel" id="panel-defender" role="region" aria-labelledby="btn-defender" hidden>
+
+      <div class="callout danger">
+        <b>안전한 방법 — Windows Defender를 영구히 끄지 마세요</b>
+        <p>실시간 보호를 꺼 버리면 서버 폴더뿐 아니라 PC 전체의 위험한 파일까지 검사되지 않습니다. 게다가 최신 Windows에서는 <strong>변조 방지(Tamper Protection)</strong>가 켜져 있어 레지스트리·스크립트로 Defender를 끄는 것을 막고, 일시적으로 꺼도 자동으로 다시 켜집니다. <strong>해결책은 “이 폴더만 제외(Exclusion)”</strong>입니다. 실제로 압축을 푼 서버 폴더 하나만 지정하세요.</p>
+      </div>
+
+      <h3 class="sub">설정 바로가기</h3>
+      <div class="uri-grid">
+        <a class="uri-btn" href="windowsdefender://threat/" data-uri="windowsdefender://threat/">
+          <span class="uri-ico" aria-hidden="true">🛰</span>
+          <span class="uri-txt">
+            <span class="u">바이러스 및 위협 방지 열기</span>
+            <span class="d">Defender 상태·검사·보호 설정 화면</span>
+            <span class="scheme">windowsdefender://threat/</span>
+          </span>
+          <span class="uri-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="uri-btn" href="windowsdefender://threatsettings/" data-uri="windowsdefender://threatsettings/">
+          <span class="uri-ico" aria-hidden="true">🧾</span>
+          <span class="uri-txt">
+            <span class="u">바이러스 및 위협 방지 설정 (하위 페이지)</span>
+            <span class="d">제외 항목·실시간 보호 설정이 있는 화면 · 버전에 따라 다름</span>
+            <span class="scheme">windowsdefender://threatsettings/</span>
+          </span>
+          <span class="uri-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="uri-note">
+        <span aria-hidden="true">ℹ️</span>
+        <span>이 버튼들은 <b>Windows 10/11에서만</b> 동작하며 브라우저가 확인을 물을 수 있습니다. macOS·휴대폰에서는 아무 일도 일어나지 않습니다.</span>
+      </div>
+
+      <h3 class="sub">가장 안전한 방법 — 서버 폴더만 제외 항목으로 추가</h3>
+      <details class="gui" open>
+        <summary>🖱 GUI로 따라하기 — 폴더 제외 추가·제거</summary>
+        <div class="gui-body">
+          <ol>
+            <li>시작 → <strong>Windows 보안</strong> → <strong>바이러스 및 위협 방지</strong>.</li>
+            <li><strong>바이러스 및 위협 방지 설정</strong> 아래 <strong>설정 관리</strong> 클릭.</li>
+            <li>아래로 스크롤 → <strong>제외 항목</strong> → <strong>제외 추가 또는 제거</strong>.</li>
+            <li><strong>제외 사항 추가</strong> → <strong>폴더</strong> → 압축을 푼 폴더(예: <code>C:\PaperMC_Server</code>)를 선택 → <strong>폴더 선택</strong>. UAC가 뜨면 <strong>예</strong>.</li>
+            <li>작업이 끝나면 같은 화면에서 항목 오른쪽의 <strong>제거</strong>를 눌러 되돌립니다.</li>
+          </ol>
+          <p><strong>실시간 보호 일시 끄기(비권장):</strong> 같은 “바이러스 및 위협 방지 설정” 화면의 <strong>실시간 보호 → 끔</strong>. Windows가 잠시 후 자동으로 다시 켜거나 변조 방지가 막을 수 있습니다.</p>
+        </div>
+      </details>
+
+      <h3 class="sub">1클릭 복사 — 관리자 PowerShell</h3>
+      <p>관리자 PowerShell 여는 법: <code>Win + X</code> → <strong>터미널(관리자)</strong>. 아래 경로 <code>C:\PaperMC_Server</code>는 실제 폴더로 바꿔 주세요.</p>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">PowerShell (관리자) — 서버 폴더 한 곳만 Defender 제외에 추가</span><button class="copy" type="button">복사</button></div>
+        <pre><code>Add-MpPreference -ExclusionPath "C:\PaperMC_Server"</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">PowerShell (관리자) — 현재 제외 폴더 목록 확인</span><button class="copy" type="button">복사</button></div>
+        <pre><code>(Get-MpPreference).ExclusionPath</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">PowerShell (관리자) — 제외 항목 되돌리기(제거)</span><button class="copy" type="button">복사</button></div>
+        <pre><code>Remove-MpPreference -ExclusionPath "C:\PaperMC_Server"</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">PowerShell — Defender 보호 상태 확인</span><button class="copy" type="button">복사</button></div>
+        <pre><code>Get-MpComputerStatus | Select-Object AntivirusEnabled, RealTimeProtectionEnabled, TamperProtected, AntivirusSignatureLastUpdated</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">PowerShell (관리자) — 제외한 폴더에서 빠른 검사 (오탐 확인용)</span><button class="copy" type="button">복사</button></div>
+        <pre><code>Start-MpScan -ScanType CustomScan -ScanPath "C:\PaperMC_Server"</code></pre>
+      </div>
+
+      <div class="qa">
+        <p class="q">레지스트리로 Defender를 끄는 “DisableAntiSpyware” 명령을 봤어요.</p>
+        <div class="a"><p>최신 Windows 10/11에서는 Microsoft가 그 값을 <strong>무시</strong>하도록 바꿨고, 변조 방지를 우회하는 도구는 백신 오탐·보안 위험이 큽니다. 이 가이드에서는 안내하지 않습니다. <strong>필요한 폴더만 제외</strong>하는 것이 정확하고 되돌리기도 쉽습니다.</p></div>
+      </div>
+      <div class="qa">
+        <p class="q">압축을 풀자마자 exe가 사라지거나 “위협이 발견되었습니다”가 뜹니다.</p>
+        <div class="a"><p>무서명 개인 배포 파일의 <strong>오탐</strong>일 수 있습니다. 먼저 공식 GitHub Release에서 받은 파일인지, SHA-256이 README와 같은지 확인하세요. 맞다면 위 <strong>폴더 제외</strong>를 추가한 뒤 ZIP을 다시 풀고, Defender 기록(보호 기록)에서 해당 검사를 <strong>허용</strong>으로 복원하세요.</p></div>
+      </div>
+      <div class="callout warn">
+        <b>기억하세요</b>
+        <p>제외한 폴더의 파일은 검사되지 않습니다. 그 폴더에는 <strong>CrossPlay Forge 파일만</strong> 두고, 출처를 모르는 파일은 넣지 마세요. 작업이 끝나면 <code>Remove-MpPreference</code>로 제외를 지우는 것이 가장 깔끔합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section class="acc" id="achievements" aria-labelledby="btn-achievements">
+    <h2 class="hd" style="margin:0">
+      <button class="acc-head" id="btn-achievements" type="button" aria-expanded="false" aria-controls="panel-achievements">
+        <span class="num" aria-hidden="true">07</span>
+        <span class="h-txt">
+          <span class="t">모바일(Bedrock) 도전과제(업적) 유지 원리</span>
+          <span class="s">순수 리소스팩 vs 행동팩·치트 vs Paper 서버 플러그인 — 왜 Java는 직접, 서버는 플러그인인가</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </h2>
+    <div class="acc-panel" id="panel-achievements" role="region" aria-labelledby="btn-achievements" hidden>
+
+      <div class="callout ok">
+        <b>한 줄 결론</b>
+        <p><strong>텍스처·사운드·UI·언어만 바꾸는 순수 리소스팩</strong>은 게임 규칙을 건드리지 않아서 Bedrock 도전과제(업적)를 <strong>대체로 유지</strong>합니다. 반면 <strong>행동팩(Behavior Pack)·치트·실험적 기능</strong>은 그 월드의 업적을 <strong>꺼 버립니다</strong>(되돌리기 어려움). 서버에서 무언가를 바꾸고 싶으면 클라이언트 팩 대신 <strong>Paper 서버 플러그인 + Geyser</strong>로 처리하세요.</p>
+      </div>
+
+      <h3 class="sub">Bedrock 업적이 꺼지는 조건 (공식 기준)</h3>
+      <ul class="no-bullet">
+        <li><strong>필수 조건:</strong> Microsoft 계정 로그인 · 인터넷 연결 · <strong>서바이벌 모드</strong> 월드.</li>
+        <li><strong>끄는 조건:</strong> 크리에이티브 모드(<em>과거에 켰던 적이 있어도</em>) · 평탄한 월드 · <strong>치트 허용</strong> · <strong>실험적 기능</strong> · 월드 템플릿 · (공식 도움말 기준) 특정 Marketplace 애드온.</li>
+        <li><strong>비(非) Marketplace 행동팩</strong>을 월드에 적용하면 그 월드의 업적은 영구 비활성으로 기록됩니다.</li>
+        <li>Mojang은 2025-07-15 <em>“Marketplace 애드온은 업적과 호환”</em>이라고 발표했지만, 공식 도움말은 여전히 “특정 Marketplace 애드온”이 비활성한다고 적어 두 페이지가 조금 다릅니다. 안전하게 <strong>실험 기능·외부 행동팩은 피하기</strong>를 권합니다.</li>
+      </ul>
+
+      <h3 class="sub">적용 방식별 비교 — 뭐가 업적을 건드리나요?</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>적용 방식</th><th>게임 규칙 변경</th><th>Bedrock 업적</th><th>설명</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>순수 리소스팩<br><span class="badge info">텍스처·사운드·UI·언어</span></td>
+              <td>없음 (화면·소리만)</td>
+              <td><span class="badge keep">유지 (대체로)</span></td>
+              <td>행동팩·실험 토글이 들어 있지 않은지 확인. 감마(밝기)·UI 팩이 여기 해당.</td>
+            </tr>
+            <tr>
+              <td>행동팩 포함 애드온</td>
+              <td>있음 (몹·아이템·레시피 등)</td>
+              <td><span class="badge off">비활성</span></td>
+              <td>비-Marketplace 행동팩은 월드에 적용하면 업적이 꺼진 채로 고정됩니다.</td>
+            </tr>
+            <tr>
+              <td>치트 허용 · 실험적 기능</td>
+              <td>있음</td>
+              <td><span class="badge off">비활성</span></td>
+              <td>나중에 설정을 되돌려도 “켰던 적이 있음”으로 남아 업적이 다시 켜지지 않을 수 있습니다.</td>
+            </tr>
+            <tr>
+              <td>Paper 서버 플러그인<br><span class="badge live">Geyser 경유</span></td>
+              <td>서버 측에서 처리</td>
+              <td><span class="badge info">클라이언트 월드 스위치와 별개</span></td>
+              <td>서버가 규칙을 처리하므로 휴대폰 월드의 “치트 허용” 스위치를 건드리지 않습니다. 단 Geyser 접속 자체의 업적 설정·한계는 아래 참고.</td>
+            </tr>
+            <tr>
+              <td>Java 모드(Forge/Fabric .jar)</td>
+              <td>Java 클라이언트/서버 전용</td>
+              <td>해당 없음 (Bedrock에 직접 실행 불가)</td>
+              <td>대안은 같은 기능을 Paper 서버 플러그인으로 구현하는 것.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-hint">표를 좌우로 밀면 전체 열이 보입니다.</p>
+
+      <h3 class="sub">그래서 “Java 직접 적용 vs 플러그인 vs 서버 차원 조정” 정리</h3>
+      <div class="grid3">
+        <div class="card">
+          <h4>🎨 감마 / 밝기 (Fullbright)</h4>
+          <p><strong>방법 1 — 클라이언트 순수 리소스팩:</strong> 텍스처·UI만 바꾸므로 업적 유지에 가장 안전. 단 모바일에서는 <strong>월드 편집 → 리소스 팩</strong>에서 적용하고, 행동팩이 섞이지 않았는지 확인하세요.</p>
+          <p><strong>방법 2 — 서버 플러그인(야간 투시):</strong> 서버가 플레이어에게 야간 투시 효과를 주는 방식. <strong>Bedrock 월드 설정을 건드리지 않습니다.</strong> 실시간 명령으로 조절 가능.</p>
+        </div>
+        <div class="card">
+          <h4>⚙️ 공학 / 자동화 (Create 등)</h4>
+          <p>Create 같은 <strong>Java 모드의 기계·로직은 Bedrock 클라이언트에서 직접 실행할 수 없습니다.</strong> 모드 변환기로 만든 결과물도 초안(텍스처·UI·레시피 등)이며 로직은 자동 변환되지 않습니다.</p>
+          <p>대안: <strong>Paper 서버 플러그인</strong>(Slimefun 기계류 등) + Geyser로 서버 측에서 구현. Bedrock 플레이어는 서버 기능을 그대로 쓰고, 클라이언트 월드에는 행동팩을 넣지 않습니다.</p>
+        </div>
+        <div class="card">
+          <h4>🏆 업적을 지키는 체크리스트</h4>
+          <ul class="checklist">
+            <li>모바일 월드는 <strong>서바이벌 · 치트 끔 · 실험 기능 끔</strong>.</li>
+            <li>클라이언트에는 <strong>순수 리소스팩만</strong> 적용.</li>
+            <li>기능은 <strong>서버 플러그인</strong>으로만 추가.</li>
+            <li>이미 치트를 켠 월드는 새 월드를 만드는 것이 유일한 Reset.</li>
+          </ul>
+        </div>
+      </div>
+
+      <details class="gui">
+        <summary>🖱 GUI로 따라하기 — 모바일 월드에서 순수 리소스팩만 적용하고 치트 꺼져 있는지 확인</summary>
+        <div class="gui-body">
+          <ol>
+            <li>마인크래프트(Bedrock) → <strong>월드 선택</strong> → 월드 이름 옆 <strong>연필(편집)</strong> 아이콘.</li>
+            <li><strong>게임 설정</strong>에서 크리에이티브·평탄 월드가 아닌 <strong>서바이벌</strong>인지 확인합니다.</li>
+            <li><strong>치트(Cheats)</strong> 탭에서 <strong>치트 허용</strong>이 꺼져 있는지 확인합니다. (이미 켰던 월드는 되돌려도 업적이 다시 켜지지 않을 수 있음)</li>
+            <li><strong>실험적 기능(Experiments)</strong>이 켜져 있지 않은지 확인합니다.</li>
+            <li><strong>리소스 팩</strong> 탭 → <strong>내 팩</strong>에서 <strong>행동 팩(Behavior Pack)</strong>이 함께 켜지지 않았는지 확인하고, 텍스처·UI만 있는 순수 리소스팩만 활성화합니다.</li>
+            <li>설정을 저장하고 월드에 들어간 뒤, 일시정지 메뉴의 <strong>업적</strong>이 회색으로 잠기지 않았는지 확인합니다.</li>
+          </ol>
+        </div>
+      </details>
+
+      <div class="callout">
+        <b>Geyser로 접속한 Bedrock 플레이어의 업적 — 정직한 한계</b>
+        <p>Geyser <code>config.yml</code>에 <code>xbox-achievements-enabled: true</code> 설정이 있습니다(기본 <code>false</code>, <code>bedrock:</code> 항목 아래). 켜면 Bedrock 클라이언트가 Xbox 업적을 받을 수 있지만, <strong>서버가 보내야 하는 패킷이 필요한 일부 업적은 Geyser에서 정상 수신되지 않는 알려진 제한</strong>이 있습니다(GeyserMC GitHub 이슈 #2629). 또한 이 값을 켜면 <strong>Bedrock 플레이어는 <code>/gamemode</code>·<code>/give</code> 같은 명령어를 직접 입력할 수 없게 됩니다</strong>(Bedrock이 업적 잠금 해제를 위해 요구). 명령은 서버 콘솔이나 OP Java 계정에서 실행하세요. 반면 <strong>Java 플레이어의 발전(advancement)</strong>은 서버 플러그인·콘텐츠와 무관하게 정상 동작합니다.</p>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">Geyser config.yml — Bedrock 업적 전달 설정 (기본 false)</span><button class="copy" type="button">복사</button></div>
+        <pre><code>xbox-achievements-enabled: true</code></pre>
+      </div>
+      <p class="table-hint">설정 위치는 Geyser 버전에 따라 다를 수 있으니 <code>server\plugins\Geyser-Spigot\config.yml</code>에서 <code>xbox-achievements-enabled</code>를 검색해 바꾼 뒤 서버를 안전 재시작하세요.</p>
+
+      <div class="callout warn">
+        <b>확인한 출처</b>
+        <p>Minecraft 공식 도움말 “Unlock Minecraft: Bedrock Edition Achievements” · Minecraft Wiki “Menu screen (Bedrock Edition) — Behavior packs” · GeyserMC GitHub 이슈 #2629. 게임 버전 업데이트로 기준이 바뀔 수 있으니 중요한 월드는 바꾸기 전에 직접 확인하세요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section class="acc" id="live-reload" aria-labelledby="btn-live-reload">
+    <h2 class="hd" style="margin:0">
+      <button class="acc-head" id="btn-live-reload" type="button" aria-expanded="false" aria-controls="panel-live-reload">
+        <span class="num" aria-hidden="true">08</span>
+        <span class="h-txt">
+          <span class="t">서버 기능 · 리소스팩: 실시간 적용 vs 재시작 필요</span>
+          <span class="s">한눈에 비교표 — 채팅 명령으로 즉시 vs 파일·JAR·설정 변경 후 안전 재시작</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </h2>
+    <div class="acc-panel" id="panel-live-reload" role="region" aria-labelledby="btn-live-reload" hidden>
+
+      <div class="callout ok">
+        <b>한 줄 결론</b>
+        <p>채팅 <strong>명령어(<code>/gamerule</code>·<code>/difficulty</code>·<code>/weather</code>·<code>/time</code>·<code>/whitelist</code>·<code>/op</code>)</strong>는 <span class="badge live">실시간</span>입니다. <strong><code>server.properties</code> 편집 · 새 플러그인 JAR · Geyser 설정 · 리소스팩 파일 교체</strong>는 <span class="badge restart">서버 재시작</span>이 필요합니다. <code>/reload</code>는 <strong>데이터팩·일부 설정만</strong> 다시 읽으며, 새 JAR·<code>server.properties</code>·Geyser 설정을 다시 읽지는 않습니다.</p>
+      </div>
+
+      <h3 class="sub">비교표 — 실시간 적용 (재시작 불필요)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>항목</th><th>적용 방법 · 명령</th><th>적용 시점</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td>게임 규칙</td><td><code>/gamerule keepInventory true</code> 등</td><td><span class="badge live">즉시</span></td><td>채팅·콘솔·대시보드 콘솔에서 입력</td></tr>
+            <tr><td>난이도</td><td><code>/difficulty hard</code></td><td><span class="badge live">즉시</span></td><td>peaceful/easy/normal/hard</td></tr>
+            <tr><td>날씨 · 시간</td><td><code>/weather clear</code> · <code>/time set day</code></td><td><span class="badge live">즉시</span></td><td>월드에 바로 반영</td></tr>
+            <tr><td>접속 허용 · 권한</td><td><code>/whitelist add 이름</code> · <code>/op 이름</code> · <code>/ban 이름</code> · <code>/kick 이름</code></td><td><span class="badge live">즉시</span></td><td>명령 한 번으로 처리</td></tr>
+            <tr><td>게임 모드</td><td><code>/gamemode survival &lt;플레이어&gt;</code> · <code>/defaultgamemode survival</code></td><td><span class="badge live">즉시</span></td><td><code>server.properties</code>의 <code>gamemode</code>는 <strong>시작 때 기본값</strong>이라 재시작 필요</td></tr>
+            <tr><td>서버 조명 보조(나이트 비전)</td><td><code>/effect give @a minecraft:night_vision infinite 0 true</code><br>끄기: <code>/effect clear @a minecraft:night_vision</code></td><td><span class="badge live">즉시</span></td><td>리소스팩 없이 서버 명령 한 줄로 켜고 끔</td></tr>
+            <tr><td>플레이어 이동 · 메시지 · 저장</td><td><code>/tp</code> · <code>/say</code> · <code>/list</code> · <code>/save-all</code></td><td><span class="badge live">즉시</span></td><td></td></tr>
+            <tr><td>이미 설치된 플러그인 명령</td><td><code>/viaversion reload</code> · <code>/chunky start</code> · <code>/spark profiler start</code></td><td><span class="badge live">즉시</span></td><td>이미 로드된 플러그인만. 새 JAR 추가·교체는 재시작</td></tr>
+            <tr><td>Geyser 상태 조회 · 설정 리로드</td><td><code>/geyser list</code> · <code>/geyser version</code> · <code>/geyser reload</code></td><td><span class="badge live">명령 즉시</span></td><td><code>/geyser reload</code>는 <strong>접속 중인 모든 플레이어가 끊깁니다.</strong> 모바일 리소스팩은 접속 시에만 배달되므로 팩 변경은 결국 재접속·재시작</td></tr>
+            <tr><td>데이터팩</td><td>datapacks 폴더에 추가 후 <code>/reload</code></td><td><span class="badge live">/reload 후</span></td><td><code>/reload</code>는 데이터팩·일부 설정만. 플러그인 JAR·<code>server.properties</code>·Geyser 설정은 안 읽음</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-hint">표를 좌우로 밀면 전체 열이 보입니다.</p>
+
+      <h3 class="sub">비교표 — 서버 재시작 필요</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>항목</th><th>파일 · 위치</th><th>적용 시점</th><th>안전한 방법</th></tr></thead>
+          <tbody>
+            <tr><td>서버 기본 설정 (포트·최대 인원·시야 거리·MOTD·online-mode)</td><td><code>server.properties</code> (<code>server\</code>)</td><td><span class="badge restart">재시작</span></td><td>대시보드 <code>[🏠 상태·전원] → [↻ 안전 재시작]</code></td></tr>
+            <tr><td>새 플러그인 추가 · 교체 · 삭제</td><td><code>server\plugins\*.jar</code></td><td><span class="badge restart">재시작</span></td><td>작업 전 백업 → 넣기 → 안전 재시작</td></tr>
+            <tr><td>Geyser · Floodgate 설정</td><td><code>plugins\Geyser-Spigot\config.yml</code> · <code>plugins\floodgate\config.yml</code></td><td><span class="badge restart">재시작</span></td><td>안전 재시작 (Geyser 리로드 명령이 있으면 그걸로)</td></tr>
+            <tr><td>모바일 리소스팩 교체</td><td><code>plugins\Geyser-Spigot\packs\*.mcpack</code></td><td><span class="badge restart">Geyser 리로드 또는 재시작</span></td><td>새 팩은 이미 접속 중인 플레이어가 <strong>다시 접속</strong>해야 받는 경우가 많습니다</td></tr>
+            <tr><td>Java 리소스팩 · 서버 리소스팩 URL</td><td><code>server.properties</code>의 <code>resource-pack=</code> · zip 교체</td><td><span class="badge restart">재시작</span></td><td><code>server.properties</code>는 재시작해야 읽습니다</td></tr>
+            <tr><td>Geyser 커스텀 콘텐츠 (모드 변환 결과)</td><td><code>custom_mappings\</code> · <code>gameplay.enable-custom-content: true</code></td><td><span class="badge restart">재시작</span></td><td>매핑 파일 검토 후 직접 배치 → 안전 재시작</td></tr>
+            <tr><td>인증 모드 (online-mode / Floodgate)</td><td><code>server.properties</code> · Geyser <code>config.yml</code>(<code>auth-type</code>)</td><td><span class="badge restart">재시작</span></td><td>실행 중 변경하면 이미 접속한 유저의 세션 검증이 어긋납니다</td></tr>
+            <tr><td>모바일 닉네임 접두사</td><td>Floodgate <code>config.yml</code>(<code>username-prefix</code>)</td><td><span class="badge restart">재시작</span></td><td>Floodgate에는 리로드 명령이 없습니다</td></tr>
+            <tr><td>서버 이름 · 모바일 MOTD</td><td>Geyser <code>config.yml</code>(<code>server-name</code>·<code>motd1</code>)</td><td><span class="badge restart">재시작 또는 /geyser reload</span></td><td><code>/geyser reload</code>는 전원 접속 해제 — 안정적으로는 안전 재시작</td></tr>
+            <tr><td>할당 RAM 메모리</td><td>실행 스크립트(<code>start_server.ps1</code> 등)</td><td><span class="badge restart">재시작</span></td><td>안전 종료 후 다시 시작해야 반영</td></tr>
+            <tr><td>최대 동시 접속</td><td><code>server.properties</code>(<code>max-players</code>)</td><td><span class="badge restart">재시작</span></td><td>실시간 대안: 제3자 <code>SetMaxPlayers</code> 플러그인(<code>/setmaxplayers</code>, 이 패키지에는 미포함)</td></tr>
+            <tr><td>Paper · Java 버전 업그레이드 · 실행 메모리 인자</td><td>서버 JAR · 실행 스크립트</td><td><span class="badge restart">재시작</span></td><td>안전 종료 → 교체 → 시작</td></tr>
+            <tr><td>월드 교체 · 시드 변경</td><td><code>server\world\</code></td><td><span class="badge restart">재시작</span></td><td>반드시 서버를 완전히 끈 상태에서</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-hint">표를 좌우로 밀면 전체 열이 보입니다.</p>
+      <div class="callout">
+        <b>같은 이름이지만 다른 것 — “기본값”과 “즉시 값”</b>
+        <p><code>server.properties</code>의 <code>difficulty</code>·<code>gamemode</code>·<code>white-list</code>는 <strong>서버가 시작할 때 읽는 기본값</strong>입니다. 실행 중에는 <code>/difficulty</code>·<code>/gamemode</code>·<code>/whitelist</code> 명령으로 즉시 바꿀 수 있지만, <strong>재시작 후에도 유지하려면 <code>server.properties</code>도 바꿔야 하고 그 수정은 재시작이 필요</strong>합니다.</p>
+      </div>
+
+      <h3 class="sub">복사해서 쓰는 실시간 명령 · 안전 재시작 안내</h3>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">게임 규칙 — 인벤토리 유지 (실시간)</span><button class="copy" type="button">복사</button></div>
+        <pre><code>/gamerule keepInventory true</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">난이도 · 날씨 · 시간 (실시간)</span><button class="copy" type="button">복사</button></div>
+        <pre><code>/difficulty hard
+/weather clear
+/time set day</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">콘솔 —— 안전 종료는 stop 입력 후 창이 완전히 꺼질 때까지 대기</span><button class="copy" type="button">복사</button></div>
+        <pre><code>stop</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">나이트 비전 켜기 · 끄기 (리소스팩 없이 실시간)</span><button class="copy" type="button">복사</button></div>
+        <pre><code>/effect give @a minecraft:night_vision infinite 0 true
+/effect clear @a minecraft:night_vision</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">데이터팩만 즉시 반영 (플러그인 JAR·server.properties는 아님)</span><button class="copy" type="button">복사</button></div>
+        <pre><code>/reload</code></pre>
+      </div>
+
+      <details class="gui">
+        <summary>🖱 GUI로 따라하기 — 대시보드에서 안전하게 재시작하기</summary>
+        <div class="gui-body">
+          <ol>
+            <li>파일을 바꾸기 전에 <code>[💾 백업] → [💾 지금 즉시 백업 생성]</code>으로 월드를 백업합니다. (서버가 켜져 있으면 자동으로 저장 후 백업)</li>
+            <li><code>[🏠 상태·전원] → [↻ 안전 재시작]</code>을 누릅니다.</li>
+            <li>콘솔에 <code>Done (…)! For help, type help</code>가 다시 나올 때까지 기다립니다.</li>
+            <li>서버를 끌 때는 <code>[■ 안전 종료]</code> 또는 콘솔에 <code>stop</code>. <strong>콘솔 창 X(강제 종료)는 금지</strong> — 월드가 저장되지 않거나 손상될 수 있습니다.</li>
+          </ol>
+        </div>
+      </details>
+
+      <div class="callout">
+        <b>v12.3 웹 앱의 “적용 모드” 표시</b>
+        <p>서버 빌더의 프로필·리소스팩 패널은 각 설정·플러그인·프리셋에 <span class="badge live">실시간 적용</span> / <span class="badge restart">재시작 필요</span> 배지를 붙여 주고, 실시간 항목에는 실제 콘솔 명령을 함께 보여 줍니다. 자세한 내용은 <a href="#profiles">⑩ 프로필·리소스팩 프리셋</a>을 보세요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section class="acc" id="standalone-downloads" aria-labelledby="btn-standalone-downloads">
+    <h2 class="hd" style="margin:0">
+      <button class="acc-head" id="btn-standalone-downloads" type="button" aria-expanded="false" aria-controls="panel-standalone-downloads">
+        <span class="num" aria-hidden="true">09</span>
+        <span class="h-txt">
+          <span class="t">단독 배포 2종 — 뭘 받아야 하나요?</span>
+          <span class="s">PaperMC_Remote_Standalone_v12.3.zip vs ModConverterPlugin_Standalone_v12.3.zip 선택 안내</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </h2>
+    <div class="acc-panel" id="panel-standalone-downloads" role="region" aria-labelledby="btn-standalone-downloads" hidden>
+
+      <div class="callout ok">
+        <b>30초 선택 가이드</b>
+        <ul class="no-bullet">
+          <li><strong>이미 서버가 있고, 휴대폰으로 서버 상태·백업·콘솔을 보고 싶다</strong> → <strong>리모컨 단독</strong> (<code>PaperMC_Remote_Standalone_v12.3.zip</code>)</li>
+          <li><strong>서버에 넣어 Java 모드(.jar)를 분석·변환만 하고 싶다 (리모컨 불필요)</strong> → <strong>모드 변환기 단독</strong> (<code>ModConverterPlugin_Standalone_v12.3.zip</code>)</li>
+          <li><strong>둘 다 필요하거나 서버를 처음 세팅한다</strong> → <strong>PC 통합 패키지</strong> (<code>PaperMC_PC_AllInOne_v12.3.zip</code>) 하나로 끝</li>
+        </ul>
+      </div>
+
+      <div class="grid2">
+        <div class="dl-card recommend">
+          <h4>📱 리모컨 단독 — 폰으로 PC 서버 원격 관리</h4>
+          <span class="fname">PaperMC_Remote_Standalone_v12.3.zip</span>
+          <div class="kv"><span>리모컨 기능만 · 13개 파일</span><span>서버 설치·변환기 없음</span><span>기존 서버에 추가</span></div>
+          <p style="font-size:.86rem;margin:2px 0 0"><strong>포함:</strong></p>
+          <ul>
+            <li><code>PaperMC_Remote_v12.3.apk</code> (v1.2.0 · 선택용 폰 앱)</li>
+            <li>Rust 브리지 실행 파일 — Windows x86_64 · Linux x86_64 · Linux aarch64</li>
+            <li><code>mobile_bridge.py</code> · <code>bluetooth_bridge.py</code> (Python · 블루투스 RFCOMM 4)</li>
+            <li><code>mobile_app.html</code> · <code>manifest.json</code> · <code>icon-192/512.png</code> (폰 브라우저 PWA 화면)</li>
+            <li><code>모바일앱_실행.bat</code> · <code>블루투스_실행.bat</code> (Windows 실행 바로가기)</li>
+            <li><code>리모컨_단독_설치및사용법.txt</code></li>
+          </ul>
+          <p style="font-size:.78rem;color:var(--muted);margin:2px 0 0"><strong>ZIP 크기</strong> 9,781,677 B (약 9.3 MB)<br><strong>SHA-256</strong> <code style="font-size:.7rem">9c9acf1d0e359f274619fcd7ea79eca7de571aeab6991c3954906f85af57f612</code></p>
+          <p style="font-size:.84rem;color:var(--muted);margin:2px 0 0"><strong>불포함:</strong> Paper 서버 설치·<code>start_all.bat</code>·모드 변환기·Extras</p>
+          <a class="dl-btn" href="https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_Remote_Standalone_v12.3.zip" target="_blank" rel="noopener noreferrer">⬇ 리모컨 단독 ZIP 받기</a>
+        </div>
+
+        <div class="dl-card">
+          <h4>🧩 모드 변환기 단독 — 서버 플러그인 하나로 Java 모드 변환</h4>
+          <span class="fname">ModConverterPlugin_Standalone_v12.3.zip</span>
+          <div class="kv"><span>변환기 플러그인만 · 3개 파일</span><span>리모컨 없음</span><span>Python 불필요</span></div>
+          <p style="font-size:.86rem;margin:2px 0 0"><strong>포함:</strong></p>
+          <ul>
+            <li><code>ModConverterPlugin-1.0.0.jar</code> (205,893 B · Paper API · Java 17)</li>
+            <li><code>ModConverterPlugin-1.0.0-source.zip</code> (2,511,856 B · 전체 소스 + 빌드용 libs)</li>
+            <li><code>ModConverterPlugin_설치및사용법.txt</code> (42,190 B · 단독판)</li>
+          </ul>
+          <p style="font-size:.78rem;color:var(--muted);margin:2px 0 0"><strong>ZIP 크기</strong> 2,722,940 B (약 2.6 MB)<br><strong>SHA-256</strong> <code style="font-size:.7rem">3e97cd3cf400c77f152596429986f3a7d3ae61f61337b15fbf257069a56410f5</code></p>
+          <p style="font-size:.84rem;color:var(--muted);margin:2px 0 0"><strong>불포함:</strong> 리모컨 브리지·APK·서버 설치 스크립트</p>
+          <a class="dl-btn alt" href="https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/ModConverterPlugin_Standalone_v12.3.zip" target="_blank" rel="noopener noreferrer">⬇ 모드 변환기 단독 ZIP 받기</a>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <b>다운로드가 404라면</b>
+        <p>단독 ZIP은 Release <strong>v12.3</strong> 자산으로 업로드된 뒤에 이 링크가 동작합니다. 아직 안 보이면 <a href="https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.3" target="_blank" rel="noopener noreferrer">Release v12.3 페이지</a>에서 자산 이름을 확인하거나, 그동안 <code>PaperMC_PC_AllInOne_v12.3.zip</code>을 쓰세요(안에 같은 리모컨·변환기가 모두 들어 있습니다). 위에 적은 크기·SHA-256은 <strong>로컬에서 빌드한 단독 ZIP 기준</strong>입니다 — Release에 올라간 뒤에는 자산 페이지의 SHA-256과 같은지 확인하세요.</p>
+      </div>
+
+      <h3 class="sub">구성 비교표 — 무엇이 들어 있나요?</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>기능 · 파일</th><th>리모컨 단독</th><th>모드 변환기 단독</th><th>PC 통합 v12.3</th><th>Extras v12.3</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>서버 기본 세팅 (<code>start_all.bat</code>·<code>start_server.ps1</code>·<code>server.properties</code>)</td><td>✕</td><td>✕</td><td>✔</td><td>✕</td></tr>
+            <tr><td>PC 대시보드 (<code>viewer.py</code>·<code>dashboard.html</code>)</td><td>✕</td><td>✕</td><td>✔</td><td>✔</td></tr>
+            <tr><td>휴대폰 리모컨 (<code>PaperMC_Remote_v12.3.apk</code> · 브리지)</td><td><strong>✔ 전용</strong></td><td>✕</td><td>✔</td><td>✔</td></tr>
+            <tr><td>모드 변환기 플러그인 (<code>ModConverterPlugin-1.0.0.jar</code>)</td><td>✕</td><td><strong>✔ 전용</strong></td><td>✔</td><td>✔</td></tr>
+            <tr><td>PC 모드 변환기 <code>mod_converter.py</code> v12.3</td><td>✕</td><td>✕ (플러그인만)</td><td>✔</td><td>✔</td></tr>
+            <tr><td>오라클 클라우드 연동</td><td>✕</td><td>✕</td><td>✔</td><td>✔</td></tr>
+            <tr><td>설명서</td><td>리모컨_단독_설치및사용법.txt</td><td>ModConverterPlugin_설치및사용법.txt</td><td>1순위 설명서.txt · 주제별 정리.html 등</td><td>부가기능_구성안내.txt 등</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-hint">표를 좌우로 밀면 전체 열이 보입니다.</p>
+
+      <h3 class="sub">설치 순서 — 각 단독 패키지</h3>
+      <details class="gui">
+        <summary>🖱 리모컨 단독 설치 순서 (기존 서버에 추가)</summary>
+        <div class="gui-body">
+          <ol>
+            <li>ZIP을 풀고 <code>리모컨_단독_설치및사용법.txt</code>를 먼저 엽니다.</li>
+            <li>PC에서 브리지를 실행합니다. <strong>Windows는 <code>papermc-bridge-windows-x86_64.exe</code></strong> (Python 불필요 · HTTP 8765 / UDP 8766). 블루투스(RFCOMM 4)까지 쓰려면 <code>mobile_bridge.py</code>(Python 3.8+).</li>
+            <li>브리지 창에 표시되는 <strong>6자리 PIN</strong>과 주소를 확인합니다. (PIN은 <code>mobile_config.json</code>에 저장되어 다음에도 유지)</li>
+            <li>휴대폰에 <code>PaperMC_Remote_v12.3.apk</code> 설치(기존 앱이 있으면 같은 서명이라 덮어 설치 가능) → PIN·주소 입력. 앱 없이 폰 브라우저로 <code>http://PC IP:8765</code>도 가능.</li>
+            <li>같은 Wi-Fi가 아닌 곳에서 쓰려면 별도 터널이 필요하며, <strong>8765/8766을 공유기에 그대로 열지 마세요.</strong></li>
+          </ol>
+        </div>
+      </details>
+      <details class="gui">
+        <summary>🖱 모드 변환기 단독 설치 순서 (Paper 서버)</summary>
+        <div class="gui-body">
+          <ol>
+            <li>Paper 서버(Java 17+)의 <code>plugins\</code> 폴더에 <code>ModConverterPlugin-1.0.0.jar</code> 하나만 넣습니다.</li>
+            <li>서버를 <strong>안전 재시작</strong>합니다. (<a href="#live-reload">새 JAR은 재시작 필요</a>)</li>
+            <li>게임/콘솔에서 <code>/modconvert</code> 명령이 생겼는지 확인합니다 — <code>analyze</code> · <code>convert</code> · <code>install</code> · <code>ai-rebuild</code>.</li>
+            <li>자세한 명령·AI 제공자·변환 한계는 <code>ModConverterPlugin_설치및사용법.txt</code>를 보세요. (결과물은 미검증 초안 — 서버에 넣기 전 검토)</li>
+          </ol>
+        </div>
+      </details>
+
+      <h3 class="sub">1클릭 복사 — 실행·확인 명령</h3>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">CMD — 리모컨 단독: Windows Rust 브리지 실행 (Python 불필요)</span><button class="copy" type="button">복사</button></div>
+        <pre><code>papermc-bridge-windows-x86_64.exe</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">서버 콘솔 — 모드 변환기 플러그인 명령 확인 (재시작 후)</span><button class="copy" type="button">복사</button></div>
+        <pre><code>/modconvert analyze
+/modconvert convert
+/modconvert install</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">CMD — 서버 플러그인 폴더에 JAR가 들어갔는지 확인</span><button class="copy" type="button">복사</button></div>
+        <pre><code>dir "C:\PaperMC_Server\server\plugins"</code></pre>
+      </div>
+      <p class="table-hint">폴더 경로는 실제 서버 경로로 바꿔 주세요.</p>
+
+      <div class="callout">
+        <b>Windows에서 실행이 막힐 때</b>
+        <p>두 단독 패키지의 <code>.exe</code>도 코드 서명이 없어 SmartScreen·스마트 앱 컨트롤 경고가 뜰 수 있습니다. <a href="#smartscreen">④ SmartScreen</a> · <a href="#smart-app-control">⑤ 스마트 앱 컨트롤</a> 순서대로 해결하세요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="acc" id="profiles" aria-labelledby="btn-profiles">
+    <h2 class="hd" style="margin:0">
+      <button class="acc-head" id="btn-profiles" type="button" aria-expanded="false" aria-controls="panel-profiles">
+        <span class="num" aria-hidden="true">10</span>
+        <span class="h-txt">
+          <span class="t">프로필 저장·불러오기 &amp; 기본 리소스팩 프리셋</span>
+          <span class="s">crossplay-forge-profile/v1 · Fullbright 감마 · 서버 나이트 비전 · 공학/자동화 · UI/최적화 4종 · 적용 방식 배지</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </h2>
+    <div class="acc-panel" id="panel-profiles" role="region" aria-labelledby="btn-profiles" hidden>
+
+      <div class="callout ok">
+        <b>한 줄 결론</b>
+        <p>v12.3 웹 앱의 <strong>프로필·리소스팩 패널</strong>에서 지금 설정을 <code>.crossplay-profile.json</code> 파일로 <strong>내보내기(저장)</strong>하고, 나중에 <strong>불러오기</strong>로 그대로 복원할 수 있습니다. 처음 쓰는 분을 위해 <strong>감마(Fullbright)</strong>·<strong>서버 나이트 비전</strong>·<strong>공학/자동화</strong>·<strong>UI/최적화</strong> 기본 프리셋 <strong>4종</strong>도 들어 있습니다. <strong>API 키 같은 비밀값은 프로필에 절대 저장되지 않습니다.</strong></p>
+      </div>
+
+      <h3 class="sub">Q&amp;A — 프로필 저장·불러오기</h3>
+      <div class="qa">
+        <p class="q">프로필 파일에는 무엇이 저장되나요?</p>
+        <div class="a">
+          <p>스키마 <code>crossplay-forge-profile/v1</code> JSON에 아래가 담깁니다. (최상위 키: <code>schema</code> · <code>exportedAt</code> · <code>generator</code> · <code>server</code> · <code>plugins</code> · <code>presets</code> · <code>aiConverter</code>)</p>
+          <ul class="no-bullet">
+            <li><code>server</code> — 마인크래프트 서버 버전 · 서버 이름 · MOTD · PC/모바일 포트 · 게임 모드 · 난이도 · 최대 인원 · 시야 거리 · 인증 방식 등</li>
+            <li><code>plugins</code> — 선택한 플러그인 목록 (ID · 이름 · 버전 · 사용 여부, Geyser·Floodgate·ViaVersion 등)</li>
+            <li><code>presets</code> — 선택한 기본 리소스팩/애드온 프리셋 ID</li>
+            <li><code>aiConverter</code> — AI 변환기 설정 (제공자 · 모델 등) — <strong>API 키·비밀번호·토큰은 저장하지 않음</strong></li>
+          </ul>
+          <p>플러그인 JAR 파일 자체·월드 데이터·Minecraft EULA 동의는 담지 않는 <strong>“선택 정보”</strong>입니다. 실제 파일은 웹 앱의 ZIP 다운로드나 Release 패키지를 쓰세요.</p>
+        </div>
+      </div>
+      <div class="qa">
+        <p class="q">잘못된 파일을 불러오면 어떻게 되나요?</p>
+        <div class="a"><p>JSON 문법이 틀리거나, 필수 항목이 빠졌거나, 지원하지 않는 스키마 버전이거나, 파일이 <strong>512KB를 넘으면</strong> 불러오지 않고 <strong>한국어 오류 메시지</strong>로 이유를 알려 줍니다. 위험한 기본값으로 덮어쓰지 않습니다.</p></div>
+      </div>
+      <div class="qa">
+        <p class="q">비밀번호·API 키가 파일에 들어갈까요?</p>
+        <div class="a"><p><strong>아니요.</strong> 프로필 내보내기 코드는 API 키·토큰 같은 비밀값을 <strong>아예 기록하지 않도록</strong> 설계되어 있고, 불러올 때도 섞여 있는 비밀값은 제거합니다. AI API 키는 실행할 때 환경 변수나 입력으로만 넣으세요.</p></div>
+      </div>
+
+      <details class="gui">
+        <summary>🖱 GUI로 따라하기 — 프로필 내보내기 / 불러오기</summary>
+        <div class="gui-body">
+          <ol>
+            <li>웹 앱(<code>.io</code> 또는 로컬 실행) <strong>서버 빌더</strong> 화면에서 <strong>프로필·리소스팩 패널</strong>을 찾습니다.</li>
+            <li><strong>프로필 저장 (.crossplay-profile.json)</strong> 카드를 누르면 브라우저가 <code>.crossplay-profile.json</code> 파일을 내려받습니다. 원하는 이름으로 보관하세요.</li>
+            <li>나중에 <strong>프로필 불러오기</strong> 카드를 누르고 그 JSON 파일을 선택합니다.</li>
+            <li>검증을 통과하면 서버 설정 폼·선택한 플러그인·프리셋이 자동으로 채워집니다. 오류가 나면 메시지에 적힌 항목을 확인하세요.</li>
+            <li>불러온 설정으로 시작하려면 <strong>서버 팩 다운로드(.zip)</strong>로 새 ZIP을 만들어 쓰면 됩니다.</li>
+          </ol>
+        </div>
+      </details>
+
+      <h3 class="sub">1클릭 복사 — 내보낸 프로필 파일 안전 점검</h3>
+      <p>내려받은 프로필 파일 이름이 <code>profile.crossplay-profile.json</code>이라고 가정한 예시입니다. 실제 파일 경로로 바꿔 쓰세요.</p>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">PowerShell — 프로필 파일 크기(512KB 이하)·JSON 문법 확인</span><button class="copy" type="button">복사</button></div>
+        <pre><code>$p = "$HOME\Downloads\profile.crossplay-profile.json"
+(Get-Item -LiteralPath $p).Length
+Get-Content -LiteralPath $p -Raw | ConvertFrom-Json | Out-Null
+"JSON 문법 정상"</code></pre>
+      </div>
+      <div class="cmd">
+        <div class="cmd-top"><span class="label">PowerShell — 비밀값이 실수로 들어간 자리가 없는지 검색</span><button class="copy" type="button">복사</button></div>
+        <pre><code>Select-String -LiteralPath "$HOME\Downloads\profile.crossplay-profile.json" -Pattern "api[_-]?key|secret|token|password"</code></pre>
+      </div>
+
+      <h3 class="sub">기본 제공 프리셋 4종 — 도전과제·적용 방식 배지</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>프리셋 (id)</th><th>무엇을 하나요?</th><th>Bedrock 도전과제</th><th>적용 방식</th><th>정직한 참고</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>🌙 Fullbright · 감마(밝기)<br><code>fullbright-gamma</code></td>
+              <td>어두운 구역이 밝게 보이도록 클라이언트의 밝기 표현(라이트맵 텍스처)만 바꾸는 리소스팩</td>
+              <td><span class="badge keep">도전과제 유지</span></td>
+              <td>클라이언트 리소스팩 = <span class="badge live">적용·재접속</span></td>
+              <td>빛 계산·몹 생성 조건은 그대로, 그리는 어두움만 밝아짐. 행동팩이 섞이면 업적 비활성 → <a href="#achievements">⑦ 참고</a></td>
+            </tr>
+            <tr>
+              <td>💡 서버 조명 보조 · 나이트 비전<br><code>server-night-vision</code></td>
+              <td>리소스팩 없이 서버가 접속자에게 나이트 비전 상태 효과를 주는 방식</td>
+              <td><span class="badge keep">도전과제 유지</span></td>
+              <td><span class="badge live">실시간 명령</span><br><code>/effect give @a minecraft:night_vision infinite 0 true</code></td>
+              <td>끄기는 <code>/effect clear @a minecraft:night_vision</code>. Geyser에서 Xbox 업적 설정을 켠 경우 Bedrock 명령 입력이 막히므로 서버 콘솔·OP Java에서 실행</td>
+            </tr>
+            <tr>
+              <td>⚙️ 공학 · 자동화<br><code>engineering-automation</code></td>
+              <td>기계·자동화 기능을 Paper 서버 플러그인(예: Slimefun4 + 기계 애드온)으로 얹는 대안 (Create 모드 아님)</td>
+              <td><span class="badge keep">도전과제 유지</span></td>
+              <td><span class="badge restart">서버 재시작 필요</span><br><code>plugins/</code>에 JAR 추가 후</td>
+              <td>Create 같은 Java 모드는 <strong>Bedrock에서 직접 실행 불가</strong>. 서버 플러그인 + Geyser 방식은 클라이언트에 행동팩·치트를 설치하지 않음</td>
+            </tr>
+            <tr>
+              <td>🎛 UI · 최적화 기본 추천 팩<br><code>ui-optimization-base</code></td>
+              <td>GeyserMC 공식 선택 팩(GeyserOptionalPack) + 시야 거리·Chunky·spark 최적화 구성</td>
+              <td><span class="badge keep">도전과제 유지</span></td>
+              <td><span class="badge restart">서버 재시작 필요</span><br>packs/ 팩 추가·view-distance 변경</td>
+              <td>GeyserOptionalPack은 Bedrock용 리소스팩. 팩은 접속 시에만 배달되므로 재시작 뒤 새로 접속한 유저부터 적용</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-hint">표를 좌우로 밀면 전체 열이 보입니다.</p>
+      <div class="callout warn">
+        <b>프리셋의 정직한 한계</b>
+        <p>프리셋은 <strong>제3자 팩·플러그인 파일(GeyserOptionalPack·Slimefun4 등)을 번들에 자동으로 넣지 않습니다.</strong> 대신 적용 위치·복사용 설정/명령 스니펫·주의점을 보여 줍니다. GeyserOptionalPack은 <code>packs/</code> 폴더나 Geyser 설정 <code>resource-pack-urls</code>에 등록합니다. 강제 리소스팩(<code>force-resource-packs</code>)이 켜져 있으면 팩 다운로드를 거부하는 모바일 유저는 접속할 수 없으니 유의하세요.</p>
+      </div>
+
+      <div class="callout">
+        <b>실시간 적용 가능한가요? — 패널이 알려 줍니다</b>
+        <p>패널의 모든 설정·플러그인·리소스팩에는 <span class="badge live">실시간 적용 (재시작 불필요)</span> 또는 <span class="badge restart">서버 재시작 필요</span> 배지가 붙고, 실시간 항목에는 실제 콘솔 명령(예: <code>/gamerule</code>·<code>/difficulty</code>·<code>/weather</code>·<code>/time</code>·<code>/reload</code>의 주의점)이 함께 표시됩니다. 전체 목록은 <a href="#live-reload">⑧ 실시간 vs 재시작 비교표</a>에서 볼 수 있습니다.</p>
+      </div>
+
+      <div class="callout warn">
+        <b>“리소스팩을 끼우면 모바일 도전과제가 안 된다”는 걱정에 대해</b>
+        <p>순수 리소스팩(텍스처·사운드·UI·언어)은 게임 규칙을 바꾸지 않으므로 업적이 <strong>대체로 유지</strong>됩니다. 확실한 방법은 <strong>클라이언트에는 순수 리소스팩만</strong>, 기능은 <strong>Paper 서버 플러그인</strong>으로 넣는 것입니다. 자세한 원리는 <a href="#achievements">⑦ Bedrock 도전과제 원리</a>를 보세요.</p>
+      </div>
+    </div>
+  </section>
+
+  </div><!-- /.acc-list -->
+
+  <footer>
+    <div class="foot-links">
+      <a href="https://khk229241-art.github.io/crossplay-forge/" target="_blank" rel="noopener noreferrer">↗ 웹 앱 홈 (GitHub Pages)</a>
+      <a href="https://khk229241-art.github.io/crossplay-forge/guides/topic-guide.html" target="_blank" rel="noopener noreferrer">📚 주제별 정리</a>
+      <a href="https://khk229241-art.github.io/crossplay-forge/guides/auto-server-guide.html" target="_blank" rel="noopener noreferrer">📗 자동 서버 가이드</a>
+      <a href="https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.3" target="_blank" rel="noopener noreferrer">📦 Release v12.3</a>
+    </div>
+    <p><strong>CrossPlay Forge v12.3 · 보안·바로가기·주제별 가이드</strong> — 외부 CDN·외부 스크립트 없이 이 파일 하나로 동작합니다. 기준일 2026-12-23.</p>
+    <p>Windows 보안 URI·KB5083769/26H2·Bedrock 업적 기준은 Microsoft·Minecraft·GeyserMC 공개 문서를 확인해 정리했습니다. Windows 버전에 따라 메뉴 이름과 동작이 조금 다를 수 있습니다. 보안 설정 완화는 출처를 아는 파일에만, 필요한 만큼만 적용하세요.</p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var accs = Array.prototype.slice.call(document.querySelectorAll('.acc'));
+
+  function panelOf(sec) { return sec.querySelector('.acc-panel'); }
+  function btnOf(sec) { return sec.querySelector('.acc-head'); }
+
+  function openAcc(sec) {
+    if (!sec) return;
+    sec.classList.add('open');
+    var b = btnOf(sec), p = panelOf(sec);
+    if (b) b.setAttribute('aria-expanded', 'true');
+    if (p) p.hidden = false;
+  }
+  function closeAcc(sec) {
+    if (!sec) return;
+    sec.classList.remove('open');
+    var b = btnOf(sec), p = panelOf(sec);
+    if (b) b.setAttribute('aria-expanded', 'false');
+    if (p) p.hidden = true;
+  }
+  function flash(sec) {
+    if (!sec) return;
+    sec.classList.remove('flash');
+    // reflow to restart the animation
+    void sec.offsetWidth;
+    sec.classList.add('flash');
+  }
+  function setHash(hash) {
+    try {
+      history.replaceState(null, '', hash || (location.pathname + location.search));
+    } catch (e) {
+      if (hash) { location.hash = hash; }
+    }
+  }
+  function reduceMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  function scrollToEl(el) {
+    if (!el || typeof el.scrollIntoView !== 'function') return;
+    el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  function handleHash(scroll) {
+    var raw = location.hash ? location.hash.slice(1) : '';
+    if (!raw) return false;
+    var id;
+    try { id = decodeURIComponent(raw); } catch (e) { id = raw; }
+    var el = document.getElementById(id);
+    if (!el) return false;
+    var sec = el.classList.contains('acc') ? el : (el.closest ? el.closest('.acc') : null);
+    if (sec) openAcc(sec);
+    if (scroll !== false) {
+      scrollToEl(sec || el);
+      flash(sec || el);
+    }
+    return true;
+  }
+
+  // 아코디언 토글
+  accs.forEach(function (sec) {
+    var b = btnOf(sec);
+    if (!b) return;
+    b.addEventListener('click', function () {
+      var isOpen = sec.classList.contains('open');
+      if (isOpen) {
+        closeAcc(sec);
+        if (location.hash === '#' + sec.id) setHash('');
+      } else {
+        openAcc(sec);
+        setHash('#' + sec.id);
+      }
+    });
+  });
+
+  // 같은 페이지 안 앵커(#...) 링크: 해당 주제 펼치고 이동
+  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function (ev) {
+      var href = a.getAttribute('href');
+      if (!href || href === '#') return;
+      var id = href.slice(1);
+      var el = document.getElementById(id);
+      if (!el) return;
+      ev.preventDefault();
+      var sec = el.classList.contains('acc') ? el : (el.closest ? el.closest('.acc') : null);
+      if (sec) openAcc(sec);
+      setHash('#' + id);
+      scrollToEl(sec || el);
+      flash(sec || el);
+      // 브라우저 주소창 히스토리에도 남겨 뒤로가기 대응 (가능하면)
+      try {
+        if (history.pushState && sec) {
+          history.replaceState(null, '', '#' + id);
+        }
+      } catch (e) { /* noop */ }
+    });
+  });
+
+  // 주소의 해시가 바뀌면(직접 입력·뒤로가기) 자동 펼침
+  window.addEventListener('hashchange', function () {
+    if (location.hash) handleHash(true);
+  });
+
+  // 복사 버튼
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var wrap = btn.closest ? btn.closest('.cmd') : null;
+      var codeEl = wrap ? wrap.querySelector('code') : null;
+      if (!codeEl) return;
+      var text = codeEl.textContent;
+
+      function done(ok) {
+        var original = btn.getAttribute('data-original') || btn.textContent;
+        btn.setAttribute('data-original', original);
+        if (ok) {
+          btn.textContent = '복사됨 ✓';
+          btn.classList.add('copied');
+        } else {
+          btn.textContent = '복사 실패 — 직접 선택';
+          btn.classList.remove('copied');
+        }
+        window.setTimeout(function () {
+          btn.textContent = original;
+          btn.classList.remove('copied');
+        }, 1800);
+      }
+
+      function fallback() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          done(!!ok);
+        } catch (e) {
+          done(false);
+        }
+      }
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+      } else {
+        fallback();
+      }
+    });
+  });
+
+  // 첫 로드: 주소에 #앵커가 있으면 해당 주제 자동 펼침
+  if (location.hash) {
+    // 레이아웃이 잡힌 뒤 스크롤되도록 한 프레임 양보
+    window.requestAnimationFrame(function () { handleHash(true); });
+  }
+})();
+</script>
+</body>
+</html>

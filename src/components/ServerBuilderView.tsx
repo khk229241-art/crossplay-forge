@@ -17,6 +17,7 @@ import { copyTextToClipboard } from '../utils/clipboard';
 import { ReleaseDownload } from './ReleaseDownload';
 import { ProductPreview } from './ProductPreview';
 import { DownloadModeGuide } from './DownloadModeGuide';
+import { ProfileAndPacksPanel } from './ProfileAndPacksPanel';
 
 interface ServerBuilderViewProps {
   config: ServerConfig;
@@ -784,6 +785,9 @@ export function ServerBuilderView({
           </div>
         </div>
       </div>
+
+      {/* 4. 프로필 저장·불러오기 · 기본 프리셋(감마/공학/UI) · 실시간 적용 표기 */}
+      <ProfileAndPacksPanel config={config} onChange={onChange} catalog={catalog} />
     </div>
   );
 }

@@ -26,6 +26,11 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
 
 > 🧩 **웹에서 '맞춤 설정 ZIP'만 받은 경우** → **`CrossPlay_Extras_v12.3.zip`** (10.5 MB) — 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 상세 설명서만 따로 모은 부가 기능 ZIP(34개 파일). 맞춤 설정 ZIP과 같은 폴더에 풀면 겹치는 파일 덮어쓰기로 합쳐집니다.
 
+> 📦 **리모컨만 / 모드 변환기만 따로 받고 싶을 때 (단독 배포 2종, v12.3 신규)** — 둘 다 통합 패키지(`PaperMC_PC_AllInOne_v12.3.zip`)에 이미 들어 있으니, 통합 패키지를 받았다면 필요 없습니다.
+> - **리모컨 단독** → **`PaperMC_Remote_Standalone_v12.3.zip`** (9.3 MB · 13개 파일) — 휴대폰 앱 v1.2.0 APK + Rust 브리지 3종 + Python/블루투스 브리지 + 웹 화면(PWA) + 실행 `.bat` 2개 + `리모컨_단독_설치및사용법.txt`. 서버 본체·모드 변환기·대시보드 없음.
+> - **모드 변환기 단독** → **`ModConverterPlugin_Standalone_v12.3.zip`** (2.6 MB · 3개 파일) — `ModConverterPlugin-1.0.0.jar` + 소스 ZIP + 단독판 `ModConverterPlugin_설치및사용법.txt`. 리모컨·서버 도구 없음. `plugins/` 폴더에 JAR만 넣으면 파이썬 없이 `/modconvert` 사용.
+> - 리모컨과 모드 변환기는 서로 독립적이라 원하는 것만 단독으로 받아 쓸 수 있습니다. 자세한 선택 안내: <https://khk229241-art.github.io/crossplay-forge/guides/security-and-guide.html#standalone-downloads>
+
 > 📱 **`PaperMC_Remote_v12.3.apk`는 게임 접속 앱이 아닙니다.** 마인크래프트는 공식 앱으로 접속하고, 이 APK는 **폰에서 PC 서버 상태·접속자·백업을 원격으로 보고 관리하는 선택용 앱**입니다.
 
 > ### ⚠️ Windows 11 스마트 앱 컨트롤(Smart App Control) 차단 안내 — 꼭 읽어 주세요!
@@ -43,31 +48,35 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
 > ```
 > *(Enter 또는 재부팅으로 즉시 반영. 다시 켤 때는 `/d 0` 대신 `/d 1` 실행)*
 >
+> 📖 더 자세한 설명(URI 바로가기 버튼 · GUI 단계 · Defender 폴더 제외 · 되돌리기): <https://khk229241-art.github.io/crossplay-forge/guides/security-and-guide.html#smart-app-control>
+>
 > **꼭 확인하세요 (주의사항)**
 > - `Windows 11` **2026년 4월 업데이트(KB5083769, 24H2/25H2) 및 26H2 이상**은 초기화 없이 설정에서 다시 **`켬`**으로 돌릴 수 있습니다. 그 이전 구버전 Windows 11에서는 한 번 끄면 **초기화 전까지 다시 켜기 어려울 수 있습니다.**
 > - 스마트 앱 컨트롤을 꺼도 **Microsoft Defender 기본 실시간 보호는 유지**되지만, 출처를 알 수 없는 다른 파일은 주의해서 실행하세요. (단일 파일만 막힌 경우 파일 **우클릭 → 속성 → `차단 해제`** 또는 `추가 정보 → 실행`을 먼저 시도해 보세요.)
 
-### Release `v12.3` 자산 전체 15개 파일 — 용도 표
+### Release `v12.3` 자산 전체 17개 파일 (실제 자산 15개 + GitHub 자동 소스 2개) — 용도 표
 
 | # | 파일명 (Release 파일명) | 받아야 하나요? | 설명 |
 | ---: | --- | :---: | --- |
 | 1 | `PaperMC_PC_AllInOne_v12.3.zip` | **필수 (PC)** | 윈도우 PC 통합 패키지(갱신) — 이거 하나만 풀어 쓰면 됩니다 (`1순위 설명서.txt` · `주제별 정리.html` · `mod_converter.py` v12.3 포함, 40개 파일) |
 | 2 | `CrossPlay_Extras_v12.3.zip` | **선택 (맞춤 ZIP만 받은 경우)** | 🆕 부가 기능 전용 ZIP (10.5 MB · 34개 파일) — 기본 서버 팩은 빼고 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 클라우드 연동 · 상세 설명서만 모음 (`부가기능_구성안내.txt` 포함) |
-| 3 | `PaperMC_Remote_v12.3.apk` | **선택 (휴대폰)** | 선택용 안드로이드 원격 관리 앱 **v1.2.0** — 게임 접속 앱 아님(마크는 공식 앱으로 접속) · `versionCode 3`, 기존 v11·v1.1.0과 동일 서명 키 |
-| 4 | `ModConverterPlugin-1.0.0.jar` | **선택 (서버 플러그인)** | 🆕 단독 Paper 모드 변환 플러그인 v1.0.0 (201 KB) — `plugins/` 에 넣기만 하면 `/modconvert analyze·convert·install·ai-rebuild` |
-| 5 | `ModConverterPlugin_설치및사용법.txt` (`modconverter_guide_ko.txt`) | 선택 | 플러그인 설치·명령어·AI provider·한계 고지 안내 |
-| 6 | `ModConverterPlugin-1.0.0-source.zip` | 개발자용 | 플러그인 전체 소스 + 빌드용 `libs/`(paper-api · adventure · examination · bungeecord-chat) + `build.sh` · `test.sh` |
-| 7 | `1순위 설명서.txt` (`guide_1st_ko.txt`) | 선택 | 맨 먼저 읽는 총괄 길잡이 — 3줄 요약 · 시작 5단계 체크리스트 · FAQ (zip 안의 `1순위 설명서.txt` 와 같은 파일) |
-| 8 | `주제별 정리.html` (`guide_by_topic_ko.html`) | 선택 | 브라우저용 상세 매뉴얼 v12.3 — 주제별 아코디언 정리 · 검색 (zip 안의 `주제별 정리.html` 과 같은 파일) |
-| 9 | `휴대폰용_사용설명서.txt` (`mobile_manual_ko.txt`) | 선택 | 휴대폰(APK)용 사용 설명서 |
-| 10 | `papermc-bridge-windows-x86_64.exe` | 선택 | 파이썬 설치 없이 가볍게 돌리는 Rust 브리지 단독 실행파일 (Windows) |
-| 11 | `papermc-bridge-linux-x86_64` | 서버용 | 일반 리눅스(x86_64) 서버용 Rust 브리지 |
-| 12 | `papermc-bridge-linux-aarch64` | 서버용 | 오라클 클라우드 ARM64 리눅스 서버용 Rust 브리지 |
-| 13 | `crossplay-server-pack.zip` | 무시 | GitHub Actions가 자동 생성한 서버팩을 같은 날 갱신본으로 교체 (위 통합 zip 받으면 필요 없음 · 내용은 같은 40개 파일) |
-| 14 | `Source code (zip)` | 무시 | GitHub이 자동으로 붙이는 개발자용 소스 코드 스냅샷 |
-| 15 | `Source code (tar.gz)` | 무시 | GitHub이 자동으로 붙이는 개발자용 소스 코드 스냅샷 |
+| 3 | `PaperMC_Remote_Standalone_v12.3.zip` | **선택 (리모컨 단독)** | 🆕 리모컨만 필요할 때 — APK v1.2.0 + Rust 브리지 3종 + Python/블루투스 브리지 + 웹 화면 + 실행 `.bat` 2개 + `리모컨_단독_설치및사용법.txt` (13개 파일 · 9.3 MB). 서버·모드 변환기 없음. 통합 패키지에 이미 포함 |
+| 4 | `ModConverterPlugin_Standalone_v12.3.zip` | **선택 (모드 변환기 단독)** | 🆕 모드 변환기 플러그인만 필요할 때 — `ModConverterPlugin-1.0.0.jar` + 소스 ZIP + 단독판 설치·사용법 (3개 파일 · 2.6 MB). 리모컨·서버 도구 없음. 통합 패키지에 이미 포함 |
+| 5 | `PaperMC_Remote_v12.3.apk` | **선택 (휴대폰)** | 선택용 안드로이드 원격 관리 앱 **v1.2.0** — 게임 접속 앱 아님(마크는 공식 앱으로 접속) · `versionCode 3`, 기존 v11·v1.1.0과 동일 서명 키 |
+| 6 | `ModConverterPlugin-1.0.0.jar` | **선택 (서버 플러그인)** | 🆕 단독 Paper 모드 변환 플러그인 v1.0.0 (201 KB) — `plugins/` 에 넣기만 하면 `/modconvert analyze·convert·install·ai-rebuild` |
+| 7 | `ModConverterPlugin_설치및사용법.txt` (`modconverter_guide_ko.txt`) | 선택 | 플러그인 설치·명령어·AI provider·한계 고지 안내 |
+| 8 | `ModConverterPlugin-1.0.0-source.zip` | 개발자용 | 플러그인 전체 소스 + 빌드용 `libs/`(paper-api · adventure · examination · bungeecord-chat) + `build.sh` · `test.sh` |
+| 9 | `1순위 설명서.txt` (`guide_1st_ko.txt`) | 선택 | 맨 먼저 읽는 총괄 길잡이 — 3줄 요약 · 시작 5단계 체크리스트 · FAQ (zip 안의 `1순위 설명서.txt` 와 같은 파일) |
+| 10 | `주제별 정리.html` (`guide_by_topic_ko.html`) | 선택 | 브라우저용 상세 매뉴얼 v12.3 — 주제별 아코디언 정리 · 검색 (zip 안의 `주제별 정리.html` 과 같은 파일) |
+| 11 | `휴대폰용_사용설명서.txt` (`mobile_manual_ko.txt`) | 선택 | 휴대폰(APK)용 사용 설명서 |
+| 12 | `papermc-bridge-windows-x86_64.exe` | 선택 | 파이썬 설치 없이 가볍게 돌리는 Rust 브리지 단독 실행파일 (Windows) |
+| 13 | `papermc-bridge-linux-x86_64` | 서버용 | 일반 리눅스(x86_64) 서버용 Rust 브리지 |
+| 14 | `papermc-bridge-linux-aarch64` | 서버용 | 오라클 클라우드 ARM64 리눅스 서버용 Rust 브리지 |
+| 15 | `crossplay-server-pack.zip` | 무시 | GitHub Actions가 자동 생성한 서버팩을 같은 날 갱신본으로 교체 (위 통합 zip 받으면 필요 없음 · 내용은 같은 40개 파일) |
+| 16 | `Source code (zip)` | 무시 | GitHub이 자동으로 붙이는 개발자용 소스 코드 스냅샷 |
+| 17 | `Source code (tar.gz)` | 무시 | GitHub이 자동으로 붙이는 개발자용 소스 코드 스냅샷 |
 
-> 10~13번은 Release `v12.3` 태그 푸시에 반응해 저장소의 GitHub Actions가 자동으로 첨부한 파일입니다(작성자 `github-actions[bot]`).
+> 12~15번은 Release `v12.3` 태그 푸시에 반응해 저장소의 GitHub Actions가 자동으로 첨부한 파일입니다(작성자 `github-actions[bot]`).
 > 옛 `컴퓨터용_사용설명서.txt` (`pc_manual_ko.txt`) 자산은 삭제하고 새 `1순위 설명서.txt` (`guide_1st_ko.txt`) · `주제별 정리.html` (`guide_by_topic_ko.html`) 로 교체했습니다.
 
 ---
@@ -82,13 +91,17 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
   - 자동 서버 가이드 HTML 뷰어: <https://khk229241-art.github.io/crossplay-forge/guides/auto-server-guide.html>
     (ASCII 파일명 — GitHub에서 코드로 보이지 않고 웹 화면으로 바로 열립니다. ☰ 메뉴 포함)
     (파일명은 Pages 배포 워크플로가 그 이름을 복사하므로 유지하고, 내용은 v12.3 기준으로 갱신했습니다)
+  - 보안·바로가기·주제별 가이드 HTML 뷰어: <https://khk229241-art.github.io/crossplay-forge/guides/security-and-guide.html>
+    (Windows 보안 설정 바로가기 URI 버튼 · SmartScreen/스마트 앱 컨트롤/Defender 안전 대응 · `.bat`→`.exe` 3가지 · Bedrock 도전과제 원리 · 실시간 적용 vs 재시작 비교표 · 단독 배포 2종 선택 · 프로필/프리셋 4종)
 
-### 직접 첨부한 핵심 자산 9개
+### 직접 첨부한 핵심 자산 11개
 
 | 자산 (Release 파일명) | 표시 이름 | 크기 | SHA-256 | 다운로드 |
 | --- | --- | ---: | --- | --- |
 | `PaperMC_PC_AllInOne_v12.3.zip` | PC 통합 패키지 (갱신) | 1,858,290 B (약 1,815 KB) | `696e186acb36b5fbfe1e2802dbb06baf19d8bf8856db7f7b0f2de6ee3d9c329d` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_PC_AllInOne_v12.3.zip) |
 | `CrossPlay_Extras_v12.3.zip` | 부가 기능 전용 ZIP (맞춤 ZIP만 받은 경우) | 11,027,449 B (약 10.5 MB) | `33b9b5967d6d061c342d04c3e0597f83ad3bec2ea718994f98c95a21288841cd` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/CrossPlay_Extras_v12.3.zip) |
+| `PaperMC_Remote_Standalone_v12.3.zip` | 리모컨 단독 (APK + 브리지 + 사용법, 13개 파일) | 9,781,677 B (약 9.3 MB) | `9c9acf1d0e359f274619fcd7ea79eca7de571aeab6991c3954906f85af57f612` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_Remote_Standalone_v12.3.zip) |
+| `ModConverterPlugin_Standalone_v12.3.zip` | 모드 변환기 단독 (JAR + 소스 + 단독판 사용법, 3개 파일) | 2,722,940 B (약 2.6 MB) | `3e97cd3cf400c77f152596429986f3a7d3ae61f61337b15fbf257069a56410f5` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/ModConverterPlugin_Standalone_v12.3.zip) |
 | `PaperMC_Remote_v12.3.apk` | 안드로이드 리모컨 앱 v1.2.0 (모던 UI + 알림 탭 + AI/LLM 오류 자동 진단 · 139/139) | 9,353,068 B (약 8.9 MB) | `baf3d967f2f30470dcd0319b6404fe5d8b1fc04405fff7704d9dd7fca290e1ed` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/PaperMC_Remote_v12.3.apk) |
 | `ModConverterPlugin-1.0.0.jar` | 단독 모드 변환 플러그인 v1.0.0 | 205,893 B (약 201 KB) | `7eb38d01d4bafbd6db22eb1d3a937d139cca5f86714be96ddffe766a6a7694e8` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/ModConverterPlugin-1.0.0.jar) |
 | `modconverter_guide_ko.txt` | ModConverterPlugin_설치및사용법.txt | 41,161 B (약 40 KB) | `0f596951ece6eabd9af6bfe8e7f0a75ca5487252a1a6630c86b51458759a2aa5` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.3/modconverter_guide_ko.txt) |
@@ -158,6 +171,9 @@ PC 통합 패키지의 파이썬 변환기(`mod_converter.py` v12.3)를 **서버
 ### 🧭 2026-12-23 후속 통합 — ☰ 28주제 검색 메뉴 · HTML 뷰어(.io/guides) · sandbox_builder 포함 재포장
 
 - **☰ 전체 도움말·문제 해결 메뉴 (웹 + HTML 설명서 동일)** — `src/components/HelpMenuDrawer.tsx` · `src/data/helpTopics.ts` · `src/utils/helpSearch.ts`. 우상단 44px `☰` 버튼(`aria-label="전체 도움말·문제 해결 메뉴"`) → 슬라이드 드로어. 실시간 검색(한글 부분검색 · 동의어 · 에러 코드 매칭 · 2글자 유사매칭) + 카테고리 칩 8개 (전체 / 설치·실행 / 포트·접속 / 스마트 앱·보안 / AI·로컬 LLM / 모드·Geyser / 모바일 앱 / 파일·공유) + **28개 미세 주제**(쉬운 제목 · 1줄 뜻풀이 · 원인/파일 경로 · 1→2→3 해결 순서 · 1클릭 `복사` 명령어). `서버-pack/주제별 정리.html` · `PaperMC_AutoServer_Guide.html` 에 같은 28주제 오프라인 드로어 주입(base64 이미지·기존 검색/아코디언/라이트박스 유지).
+- **보안·바로가기 가이드 (v12.3)** — `public/guides/security-and-guide.html` (단일 파일 · 외부 CDN 0 · 390px/1280px 대응 · 다크/라이트 자동). `windowsdefender://` · `windowsdefender://appbrowser/` · `windowsdefender://threat/` · `ms-settings:windowsdefender` 바로가기 버튼, SmartScreen/스마트 앱 컨트롤/Defender 폴더 제외 안내 + 1클릭 복사 명령어 + GUI 단계별 드롭다운. 주제별 아코디언 10개(`#browser-cmd` `#bat-to-exe` `#windows-security` `#smartscreen` `#smart-app-control` `#defender` `#achievements` `#live-reload` `#standalone-downloads` `#profiles`), 해시 앵커로 자동 펼침. Pages URL: <https://khk229241-art.github.io/crossplay-forge/guides/security-and-guide.html>
+- **프로필 저장·불러오기 · 기본 리소스팩 프리셋 · 실시간 적용 표기 (v12.3)** — `src/utils/profileIO.ts` · `src/data/defaultPacks.ts` · `src/utils/applyModeInfo.ts` · `src/components/ProfileAndPacksPanel.tsx` (서버 빌더 하단). 설정을 `.crossplay-profile.json`(스키마 `crossplay-forge-profile/v1`, 최대 512KB)으로 내보내기/불러오기 — 엄격 검증 · 한국어 오류 문장 · 비밀값(EULA·JAR·publicHost 등) 미저장 · 비속어 재검사. 기본 리소스팩 프리셋 4종(`fullbright-gamma` · `server-night-vision` · `engineering-automation` · `ui-optimization-base`) + FAQ 3개 + 설정별 "실시간 적용 vs 서버 재시작" 표와 운영 명령 치트시트(`/reload` 주의 문구 포함).
+- **단독 배포 2종 (v12.3)** — `PaperMC_Remote_Standalone_v12.3.zip`(리모컨 전용 13개 파일 · 9,781,677 B) · `ModConverterPlugin_Standalone_v12.3.zip`(모드 변환기 전용 3개 파일 · 2,722,940 B). Release `v12.3` 자산으로 추가되고 `ReleaseDownload` 에 "뭘 받아야 하는지" 구분 카드로 연결.
 - **GitHub Pages HTML 뷰어** — `public/guides/topic-guide.html` · `public/guides/auto-server-guide.html` (ASCII 파일명). `https://khk229241-art.github.io/crossplay-forge/guides/topic-guide.html` · `.../guides/auto-server-guide.html` 로 클릭 한 번에 웹 화면 열림. `TopBar` ☰ · `ReleaseDownload` · `AiModConverterView` 에 **설명서 바로 열기** 버튼 연결. 설명서 CSS 여백·행간·제목 위계 정돈 + `a.back` 링크를 Pages에서 홈으로 자동 전환(404 제거).
 - **sandbox_builder 포함 재포장** — `CrossPlay_Extras_v12.3.zip` 에 `sandbox_builder/sandbox_builder.py` · `사용법_왕초보.txt` · `paper_bridge/` 샘플(8개 항목) 추가 → **34개 파일**. `부가기능_구성안내.txt` 의 "향후 추가 예정"을 "포함됨!"으로 갱신. `PaperMC_PC_AllInOne_v12.3.zip` · `crossplay-server-pack.zip` 은 최신 `주제별 정리.html`·`PaperMC_AutoServer_Guide.html` 포함 재포장(server-pack 40개 파일 바이트 동일). `private-feedback-app/` 포함 0건.
 - **ZIP 3종 (2026-12-23 갱신)** — `PaperMC_PC_AllInOne_v12.3.zip` **1,858,290 B** `696e186a…329d` · `crossplay-server-pack.zip` **1,859,496 B** `1fa5f017…5fe7` · `CrossPlay_Extras_v12.3.zip` **11,027,449 B** `33b9b596…41cd` (34개 파일) · `guide_by_topic_ko.html` **1,257,569 B** `820038ec…bcfd`.
@@ -231,7 +247,7 @@ PC 통합 패키지의 파이썬 변환기(`mod_converter.py` v12.3)를 **서버
 
 ### 🌐 CrossPlay Forge 웹 앱 v12.3
 
-- `src/utils/releaseInfo.ts` · `src/components/ReleaseDownload.tsx` — Release **`v12.3`** 링크·크기·**SHA-256** 반영(직접 첨부 자산 9개: PC zip · `CrossPlay_Extras_v12.3.zip` · APK · `ModConverterPlugin-1.0.0.jar` · 플러그인 설명서 · 플러그인 소스 zip · `1순위 설명서.txt` · `주제별 정리.html` · 휴대폰 설명서 · 오래된 크기 표기 4건도 실제 자산 값으로 정정)
+- `src/utils/releaseInfo.ts` · `src/components/ReleaseDownload.tsx` — Release **`v12.3`** 링크·크기·**SHA-256** 반영(직접 첨부 자산 11개: PC zip · `CrossPlay_Extras_v12.3.zip` · 리모컨 단독 zip · 모드 변환기 단독 zip · APK · `ModConverterPlugin-1.0.0.jar` · 플러그인 설명서 · 플러그인 소스 zip · `1순위 설명서.txt` · `주제별 정리.html` · 휴대폰 설명서 · 오래된 크기 표기 4건도 실제 자산 값으로 정정)
 - **다운로드 2단계 안내 모달** (`src/components/DownloadFlowModal.tsx` 신규) — 상단 `서버 팩 다운로드` · 빌더 `빠른 설치 팩 (.zip)` 클릭 시 **비속어 검사 통과 후** 모달 오픈(비속어면 기존 빨간 오류 배너로 즉시 차단). 1단계 `맞춤 설정 ZIP 안내`(현재 선택 요약 배지 · `맞춤 설정 ZIP 다운로드`) → 다운로드 시작 즉시 2단계 `부가 기능 추가 다운로드`(`나머지 부가 기능 ZIP 다운로드 (CrossPlay_Extras_v12.3.zip)` 직링크 · `전체 통합 패키지 보기 (Release v12.3)` · `닫기`). 우상단 `X`(44px) · `ESC` · 바깥 딤 클릭으로 닫힘. 라이브 Playwright 검증 49/49 (PC 1280×900 · 모바일 390×844 가로 넘침 0 · pageerror 0)
 - **모던 UI 개편** — 웹 앱은 스티키 글래스 헤더 · pill 탭 · 헤어라인 카드 · 다크 터미널 미리보기로(UI 리디자인 29/29 · 회귀 46/46), Android APK는 Material 3 Compose 매트 UI로 개편(당시 105/105 → 2026-12-23 알림 탭 · AI/LLM 오류 진단 · 10가지 개선 추가로 **139/139**)
 - `PaperMC_v12.2_QuickStart.html` — 다운로드 목록 해시·파일명을 갱신본으로 교체
@@ -284,9 +300,12 @@ PC 통합 패키지의 파이썬 변환기(`mod_converter.py` v12.3)를 **서버
 │   │                        TopBar · ScrollProgressBar · ProductPreview · ReleaseDownload(v12.3) ·
 │   │                        SmartAppControlNotice (스마트 앱 컨트롤 GUI+CMD 안내)
 │   │                        DownloadFlowModal (다운로드 2단계 안내 — 맞춤 ZIP → 부가 기능 ZIP) · DownloadModeGuide
+│   │                        ProfileAndPacksPanel (프로필 저장·불러오기 · 기본 프리셋 4종 · 실시간/재시작 표)
+│   ├── data/                helpTopics (☰ 28주제) · defaultPacks (기본 리소스팩 프리셋 4종 + FAQ)
 │   ├── utils/               configGenerator · optimizationGenerator · serverUpgrader · releaseInfo(v12.3) ·
 │   │                        defaultCatalog (내장 표준 카탈로그 + 브라우저 API 조회) ·
 │   │                        bundleBuilder (JSZip 클라이언트 ZIP) · profanityFilter (비속어·패드립 차단) · clipboard
+│   │                        profileIO (crossplay-forge-profile/v1 저장·불러오기) · applyModeInfo (실시간 vs 재시작)
 │   ├── assets/v12.2/        실행 화면 캡처 2장 (PC 대시보드 2160×1350, 휴대폰 리모컨 960×1600 — v12.2 캡처, 대시보드 UI는 v12.3과 동일)
 │   └── types/
 ├── server.ts                Express API (/api/catalog, /api/build-bundle, /api/ping-server)
@@ -345,7 +364,7 @@ PC 통합 패키지의 파이썬 변환기(`mod_converter.py` v12.3)를 **서버
 
 v12.3 반영 사항 (웹 앱):
 
-- `releaseInfo.ts` / `ReleaseDownload.tsx` — GitHub Release **`v12.3`** 자산 8개(PC zip · APK · `ModConverterPlugin-1.0.0.jar` · 플러그인 설명서 · 플러그인 소스 zip · `1순위 설명서.txt` · `주제별 정리.html` · 휴대폰 설명서)의 링크·크기·**SHA-256**을 정확히 반영하고, 자산 행에 SHA-256을 함께 표시
+- `releaseInfo.ts` / `ReleaseDownload.tsx` — GitHub Release **`v12.3`** 자산 11개(PC zip · Extras zip · 리모컨 단독 zip · 모드 변환기 단독 zip · APK · `ModConverterPlugin-1.0.0.jar` · 플러그인 설명서 · 플러그인 소스 zip · `1순위 설명서.txt` · `주제별 정리.html` · 휴대폰 설명서)의 링크·크기·**SHA-256**을 정확히 반영하고, 자산 행에 SHA-256을 함께 표시
 - `index.html` · `metadata.json` · `package.json`(`crossplay-forge@12.3.0`) · `package-lock.json` 모두 `v12.3` 표기
 - **제품 화면 미리보기** (`ProductPreview`) — 실제 캡처는 v12.2 화면(`src/assets/v12.2/`)을 그대로 사용 (v12.3에서 PC 대시보드 UI 변경 없음). 화면에는 캡처 출처를 v12.2로 표시하고, 휴대폰 캡션의 APK 이름만 v12.3·v1.2.0으로 맞췄습니다.
 - `ScrollProgressBar` — 상단 차오르는 스크롤 진행 바 유지
@@ -395,7 +414,8 @@ Node.js 22 이상을 권장합니다. 외부 API 없이도 내장 표준 카탈�
 | 비속어·은어·성드립·혐오표현 차단 필터 단위 테스트 (웹 TS + PC `viewer.py` + `dashboard.html`) | 차단 154건 · 정상 이름 통과 43건 **197/197 통과** · TS/Python/JS 3자 동작 일치 401/401 |
 | `ModConverterPlugin-1.0.0-source.zip` `JAVA_HOME` 미지정 `./build.sh` · `./test.sh` | 핵심 E2E 188/188 · AI mock 135/135 · 파이프라인 207/207(=530/530) **통과** |
 | 웹 앱 프로덕션 빌드 `vite build` | **성공** |
-| GitHub Release `v12.3` 자산 13개 URL (비로그인 GET) | **HTTP 200** · 13개 전부 교체본 크기·SHA-256 일치 |
+| GitHub Release `v12.3` 자산 15개 URL (비로그인 GET) | **HTTP 200** · 15개 전부 크기·SHA-256 일치 (단독 ZIP 2종 포함) |
+| 프로필 IO · 프리셋 · 적용 방식 테스트 (`test_profile_io.mjs`) | **61 / 61 통과** |
 | `server-pack/` ↔ `PaperMC_PC_AllInOne_v12.3.zip` | 40개 파일 **바이트 단위 일치** (SHA-256 `696e186a…329d`) |
 | GitHub Pages <https://khk229241-art.github.io/crossplay-forge/> | **HTTP 200** |
 | PC 패키지 회귀 (v12.2 기준 — v12.2 zip 40개와 비교해 v12.3 갱신본은 변경 26개 · 삭제 2개(`manual.html`·`사용설명서.txt`) · 추가 2개(`1순위 설명서.txt`·`주제별 정리.html`), 바이트 동일 12개) | `v12_test.py` 247 / 247 · `v122_extra.py` 45 / 45 · `converters_e2e.py` 292 / 292 · Chromium `verify_v122.py` 124 / 124 |

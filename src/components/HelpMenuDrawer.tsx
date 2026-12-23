@@ -7,6 +7,7 @@ import { copyTextToClipboard } from '../utils/clipboard';
 import {
   AUTO_SERVER_GUIDE_HTML_URL,
   QUICKSTART_HTML_URL,
+  SECURITY_GUIDE_HTML_URL,
   TOPIC_GUIDE_HTML_URL,
 } from '../utils/releaseInfo';
 
@@ -420,6 +421,16 @@ export function HelpMenuDrawer({ open, onClose }: HelpMenuDrawerProps) {
               className="inline-flex min-h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-hairline bg-white px-2.5 text-[11.5px] font-bold text-slate-600 transition-colors hover:border-emerald-300 hover:bg-emerald-50"
             >
               빠른 시작
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
+            <a
+              href={SECURITY_GUIDE_HTML_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="help-guide-security"
+              className="inline-flex min-h-9 flex-1 basis-[46%] items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-hairline bg-white px-2.5 text-[11.5px] font-bold text-emerald-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50"
+            >
+              보안·바로가기
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
           </div>
