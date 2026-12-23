@@ -155,7 +155,51 @@ config-version: 2
 
 /** Windows PowerShell 5.1(구 .NET)에서도 HTTPS 다운로드가 되도록 TLS 1.2를 강제한다. */
 function psDownload(url: string, outFile: string): string {
-  return `powershell -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri '${url}' -OutFile '${outFile}'"`;
+  const safeUrl = asciiUrlLiteral(url);
+  const safeOut = asciiFileToken(outFile, 'download.jar');
+  return `powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri '${safeUrl}' -OutFile '${safeOut}'"`;
+}
+
+/**
+ * Korean Windows cmd.exe (CP949 console) byte-offset slicing guard.
+ *
+ * cmd.exe re-seeks a .bat file by byte offset while reading it. When the file mixes
+ * multi-byte UTF-8 text, LF-only line endings, or text right after Korean text, cmd can
+ * jump into the middle of a line and execute fragments such as `'19132' is not recognized...`.
+ * The only mathematically safe fix is: every .bat is 100% pure ASCII, strict CRLF (never a
+ * bare LF), no UTF-8 BOM, and starts with @echo off / chcp 65001 >nul / setlocal EnableExtensions.
+ * All Korean UI stays in Python (.py) / PowerShell (.ps1, UTF-8 BOM) scripts.
+ */
+const BAT_CRLF = '\r\n';
+
+/** Server/user supplied label -> pure ASCII, cmd-safe token for title/echo text. */
+function asciiSafeLabel(value: unknown, fallback: string): string {
+  const cleaned = String(value ?? '')
+    .normalize('NFKD')
+    .replace(/[^\x20-\x7E]/g, ' ')
+    .replace(/[^A-Za-z0-9 ._\-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return cleaned.length > 0 ? cleaned.slice(0, 48) : fallback;
+}
+
+/** URL / quoted PowerShell argument -> printable ASCII only, no quotes, % doubled for cmd. */
+function asciiUrlLiteral(value: unknown): string {
+  return String(value ?? '')
+    .replace(/[^\x21-\x7E]/g, '')
+    .replace(/['"`]/g, '')
+    .replace(/%/g, '%%');
+}
+
+/** File name token (jar / path fragment) -> pure ASCII letters, digits, dot, underscore, hyphen. */
+function asciiFileToken(value: unknown, fallback: string): string {
+  const cleaned = String(value ?? '').replace(/[^A-Za-z0-9._\-\\/]/g, '');
+  return cleaned.length > 0 ? cleaned : fallback;
+}
+
+function asciiPort(value: unknown, fallback: number): number {
+  const n = Math.trunc(Number(value));
+  return Number.isFinite(n) && n > 0 && n <= 65535 ? n : fallback;
 }
 
 /** 선택한 PaperMC 버전의 권장 Java 버전 (카탈로그 값 우선, 없으면 버전 문자열로 판정) */
@@ -168,91 +212,99 @@ function recommendedJavaFor(cfg: BundleRequestPayload, catalog: CatalogPayload):
     : 21;
 }
 
-export function buildStartBat(cfg: BundleRequestPayload, catalog: CatalogPayload): string {
+export interface StartBatConfig {
+  serverName: string;
+  mcVersion: string;
+  javaPort: number;
+  bedrockPort: number;
+  authMode: 'floodgate' | 'offline';
+  ramGb: number;
+  includeViaVersion: boolean;
+  includeViaBackwards: boolean;
+  includeSkinsRestorer: boolean;
+  includeChunky: boolean;
+  includeSpark: boolean;
+}
+
+/**
+ * start-server.bat 생성기 (bundleBuilder / server.ts / 설정 미리보기 공용 단일 출처).
+ * 반드시 100% ASCII + CRLF + BOM 없음 + @echo off / chcp 65001 >nul / setlocal EnableExtensions.
+ * if (...) 괄호 블록과 echo 안의 ( ) | & < > 를 쓰지 않아 cmd.exe 파싱 함정을 원천 차단한다.
+ */
+export function buildStartBat(cfg: StartBatConfig, catalog: CatalogPayload): string {
   const paper = catalog.paperVersions.find((v) => v.version === cfg.mcVersion) || catalog.paperVersions[0];
-  const ramMb = Math.max(2, cfg.ramGb) * 1024;
-  const pluginDownloads: string[] = [
-    `if not exist "plugins\\${catalog.geyser.fileName}" (` +
-      `\n  echo [CrossPlay] Downloading ${catalog.geyser.fileName}...` +
-      `\n  ${psDownload(catalog.geyser.downloadUrl, `plugins\\${catalog.geyser.fileName}`)}` +
-      `\n)`,
-  ];
+  const ramGb = Math.max(2, Math.trunc(Number(cfg.ramGb)) || 2);
+  const ramMb = ramGb * 1024;
+  const javaPort = asciiPort(cfg.javaPort, 25565);
+  const bedrockPort = asciiPort(cfg.bedrockPort, 19132);
+  const serverLabel = asciiSafeLabel(cfg.serverName, 'CrossPlay Forge Server');
+  const paperVersion = asciiSafeLabel(paper?.version, 'latest');
+  const paperBuild = Math.trunc(Number(paper?.latestBuild)) || 1;
+  const lines: string[] = [];
+
+  lines.push('@echo off');
+  lines.push('chcp 65001 >nul');
+  lines.push('setlocal EnableExtensions');
+  lines.push(serverLabel === 'CrossPlay Forge Server' ? `title ${serverLabel}` : `title ${serverLabel} - CrossPlay Forge Server`);
+  lines.push('echo ===================================================');
+  lines.push(`echo  ${serverLabel} - PC Java + Mobile Bedrock`);
+  lines.push(`echo   Java Port: ${javaPort}/TCP`);
+  lines.push(`echo   Mobile Port: ${bedrockPort}/UDP+TCP NetherNet`);
+  lines.push('echo ===================================================');
+  lines.push('echo.');
+  lines.push('if not exist "plugins" mkdir plugins');
+  lines.push('');
+
+  const download = (target: string, description: string, url: string) => {
+    lines.push(`if not exist "${target}" echo [CrossPlay] Downloading ${description}...`);
+    lines.push(`if not exist "${target}" ${psDownload(url, target)}`);
+  };
+
+  download('server.jar', `PaperMC ${paperVersion} Build #${paperBuild}`, paper?.downloadUrl || '');
+  lines.push('');
+
+  const geyserJar = asciiFileToken(catalog.geyser.fileName, 'Geyser-Spigot.jar');
+  download(`plugins\\${geyserJar}`, geyserJar, catalog.geyser.downloadUrl);
 
   if (cfg.authMode === 'floodgate') {
-    pluginDownloads.push(
-      `if not exist "plugins\\${catalog.floodgate.fileName}" (` +
-        `\n  echo [CrossPlay] Downloading ${catalog.floodgate.fileName}...` +
-        `\n  ${psDownload(catalog.floodgate.downloadUrl, `plugins\\${catalog.floodgate.fileName}`)}` +
-        `\n)`
-    );
+    const floodgateJar = asciiFileToken(catalog.floodgate.fileName, 'floodgate-spigot.jar');
+    lines.push('');
+    download(`plugins\\${floodgateJar}`, floodgateJar, catalog.floodgate.downloadUrl);
   }
   if (cfg.includeViaVersion) {
-    pluginDownloads.push(
-      `if not exist "plugins\\ViaVersion.jar" (` +
-        `\n  echo [CrossPlay] Downloading ViaVersion...` +
-        `\n  ${psDownload(catalog.viaversion.downloadUrl, 'plugins\\ViaVersion.jar')}` +
-        `\n)`
-    );
+    lines.push('');
+    download('plugins\\ViaVersion.jar', 'ViaVersion', catalog.viaversion.downloadUrl);
   }
   if (cfg.includeViaBackwards && catalog.viabackwards.downloadUrl.endsWith('.jar')) {
-    pluginDownloads.push(
-      `if not exist "plugins\\ViaBackwards.jar" (` +
-        `\n  echo [CrossPlay] Downloading ViaBackwards...` +
-        `\n  ${psDownload(catalog.viabackwards.downloadUrl, 'plugins\\ViaBackwards.jar')}` +
-        `\n)`
-    );
+    lines.push('');
+    download('plugins\\ViaBackwards.jar', 'ViaBackwards', catalog.viabackwards.downloadUrl);
   }
   if (cfg.includeSkinsRestorer && catalog.skinsrestorer.downloadUrl.endsWith('.jar')) {
-    pluginDownloads.push(
-      `if not exist "plugins\\SkinsRestorer.jar" (` +
-        `\n  echo [CrossPlay] Downloading SkinsRestorer...` +
-        `\n  ${psDownload(catalog.skinsrestorer.downloadUrl, 'plugins\\SkinsRestorer.jar')}` +
-        `\n)`
-    );
+    lines.push('');
+    download('plugins\\SkinsRestorer.jar', 'SkinsRestorer', catalog.skinsrestorer.downloadUrl);
   }
   if (cfg.includeChunky && catalog.chunky.downloadUrl.endsWith('.jar')) {
-    pluginDownloads.push(
-      `if not exist "plugins\\Chunky.jar" (` +
-        `\n  echo [CrossPlay] Downloading Chunky...` +
-        `\n  ${psDownload(catalog.chunky.downloadUrl, 'plugins\\Chunky.jar')}` +
-        `\n)`
-    );
+    lines.push('');
+    download('plugins\\Chunky.jar', 'Chunky', catalog.chunky.downloadUrl);
   }
   if (cfg.includeSpark) {
-    // spark 는 Modrinth 에 paper/spigot 빌드가 제공되지 않아 자동 다운로드하지 않는다.
-    // (거짓 다운로드 대신 정직하게 직접 설치 안내만 남긴다)
-    pluginDownloads.push(
-      `echo [CrossPlay] spark: Modrinth 에 Paper/Spigot 빌드가 없어 자동 다운로드하지 않습니다.` +
-        `\n echo          https://modrinth.com/plugin/spark 에서 직접 받아 plugins\\ 폴더에 넣어 주세요.`
-    );
+    // spark 는 Modrinth 에 paper/spigot 빌드가 없어 자동 다운로드하지 않는다.
+    lines.push('');
+    lines.push('echo [CrossPlay] spark: no Paper/Spigot build on Modrinth, so it is not downloaded automatically.');
+    lines.push('echo            Download it from https://modrinth.com/plugin/spark and put the jar in plugins\\.');
   }
 
-  return `@echo off
-chcp 65001 >nul
-title ${cfg.serverName} - CrossPlay Forge Server
-echo ===================================================
-echo  ${cfg.serverName} (PC Java + Mobile Bedrock)
-echo  Java Port: ${cfg.javaPort}/TCP  ^|  Mobile Port: ${cfg.bedrockPort}/UDP+TCP (NetherNet)
-echo ===================================================
-echo.
-
-if not exist "plugins" mkdir plugins
-
-if not exist "server.jar" (
-  echo [CrossPlay] Downloading PaperMC ${paper.version} Build #${paper.latestBuild}...
-  ${psDownload(paper.downloadUrl, 'server.jar')}
-)
-
-${pluginDownloads.join('\n\n')}
-
-echo.
-echo [CrossPlay] Starting server with ${cfg.ramGb}GB RAM (Aikar Flags)...
-java -Xms${ramMb}M -Xmx${ramMb}M -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -jar server.jar nogui
-
-echo.
-echo 서버가 종료되었습니다. 아무 키나 누르면 창이 닫힙니다.
-pause >nul
-`;
+  lines.push('');
+  lines.push('echo.');
+  lines.push(`echo [CrossPlay] Starting server with ${ramGb}GB RAM - Aikar Flags...`);
+  lines.push(
+    `java -Xms${ramMb}M -Xmx${ramMb}M -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -jar server.jar nogui`
+  );
+  lines.push('');
+  lines.push('echo.');
+  lines.push('echo Server stopped. Press any key to close this window.');
+  lines.push('pause >nul');
+  return lines.join(BAT_CRLF) + BAT_CRLF;
 }
 
 function buildStartSh(cfg: BundleRequestPayload, catalog: CatalogPayload): string {

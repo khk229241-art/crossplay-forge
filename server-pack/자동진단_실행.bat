@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title PaperMC PC 올인원 v12.3 - 자동 오류·환경 진단기
+title PaperMC PC AllInOne v12.3 - Auto Diagnostic
 cd /d "%~dp0"
 if not exist "%~dp0logs" mkdir "%~dp0logs"
 
@@ -15,22 +15,23 @@ if defined PY_CMD goto :RUN_DIAG
 goto :NO_PY
 
 :RUN_DIAG
-if not exist "%~dp0error_advisor.py" (
-  echo [오류] error_advisor.py 파일을 찾을 수 없습니다.
-  echo [해결법] zip 파일을 폴더에 완전히 압축 해제한 뒤 다시 실행하세요.
-  pause
-  exit /b 1
-)
-echo [v12.3] 환경과 설정을 자동 점검합니다. 잠시만 기다려 주세요...
+if not exist "%~dp0error_advisor.py" goto :NO_DIAG_FILE
+echo [v12.3] Checking environment and settings automatically. Please wait...
 echo.
 %PY_CMD% "%~dp0error_advisor.py" %*
 echo.
 pause
 exit /b 0
 
+:NO_DIAG_FILE
+echo [ERROR] error_advisor.py was not found.
+echo [FIX] Extract the zip file completely into a folder, then run this file again.
+pause
+exit /b 1
+
 :NO_PY
-echo [오류] 실제 Python 3.8 이상이 설치되어 있지 않거나 PATH에 없습니다.
-echo [해결법] https://www.python.org/downloads/ 에서 설치할 때 'Add python.exe to PATH'를 체크하세요.
-echo [참고] 자세한 준비물은 필수_준비물_및_유의점_가이드.txt 를 확인하세요.
+echo [ERROR] Real Python 3.8 or newer is not installed or not on PATH.
+echo [FIX] Install from https://www.python.org/downloads/ and check "Add python.exe to PATH".
+echo [NOTE] See the required items and notes guide txt for details.
 pause
 exit /b 1

@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title PaperMC PC 올인원 v12.3 - 블루투스 리모컨 브리지 (RFCOMM 채널 4)
+title PaperMC PC AllInOne v12.3 - Bluetooth Remote Bridge, RFCOMM channel 4
 cd /d "%~dp0"
 
 set "PY_CMD="
@@ -14,18 +14,19 @@ if defined PY_CMD goto :RUN
 goto :NO_PY
 
 :RUN
-if not exist "%~dp0bluetooth_bridge.py" (
-  echo [오류] bluetooth_bridge.py 파일을 찾을 수 없습니다.
-  pause
-  exit /b 1
-)
+if not exist "%~dp0bluetooth_bridge.py" goto :NO_BRIDGE
 %PY_CMD% "%~dp0bluetooth_bridge.py"
 echo.
 pause
 exit /b 0
 
+:NO_BRIDGE
+echo [ERROR] bluetooth_bridge.py was not found.
+pause
+exit /b 1
+
 :NO_PY
-echo [오류] Python 3.8 이상이 필요합니다.
-echo [해결법] https://www.python.org/downloads/ 에서 설치할 때 'Add python.exe to PATH'를 체크하세요.
+echo [ERROR] Python 3.8 or newer is required.
+echo [FIX] Install from https://www.python.org/downloads/ and check "Add python.exe to PATH".
 pause
 exit /b 1

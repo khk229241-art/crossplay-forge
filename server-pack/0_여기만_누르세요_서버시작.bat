@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title 마크 서버 - 한 번에 시작 (v12.3)
+title CrossPlay Server - One-Click Start (v12.3)
 cd /d "%~dp0"
 
 set "JAVA_FOUND=0"
@@ -18,8 +18,8 @@ set "FLOODGATE_FOUND=0"
 
 cls
 echo ================================================================
-echo   마크 서버 - 한 번에 시작 (v12.3)
-echo   이 파일 하나만 더블클릭하면 됩니다!
+echo   CrossPlay Server - One-Click Start - v12.3
+echo   Just double-click this file. That is all.
 echo ================================================================
 echo.
 
@@ -27,7 +27,7 @@ if not exist "%~dp0viewer.py" goto :MISSING_FILES
 if not exist "%~dp0start_server.ps1" goto :MISSING_FILES
 if not exist "%~dp0server" mkdir "%~dp0server"
 if not exist "%~dp0logs" mkdir "%~dp0logs"
-echo [%date% %time%] 0_여기만_누르세요_서버시작.bat 시작>> "%~dp0logs\launcher_log.txt"
+echo [%date% %time%] one-click start bat started>> "%~dp0logs\launcher_log.txt"
 
 call :FIND_PY
 if not defined PY_CMD goto :NO_PY
@@ -50,20 +50,20 @@ if not defined JAVA_MAJOR set "JAVA_MAJOR=0"
 if not defined JAVA_FOUND set "JAVA_FOUND=0"
 if "%JAVA_FOUND%"=="1" goto :JAVA_OK
 
-echo [문제] Java 가 설치되어 있지 않거나 PATH 에 없습니다.
-echo        마크 서버는 Java 21 (64비트) 이 필요합니다.
+echo [ISSUE] Java is not installed or not found on PATH.
+echo         A Minecraft server needs Java 21, 64-bit.
 echo.
-echo   [방법 1] 자동 설치: 지금 winget 으로 Java 21 (Eclipse Temurin) 설치를 시도합니다.
-echo   [방법 2] 직접 설치: 아래 주소에서 Java 21 Windows x64 .msi 를 받아 설치합니다.
+echo   [Option 1] Auto install: try winget to install Java 21 Eclipse Temurin now.
+echo   [Option 2] Manual install: download the Java 21 Windows x64 .msi from the URL below.
 echo            https://adoptium.net/temurin/releases/?version=21
 echo.
 set "JA="
-set /p "JA=자동 설치를 지금 시도할까요? y 입력 = 자동 설치, 그냥 Enter = 다운로드 페이지 열기 : "
+set /p "JA=Try auto install now? Type y and Enter = auto install, just Enter = open download page: "
 if /i "%JA%"=="y" goto :JAVA_WINGET
 start "" "https://adoptium.net/temurin/releases/?version=21"
 echo.
-echo [안내] 브라우저에서 Java 21 을 설치한 뒤 이 파일을 다시 더블클릭하세요.
-echo        설치할 때 "Set JAVA_HOME variable" 과 "Add to PATH" 를 켜 두면 좋습니다.
+echo [INFO] Install Java 21 in the browser, then double-click this file again.
+echo        During setup, keep "Set JAVA_HOME variable" and "Add to PATH" enabled.
 pause
 exit /b 1
 
@@ -71,29 +71,29 @@ exit /b 1
 where winget >nul 2>nul
 if errorlevel 1 goto :JAVA_NO_WINGET
 echo.
-echo [안내] Java 21 (Eclipse Temurin) 자동 설치를 시작합니다. 잠시만 기다려 주세요...
+echo [INFO] Starting the Java 21 Eclipse Temurin auto install. Please wait...
 winget install -e --id EclipseAdoptium.Temurin.21.JDK
 echo.
-echo [안내] 설치가 끝났으면 이 창을 닫고 0_여기만_누르세요_서버시작.bat 을 다시 더블클릭하세요.
+echo [INFO] When install finishes, close this window and double-click this file again.
 pause
 exit /b 0
 
 :JAVA_NO_WINGET
 echo.
-echo [안내] winget 이 없어 자동 설치를 할 수 없습니다.
-echo        브라우저로 다운로드 페이지를 엽니다: https://adoptium.net/temurin/releases/?version=21
+echo [INFO] winget is not available, so auto install cannot run.
+echo        Opening the download page in the browser: https://adoptium.net/temurin/releases/?version=21
 start "" "https://adoptium.net/temurin/releases/?version=21"
 pause
 exit /b 1
 
 :JAVA_OK
 if %JAVA_MAJOR% GEQ 21 goto :EULA_STEP
-echo [주의] 감지된 Java 버전이 %JAVA_MAJOR% 입니다. 마크 1.21 서버는 Java 21 이상이 필요합니다.
-echo        지금 버전: %JAVA_VER%
-echo        계속 진행할 수는 있지만 서버가 안 켜질 수 있습니다.
+echo [WARN] Detected Java version is %JAVA_MAJOR%. A Minecraft 1.21 server needs Java 21 or newer.
+echo        Current version: %JAVA_VER%
+echo        You can continue, but the server may not start.
 echo.
 set "OLDGO="
-set /p "OLDGO=계속 진행할까요? y 입력 = 계속, 그냥 Enter = 종료 : "
+set /p "OLDGO=Continue anyway? Type y and Enter = continue, just Enter = exit: "
 if /i "%OLDGO%"=="y" goto :EULA_STEP
 exit /b 0
 
@@ -102,21 +102,21 @@ if "%EULA_ACCEPTED%"=="1" goto :SHOW_STATUS
 
 cls
 echo ================================================================
-echo   처음 한 번만: 마인크래프트 EULA 동의
+echo   First run only: Minecraft EULA agreement
 echo ================================================================
 echo.
-echo   마크 서버를 켜려면 Mojang 의 최종 사용자 라이선스 계약(EULA)에
-echo   동의해야 합니다.
+echo   To run a Minecraft server you must agree to the Mojang
+echo   End User License Agreement, the EULA.
 echo.
-echo   약관 전문: https://aka.ms/MinecraftEULA
-echo   동의하면 server\eula.txt 파일에 eula=true 가 저장됩니다.
+echo   Full terms: https://aka.ms/MinecraftEULA
+echo   When you agree, eula=true is saved to server\eula.txt.
 echo.
 set "EU="
-set /p "EU=동의하시면 y 를 입력하고 Enter, 동의하지 않으면 그냥 Enter : "
+set /p "EU=Type y and Enter to agree, or just Enter to cancel: "
 if /i "%EU%"=="y" goto :EULA_WRITE
 echo.
-echo [취소] EULA 에 동의하지 않으면 마크 서버를 켤 수 없습니다.
-echo        브라우저로 약관 전문을 엽니다. 동의한다면 다시 실행해 주세요.
+echo [CANCELLED] The server cannot start without EULA agreement.
+echo             The terms open in the browser. Run again when you agree.
 start "" "https://aka.ms/MinecraftEULA"
 pause
 exit /b 1
@@ -124,81 +124,79 @@ exit /b 1
 :EULA_WRITE
 if not exist "%~dp0server" mkdir "%~dp0server"
 >"%~dp0server\eula.txt" echo eula=true
-echo [완료] server\eula.txt 에 동의(eula=true)를 저장했습니다.
+echo [DONE] Saved eula=true to server\eula.txt.
 
 :SHOW_STATUS
-set "JAR_STATE=없음 → 첫 시작 때 자동으로 받습니다"
-if "%JAR_FOUND%"=="1" set "JAR_STATE=준비됨 (server\server.jar)"
-set "PLUGIN_STATE=없음 → 지금은 PC(Java) 접속만 됩니다. 모바일은 Geyser + Floodgate 플러그인이 필요합니다"
-if "%GEYSER_FOUND%"=="1" if "%FLOODGATE_FOUND%"=="1" set "PLUGIN_STATE=Geyser + Floodgate 준비됨 → 모바일 접속도 됩니다"
+set "JAR_STATE=Missing - will download automatically on first start"
+if "%JAR_FOUND%"=="1" set "JAR_STATE=Ready - server\server.jar"
+set "PLUGIN_STATE=Missing - PC Java only for now. Mobile needs Geyser + Floodgate plugins."
+if "%GEYSER_FOUND%"=="1" if "%FLOODGATE_FOUND%"=="1" set "PLUGIN_STATE=Geyser + Floodgate ready - mobile can connect too"
 
 cls
 echo ================================================================
-echo   준비 완료! 아래 내용만 잠깐 확인해 주세요.
+echo   Ready. Please check the summary below.
 echo ================================================================
 echo.
-echo   [Java]          %JAVA_VER%
-echo   [Java 경로]     %JAVA_PATH%
+echo   [Java]            %JAVA_VER%
+echo   [Java path]       %JAVA_PATH%
 echo.
-echo   [PC 주소]       %LOCAL_IP%:%GAME_PORT%   (TCP, Java 에디션)
-echo   [모바일 주소]   %LOCAL_IP%  /  포트 %BEDROCK_PORT%   (TCP+UDP · NetherNet, Bedrock 26.60+)
+echo   [PC address]      %LOCAL_IP%:%GAME_PORT%   TCP Java Edition
+echo   [Mobile address]  %LOCAL_IP%  /  port %BEDROCK_PORT%   TCP+UDP NetherNet - Bedrock 26.60+
 echo.
-echo   [서버 파일]     %JAR_STATE%
-echo   [모바일 플러그인] %PLUGIN_STATE%
+echo   [Server file]     %JAR_STATE%
+echo   [Mobile plugins]  %PLUGIN_STATE%
 echo.
-echo   [대시보드]      자동으로 열립니다 → http://127.0.0.1:8787
-echo   [서버 시작]     대시보드가 열리면서 서버도 자동으로 켜집니다
+echo   [Dashboard]       Opens automatically at http://127.0.0.1:8787
+echo   [Server start]    Starts automatically together with the dashboard
 echo.
 echo   ----------------------------------------------------------------
-echo   * 처음 실행이면 서버 파일 다운로드 때문에 1~2분 걸릴 수 있습니다.
-echo   * 끌 때는 검은 창의 X 가 아니라 대시보드의 [안전하게 끄기] 버튼을 누르세요.
-echo   * 모바일 플러그인이 없다면 대시보드의 [문제 자동 진단] 을 눌러 안내를 보세요.
+echo   * First run may take 1-2 minutes to download server files.
+echo   * To stop, use the Safe Stop button on the dashboard, not the X button.
+echo   * If mobile plugins are missing, run Auto Diagnose on the dashboard.
 echo   ----------------------------------------------------------------
 echo.
-echo   5초 뒤 자동으로 시작합니다... 바로 시작하려면 아무 키나 누르세요
+echo   Starting automatically in 5 seconds... Press any key to start now.
 timeout /t 5 >nul 2>nul
 
 echo.
-echo [시작] 대시보드와 서버를 켭니다. 이 창을 닫으면 서버와 대시보드가 함께 꺼집니다.
-echo [%date% %time%] viewer.py --auto-start 실행>> "%~dp0logs\launcher_log.txt"
+echo [START] Starting dashboard and server. Closing this window stops both.
+echo [%date% %time%] viewer.py --auto-start run>> "%~dp0logs\launcher_log.txt"
 %PY_CMD% "%~dp0viewer.py" --auto-start
 set "EXITCODE=%errorlevel%"
 echo.
 if not "%EXITCODE%"=="0" goto :PY_CRASH
-echo [안내] 대시보드가 종료되었습니다.
-echo        이미 다른 창에서 대시보드를 켜 두었다면 그 창은 그대로 유지됩니다.
-echo [%date% %time%] viewer.py 정상 종료>> "%~dp0logs\launcher_log.txt"
+echo [INFO] Dashboard closed.
+echo        If the dashboard is already open in another window, that window stays open.
+echo [%date% %time%] viewer.py exited normally>> "%~dp0logs\launcher_log.txt"
 pause
 exit /b 0
 
 :PY_CRASH
-echo [오류] 제어 패널이 비정상으로 끝났습니다. 종료 코드: %EXITCODE%
-echo        자동진단_실행.bat 을 더블클릭하면 원인과 해결법을 확인할 수 있습니다.
-echo        코드 9009 라면 Python 설치 때 "Add python.exe to PATH" 를 체크했는지 확인하세요.
-echo [%date% %time%] [오류] viewer.py 비정상 종료 코드=%EXITCODE%>> "%~dp0logs\launcher_log.txt"
+echo [ERROR] The dashboard exited with code %EXITCODE%.
+echo         Run the auto-diagnose launcher bat to see the cause and fix.
+echo         If the code is 9009, check "Add python.exe to PATH" during Python setup.
+echo [%date% %time%] [ERROR] viewer.py exit code=%EXITCODE%>> "%~dp0logs\launcher_log.txt"
 pause
 exit /b %EXITCODE%
 
 :NO_PY
 echo.
-echo [안내] Python 3.8 이상을 찾지 못했습니다.
-echo        대시보드 없이 서버 콘솔만 바로 켭니다. 마크 서버는 Python 없이도 동작합니다.
-echo        대시보드를 쓰려면 https://www.python.org/downloads/ 에서 설치할 때
-echo        "Add python.exe to PATH" 를 꼭 체크하세요.
+echo [INFO] Python 3.8 or newer was not found.
+echo        Starting the server console without the dashboard. The server works without Python.
+echo        To use the dashboard, install Python from https://www.python.org/downloads/ and
+echo        make sure to check "Add python.exe to PATH".
 echo.
-echo   3초 뒤 서버 콘솔을 시작합니다...
+echo   Starting the server console in 3 seconds...
 timeout /t 3 >nul 2>nul
-if exist "%~dp0서버실행.bat" call "%~dp0서버실행.bat"
-if exist "%~dp0서버실행.bat" exit /b 0
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0start_server.ps1"
 pause
 exit /b 0
 
 :MISSING_FILES
-echo [오류] 필수 파일을 찾을 수 없습니다. viewer.py / start_server.ps1 / server 폴더가 있어야 합니다.
-echo [해결] zip 파일을 마우스 오른쪽 → "압축 풀기" 로 폴더에 완전히 푼 뒤,
-echo        그 폴더 안의 0_여기만_누르세요_서버시작.bat 을 더블클릭하세요.
-echo        zip 파일 안에서 바로 실행하면 동작하지 않습니다.
+echo [ERROR] Required files were not found: viewer.py / start_server.ps1 / server folder.
+echo [FIX] Right-click the zip file, choose Extract All, and extract it fully.
+echo       Then double-click the one-click start bat inside that folder.
+echo       Running it directly inside the zip will not work.
 pause
 exit /b 1
 

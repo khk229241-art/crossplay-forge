@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal EnableExtensions
-title 리소스팩 자동 변환 v12.3 (Geyser 연동)
+title Resource Pack Auto Converter v12.3 - Geyser sync
 cd /d "%~dp0"
 if not exist "%~dp0logs" mkdir "%~dp0logs"
 if not exist "%~dp0java_packs" mkdir "%~dp0java_packs"
@@ -18,30 +18,30 @@ goto :NO_PY
 
 :RUN_CONV
 echo ============================================================
-echo   Java 리소스팩(.zip) -^> Bedrock(.mcpack) 자동 변환 v12.3
-echo   - 원본: java_packs\*.zip   /   결과: bedrock_packs\*.mcpack
-echo   - 텍스처 / 언어(texts) / 사운드(sound_definitions) 초안 포함
-echo   - 생성된 .mcpack 을 Geyser packs 폴더로 자동 복사할 수 있습니다.
+echo   Java resource pack .zip to Bedrock .mcpack auto converter v12.3
+echo   - Source: java_packs\*.zip   /   Result: bedrock_packs\*.mcpack
+echo   - Includes texture, language texts, and sound_definitions drafts
+echo   - Generated .mcpack files can be copied to the Geyser packs folder
 echo ============================================================
 echo.
 set "SYNC_ANS="
 set "SYNC_ARG="
-set /p "SYNC_ANS=Geyser packs 폴더(server\plugins\Geyser-Spigot\packs)로도 복사할까요? (Y/N, 기본 N): "
+set /p "SYNC_ANS=Copy results to Geyser packs folder server\plugins\Geyser-Spigot\packs too? Y/N, default N: "
 if /i "%SYNC_ANS%"=="Y" set "SYNC_ARG=--sync-geyser"
 if /i "%SYNC_ANS%"=="YES" set "SYNC_ARG=--sync-geyser"
 echo.
 %PY_CMD% "%~dp0resource_pack_converter.py" %SYNC_ARG% --no-prompt
 set "RC=%errorlevel%"
 echo.
-echo [안내] Geyser config.yml 은 자동으로 수정하지 않고 필요한 항목만 변환 리포트에 점검 결과를 적습니다.
-echo [안내] 결과 리포트: conversion_report.txt
-if not "%RC%"=="0" echo [오류] 변환기가 코드 %RC% 로 종료되었습니다. - [해결법] logs\error_reports\ 폴더의 최신 리포트를 확인하세요.
+echo [INFO] Geyser config.yml is not modified automatically. Check the conversion report.
+echo [INFO] Result report: conversion_report.txt
+if not "%RC%"=="0" echo [ERROR] Converter exited with code %RC%. Check the latest report in logs\error_reports\.
 echo.
 pause
 exit /b 0
 
 :NO_PY
-echo [%date% %time%] [오류] 리소스팩 변환기 실행 실패: Python 미설치>> "%~dp0logs\launcher_log.txt"
-echo [오류] Python 3.8 이상이 필요합니다. - [해결법] python.org 설치 시 'Add python.exe to PATH'를 체크하세요.
+echo [%date% %time%] [ERROR] Resource pack converter failed: Python missing>> "%~dp0logs\launcher_log.txt"
+echo [ERROR] Python 3.8 or newer is required. Install from python.org and check "Add python.exe to PATH".
 pause
 exit /b 1

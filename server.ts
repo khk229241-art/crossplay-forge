@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import JSZip from 'jszip';
 import { FALLBACK_CATALOG as SHARED_FALLBACK_CATALOG } from './src/utils/defaultCatalog.ts';
 import { detectProfanityInBundleFields } from './src/utils/profanityFilter.ts';
+import { buildStartBat } from './src/utils/bundleBuilder.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -355,11 +356,6 @@ config-version: 2
 `;
 }
 
-function psDownload(url: string, outFile: string): string {
-  // PowerShell 5.1(구 .NET)에서도 HTTPS 다운로드가 되도록 TLS 1.2를 강제한다.
-  return `powershell -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri '${url}' -OutFile '${outFile}'"`;
-}
-
 function recommendedJavaFor(cfg: BuildBundleRequest, catalog: CatalogPayload): number {
   const paper = catalog.paperVersions.find((v) => v.version === cfg.mcVersion);
   if (paper?.recommendedJava) return paper.recommendedJava;
@@ -367,92 +363,6 @@ function recommendedJavaFor(cfg: BuildBundleRequest, catalog: CatalogPayload): n
   return cfg.mcVersion.startsWith('1.20.4') || cfg.mcVersion.startsWith('1.20.1') || cfg.mcVersion.startsWith('1.19')
     ? 17
     : 21;
-}
-
-function buildStartBat(cfg: BuildBundleRequest, catalog: CatalogPayload): string {
-  const paper = catalog.paperVersions.find((v) => v.version === cfg.mcVersion) || catalog.paperVersions[0];
-  const ramMb = Math.max(2, cfg.ramGb) * 1024;
-  const pluginDownloads: string[] = [
-    `if not exist "plugins\\${catalog.geyser.fileName}" (` +
-      `\n  echo [CrossPlay] Downloading ${catalog.geyser.fileName}...` +
-      `\n  ${psDownload(catalog.geyser.downloadUrl, `plugins\\${catalog.geyser.fileName}`)}` +
-      `\n)`,
-  ];
-
-  if (cfg.authMode === 'floodgate') {
-    pluginDownloads.push(
-      `if not exist "plugins\\${catalog.floodgate.fileName}" (` +
-        `\n  echo [CrossPlay] Downloading ${catalog.floodgate.fileName}...` +
-        `\n  ${psDownload(catalog.floodgate.downloadUrl, `plugins\\${catalog.floodgate.fileName}`)}` +
-        `\n)`
-    );
-  }
-  if (cfg.includeViaVersion) {
-    pluginDownloads.push(
-      `if not exist "plugins\\ViaVersion.jar" (` +
-        `\n  echo [CrossPlay] Downloading ViaVersion...` +
-        `\n  ${psDownload(catalog.viaversion.downloadUrl, 'plugins\\ViaVersion.jar')}` +
-        `\n)`
-    );
-  }
-  if (cfg.includeViaBackwards && catalog.viabackwards.downloadUrl.endsWith('.jar')) {
-    pluginDownloads.push(
-      `if not exist "plugins\\ViaBackwards.jar" (` +
-        `\n  echo [CrossPlay] Downloading ViaBackwards...` +
-        `\n  ${psDownload(catalog.viabackwards.downloadUrl, 'plugins\\ViaBackwards.jar')}` +
-        `\n)`
-    );
-  }
-  if (cfg.includeSkinsRestorer && catalog.skinsrestorer.downloadUrl.endsWith('.jar')) {
-    pluginDownloads.push(
-      `if not exist "plugins\\SkinsRestorer.jar" (` +
-        `\n  echo [CrossPlay] Downloading SkinsRestorer...` +
-        `\n  ${psDownload(catalog.skinsrestorer.downloadUrl, 'plugins\\SkinsRestorer.jar')}` +
-        `\n)`
-    );
-  }
-  if (cfg.includeChunky && catalog.chunky.downloadUrl.endsWith('.jar')) {
-    pluginDownloads.push(
-      `if not exist "plugins\\Chunky.jar" (` +
-        `\n  echo [CrossPlay] Downloading Chunky...` +
-        `\n  ${psDownload(catalog.chunky.downloadUrl, 'plugins\\Chunky.jar')}` +
-        `\n)`
-    );
-  }
-  if (cfg.includeSpark) {
-    // spark 는 Modrinth 에 paper/spigot 빌드가 없어 자동 다운로드하지 않는다(거짓 다운로드 제거).
-    pluginDownloads.push(
-      `echo [CrossPlay] spark: Modrinth 에 Paper/Spigot 빌드가 없어 자동 다운로드하지 않습니다.` +
-        `\n echo          https://modrinth.com/plugin/spark 에서 직접 받아 plugins\\ 폴더에 넣어 주세요.`
-    );
-  }
-
-  return `@echo off
-chcp 65001 >nul
-title ${cfg.serverName} - CrossPlay Forge Server
-echo ===================================================
-echo  ${cfg.serverName} (PC Java + Mobile Bedrock)
-echo  Java Port: ${cfg.javaPort}/TCP  ^|  Mobile Port: ${cfg.bedrockPort}/UDP+TCP (NetherNet)
-echo ===================================================
-echo.
-
-if not exist "plugins" mkdir plugins
-
-if not exist "server.jar" (
-  echo [CrossPlay] Downloading PaperMC ${paper.version} Build #${paper.latestBuild}...
-  ${psDownload(paper.downloadUrl, 'server.jar')}
-)
-
-${pluginDownloads.join('\n\n')}
-
-echo.
-echo [CrossPlay] Starting server with ${cfg.ramGb}GB RAM (Aikar Flags)...
-java -Xms${ramMb}M -Xmx${ramMb}M -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -jar server.jar nogui
-
-echo.
-echo 서버가 종료되었습니다. 아무 키나 누르면 창이 닫힙니다.
-pause >nul
-`;
 }
 
 function buildStartSh(cfg: BuildBundleRequest, catalog: CatalogPayload): string {

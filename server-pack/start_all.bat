@@ -1,6 +1,7 @@
 @echo off
 chcp 65001 >nul
-title PaperMC PC 올인원 통합 런처 v12.3
+setlocal EnableExtensions
+title PaperMC PC AllInOne Launcher v12.3
 cd /d "%~dp0"
 
 if not exist "%~dp0logs" mkdir "%~dp0logs"
@@ -9,26 +10,26 @@ if not exist "%~dp0logs\error_reports" mkdir "%~dp0logs\error_reports"
 :MENU
 cls
 echo ============================================================
-echo   PaperMC PC 올인원 통합 런처 v12.3
-echo   마크 크로스플레이 서버를 쉽고 편하게 켜고 관리하세요.
+echo   PaperMC PC AllInOne Launcher v12.3
+echo   Start and manage your Minecraft crossplay server easily.
 echo ============================================================
 echo.
-echo   [1] [추천·기본] 대시보드 시작  (PC 제어 패널, http://127.0.0.1:8787)
-echo   [2] 서버만 바로 실행          (start_server.ps1 콘솔)
-echo   [3] 휴대폰 리모컨 브리지      (Wi-Fi, HTTP 8765 / UDP 8766)
-echo   [4] 블루투스 리모컨 브리지    (RFCOMM 채널 4)
-echo   [5] 자동 오류·환경 진단       (error_advisor.py)
-echo   [6] 리소스팩 자동 변환        (java_packs -^> bedrock_packs)
-echo   [7] PC 모드(.jar) 분석기      (자산 추출 / AI 재구현 초안)
-echo   [8] 방화벽 규칙 추가          (TCP 25565 / UDP·TCP 19132)
-echo   [9] 방화벽 규칙 삭제
-echo   [10] 설명서 열기              (1순위 설명서.txt / 주제별 정리.html / PaperMC 가이드)
-echo   [0] 종료
+echo   [1] [Recommended] Start Dashboard   - PC control panel, http://127.0.0.1:8787
+echo   [2] Start server only               - start_server.ps1 console
+echo   [3] Mobile remote bridge            - Wi-Fi, HTTP 8765 / UDP 8766
+echo   [4] Bluetooth remote bridge         - RFCOMM channel 4
+echo   [5] Auto error and environment check - error_advisor.py
+echo   [6] Resource pack auto converter    - java_packs to bedrock_packs
+echo   [7] PC mod .jar analyzer            - asset extract / AI rebuild draft
+echo   [8] Firewall rules: add             - TCP 25565 / UDP+TCP 19132
+echo   [9] Firewall rules: remove
+echo   [10] Open guides                    - starter guide / topic html / PaperMC guide
+echo   [0] Exit
 echo.
-echo   ※ 대시보드(8787)와 휴대폰 리모컨(8765)은 포트가 달라 동시에 켜도 됩니다.
+echo   * Dashboard 8787 and mobile remote 8765 use different ports and can run together.
 echo.
 set "MENU="
-set /p "MENU=번호를 입력하세요 (Enter = 1): "
+set /p "MENU=Enter a number and press Enter. Empty = 1: "
 if not defined MENU set "MENU=1"
 
 if "%MENU%"=="1" goto :DASHBOARD
@@ -43,103 +44,246 @@ if "%MENU%"=="9" goto :FIREWALL_DEL
 if "%MENU%"=="10" goto :DOCS
 if "%MENU%"=="0" goto :END
 echo.
-echo [안내] 0~10 사이의 번호를 입력하세요.
+echo [INFO] Enter a number between 0 and 10.
 pause
 goto :MENU
 
 :DASHBOARD
 call :FIND_PY
 if not defined PY_CMD goto :NO_PY_DASH
-echo [%date% %time%] start_all.bat -> 대시보드 시작 (%PY_CMD%)>> "%~dp0logs\launcher_log.txt"
+echo [%date% %time%] start_all.bat - dashboard start %PY_CMD%>> "%~dp0logs\launcher_log.txt"
 echo.
-echo [v12.3] Python(%PY_CMD%) 제어 패널 + 자동 로그 저장 + 자동 오류 진단을 시작합니다...
-echo       브라우저가 열리면 그대로 사용하세요. 이 창을 닫으면 대시보드가 꺼집니다.
+echo [v12.3] Starting Python control panel, auto log saving, and auto error diagnosis...
+echo        Use the browser page that opens. Closing this window stops the dashboard.
 echo.
 %PY_CMD% "%~dp0viewer.py"
 set "EXITCODE=%errorlevel%"
 if not "%EXITCODE%"=="0" goto :PY_CRASH
-echo [%date% %time%] viewer.py 정상 종료>> "%~dp0logs\launcher_log.txt"
+echo [%date% %time%] viewer.py exited normally>> "%~dp0logs\launcher_log.txt"
 pause
 goto :MENU
 
 :NO_PY_DASH
-echo [%date% %time%] Python 3.8+ 미감지 - 정적 HTML 모드로 엽니다>> "%~dp0logs\launcher_log.txt"
+echo [%date% %time%] Python 3.8+ not found - opening static HTML mode>> "%~dp0logs\launcher_log.txt"
 echo.
-echo [주의] 실제 Python 3.8 이상을 찾지 못해 자동 서버 제어·로그 저장이 제한됩니다.
-echo [해결법] https://www.python.org/downloads/ 에서 설치할 때 'Add python.exe to PATH'를 체크하세요.
-echo          Windows 설정 - 앱 - 고급 앱 설정 - 앱 실행 별칭에서 python.exe/python3.exe 를 끄면 도움이 됩니다.
-echo [안내] 지금은 dashboard.html(미리보기)과 1순위 설명서를 엽니다.
+echo [WARN] Real Python 3.8 or newer was not found. Auto server control and log saving are limited.
+echo [FIX] Install from https://www.python.org/downloads/ and check "Add python.exe to PATH".
+echo       Turning off python.exe and python3.exe app execution aliases may also help.
+echo [INFO] Opening dashboard.html preview and the starter guide now.
 start "" "%~dp0dashboard.html"
-if exist "%~dp01순위 설명서.txt" start "" "%~dp01순위 설명서.txt"
+for %%F in ("%~dp01*.txt") do start "" "%%~fF"
 pause
 goto :MENU
 
 :PY_CRASH
-echo [%date% %time%] [오류] viewer.py 비정상 종료 코드=%EXITCODE%>> "%~dp0logs\launcher_log.txt"
-echo [자동 오류 기록] 실행 시각: %date% %time%>> "%~dp0logs\error_reports\error_launcher_exit.txt"
-echo [자동 오류 기록] viewer.py 종료 코드: %EXITCODE%>> "%~dp0logs\error_reports\error_launcher_exit.txt"
+echo [%date% %time%] [ERROR] viewer.py abnormal exit code=%EXITCODE%>> "%~dp0logs\launcher_log.txt"
+echo [AUTO ERROR LOG] time: %date% %time%>> "%~dp0logs\error_reports\error_launcher_exit.txt"
+echo [AUTO ERROR LOG] viewer.py exit code: %EXITCODE%>> "%~dp0logs\error_reports\error_launcher_exit.txt"
 echo.
-echo [오류] 제어 패널이 비정상 종료되었습니다. (코드 %EXITCODE%)
-if "%EXITCODE%"=="9009" echo [해결법] 코드 9009는 Python이 PATH에 없거나 Microsoft Store 별칭 오류입니다. python.org에서 Add to PATH로 설치하세요.
-echo [자동 진단] error_advisor.py 로 원인과 해결법을 확인합니다...
+echo [ERROR] Control panel exited abnormally. Code %EXITCODE%
+if "%EXITCODE%"=="9009" echo [FIX] Code 9009 means Python is missing from PATH or a Microsoft Store alias issue.
+echo [AUTO] Running error_advisor.py to find the cause and fix...
 echo.
 if exist "%~dp0error_advisor.py" call :RUN_DIAG_EXIT %EXITCODE%
 echo.
-echo 오류 내용과 해결법이 logs\error_reports\ 폴더에 저장되었습니다.
+echo Error details and fixes were saved in logs\error_reports\.
 pause
 goto :MENU
 
 :SERVER_ONLY
-if exist "%~dp0서버실행.bat" ( call "%~dp0서버실행.bat" ) else ( echo [오류] 서버실행.bat 파일이 없습니다. zip을 완전히 압축 해제했는지 확인하세요. & pause )
+if not exist "%~dp0start_server.ps1" goto :NO_SERVER_PS1
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0start_server.ps1"
+goto :MENU
+:NO_SERVER_PS1
+echo [ERROR] start_server.ps1 was not found. Check that the zip was fully extracted.
+pause
 goto :MENU
 
 :MOBILE_BRIDGE
-if exist "%~dp0모바일앱_실행.bat" ( call "%~dp0모바일앱_실행.bat" ) else ( echo [오류] 모바일앱_실행.bat 파일이 없습니다. & pause )
+call :FIND_PY
+if not defined PY_CMD goto :NO_PY_TOOL
+if not exist "%~dp0mobile_bridge.py" goto :NO_MOBILE_PY
+echo [v12.3] Starting the phone remote bridge... HTTP 8765 / UDP 8766
+%PY_CMD% "%~dp0mobile_bridge.py" %*
+echo.
+echo [INFO] Bridge closed. Press any key to close this window.
+pause
+goto :MENU
+:NO_MOBILE_PY
+echo [ERROR] mobile_bridge.py was not found.
+pause
 goto :MENU
 
 :BT_BRIDGE
-if exist "%~dp0블루투스_실행.bat" ( call "%~dp0블루투스_실행.bat" ) else ( echo [오류] 블루투스_실행.bat 파일이 없습니다. & pause )
+call :FIND_PY
+if not defined PY_CMD goto :NO_PY_TOOL
+if not exist "%~dp0bluetooth_bridge.py" goto :NO_BT_PY
+%PY_CMD% "%~dp0bluetooth_bridge.py"
+echo.
+pause
+goto :MENU
+:NO_BT_PY
+echo [ERROR] bluetooth_bridge.py was not found.
+pause
 goto :MENU
 
 :DIAG
-if exist "%~dp0자동진단_실행.bat" ( call "%~dp0자동진단_실행.bat" ) else ( echo [오류] 자동진단_실행.bat 파일이 없습니다. & pause )
+call :FIND_PY
+if not defined PY_CMD goto :NO_PY_TOOL
+if not exist "%~dp0error_advisor.py" goto :NO_DIAG_PY
+echo [v12.3] Checking environment and settings automatically. Please wait...
+echo.
+%PY_CMD% "%~dp0error_advisor.py" %*
+echo.
+pause
+goto :MENU
+:NO_DIAG_PY
+echo [ERROR] error_advisor.py was not found.
+pause
 goto :MENU
 
 :PACK_CONV
-if exist "%~dp0리소스팩_자동변환.bat" ( call "%~dp0리소스팩_자동변환.bat" ) else ( echo [오류] 리소스팩_자동변환.bat 파일이 없습니다. & pause )
+call :FIND_PY
+if not defined PY_CMD goto :NO_PY_TOOL
+if not exist "%~dp0resource_pack_converter.py" goto :NO_RP_PY
+echo ============================================================
+echo   Java resource pack .zip to Bedrock .mcpack auto converter v12.3
+echo   - Input: java_packs\*.zip   /   Output: bedrock_packs\*.mcpack
+echo   - Extracts texture, language texts, and sound_definitions drafts
+echo   - Generated .mcpack files can be copied to the Geyser packs folder
+echo ============================================================
+echo.
+set "SYNC_ANS="
+set "SYNC_ARG="
+set /p "SYNC_ANS=Copy results to Geyser packs folder too? Y/N, default N: "
+if /i "%SYNC_ANS%"=="Y" set "SYNC_ARG=--sync-geyser"
+if /i "%SYNC_ANS%"=="YES" set "SYNC_ARG=--sync-geyser"
+echo.
+%PY_CMD% "%~dp0resource_pack_converter.py" %SYNC_ARG% --no-prompt
+set "RC=%errorlevel%"
+echo.
+echo [INFO] Geyser config.yml is not modified automatically. Check the conversion report.
+echo [INFO] Result report: conversion_report.txt
+if not "%RC%"=="0" echo [ERROR] Converter exited with code %RC%. Check the latest report in logs\error_reports\.
+echo.
+pause
+goto :MENU
+:NO_RP_PY
+echo [ERROR] resource_pack_converter.py was not found.
+pause
 goto :MENU
 
 :MOD_CONV
-if exist "%~dp0PC모드_베드락변환_분석기.bat" ( call "%~dp0PC모드_베드락변환_분석기.bat" ) else ( echo [오류] PC모드_베드락변환_분석기.bat 파일이 없습니다. & pause )
+call :FIND_PY
+if not defined PY_CMD goto :NO_PY_TOOL
+if not exist "%~dp0mod_converter.py" goto :NO_MOD_PY
+echo ============================================================
+echo   PC mod .jar analyzer and converter v12.3
+echo   - Input: java_mods\*.jar  - Fabric / Quilt / Forge / NeoForge
+echo   - Output: bedrock_addons_out\  - draft mcpack files per mod
+echo   - Report: mod_conversion_report.txt / mod_conversion_report.json
+echo.
+echo   [IMPORTANT] Java code is not converted automatically.
+echo   Only texture, language, sound, model mapping, and recipe drafts are extracted.
+echo ============================================================
+echo.
+set "SYNC_ANS="
+set "SYNC_ARG="
+set /p "SYNC_ANS=Copy draft resource packs to Geyser packs folder? Y/N, default N: "
+if /i "%SYNC_ANS%"=="Y" set "SYNC_ARG=--sync-geyser"
+if /i "%SYNC_ANS%"=="YES" set "SYNC_ARG=--sync-geyser"
+echo.
+set "AI_ANS="
+set "AI_ARG="
+set "NOPROMPT_ARG=--no-prompt"
+echo [OPTION] AI API or local LLM can generate a rebuild draft: Paper plugin skeleton and plan.
+echo          - Off by default. Nothing is sent outside unless you choose Y.
+echo          - Cloud API keys: environment variables GEMINI_API_KEY / DEEPSEEK_API_KEY / OPENAI_API_KEY
+echo          - Local LLM Ollama or LM Studio: provider 4 ollama, no API key required
+echo            Example: OLLAMA_BASE_URL=http://localhost:11434/v1
+echo          - Result is an AI generated draft. Compile and behavior are not guaranteed.
+set /p "AI_ANS=Generate an AI rebuild draft too? Y/N, default N: "
+if /i "%AI_ANS%"=="Y" set "AI_ARG=--ai-rebuild"
+if /i "%AI_ANS%"=="Y" set "NOPROMPT_ARG="
+echo.
+if defined AI_ARG goto :MOD_AI
+%PY_CMD% "%~dp0mod_converter.py" %SYNC_ARG% %NOPROMPT_ARG%
+set "RC=%errorlevel%"
+goto :MOD_AFTER
+:MOD_AI
+%PY_CMD% "%~dp0mod_converter.py" %SYNC_ARG% %AI_ARG% %NOPROMPT_ARG%
+set "RC=%errorlevel%"
+:MOD_AFTER
+echo.
+echo [INFO] Behavior Pack drafts are not copied to the Geyser packs folder.
+echo [INFO] Geyser mapping drafts must be reviewed and copied to custom_mappings manually.
+if not "%RC%"=="0" echo [ERROR] Analyzer exited with code %RC%. Check the latest report in logs\error_reports\.
+echo.
+pause
+goto :MENU
+:NO_MOD_PY
+echo [ERROR] mod_converter.py was not found.
+pause
 goto :MENU
 
 :FIREWALL_ADD
-if exist "%~dp0firewall.bat" ( call "%~dp0firewall.bat" ) else ( echo [오류] firewall.bat 파일이 없습니다. & pause )
+if not exist "%~dp0firewall.bat" goto :NO_FW
+call "%~dp0firewall.bat"
+goto :MENU
+:NO_FW
+echo [ERROR] firewall.bat was not found.
+pause
 goto :MENU
 
 :FIREWALL_DEL
-if exist "%~dp0remove_firewall.bat" ( call "%~dp0remove_firewall.bat" ) else ( echo [오류] remove_firewall.bat 파일이 없습니다. & pause )
+if not exist "%~dp0remove_firewall.bat" goto :NO_RMFW
+call "%~dp0remove_firewall.bat"
+goto :MENU
+:NO_RMFW
+echo [ERROR] remove_firewall.bat was not found.
+pause
 goto :MENU
 
 :DOCS
 cls
 echo ============================================================
-echo   설명서 열기
+echo   Open guides
 echo ============================================================
-echo   [1] [추천] 1순위 설명서.txt          (메모장, 처음이면 여기부터)
-echo   [2] 주제별 정리.html              (브라우저용 상세 매뉴얼)
-echo   [3] PaperMC_AutoServer_Guide.html  (PaperMC 개념·스크립트 안내)
-echo   [4] 필수_준비물_및_유의점_가이드.txt
-echo   [0] 메뉴로 돌아가기
+echo   [1] [Recommended] Starter guide txt        - read this first
+echo   [2] Topic guide html                       - detailed browser manual
+echo   [3] PaperMC_AutoServer_Guide.html          - PaperMC concepts and scripts
+echo   [4] Required items and notes guide txt
+echo   [0] Back to menu
 echo.
 set "DOC="
-set /p "DOC=번호를 선택하세요: "
-if "%DOC%"=="1" if exist "%~dp01순위 설명서.txt" start "" "%~dp01순위 설명서.txt"
-if "%DOC%"=="2" if exist "%~dp0주제별 정리.html" start "" "%~dp0주제별 정리.html"
-if "%DOC%"=="3" if exist "%~dp0PaperMC_AutoServer_Guide.html" start "" "%~dp0PaperMC_AutoServer_Guide.html"
-if "%DOC%"=="4" if exist "%~dp0필수_준비물_및_유의점_가이드.txt" start "" "%~dp0필수_준비물_및_유의점_가이드.txt"
+set /p "DOC=Choose a number: "
+if "%DOC%"=="1" goto :DOC1
+if "%DOC%"=="2" goto :DOC2
+if "%DOC%"=="3" goto :DOC3
+if "%DOC%"=="4" goto :DOC4
 if "%DOC%"=="0" goto :MENU
-if not "%DOC%"=="0" timeout /t 1 >nul
+timeout /t 1 >nul
+goto :MENU
+:DOC1
+for %%F in ("%~dp01*.txt") do start "" "%%~fF"
+goto :DOC_DONE
+:DOC2
+for %%F in ("%~dp0??? ??.html") do start "" "%%~fF"
+goto :DOC_DONE
+:DOC3
+if exist "%~dp0PaperMC_AutoServer_Guide.html" start "" "%~dp0PaperMC_AutoServer_Guide.html"
+goto :DOC_DONE
+:DOC4
+for %%F in ("%~dp0????????????????.txt") do start "" "%%~fF"
+goto :DOC_DONE
+:DOC_DONE
+timeout /t 1 >nul
+goto :MENU
+
+:NO_PY_TOOL
+echo [ERROR] Python 3.8 or newer is required for this tool.
+echo [FIX] Install from https://www.python.org/downloads/ and check "Add python.exe to PATH".
+pause
 goto :MENU
 
 :FIND_PY

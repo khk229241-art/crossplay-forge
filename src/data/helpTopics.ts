@@ -336,7 +336,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     cat: "setup",
     title: ".bat 실행 시 한글 깨짐 / PowerShell 실행 정책 오류",
     summary: "검은 창의 한글이 깨지거나 '이 시스템에서 스크립트를 실행할 수 없습니다' 오류가 뜨는 상태예요.",
-    cause: "원인·경로: ① zip **안에서** 바로 더블클릭하면 임시 폴더에서 실행돼 일부 파일이 사라지거나 글자가 깨집니다. ② `.bat`은 UTF-8 + `chcp 65001`로 만들어졌지만 구형 Windows 글꼴/콘솔 설정에서는 깨질 수 있습니다. ③ PowerShell 실행 정책이 `Restricted`면 `start_server.ps1` 실행이 거부됩니다.",
+    cause: "원인·경로: ① zip **안에서** 바로 더블클릭하면 임시 폴더에서 실행돼 일부 파일이 사라지거나 글자가 깨집니다. ② `.bat`은 순수 ASCII + CRLF + `chcp 65001 >nul`로 만들어 한글 Windows CP949에서도 줄이 밀리지 않습니다(콘솔 안내는 영어로 표시). 콘솔 글꼴이 깨져 보이면 창 제목 우클릭 → 속성 → 글꼴을 바꿉니다. ③ PowerShell 실행 정책이 `Restricted`면 `start_server.ps1` 실행이 거부됩니다.",
     steps: [
       "zip을 **C:\\mc_server 같은 일반 폴더에 완전히 풀고** 그 폴더에서 실행합니다.",
       "검은 창 글자가 깨지면 창 제목 우클릭 → 속성 → 글꼴을 `굴림체` 또는 `맑은 고딕`으로 바꾸고 `start_all.bat`을 다시 실행합니다.",
