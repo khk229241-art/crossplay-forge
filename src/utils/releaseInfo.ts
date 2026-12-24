@@ -105,6 +105,45 @@ export const BAT_GUIDE_SIZE_BYTES = 33617;
 export const BAT_GUIDE_SIZE_LABEL = '33 KB';
 export const BAT_GUIDE_SHA256 =
   'a13e1d4a60c358420863ccf4d2f4718c3bd116d046aa5a666420bb6728b39494';
+/**
+ * ⚔️ CrossPlayPack v1.0.0 (선택 · 옵셔널 · 2026-12-24 신규) — 모드 없이 PC(Java) + 모바일(Bedrock) 양쪽에서
+ * 똑같이 쓰는 기능 6종을 더하는 단독 Paper 1.21.1 플러그인 + 베드락 리소스팩 + 소스/설명서.
+ * 통합 패키지(ZIP)에는 들어 있지 않으며, 원하는 사람만 Release 에서 따로 받습니다.
+ */
+export const CROSSPLAYPACK_JAR_FILE = 'CrossPlayPackPlugin-1.0.0.jar';
+export const CROSSPLAYPACK_JAR_URL = `${RELEASE_DOWNLOAD_BASE}/${CROSSPLAYPACK_JAR_FILE}`;
+export const CROSSPLAYPACK_JAR_SIZE_BYTES = 118687;
+export const CROSSPLAYPACK_JAR_SIZE_LABEL = '116 KB';
+export const CROSSPLAYPACK_JAR_SHA256 =
+  '33c305ce1b6ca5dae2c52ecd642fd561a73b159fda5220bf4fffd1109483fe6d';
+export const CROSSPLAYPACK_MCPACK_FILE = 'CrossPlayPack_Bedrock.mcpack';
+export const CROSSPLAYPACK_MCPACK_URL = `${RELEASE_DOWNLOAD_BASE}/${CROSSPLAYPACK_MCPACK_FILE}`;
+export const CROSSPLAYPACK_MCPACK_SIZE_BYTES = 5550;
+export const CROSSPLAYPACK_MCPACK_SIZE_LABEL = '5.4 KB';
+export const CROSSPLAYPACK_MCPACK_SHA256 =
+  'ad81976bb3c443af72b25cff63037559290f6d013b0584626576da773f61dcdd';
+export const CROSSPLAYPACK_SOURCE_ZIP_FILE = 'CrossPlayPackPlugin-1.0.0-source.zip';
+export const CROSSPLAYPACK_SOURCE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/${CROSSPLAYPACK_SOURCE_ZIP_FILE}`;
+export const CROSSPLAYPACK_SOURCE_ZIP_SIZE_BYTES = 80361;
+export const CROSSPLAYPACK_SOURCE_ZIP_SIZE_LABEL = '78 KB';
+export const CROSSPLAYPACK_SOURCE_ZIP_SHA256 =
+  '67923ced39f17de0c9256357bdfabdc6e004043f3c725fbe3a2bdc10793ef880';
+export const CROSSPLAYPACK_README_FILE = 'crossplaypack_readme_ko.txt';
+export const CROSSPLAYPACK_README_URL = `${RELEASE_DOWNLOAD_BASE}/${CROSSPLAYPACK_README_FILE}`;
+export const CROSSPLAYPACK_README_SIZE_BYTES = 24304;
+export const CROSSPLAYPACK_README_SIZE_LABEL = '24 KB';
+export const CROSSPLAYPACK_README_SHA256 =
+  'aad4e0c0da58f54baeb200a91767f1e48ef42f827f3512abf0df5fe1f45e8a76';
+/** CrossPlayPack 기능 6종 — config.yml `features:` 키 이름 · 기본값 전부 ON(true) · OP `/cpp toggle <키> on|off` */
+export const CROSSPLAYPACK_FEATURES: Array<{ key: string; label: string; defaultOn: boolean }> = [
+  { key: 'custom-items', label: '커스텀 무기 3종 — 번개 검 · 질풍 단검 · 치유 지팡이 (+ /cpp give)', defaultOn: true },
+  { key: 'teleport', label: '이동 편의 — /sethome · /home · /delhome · /spawn · /tpa · /tpaccept', defaultOn: true },
+  { key: 'economy-shop', label: '경제 & 상점 — /wallet(/돈) · /pay · /shop (단일 탭 상점)', defaultOn: true },
+  { key: 'mobile-menu', label: '모바일 친화 통합 메뉴 — /menu (Floodgate SimpleForm 우선 · GUI/채팅 폴백)', defaultOn: true },
+  { key: 'quests', label: '일일 퀘스트 3종 — /quest (hunter · artisan · slayer)', defaultOn: true },
+  { key: 'boss', label: '미니 보스 — /boss spawn zombie|skeleton (BossBar 체력 · 참여 보상)', defaultOn: true },
+];
+
 /** 예시 도식 이미지 (Pages public/images) — 이해용 구조 비교 예시 도식(실제 게임 캡처 아님) */
 export const COMPARE_DIAGRAM_URL = `${import.meta.env.BASE_URL}images/java-vs-bedrock-flow.png`;
 
@@ -121,7 +160,8 @@ export type ReleaseAssetKind =
   | 'topic-html'
   | 'mobile-manual'
   | 'bridge-bin'
-  | 'server-pack-zip';
+  | 'server-pack-zip'
+  | 'bedrock-mcpack';
 
 export interface ReleaseAssetInfo {
   id: string;
@@ -460,6 +500,61 @@ export const RELEASE_AUX_ASSETS: ReleaseAssetInfo[] = [
   },
 ];
 
+/**
+ * ⚔️ 선택(옵셔널) CrossPlayPack v1.0.0 자산 4종 — 모드 없이 PC + 모바일 공통 기능을 더하는 단독 플러그인 세트.
+ * 통합 패키지에는 포함되지 않으며, 통합 패키지를 받았다면 필요할 때만 추가로 받습니다.
+ */
+export const CROSSPLAYPACK_ASSETS: ReleaseAssetInfo[] = [
+  {
+    id: 'cpp-plugin-jar',
+    displayName: CROSSPLAYPACK_JAR_FILE,
+    fileName: CROSSPLAYPACK_JAR_FILE,
+    sizeLabel: CROSSPLAYPACK_JAR_SIZE_LABEL,
+    sizeBytes: CROSSPLAYPACK_JAR_SIZE_BYTES,
+    sha256: CROSSPLAYPACK_JAR_SHA256,
+    description:
+      '⚔️ CrossPlayPackPlugin v1.0.0 (선택 · 옵셔널) — 모드 없이 PC(Java) + 모바일(Bedrock) 양쪽에서 함께 쓰는 기능 6종(전부 선택식 ON/OFF · 기본 ON)을 더하는 단독 Paper 1.21.1 / Java 21 플러그인. plugins/ 폴더에 넣고 서버 재시작 · Floodgate/Geyser는 선택(softdepend). 기능 토글 /cpp toggle <기능> on|off · /cpp features · 모바일 터치 폴백 /cpp use. 실제 인게임 플레이는 미확인(Paper 1.21.1 콘솔 기동 · 단위 테스트 168/168 · Paper API 컴파일까지 확인).',
+    url: CROSSPLAYPACK_JAR_URL,
+    kind: 'plugin-jar',
+  },
+  {
+    id: 'cpp-bedrock-mcpack',
+    displayName: CROSSPLAYPACK_MCPACK_FILE,
+    fileName: CROSSPLAYPACK_MCPACK_FILE,
+    sizeLabel: CROSSPLAYPACK_MCPACK_SIZE_LABEL,
+    sizeBytes: CROSSPLAYPACK_MCPACK_SIZE_BYTES,
+    sha256: CROSSPLAYPACK_MCPACK_SHA256,
+    description:
+      '베드락 리소스팩 (선택 동반 파일) — manifest format_version 2 · 고유 UUID 2개 · 32×32 픽셀아트 텍스처 3종(번개 검 · 질풍 단검 · 치유 지팡이) · pack_icon 128×128 · ko_KR/en_US.lang. plugins/Geyser-Spigot/packs/ 에 복사 후 서버 재시작(또는 /geyser reload). ⚠️ Bedrock에서 커스텀 텍스처로 보이려면 Geyser custom item 매핑(CustomModelData ↔ Bedrock item)을 버전에 맞게 추가로 설정해야 하며, 매핑이 없어도 기본 외형으로 기능은 그대로 동작합니다.',
+    url: CROSSPLAYPACK_MCPACK_URL,
+    kind: 'bedrock-mcpack',
+  },
+  {
+    id: 'cpp-source-zip',
+    displayName: CROSSPLAYPACK_SOURCE_ZIP_FILE,
+    fileName: CROSSPLAYPACK_SOURCE_ZIP_FILE,
+    sizeLabel: CROSSPLAYPACK_SOURCE_ZIP_SIZE_LABEL,
+    sizeBytes: CROSSPLAYPACK_SOURCE_ZIP_SIZE_BYTES,
+    sha256: CROSSPLAYPACK_SOURCE_ZIP_SHA256,
+    description:
+      '개발자용 전체 소스 (40개 파일) — Java 소스 · plugin.yml · config.yml · 단위 테스트 168개(src/test) · build.sh · .mcpack 생성/검증 스크립트(tools/) · README_KO.txt · VERIFICATION.txt. Release JAR·.mcpack 과 같은 소스입니다.',
+    url: CROSSPLAYPACK_SOURCE_ZIP_URL,
+    kind: 'source-zip',
+  },
+  {
+    id: 'cpp-readme',
+    displayName: 'README_KO.txt (설치 · 터치 호환 설명서)',
+    fileName: CROSSPLAYPACK_README_FILE,
+    sizeLabel: CROSSPLAYPACK_README_SIZE_LABEL,
+    sizeBytes: CROSSPLAYPACK_README_SIZE_BYTES,
+    sha256: CROSSPLAYPACK_README_SHA256,
+    description:
+      'CrossPlayPackPlugin v1.0.0 + CrossPlayPack_Bedrock.mcpack 한국어 사용 설명서 — 설치 4단계 · 명령어 한눈에 보기 · 모바일(베드락 터치) 상호작용 호환성 점검 표 · 기능 6종 선택(토글) 방법 · 커스텀 무기 상세 · 검증 결과와 정직한 미확인 사항. Release 자산 파일명은 crossplaypack_readme_ko.txt 입니다.',
+    url: CROSSPLAYPACK_README_URL,
+    kind: 'pc-manual',
+  },
+];
+
 export const RELEASE_PORTS: Array<{ port: string; proto: string; label: string }> = [
   { port: '8787', proto: 'HTTP', label: 'PC 대시보드 (viewer.py · 127.0.0.1)' },
   { port: '8765', proto: 'HTTP', label: '휴대폰 리모컨 브리지 (mobile_bridge.py / Rust papermc-bridge)' },
@@ -469,6 +564,7 @@ export const RELEASE_PORTS: Array<{ port: string; proto: string; label: string }
 ];
 
 export const RELEASE_HIGHLIGHTS: string[] = [
+  '⚔️ 2026-12-24 v12.5 — **선택(옵셔널) CrossPlayPack v1.0.0** — 모드 없이 PC(Java)+모바일(Bedrock) 공통 기능 6종(커스텀 무기 3종 · 이동/TPA · 경제/상점 · 모바일 `/menu` · 일일 퀘스트 · 미니 보스)을 더하는 단독 Paper 1.21.1 플러그인(`CrossPlayPackPlugin-1.0.0.jar` **118,687 B** `33c305ce…fe6d`) + 베드락 리소스팩(`CrossPlayPack_Bedrock.mcpack` **5,550 B** `ad81976b…dcdd`) + 소스 ZIP(**80,361 B** `67923ced…f880`) + 설치·터치 호환 설명서(`crossplaypack_readme_ko.txt` **24,304 B** `aad4e0c0…8a76`). 기능 6종은 전부 선택식 ON/OFF(`config.yml` `features:` · OP `/cpp toggle <기능> on|off` · `/cpp features` · 기본 전부 ON) · 모바일 터치 우선(단일 탭 상점 `[구매]`/`[판매]` 탭 전환 · `/cpp use` 스킬 폴백 · `/tpa` 무인자 친구 선택 · Floodgate `.닉네임` 접두사 무시 매칭) · Geyser custom item 매핑은 선택(없어도 기본 외형으로 동작) · 실제 인게임 플레이는 미확인. 웹 다운로드 카드에 **선택(옵셔널)** 섹션 + `CrossPlayPack v1.0.0 기능 6종 ON/OFF · 모바일 터치 호환 안내 보기` 기본 접힘 토글 · Release `v12.5` 자산 18 → **22개**(기존 `v12.3` 18자산 보존)',
   '⚖️ 2026-12-24 v12.5 — 웹·.bat·설명서에 「모드 vs 모바일(베드락): 되는 것 / 안 되는 것」 명시 — 공용 접이식 버튼 `모드 vs 모바일(베드락): 되는 것 / 안 되는 것 보기`(기본 접힘 · 44px+ · `aria-expanded`)를 「🧩 모드+플러그인」 탭과 `서버 빌더` 하단에 배치 · O(서버 플러그인 · 커스텀 텍스처/효과 · Floodgate Form · 순정 PaperMC+Geyser/Floodgate) / X(클라이언트 전용 Java 모드 · 남의 `.jar` 자동 재빌드) / 추천(모드 없이 `PaperMC 단독`) · `.bat` 배너 `[INFO]`/`[LIMIT]`/`[TIP]` 3줄(ASCII+CRLF) · `1순위 설명서.txt` [12] · `3줄_빠른시작.txt` 2줄 · ZIP 4종 재포장(PC 2,194,261 B · Linux 2,181,924 B · server-pack 2,197,049 B · Extras 11,583,659 B) · Release `v12.5` 5자산 교체(18개 유지 · `v12.3` 보존)',
   '🧩 2026-12-24 v12.5 — 「모드+플러그인」 전용 탭(기본 Velocity 2서버 · 서버 빌더와 같은 상태 공유) · ⭐ 가장 추천 풀 패키지 배지 · 전체 v12.5 버전 통일 · APK v12.5(versionCode 4 · 9,566,052 B `d369970d…6e20` · 214/214) — 상단 탭 10개(`X / 10`) · `모드+플러그인` 탭에서 엔진(Velocity 2서버 기본 / PaperMC 단독 / NeoForge 26.3 단독) · RAM 프로필 빠른 선택(자동 감지 / 16GB 게임 병행 / 16GB 서버 전용 / 저사양 / 고사양) · MC 버전과 ViaProxy 자동 브리지 상태 · 포트·명령어(25565 TCP · 19132 TCP+UDP · 127.0.0.1:25566/25567 · `/server mods` ↔ `/server lobby`) · Windows/Linux 빠른 다운로드 · `자세한 설명 보기` 기본 접힘(44px+ · 390px 넘침 0) · 엔진 상태는 `engineStore` 로 `서버 빌더` 엔진 카드와 즉시 공유 · 다운로드 모달·다운로드 카드·모드+플러그인 탭·안내 카드에 **⭐ 가장 추천** 배지 · Release `v12.5` 자산 18개(기존 `v12.3` Release 보존)',
   '🐧 2026-12-23 2단계 (최종) — Linux 통합 패키지 신규 · 83개 파일 최신 미러 · 🪟 Windows용 / 🐧 Linux용 분리 · Release 자산 18개 — `PaperMC_Linux_AllInOne_v12.5.zip`(66개 파일 = server-pack 공용 59개 바이트 미러 + Linux 전용 7개 · 2,181,924 B `f2e0fa8e…15df`) · `.sh` 9개 전부 0755(LF · `bash -n` · shellcheck 무경고) · NeoForge 26.3 · ViaProxy · Velocity 키트의 Linux 파일 포함 · `verify_linux_pack.py` 331 PASS / 0 FAIL. 문서 정리: `세부 설명.txt` 384,995 B `02b2c2ac…e0c3`(4,961줄 · 54개 → 83개 · `bd515546…` → `9101facb…6105` · [F군] 29개 사전 · 13-12 섹션) · `주제별 정리.html` 1,268,960 B `19ac912e…6b42` · `bat_실행방법.txt` 33,617 B `a13e1d4a…9494`(513줄) · 웹 다운로드 카드 맨 위 🪟 Windows용 (.bat) / 🐧 Linux용 (.sh) 2장 분리 카드 + 각 자산 OS 배지(상세는 기본 접힘) · ZIP 4종 재포장: PC 2,194,261 B `710a84a1…4bf3` · Linux 2,181,924 B `f2e0fa8e…15df` · server-pack 2,197,049 B `d22d95d7…b8a6` · Extras 11,583,659 B `8b869786…11c0` · Release `v12.5` 자산 17 → 18개 · 비로그인 GET 18/18 HTTP 200',

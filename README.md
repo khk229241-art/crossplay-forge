@@ -3,12 +3,13 @@
 PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저가 함께 접속할 수 있도록
 **GeyserMC · Floodgate · ViaVersion** 크로스플레이 환경을 만들고 관리하는 프로젝트입니다.
 
-이 저장소에는 네 가지가 함께 들어 있습니다.
+이 저장소에는 다섯 가지가 함께 들어 있습니다.
 
 - **CrossPlay Forge 웹 앱** (`src/`, `index.html`, `server.ts`): 서버 설정 파일·런처를 브라우저에서 만들고, 기존 서버를 업그레이드·진단하는 React + Vite + Express 앱
 - **PaperMC PC 통합 패키지 v12.5 정본 소스** (`server-pack/`): PC 대시보드·휴대폰 리모컨 브리지·PC 모드(.jar) 변환기 v12.5·리소스팩 변환기·오라클 클라우드 연동이 들어간 올인원 패키지 — `0_여기만_누르세요_서버시작.bat` 하나만 더블클릭하는 **딸깍 1클릭** 시작 · 대시보드 초간단 모드 · `POST /api/apply-and-restart`(공지 → 저장 → 자동 재시작) 포함 (`1순위 설명서.txt` · `세부 설명.txt` · `bat_실행방법.txt` · `3줄_빠른시작.txt` · `주제별 정리.html`)
 - **단독 Paper 모드 변환 플러그인 소스** (`modconverter-plugin/`): `ModConverterPlugin-1.0.0.jar` 소스(Java 17 · Paper API) — `build/` · `libs/` 제외, 컴파일용 `libs/*.jar` 는 Release `ModConverterPlugin-1.0.0-source.zip` 에 포함
 - **Rust 휴대폰 리모컨 브리지 소스** (`papermc-bridge-rs/`): Python 설치 없이 단일 실행 파일로 동작하는 `mobile_bridge.py` 호환 브리지 (HTTP 8765 · UDP 8766 — Bluetooth RFCOMM 4는 미포함)
+- **선택(옵셔널) CrossPlayPack v1.0.0** (`crossplaypack-plugin/`): 모드 없이 PC(Java)+모바일(Bedrock) 양쪽에 같은 기능 6종을 더하는 단독 Paper 1.21.1(Java 21) 플러그인 — 설명서 공개 미러 `crossplaypack-plugin/README_KO.txt` 만 저장소에 두고, JAR·`.mcpack`·소스 ZIP 은 Release `v12.5` 자산으로만 배포합니다
 
 > **배포 원칙** — `.zip` · `.apk` · `.jar` 실행 파일은 Git 저장소에 커밋하지 않고
 > **GitHub Release `v12.5` 자산으로만 배포**합니다.
@@ -24,6 +25,9 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
 > 🆕 **서버에 단독으로 넣는 모드 변환 플러그인이 필요하면** → **`ModConverterPlugin-1.0.0.jar`** (201 KB)
 > `plugins/` 폴더에 jar 하나만 넣고 서버를 재시작하면 파이썬 없이 `/modconvert` 명령이 생깁니다.
 > 사용법은 `ModConverterPlugin_설치및사용법.txt` (`modconverter_guide_ko.txt`), 전체 소스(빌드용 `libs/` 포함)는 `ModConverterPlugin-1.0.0-source.zip` 에 있습니다.
+
+> ⚔️ **선택(옵셔널) — 모드 없이 PC + 모바일 공통 기능 6종이 필요하면** → **`CrossPlayPackPlugin-1.0.0.jar`** (116 KB · Paper 1.21.1 / Java 21) + **`CrossPlayPack_Bedrock.mcpack`** (5.4 KB · 베드락 리소스팩) + 소스 ZIP (`CrossPlayPackPlugin-1.0.0-source.zip` · 78 KB) + 설명서 (`crossplaypack_readme_ko.txt` · 24 KB)
+> `plugins/` 폴더에 jar를 넣고 재시작하면 기능 6종(`custom-items` · `teleport` · `economy-shop` · `mobile-menu` · `quests` · `boss` — 전부 선택식 ON/OFF, 기본 전부 ON)이 생깁니다. 기능 토글은 `config.yml` `features:` 또는 OP `/cpp toggle <기능> on|off` · `/cpp features`. 모바일 터치 우선(단일 탭 상점 `[구매]`/`[판매]` · `/cpp use` 스킬 폴백 · `/tpa` 무인자 친구 선택 · Floodgate `.닉네임` 접두사 무시 매칭). Bedrock에서 커스텀 텍스처로 보이려면 Geyser custom item 매핑을 추가로 설정해야 하며(없어도 기본 외형으로 기능은 동작) `.mcpack` 은 `plugins/Geyser-Spigot/packs/` 에 복사합니다. **통합 패키지(ZIP)에는 들어 있지 않습니다** — 원할 때만 받으세요. 설명서 미러: `crossplaypack-plugin/README_KO.txt`. 실제 인게임 플레이 · Floodgate SimpleForm · Geyser 텍스처 로딩은 미확인(Paper 1.21.1 콘솔 기동 · 단위 테스트 168/168 · Paper API 컴파일까지 확인).
 
 > 🧩 **웹에서 '맞춤 설정 ZIP'만 받은 경우** → **`CrossPlay_Extras_v12.5.zip`** (11.0 MB · 77개 파일) — 딸깍 1클릭(`0_여기만_누르세요_서버시작.bat` · 종료및백업 · 대시보드_열기 · `3줄_빠른시작.txt` · `tools/oneclick_ctl.ps1`) · 최신 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · `세부 설명.txt` · `bat_실행방법.txt` · 상세 설명서만 따로 모은 부가 기능 ZIP. 통합 패키지와 겹치는 65개 파일은 바이트 동일이며, 맞춤 설정 ZIP과 같은 폴더에 풀면 겹치는 파일 덮어쓰기로 합쳐집니다.
 
@@ -103,7 +107,7 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
 > - `Windows 11` **2026년 4월 업데이트(KB5083769, 24H2/25H2) 및 26H2 이상**은 초기화 없이 설정에서 다시 **`켬`**으로 돌릴 수 있습니다. 그 이전 구버전 Windows 11에서는 한 번 끄면 **초기화 전까지 다시 켜기 어려울 수 있습니다.**
 > - 스마트 앱 컨트롤을 꺼도 **Microsoft Defender 기본 실시간 보호는 유지**되지만, 출처를 알 수 없는 다른 파일은 주의해서 실행하세요. (단일 파일만 막힌 경우 파일 **우클릭 → 속성 → `차단 해제`** 또는 `추가 정보 → 실행`을 먼저 시도해 보세요.)
 
-### Release `v12.5` 자산 전체 20개 파일 (실제 자산 18개 + GitHub 자동 소스 2개) — 용도 표
+### Release `v12.5` 자산 전체 24개 파일 (실제 자산 22개 + GitHub 자동 소스 2개) — 용도 표
 
 | # | 파일명 (Release 파일명) | 받아야 하나요? | 설명 |
 | ---: | --- | :---: | --- |
@@ -125,10 +129,15 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
 | 16 | `papermc-bridge-linux-x86_64` | 서버용 | 일반 리눅스(x86_64) 서버용 Rust 브리지 |
 | 17 | `papermc-bridge-linux-aarch64` | 서버용 | 오라클 클라우드 ARM64 리눅스 서버용 Rust 브리지 |
 | 18 | `crossplay-server-pack.zip` | 무시 | GitHub Actions가 자동 생성한 서버팩을 같은 날 갱신본으로 교체 (위 통합 zip 받으면 필요 없음 · 내용은 같은 83개 파일) |
-| 19 | `Source code (zip)` | 무시 | GitHub이 자동으로 붙이는 개발자용 소스 코드 스냅샷 |
-| 20 | `Source code (tar.gz)` | 무시 | GitHub이 자동으로 붙이는 개발자용 소스 코드 스냅샷 |
+| 19 | `CrossPlayPackPlugin-1.0.0.jar` | **선택 (옵셔널 · CrossPlayPack)** | ⚔️ 모드 없이 PC(Java)+모바일(Bedrock) 공통 기능 6종을 더하는 단독 Paper 1.21.1(Java 21) 플러그인 v1.0.0 (116 KB · 118,687 B `33c305ce…fe6d`) — `plugins/` 에 넣고 재시작 · 기능은 전부 선택식 ON/OFF(`/cpp toggle <기능> on|off` · `/cpp features`) · **통합 패키지 미포함** |
+| 20 | `CrossPlayPack_Bedrock.mcpack` | **선택 (옵셔널 · CrossPlayPack)** | 베드락 리소스팩 (5.4 KB · 5,550 B `ad81976b…dcdd`) — 32×32 텍스처 3종 · manifest/UUID 2개 · `plugins/Geyser-Spigot/packs/` 에 복사. ⚠️ Bedrock 커스텀 텍스처는 Geyser custom item 매핑을 추가로 설정해야 보임(없어도 기본 외형으로 기능 동작) |
+| 21 | `CrossPlayPackPlugin-1.0.0-source.zip` | 선택 (개발자용 · CrossPlayPack) | CrossPlayPack v1.0.0 전체 소스 40개 파일 (78 KB · 80,361 B `67923ced…f880`) — Java 소스 · 단위 테스트 168개 · `build.sh` · `.mcpack` 생성/검증 도구 · `README_KO.txt` · `VERIFICATION.txt` |
+| 22 | `crossplaypack_readme_ko.txt` | 선택 (설명서 · CrossPlayPack) | `README_KO.txt` 설치·터치 호환 설명서 (24 KB · 24,304 B `aad4e0c0…8a76`) — 설치 4단계 · 모바일(베드락 터치) 상호작용 호환성 점검 표 · 기능 6종 토글 · Geyser 매핑 필요 여부 · 정직한 미확인 사항. 저장소 미러: `crossplaypack-plugin/README_KO.txt` |
+| 23 | `Source code (zip)` | 무시 | GitHub이 자동으로 붙이는 개발자용 소스 코드 스냅샷 |
+| 24 | `Source code (tar.gz)` | 무시 | GitHub이 자동으로 붙이는 개발자용 소스 코드 스냅샷 |
 
-> 14~17번은 Release `v12.5` 태그 푸시에 반응해 저장소의 GitHub Actions가 자동으로 첨부한 파일입니다(작성자 `github-actions[bot]`).
+> 15~18번은 Release `v12.5` 태그 푸시에 반응해 저장소의 GitHub Actions가 자동으로 첨부한 파일입니다(작성자 `github-actions[bot]`).
+> 19~22번(`CrossPlayPack` 4종)은 **선택(옵셔널)** 자산으로, 웹 앱 다운로드 카드의 `⚔️ 선택(옵셔널) — CrossPlayPack v1.0.0` 섹션에서 `CrossPlayPack v1.0.0 기능 6종 ON/OFF · 모바일 터치 호환 안내 보기`(기본 접힘)와 함께 내려받을 수 있습니다.
 > 옛 `컴퓨터용_사용설명서.txt` (`pc_manual_ko.txt`) 자산은 삭제하고 새 `1순위 설명서.txt` (`guide_1st_ko.txt`) · `주제별 정리.html` (`guide_by_topic_ko.html`) 로 교체했습니다.
 
 ---
@@ -147,7 +156,7 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
   - 보안·바로가기·주제별 가이드 HTML 뷰어: <https://khk229241-art.github.io/crossplay-forge/guides/security-and-guide.html>
     (Windows 보안 설정 바로가기 URI 버튼 · SmartScreen/스마트 앱 컨트롤/Defender 안전 대응 · `.bat`→`.exe` 3가지 · Bedrock 도전과제 원리 · 실시간 적용 vs 재시작 비교표 · 단독 배포 2종 선택 · 프로필/프리셋 4종)
 
-### 직접 첨부한 핵심 자산 14개
+### 직접 첨부한 핵심 자산 18개
 
 | 자산 (Release 파일명) | 표시 이름 | 크기 | SHA-256 | 다운로드 |
 | --- | --- | ---: | --- | --- |
@@ -165,6 +174,10 @@ PC(자바 에디션 · PaperMC) 서버에 모바일(베드락 에디션) 유저�
 | `bat_guide_ko.txt` | 🆕 bat_실행방법.txt | 33,617 B (약 33 KB) | `a13e1d4a60c358420863ccf4d2f4718c3bd116d046aa5a666420bb6728b39494` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.5/bat_guide_ko.txt) |
 | `guide_by_topic_ko.html` | 주제별 정리.html | 1,268,960 B (약 1.2 MB) | `19ac912ea69462a109713b9a43135bbfe5506622fe38958f3cc4ff57583c6b42` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.5/guide_by_topic_ko.html) |
 | `mobile_manual_ko.txt` | 휴대폰용_사용설명서.txt | 8,958 B (약 8.7 KB) | `bb966c23349fd111a402192a6f3016ca42e1e5b306b1a08c070df7d46150f998` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.5/mobile_manual_ko.txt) |
+| `CrossPlayPackPlugin-1.0.0.jar` | ⚔️ 선택 — CrossPlayPackPlugin v1.0.0 (Paper 1.21.1 · Java 21 · 선택식 기능 6종 ON/OFF) | 118,687 B (약 116 KB) | `33c305ce1b6ca5dae2c52ecd642fd561a73b159fda5220bf4fffd1109483fe6d` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.5/CrossPlayPackPlugin-1.0.0.jar) |
+| `CrossPlayPack_Bedrock.mcpack` | ⚔️ 선택 — 베드락 리소스팩 (텍스처 3종 · 매핑 없어도 기능 동작) | 5,550 B (약 5.4 KB) | `ad81976bb3c443af72b25cff63037559290f6d013b0584626576da773f61dcdd` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.5/CrossPlayPack_Bedrock.mcpack) |
+| `CrossPlayPackPlugin-1.0.0-source.zip` | ⚔️ 선택 — CrossPlayPackPlugin 전체 소스 (40개 파일 · 테스트 168개) | 80,361 B (약 78 KB) | `67923ced39f17de0c9256357bdfabdc6e004043f3c725fbe3a2bdc10793ef880` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.5/CrossPlayPackPlugin-1.0.0-source.zip) |
+| `crossplaypack_readme_ko.txt` | ⚔️ 선택 — README_KO.txt (설치 · 모바일 터치 호환 설명서) | 24,304 B (약 24 KB) | `aad4e0c0da58f54baeb200a91767f1e48ef42f827f3512abf0df5fe1f45e8a76` | [다운로드](https://github.com/khk229241-art/crossplay-forge/releases/download/v12.5/crossplaypack_readme_ko.txt) |
 
 > GitHub Release 자산 파일명은 한글을 `_` 로 치환해 ASCII 파일명(`guide_1st_ko.txt`, `detail_guide_ko.txt`,
 > `bat_guide_ko.txt`, `guide_by_topic_ko.html`, `modconverter_guide_ko.txt`, `mobile_manual_ko.txt`)으로 올라갔습니다.
@@ -205,9 +218,36 @@ PC 통합 패키지의 파이썬 변환기(`mod_converter.py` v12.5)를 **서버
 - **정직한 한계** — Java 바이트코드(`*.class`) · Mixin · 커스텀 AI/GUI/월드젠/셰이더는 Bedrock으로 자동 실행·완벽 변환하지 않습니다. 자산 추출·레시피 초안·Geyser v2 매핑·한국어 호환성 리포트까지만 제공합니다
 - **소스** — 저장소 `modconverter-plugin/` (Java 22개 파일 + `plugin.yml` · `config.yml` · `build.sh` · `test.sh` · `README.md`). `build/` 와 `libs/` 는 git에 커밋하지 않으며, 컴파일용 `libs/*.jar` 는 Release 의 `ModConverterPlugin-1.0.0-source.zip` 에 들어 있습니다
 
+### ⚔️ 선택(옵셔널) 신규 — `CrossPlayPackPlugin-1.0.0.jar` + `CrossPlayPack_Bedrock.mcpack` (2026-12-24)
+
+모드 없이 **PC(Java)와 모바일(Bedrock) 양쪽에서 똑같이 쓰는 기능 6종**을 더하는 단독 Paper `1.21.1`(Java 21) 플러그인입니다. 통합 패키지(ZIP)에는 들어 있지 않으며, 웹 앱 다운로드 카드의 `⚔️ 선택(옵셔널) — CrossPlayPack v1.0.0` 섹션에서 4개 자산을 각각 받을 수 있습니다.
+
+- **설치** — `CrossPlayPackPlugin-1.0.0.jar` → 서버 `plugins/` 폴더에 넣고 재시작(Paper 1.21.1 · Java 21 · 외부 의존성 없음, Floodgate/Geyser는 선택 softdepend) · `CrossPlayPack_Bedrock.mcpack` → `plugins/Geyser-Spigot/packs/` 에 복사 후 서버 재시작(또는 `/geyser reload`)
+- **기능 6종 — 전부 선택식 ON/OFF(기본 전부 ON)** — `config.yml` 의 `features:` 에서 편집 후 `/cpp reload`, 또는 OP가 게임 안에서 `/cpp toggle <기능> on|off`(저장 + 즉시 반영) · `/cpp features` 로 현재 ON/OFF 확인
+  - `custom-items` — 커스텀 무기 3종(번개 검 · 질풍 단검 · 치유 지팡이) + `/cpp give <thunder|gale|heal> [플레이어] [수량]`
+  - `teleport` — `/sethome` · `/home` · `/delhome` · `/spawn` · `/tpa` · `/tpaccept` · `/tpdeny` (요청 60초 만료)
+  - `economy-shop` — `/wallet`(별칭 `/돈`, `/money`) · `/pay` · `/shop` (오버플로·음수·상한·일일 한도 방어)
+  - `mobile-menu` — `/menu` (PC=인벤토리 GUI · Bedrock=Floodgate `SimpleForm` 우선 → 실패 시 단일 탭 GUI → 채팅 버튼 폴백)
+  - `quests` — `/quest` 일일 퀘스트 3종(hunter · artisan · slayer)
+  - `boss` — `/boss spawn zombie|skeleton` 미니 보스 + `BossBar` 체력 · 참여자 코인 보상
+- **모바일(베드락 터치) 호환** — Shift+클릭 · 우클릭 · F키 · Q키 · 숫자키 · 더블클릭 · 드래그가 필요 없습니다.
+  - 상점 `/shop` — 상단 `[구매]`/`[판매]` 탭 버튼을 1탭해 모드 전환 → 상품을 1탭(단일 탭 상점 · Shift/우클릭 구분 없음)
+  - 스킬 — 길게 누르기/사용 + 터치 폴백 `/cpp use` · `/menu` 의 「손에 든 무기 스킬 발동」 버튼 · 쿨다운·안내는 `ActionBar` + 소리/파티클
+  - 이동 — `/tpa` 를 인자 없이 치면 「친구에게 이동(TPA)」 선택 화면(온라인 플레이어 1탭) · Floodgate 접두사 `.닉네임` 은 접두사 없이도 매칭(대소문자 무시 · 부분 일치 안 함)
+- **Geyser 커스텀 아이템 매핑은 선택** — Bedrock에서 `CustomModelData` 12001~12003 아이템이 커스텀 텍스처로 보이려면 Geyser의 custom item 매핑(Java `CustomModelData` ↔ Bedrock item identifier)을 Geyser 버전에 맞게 추가로 설정해야 합니다. 매핑이 없어도 기본 외형으로 기능은 그대로 동작합니다.
+- **정직한 미확인** — 실제 PC·모바일 클라이언트 접속 인게임 플레이(아이템 지급·타격·상점 탭·GUI·퀘스트·보스) · Floodgate `SimpleForm` 실제 표시/콜백 · Geyser `packs/` 텍스처 로딩 · `BossBar` 의 Bedrock 표시는 이 환경에서 검증하지 못했습니다(확인 범위: JDK 21 · Paper API 1.21.1 컴파일, 단위 테스트 168/168, Paper 1.21.1 build 133 콘솔 기동 2회 · `config.yml` 저장/재시작 유지, `.mcpack` ZIP/JSON/UUID/PNG 검증).
+- **자산 4종** — `CrossPlayPackPlugin-1.0.0.jar` **118,687 B** `33c305ce…fe6d` · `CrossPlayPack_Bedrock.mcpack` **5,550 B** `ad81976b…dcdd` · `CrossPlayPackPlugin-1.0.0-source.zip` **80,361 B** `67923ced…f880` (40개 파일) · `crossplaypack_readme_ko.txt` **24,304 B** `aad4e0c0…8a76` (저장소 미러 `crossplaypack-plugin/README_KO.txt`)
+
 ---
 
 ## v12.5 핵심 변경 · 수정 사항
+
+### ⚔️ 2026-12-24 v12.5 — 선택(옵셔널) CrossPlayPack v1.0.0 배포 · Release `v12.5` 자산 18 → 22개 · 웹 선택 다운로드(기본 접힘 안내)
+
+- **Release `v12.5` 자산 4종 추가(18 → 22개)** — `CrossPlayPackPlugin-1.0.0.jar` **118,687 B** `33c305ce…fe6d` · `CrossPlayPack_Bedrock.mcpack` **5,550 B** `ad81976b…dcdd` · `CrossPlayPackPlugin-1.0.0-source.zip` **80,361 B** `67923ced…f880` · `crossplaypack_readme_ko.txt` **24,304 B** `aad4e0c0…8a76` (`README_KO.txt`). 기존 `v12.3` Release 18자산은 무변경 · 기존 `v12.5` 18자산도 그대로.
+- **웹 — 선택(옵셔널) 섹션 (`src/components/ReleaseDownload.tsx` · `src/utils/releaseInfo.ts`)** — `⚔️ 선택(옵셔널) — CrossPlayPack v1.0.0` 카드 4장(직링크 · 실측 크기 · SHA-256) + 기본 접힘 토글 `CrossPlayPack v1.0.0 기능 6종 ON/OFF · 모바일 터치 호환 안내 보기`(44px+ · `aria-expanded` · `aria-controls=\"release-cpp-detail-toggle-panel\"` · `CollapsePanel`). 안내 내용: 기능 6종 토글 키(`custom-items` · `teleport` · `economy-shop` · `mobile-menu` · `quests` · `boss`) · `/cpp toggle` · `/cpp features` · 단일 탭 상점 · `/cpp use` · `.닉네임` 매칭 · Geyser 커스텀 아이템 매핑 필요 여부 · 실게임 미확인. `⭐ 가장 추천` 풀 패키지 배지 · `X / 10` 탭 카운터 · `모드+플러그인` 탭 기본 `Velocity 2서버` · `미지원·알파` / `모드 vs 베드락` 접힘 버튼 · 변경점 접힘 · `OH비` 차단 전부 유지.
+- **문서 · Release 본문** — `README.md` · `CHANGELOG.md` · `ANTIGRAVITY_HANDOFF.md` · `crossplaypack-plugin/README_KO.txt`(미러) · `make_release_body.py`/`assets_v125.json` → Release `v12.5` 본문 **22개 자산 표** 갱신. ZIP 4종은 재포장하지 않았습니다(변경 없음 · 기존 자산과 바이트 동일).
+- **검증** — `npx tsc --noEmit` 0 · `npx vite build --base=/crossplay-forge/` 성공 · 비로그인 GET **22/22 HTTP 200 + 크기·SHA-256 일치** · `v12.3` 18자산 무변경 · Deploy GitHub Pages success · 로컬·라이브 Playwright 390×844 · 844×390 · 1280×900 (CrossPlayPack 링크 4/4 · 접힘/펼침/재접힘 · `overflow_px == 0` · 오류 0).
 
 ### 🧹 2026-12-24 v12.5 — 세부 설명.txt 주제별 정리 자산 표 최신값 정리 · ZIP 4종 재포장 · Release `v12.5` 5자산 교체
 

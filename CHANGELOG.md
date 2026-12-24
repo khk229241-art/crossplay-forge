@@ -12,6 +12,12 @@ CrossPlay Forge / PaperMC Crossplay 패키지의 주요 변경 사항을 버전�
 
 > 이 절은 v12.5 변경 기록입니다. 아래 `## [v12.3]` 이하는 v12.3 당시의 과거 기록 그대로 보존합니다(역사 기록).
 
+### Added — ⚔️ 선택(옵셔널) CrossPlayPack v1.0.0 배포 · Release `v12.5` 자산 18 → 22개 · 웹 선택 다운로드(기본 접힘 안내) (2026-12-24)
+
+- **Release `v12.5` 자산 4종 추가(18 → 22개 · 기존 18자산·`v12.3` 18자산 무변경)** — `CrossPlayPackPlugin-1.0.0.jar` **118,687 B** `33c305ce…fe6d` · `CrossPlayPack_Bedrock.mcpack` **5,550 B** `ad81976b…dcdd` · `CrossPlayPackPlugin-1.0.0-source.zip` **80,361 B** `67923ced…f880` · `crossplaypack_readme_ko.txt` **24,304 B** `aad4e0c0…8a76` (`README_KO.txt` · 저장소 미러 `crossplaypack-plugin/README_KO.txt`). 모드 없이 PC(Java)+모바일(Bedrock) 공통 기능 6종(`custom-items` · `teleport` · `economy-shop` · `mobile-menu` · `quests` · `boss` — 전부 선택식 ON/OFF, 기본 ON · OP `/cpp toggle <기능> on|off` · `/cpp features`) · 모바일 터치 우선(단일 탭 상점 · `/cpp use` 폴백 · `/tpa` 친구 선택 · Floodgate `.닉네임` 매칭) · Geyser custom item 매핑은 선택 · 실게임 미확인.
+- **웹 · 문서** — `src/utils/releaseInfo.ts`(`CROSSPLAYPACK_*` 상수 · `CROSSPLAYPACK_ASSETS` 4종 · `CROSSPLAYPACK_FEATURES` · highlight) · `ReleaseDownload.tsx` `⚔️ 선택(옵셔널) — CrossPlayPack v1.0.0` 카드 4장 + 기본 접힘 토글 `CrossPlayPack v1.0.0 기능 6종 ON/OFF · 모바일 터치 호환 안내 보기`(44px+ · `aria-expanded` · `CollapsePanel`) · `README.md` · `CHANGELOG.md` · `ANTIGRAVITY_HANDOFF.md` · `make_release_body.py`/`assets_v125.json` → Release `v12.5` 본문 22개 자산 표. `⭐ 가장 추천` · `X / 10` · `모드+플러그인` 기본 Velocity 2서버 · `미지원·알파` / `모드 vs 베드락` 접힘 · 변경점 접힘 · `OH비` 차단 유지.
+- **검증** — `npx tsc --noEmit` 0 · `npx vite build --base=/crossplay-forge/` 성공 · 비로그인 GET **22/22 HTTP 200 + 크기·SHA-256 일치** · `v12.3` 18자산 무변경 · Deploy GitHub Pages success · 로컬·라이브 Playwright 390×844 / 844×390 / 1280×900 (4링크 · 접힘/펼침/재접힘 · `overflow_px == 0` · 오류 0).
+
 ### Added — ⚖️ 웹·.bat·설명서에 「모드 vs 모바일(베드락): 되는 것 / 안 되는 것」 명시 · ZIP 4종 재포장 · Release `v12.5` 5자산 교체 (2026-12-24)
 
 - **웹 — 공용 접이식 안내 `src/components/CrossplayLimitsToggle.tsx` 신규** — 버튼 `모드 vs 모바일(베드락): 되는 것 / 안 되는 것 보기`(기본 접힘 · 44px+ · `aria-expanded`/`aria-controls`)를 「🧩 모드+플러그인」 탭(`dual-crossplay-limits-toggle`)과 `서버 빌더` 하단 참고 영역(`builder-crossplay-limits-toggle`)에 배치.

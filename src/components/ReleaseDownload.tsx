@@ -13,6 +13,10 @@ import {
 } from 'lucide-react';
 import {
   AUTO_SERVER_GUIDE_HTML_URL,
+  CROSSPLAYPACK_ASSETS,
+  CROSSPLAYPACK_FEATURES,
+  CROSSPLAYPACK_JAR_FILE,
+  CROSSPLAYPACK_MCPACK_FILE,
   LINUX_ALLINONE_ZIP_FILE,
   LINUX_ALLINONE_ZIP_ROLE,
   LINUX_ALLINONE_ZIP_SHA256,
@@ -60,6 +64,7 @@ function AssetIcon({ kind }: { kind: ReleaseAssetKind }) {
   if (kind === 'source-zip') return <Package className="h-[18px] w-[18px]" aria-hidden="true" />;
   if (kind === 'android-apk') return <Smartphone className="h-[18px] w-[18px]" aria-hidden="true" />;
   if (kind === 'plugin-jar') return <Puzzle className="h-[18px] w-[18px]" aria-hidden="true" />;
+  if (kind === 'bedrock-mcpack') return <Package className="h-[18px] w-[18px]" aria-hidden="true" />;
   return <FileText className="h-[18px] w-[18px]" aria-hidden="true" />;
 }
 
@@ -292,6 +297,14 @@ function ReleaseHighlightItem({ entry, index }: { entry: ReleaseHighlightEntry; 
 
 const RELEASE_HIGHLIGHT_ENTRIES = RELEASE_HIGHLIGHTS.map(parseReleaseHighlight);
 
+/** ⚔️ CrossPlayPack v1.0.0 선택 배포 카드 제목 (자산 id → 카드 제목) */
+const CROSSPLAYPACK_CARD_TITLES: Record<string, string> = {
+  'cpp-plugin-jar': '플러그인 JAR (Paper 1.21.1 · Java 21)',
+  'cpp-bedrock-mcpack': '베드락 리소스팩 (.mcpack)',
+  'cpp-source-zip': '개발자용 소스 ZIP',
+  'cpp-readme': '설치 · 터치 호환 설명서',
+};
+
 /**
  * GitHub Release v12.5 다운로드 안내
  * - ZIP · APK 실행 파일은 저장소에 커밋하지 않고 Release 자산 링크로만 배포합니다.
@@ -301,6 +314,7 @@ const RELEASE_HIGHLIGHT_ENTRIES = RELEASE_HIGHLIGHTS.map(parseReleaseHighlight);
 export function ReleaseDownload() {
   const [introOpen, setIntroOpen] = useState(false);
   const [standaloneOpen, setStandaloneOpen] = useState(false);
+  const [cppOpen, setCppOpen] = useState(false);
   const [remoteRoleOpen, setRemoteRoleOpen] = useState(false);
   const [highlightsOpen, setHighlightsOpen] = useState(false);
 
@@ -493,6 +507,121 @@ export function ReleaseDownload() {
               </p>
               <p className="break-words">
                 리모컨과 모드 변환기는 서로 독립적이라 원하는 것만 단독으로 받아 쓸 수 있습니다.
+              </p>
+            </div>
+          </CollapsePanel>
+        </div>
+      </div>
+
+      {/* ⚔️ 선택(옵셔널) CrossPlayPack v1.0.0 — 모드 없이 PC + 모바일 공통 기능 6종 (통합 패키지에 없음 · 원할 때만) */}
+      <div
+        className="rounded-xl border border-hairline bg-slate-50/60 p-3 sm:p-4"
+        data-testid="release-crossplaypack-block"
+      >
+        <p className="flex flex-wrap items-center gap-1.5 break-words text-xs font-semibold text-slate-700">
+          <span>⚔️ 선택(옵셔널) — CrossPlayPack v1.0.0</span>
+          <span
+            data-testid="release-cpp-optional-badge"
+            className="inline-flex shrink-0 items-center rounded-md border border-violet-200 bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold text-violet-800"
+          >
+            선택 · 옵셔널 · 통합 패키지 미포함
+          </span>
+        </p>
+        <p className="mt-1 break-words text-[11px] leading-relaxed text-slate-500">
+          모드 없이 PC(Java) + 모바일(Bedrock) 양쪽에 같은 기능 6종을 더하는 단독 Paper 1.21.1 플러그인 세트입니다.
+          통합 패키지를 받았다면 필요할 때만 추가로 받으세요.
+        </p>
+        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {CROSSPLAYPACK_ASSETS.map((asset) => (
+            <StandaloneCard
+              key={asset.id}
+              testId={`release-${asset.id}`}
+              href={asset.url}
+              icon={<AssetIcon kind={asset.kind} />}
+              title={CROSSPLAYPACK_CARD_TITLES[asset.id] ?? asset.displayName}
+              file={asset.fileName}
+              sizeLabel={asset.sizeLabel}
+              sha256={asset.sha256}
+              description={asset.description}
+            />
+          ))}
+        </div>
+        <div className="mt-2">
+          <DetailToggle
+            testId="release-cpp-detail-toggle"
+            open={cppOpen}
+            onToggle={() => setCppOpen((v) => !v)}
+            label="CrossPlayPack v1.0.0 기능 6종 ON/OFF · 모바일 터치 호환 안내 보기"
+            closeLabel="CrossPlayPack v1.0.0 안내 접기"
+          />
+          <CollapsePanel id="release-cpp-detail-toggle-panel" open={cppOpen}>
+            <div
+              data-testid="release-cpp-detail-content"
+              className="mt-2 space-y-2 rounded-lg border border-hairline bg-white px-3 py-2.5 text-[11.5px] leading-relaxed text-slate-600"
+            >
+              <p className="break-words font-semibold text-slate-700">
+                기능 6종 — 전부 선택식 ON/OFF(기본 전부 ON) · OP가 게임 안에서{' '}
+                <code className="font-mono text-[11px] text-slate-800">/cpp toggle &lt;기능&gt; on|off</code>{' '}
+                로 즉시 변경 ·{' '}
+                <code className="font-mono text-[11px] text-slate-800">/cpp features</code> 로 현재 ON/OFF 확인 ·{' '}
+                <code className="font-mono text-[11px] text-slate-800">config.yml</code> 의{' '}
+                <code className="font-mono text-[11px] text-slate-800">features:</code> 에서도 편집
+              </p>
+              <ul className="space-y-1">
+                {CROSSPLAYPACK_FEATURES.map((feature) => (
+                  <li
+                    key={feature.key}
+                    data-testid={`release-cpp-feature-${feature.key}`}
+                    className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 rounded-md border border-slate-200 bg-slate-50/70 px-2 py-1"
+                  >
+                    <code className="font-mono text-[11px] font-semibold text-slate-800">{feature.key}</code>
+                    <span
+                      className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${
+                        feature.defaultOn
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                          : 'border-slate-200 bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {feature.defaultOn ? '기본 ON' : '기본 OFF'}
+                    </span>
+                    <span className="min-w-0 break-words">{feature.label}</span>
+                  </li>
+                ))}
+              </ul>
+              <p data-testid="release-cpp-mobile-touch" className="break-words">
+                <strong>모바일(베드락 터치) 호환</strong> — Shift·우클릭·F키·Q키·숫자키·더블클릭·드래그가 필요 없습니다.
+                상점 <code className="font-mono text-[11px] text-slate-800">/shop</code> 은 상단{' '}
+                <code className="font-mono text-[11px] text-slate-800">[구매]</code>/{' '}
+                <code className="font-mono text-[11px] text-slate-800">[판매]</code> 탭 버튼을 1탭해 모드 전환한 뒤 상품을
+                1탭(단일 탭 상점 · Shift+클릭·우클릭 구분 없음) · 스킬은 길게 누르기/사용과 함께 터치 폴백{' '}
+                <code className="font-mono text-[11px] text-slate-800">/cpp use</code> ·{' '}
+                <code className="font-mono text-[11px] text-slate-800">/menu</code> 의 「손에 든 무기 스킬 발동」 버튼 ·{' '}
+                <code className="font-mono text-[11px] text-slate-800">/tpa</code> 를 인자 없이 치면 「친구에게 이동(TPA)」
+                선택 화면(온라인 플레이어 1탭) · Floodgate 접두사{' '}
+                <code className="font-mono text-[11px] text-slate-800">.닉네임</code> 은 접두사 없이도 매칭(대소문자 무시,
+                부분 일치 안 함) · 쿨다운·안내는 ActionBar+소리/파티클.
+              </p>
+              <p data-testid="release-cpp-geyser-mapping" className="break-words">
+                <strong>Geyser 커스텀 아이템 매핑(선택)</strong> — Bedrock에서 커스텀 텍스처로 보이려면 Geyser의
+                custom item 매핑(Java <code className="font-mono text-[11px] text-slate-800">CustomModelData</code>{' '}
+                12001~12003 ↔ Bedrock item identifier)을 Geyser 버전에 맞게 추가로 설정해야 합니다. 매핑이 없어도
+                기본 외형으로 기능은 그대로 동작합니다.{' '}
+                <code className="font-mono text-[11px] text-slate-800">.mcpack</code> 은{' '}
+                <code className="font-mono text-[11px] text-slate-800">plugins/Geyser-Spigot/packs/</code> 에 복사 후
+                서버 재시작(또는 <code className="font-mono text-[11px] text-slate-800">/geyser reload</code>).
+              </p>
+              <p
+                data-testid="release-cpp-unverified"
+                className="break-words rounded-md border border-amber-200 bg-amber-50/70 px-2 py-1.5 text-amber-950"
+              >
+                <strong>실게임 미확인</strong> — 실제 PC·모바일 클라이언트 접속 인게임 플레이(아이템 지급·타격·상점 탭·GUI·
+                퀘스트·보스) · Floodgate SimpleForm 실제 표시/콜백 · Geyser packs 텍스처 로딩 · BossBar의 Bedrock 표시는
+                이 환경에서 검증하지 못했습니다. 확인한 범위: Paper 1.21.1(build 133) 콘솔 기동 테스트 · 단위 테스트
+                168/168 · Paper API 1.21.1 컴파일 · .mcpack 무결성 검증. 설치:{' '}
+                <code className="font-mono text-[11px] text-slate-800">{CROSSPLAYPACK_JAR_FILE}</code> →{' '}
+                <code className="font-mono text-[11px] text-slate-800">plugins/</code> 폴더에 넣고 재시작(Java 21) ·{' '}
+                <code className="font-mono text-[11px] text-slate-800">{CROSSPLAYPACK_MCPACK_FILE}</code> 는 위 안내대로
+                처리.
               </p>
             </div>
           </CollapsePanel>
