@@ -776,14 +776,14 @@
   ───┼─────────────────────────────────────────┼──────────────┼────────────────────┼──────────────
   1  │ PaperMC_PC_AllInOne_v12.5.zip          │ 약 2.1 MB    │ README 참고 ①      │ ★필수(🪟 Win·83개)
   2  │ CrossPlay_Extras_v12.5.zip             │ 약 11.0 MB   │ README 참고 ①      │ 맞춤 ZIP만(77개)
-  3  │ PaperMC_Remote_Standalone_v12.5.zip    │ 10,004,456    │ 8e164be1…b1b4      │ 선택(리모컨·13개)
-  4  │ ModConverterPlugin_Standalone_v12.5.zip│ 2,722,492    │ f5f8f779…0fe9      │ 선택(변환기·3개)
+  3  │ PaperMC_Remote_Standalone_v12.5.zip    │ 10,004,517    │ 6432cd82…6e43      │ 선택(리모컨·13개)
+  4  │ ModConverterPlugin_Standalone_v12.5.zip│ 2,722,940    │ ab039621…4884      │ 선택(변환기·3개)
   5  │ PaperMC_Remote_v12.5.apk               │ 9,566,052    │ d369970d…6e20      │ 선택(휴대폰 앱)
   6  │ ModConverterPlugin-1.0.0.jar           │ 205,893      │ 7eb38d01…94e8      │ 선택(서버 플러그인)
   7  │ modconverter_guide_ko.txt              │ 41,161       │ 2b9d65ca…8033      │ 설명서(플러그인)
   8  │ ModConverterPlugin-1.0.0-source.zip    │ 2,511,856    │ a50014b1…c0c6      │ 개발자용
   9  │ guide_1st_ko.txt (= 1순위 설명서.txt)  │ 105,927       │ 84022666…56b8      │ 설명서(1순위)
- 10  │ guide_by_topic_ko.html                 │ 1,268,911     │ dd37244c…5370      │ 설명서(주제별)
+ 10  │ guide_by_topic_ko.html                 │ 1,268,960     │ 19ac912e…6b42      │ 설명서(주제별)
      │ (= 주제별 정리.html)                    │ (약 1.2 MB)  │                    │
  11  │ mobile_manual_ko.txt                   │ 8,958        │ bb966c23…f998      │ 설명서(휴대폰)
      │ (= 휴대폰용_사용설명서.txt)             │              │                    │
@@ -793,7 +793,7 @@
  15  │ crossplay-server-pack.zip              │ 약 2.1 MB    │ README 참고 ①      │ 무시(같은 83개)
      │ (GitHub Actions 자동 첨부)              │ (83개+디렉터리)│                  │
  16  │ detail_guide_ko.txt (= 이 문서)        │ 이 문서      │ — (이 문서)        │ 설명서(세부 설명)
- 17  │ bat_guide_ko.txt (= bat_실행방법.txt)  │ 33,617        │ 8ecadf82…bf26      │ 설명서(.bat 실행)
+ 17  │ bat_guide_ko.txt (= bat_실행방법.txt)  │ 33,617        │ a13e1d4a…9494      │ 설명서(.bat 실행)
  18  │ PaperMC_Linux_AllInOne_v12.5.zip       │ 약 2.1 MB    │ README 참고 ①      │ ★필수(🐧 Linux·66개)
 
   ※ 크기는 B(바이트) 단위이고 괄호 안 파일 수는 ZIP 안 파일 수입니다.
@@ -843,14 +843,14 @@
   │                    │              │          │ 용도: 웹에서 "맞춤 설정 ZIP"만 │
   │                    │              │          │ 받은 분이 같은 폴더에 덮어쓰기 │
   ├────────────────────┼──────────────┼──────────┼──────────────────────────────┤
-  │ ④ PaperMC_Remote_  │ 10,004,456 B  │ 8e164be1 │ 리모컨만 13개 파일: APK v12.5 │
+  │ ④ PaperMC_Remote_  │ 10,004,517 B  │ 6432cd82 │ 리모컨만 13개 파일: APK v12.5 │
   │ Standalone_v12.5   │ 13개 파일    │ …ff48     │ + Rust 브리지 3종 + Python/   │
   │ .zip               │ (약 9.5 MB)  │          │ 블루투스 브리지 + 웹 화면 4개 │
   │                    │              │          │ + 실행 .bat 2개 + 단독 설명서 │
   │                    │              │          │ 제외: 서버 본체·변환기·대시보드│
   │                    │              │          │ ·오라클·설명서·sandbox         │
   ├────────────────────┼──────────────┼──────────┼──────────────────────────────┤
-  │ ⑤ ModConverter     │ 2,722,492 B  │ f5f8f779 │ 변환기만 3개 파일:            │
+  │ ⑤ ModConverter     │ 2,722,940 B  │ ab039621 │ 변환기만 3개 파일:            │
   │ Plugin_Standalone  │ 3개 파일     │ …10f5     │ ModConverterPlugin-1.0.0.jar │
   │ _v12.5.zip         │ (약 2.6 MB)  │          │ + 소스 zip + 단독판 사용법    │
   │                    │              │          │ 제외: 리모컨·서버 도구 일체   │
@@ -883,9 +883,9 @@
   총 83개 = 기존 실행·설명 등 31개 + 2026-12-23 추가 14개 + 빈 폴더 유지용 .keep 8개 + 참고용 .github 1개
            + 2026-12-23 1단계 NeoForge 26.3 · 자동 ViaProxy · Velocity 2서버 키트 29개(F군).
   ★ 2026-12-23 추가 14개: 0_여기만_누르세요_서버시작.bat(8,000 B) · 0_여기만_누르세요_종료및백업.bat(1,104 B) ·
-    1_대시보드_열기.bat(1,508 B) · 3줄_빠른시작.txt(654 B) · tools\oneclick_ctl.ps1(10,906 B) · ai_autotune.bat(4,290 B) ·
+    1_대시보드_열기.bat(1,508 B) · 3줄_빠른시작.txt(864 B) · tools\oneclick_ctl.ps1(10,906 B) · ai_autotune.bat(4,290 B) ·
     tools\adaptive_tuner.py(135,333 B) · bat_실행방법.txt(33,617 B) · 세부 설명.txt(이 문서 — Release 자산은 detail_guide_ko.txt).
-    ★ 2026-12-23 신규 5개(같은 날 최종 통합): update_pack.bat(2,369 B) · tools\safe_updater.py(44,370 B) ·
+    ★ 2026-12-23 신규 5개(같은 날 최종 통합): update_pack.bat(2,369 B) · tools\safe_updater.py(44,752 B) ·
     ollama_setup_ai.bat(8,408 B) · tools\ollama_vram_helper.py(21,891 B) · Modelfile.crossplay(3,383 B).
 
   ★ 맨 위 6개만 기억하면 됩니다
@@ -900,12 +900,12 @@
   ② 필수_준비물_및_유의점_가이드.txt (37,744 B)
       준비물 체크리스트·PC 사양·운영 시 주의점·오류 요약표·폴더 구조·
       AI 변환기 요약. 대시보드 [📋 준비물 .txt] 버튼이 이 파일을 엽니다.
-  ③ 주제별 정리.html (1,268,911 B)
+  ③ 주제별 정리.html (1,268,960 B)
       브라우저용 상세 매뉴얼(v12.5). 아코디언 + 검색 + ☰ 28주제 드로어 +
       차오르는 스크롤 진행 바 + 코드 1클릭 복사 버튼. viewer.py 정적 허용
       목록에 등록되어 http://127.0.0.1:8787/주제별%20정리.html 로 열립니다.
       (한글 경로는 퍼센트 인코딩을 unquote 해 비교)
-  ④ PaperMC_AutoServer_Guide.html (1,124,273 B)
+  ④ PaperMC_AutoServer_Guide.html (1,124,322 B)
       PaperMC 개념·스크립트·자동 서버 가이드(브라우저용). 가이드열기.bat이
       이 파일을 엽니다.
   ★ (별도) 이 문서 세부 설명.txt
@@ -952,7 +952,7 @@
         "Minecraft Bedrock TCP (TCP 19132)" protocol=TCP localport=19132
       (개인/공용 프로필 지정 없이 모든 프로필 인바운드 허용 규칙 — 홈 PC의
        개인 네트워크 기준으로 쓰는 용도. 결과를 logs\launcher_log.txt에 기록)
-  ⑮ remove_firewall.bat (2,774 B)
+  ⑮ remove_firewall.bat (2,185 B)
       위 세 규칙만 삭제. 관리자 권한 자동 승격.
   ⑯ build_exe.bat (4,454 B)
       Python 3.8+ 확인 → PyInstaller 없으면 자동 설치(인터넷 필요) →
@@ -967,7 +967,7 @@
       1순위 설명서.txt 를 기본 텍스트 편집기로 엽니다.
 
   ── [C군] 프로그램 엔진·화면·아이콘 (11개) — 직접 실행하지 않아도 됨
-  ⑲ viewer.py (150,882 B)
+  ⑲ viewer.py (160,206 B)
       PC 대시보드 로컬 서버(API_VERSION v12.5, 기본 127.0.0.1:8787).
       · 포트: --port 또는 환경 변수 PAPERMC_PANEL_PORT 로 변경, 20개 범위
         (8787~8806) 자동 스캔. --no-browser(자동 열기 끔), --no-window
@@ -995,7 +995,7 @@
         logs\error_reports\error_날짜_태그.txt (최신 50건 유지), 날짜별 로그
         자동 정리. 서버 콘솔 출력을 UTF-8(-Dfile.encoding=UTF-8 등)로 실행.
       · ★ 이 파일을 지우면 대시보드가 통째로 없어집니다.
-  ⑳ dashboard.html (122,145 B)
+  ⑳ dashboard.html (133,073 B)
       대시보드 화면(HTML/CSS/JS 단일 파일). 탭 8개(상태·전원 / 콘솔 /
       초대·접속 / 백업 / 리소스팩·플러그인 / PC 모드 분석 / 로그·오류 /
       진단·도움말). Python 없이 직접 열면 미리보기만 됩니다(실제 제어 X).
@@ -1066,7 +1066,7 @@
       않습니다. 저장소 루트 .github\workflows\ 에 있는 것이 실제 동작.
 
   ── [F군] NeoForge 26.3 · 26.3 미만 자동 ViaProxy · Velocity 2서버 · AI 패리티 키트 (29개 · 2026-12-23 1단계 신규)
-  F-01 tools\neoforge_config.py (53,785 B)
+  F-01 tools\neoforge_config.py (57,333 B)
       NeoForge 26.3 / 26.3 미만 자동 ViaProxy 설정·시작 스크립트 생성기.
       26.3: mods\ 에 Geyser-NeoForge + Floodgate-NeoForge, config\Geyser-NeoForge\config.yml
       (bedrock.port 19132 · transport nethernet · java.auth-type floodgate).
@@ -1178,29 +1178,29 @@
 
 4-5. ④⑤ 단독 배포 2종 — 파일 전수
 --------------------------------------------------------------------------------
-[④ PaperMC_Remote_Standalone_v12.5.zip — 13개 · 10,004,456 B]
-  리모컨_단독_설치및사용법.txt (38,555 B · SHA-256 94a070ed…6c84)
+[④ PaperMC_Remote_Standalone_v12.5.zip — 13개 · 10,004,517 B]
+  리모컨_단독_설치및사용법.txt (38,778 B · SHA-256 6d15e5ef…7527)
   PaperMC_Remote_v12.5.apk (9,566,052 B · d369970d…6e20)
   papermc-bridge-windows-x86_64.exe (396,288 B · 83b5b291…6d79 · PE32+)
   papermc-bridge-linux-x86_64 (572,128 B · dfc62ebf…c866 · ELF)
   papermc-bridge-linux-aarch64 (594,912 B · 94ee0872…21d0 · ELF)
-  mobile_bridge.py (33,863 B · db100e35…2bc3)
-  bluetooth_bridge.py (12,315 B · 258b433d…1c5e)
-  mobile_app.html (21,247 B · b259c3c4…9594)
+  mobile_bridge.py (33,863 B · 7cc2cbbd…e022)
+  bluetooth_bridge.py (12,315 B · 9562e06c…5d4b)
+  mobile_app.html (21,247 B · 658e4a90…dd67)
   manifest.json (392 B · 26aa1e1b…769c)
   icon-192.png (672 B · 57a42803…bd99)
   icon-512.png (3,635 B · 80d6be35…cac2)
-  모바일앱_실행.bat (1,756 B · 80efe01f…c235)
-  블루투스_실행.bat (1,496 B · 119a7177…12a3)
+  모바일앱_실행.bat (1,756 B · 1b8da06b…3543)
+  블루투스_실행.bat (1,496 B · 79bfde04…d15c)
   ※ Linux 바이너리는 ZIP 내부에서 실행 권한(0755). mobile_app.html 이 안내문
     안에서 모바일앱_실행.bat 을 이름으로 언급하므로 이름을 기존과 맞췄습니다.
   ※ 이 ZIP에는 서버 본체·start 스크립트·모드 변환기·대시보드·진단기·오라클·
     샌드박스가 의도적으로 없습니다.
 
-[⑤ ModConverterPlugin_Standalone_v12.5.zip — 3개 · 2,722,492 B]
+[⑤ ModConverterPlugin_Standalone_v12.5.zip — 3개 · 2,722,940 B]
   ModConverterPlugin-1.0.0.jar (205,893 B · 7eb38d01…94e8 · Release 자산과 동일)
   ModConverterPlugin-1.0.0-source.zip (2,511,856 B · a50014b1…c0c6 · 동일)
-  ModConverterPlugin_설치및사용법.txt (42,190 B · d7aa7328…abf7 · 단독판)
+  ModConverterPlugin_설치및사용법.txt (42,190 B · 4c9ab982…572b · 단독판)
   ※ JAR 내부 plugin.yml: name ModConverter · version 1.0.0 ·
     main com.geonhu.modconverter.ModConverterPlugin · api-version '1.20' ·
     명령 /modconvert(별칭 mc) · 권한 modconverter.admin(기본 op).
