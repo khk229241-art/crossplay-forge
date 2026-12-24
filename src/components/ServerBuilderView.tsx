@@ -19,6 +19,7 @@ import { ProductPreview } from './ProductPreview';
 import { DownloadModeGuide } from './DownloadModeGuide';
 import { DownloadSettingsSummary } from './DownloadSettingsSummary';
 import { NeoForgeVelocityCard } from './NeoForgeVelocityCard';
+import { McVersionNotesToggle } from './McVersionNotesToggle';
 import { ProfileAndPacksPanel } from './ProfileAndPacksPanel';
 import { JavaCommandsTabCheatSheet } from './JavaCommandsTabCheatSheet';
 import { RELEASE_DATE, RELEASE_TAG } from '../utils/releaseInfo';
@@ -560,6 +561,9 @@ export function ServerBuilderView({
                 )}
               </ul>
             </div>
+
+            {/* 버전 참고 · 미지원/알파/Java/ViaProxy/확인 범위 안내 (기본 접힘) */}
+            <McVersionNotesToggle testId="mc-version-notes-toggle" />
 
             <div>
               <label htmlFor="motd" className={LABEL_CLASS}>

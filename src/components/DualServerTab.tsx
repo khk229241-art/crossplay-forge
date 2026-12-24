@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import type { CatalogPayload, ServerConfig } from '../types/server';
 import { CollapsePanel, DetailToggle } from './AdaptiveWarningsSection';
+import { McVersionNotesToggle } from './McVersionNotesToggle';
 import { copyTextToClipboard } from '../utils/clipboard';
 import {
   isBelowNeoForgeTarget,
@@ -503,6 +504,9 @@ export function DualServerTab({
             </div>
           </div>
         </div>
+
+        {/* 버전 참고 · 미지원/알파/Java/ViaProxy/확인 범위 안내 (기본 접힘) */}
+        <McVersionNotesToggle testId="dual-mc-version-notes-toggle" className="mt-3" />
       </div>
 
       {/* ④ 포트 · 명령어 */}
