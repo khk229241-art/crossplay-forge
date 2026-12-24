@@ -36,10 +36,18 @@
 
 > 이 문서의 날짜가 붙은 이전 절(2026-12-23 등)은 당시의 과거 기록입니다(v12.3 자산·해시 포함). 현재 값은 아래 v12.5 절과 Release `v12.5` 를 따릅니다.
 
+### ⚖️ 2026-12-24 v12.5 — 웹·.bat·설명서에 「모드 vs 모바일(베드락): 되는 것 / 안 되는 것」 명시 · ZIP 4종 재포장 · Release `v12.5` 5자산 교체
+
+- **웹**: `src/components/CrossplayLimitsToggle.tsx` 신규(기본 접힘 · `DetailToggle`/`CollapsePanel` · 44px+ · `aria-expanded`/`aria-controls`) → `DualServerTab.tsx`(`dual-crossplay-limits-toggle`) · `ServerBuilderView.tsx` 하단(`builder-crossplay-limits-toggle`). O(서버 플러그인 · 커스텀 텍스처/효과 · Floodgate Form · 순정 PaperMC+Geyser/Floodgate) / X(클라이언트 전용 Java 모드 · 남의 `.jar` 자동 재빌드) / 추천(PaperMC 단독).
+- **`.bat`**: `0_여기만_누르세요_서버시작.bat` 배너에 `[INFO]`/`[LIMIT]`/`[TIP]` 3줄(순수 ASCII + CRLF) · `ws-oneclick/` 미러 동기화.
+- **설명서**: `3줄_빠른시작.txt` 2줄 추가 · `1순위 설명서.txt` [12] 신규(1,376줄 · **107,767 B** `9101facb…6105`).
+- **자산(18개 유지 · `v12.3` 보존)**: PC **2,194,261 B** `710a84a1…4bf3` · Linux **2,181,924 B** `f2e0fa8e…15df` · server-pack **2,197,049 B** `d22d95d7…b8a6` · Extras **11,583,659 B** `8b869786…11c0` · guide_1st **107,767 B** `9101facb…6105`.
+- **검증**: `tsc --noEmit` 0 · `vite build --base=/crossplay-forge/` 성공 · `test_bat_safety_v125.py` 7/7 · `verify_linux_pack.py` 0 FAIL · `test_safe_updater.py` OK · 비로그인 GET 18/18 HTTP 200 + 크기·SHA-256 일치 · Deploy GitHub Pages success.
+
 ### 🧹 2026-12-24 v12.5 — 세부 설명.txt 주제별 정리 자산 표 최신값 정리 · ZIP 4종 재포장 · Release `v12.5` 5자산 교체
 
 - `server-pack/세부 설명.txt` 786행·903행의 구 `guide_by_topic_ko.html` 크기·해시 표기를 최신값(**1,268,960 B** · `19ac912e…6b42`)으로 정정(4,961줄 · 384,995 B 유지 · 구 값 0건).
-- ZIP 4종 재포장 · Release `v12.5` 5자산 교체(PC · Linux · server-pack · Extras · `detail_guide_ko.txt`, 자산 18개 유지 · `v12.3` 18자산 무변경 보존): PC **2,193,338 B** `66954603…78ca` · Linux **2,181,122 B** `0f48ba72…2b4d` · server-pack **2,196,126 B** `74f07393…e178` · Extras **11,582,736 B** `bfc50ff0…c098` · detail **384,995 B** `02b2c2ac…e0c3`.
+- ZIP 4종 재포장 · Release `v12.5` 5자산 교체(PC · Linux · server-pack · Extras · `detail_guide_ko.txt`, 자산 18개 유지 · `v12.3` 18자산 무변경 보존): PC **2,194,261 B** `710a84a1…4bf3` · Linux **2,181,924 B** `f2e0fa8e…15df` · server-pack **2,197,049 B** `d22d95d7…b8a6` · Extras **11,583,659 B** `8b869786…11c0` · detail **384,995 B** `02b2c2ac…e0c3`.
 - 검증: `tsc --noEmit` 0 · `vite build --base=/crossplay-forge/` 성공 · `test_bat_safety_v125.py` 7/7 · `verify_linux_pack.py` 0 FAIL · `test_safe_updater.py` OK · 비로그인 GET 18/18 HTTP 200 + 크기·SHA-256 일치 · Deploy GitHub Pages success.
 
 ### 🌐 2026-12-24 v12.5 추가 — 모든 마크 버전(1.8.8~26.3+) · 버전 직접 입력 · 권장 Java 자동 (`src/utils/mcVersion.ts` · `neoforge_config.py`)
@@ -47,7 +55,7 @@
 - **웹**: `defaultCatalog.ts` `PAPER_VERSIONS` = Fill v3 실측 STABLE 50개(1.7.10~26.3) · `mergePaperVersionsWithFallback` 로 라이브 12개 + 내장 병합 · `mcVersion.ts` 의 `resolveRecommendedJava`(8/11/16/17/21) · `getMcVersionSupportInfo`(ViaProxy <26.3 · Geyser 제한 ≤1.16.5 · TAB 구간 · Chunky 26.x) · `ServerBuilderView.tsx` / `DualServerTab.tsx` 직접 입력(`^\d+\.\d+(?:\.\d+)?$`, `data-testid="mc-version-custom-input"` · `"dual-mc-version-custom"`) + 빠른 선택(`1.21.1` 포함) + `mc-version-compat` · `dual-java-note` · `App.tsx` `applyCatalog` 가 직접 입력 버전을 되돌리지 않음 · `bundleBuilder.ts` / `server.ts` `.bat`/`.sh`/가이드에 Java·ViaProxy 안내 반영(공식 목록 없는 버전은 Paper jar 자동 다운로드 안 함).
 - **server-pack**: `tools/neoforge_config.py` `resolve_recommended_java()` · `describe_recommended_java()` · `kit_plan.json.recommended_java` · `.bat`/`.sh` Java 안내 · 레거시(1.12~1.16.5 Java 8 권장, ≤1.16.5 ViaProxy 필수) 경고. 1.21.1 예: `python neoforge_config.py --mc-version 1.21.1 --engine neoforge --out ./kit_1211`.
 - **문서**: `1순위 설명서.txt` [11](1,352줄) · `세부 설명.txt` 13-14(4,961줄) · `3줄_빠른시작.txt` · `README.md` · `CHANGELOG.md` · `releaseInfo.ts`.
-- **자산(18개 유지 · `v12.3` 보존)**: PC **2,193,338 B** `66954603…78ca` · Linux **2,181,122 B** `0f48ba72…2b4d` · server-pack **2,196,126 B** `74f07393…e178` · Extras **11,582,736 B** `bfc50ff0…c098` · guide_1st **105,927 B** `84022666…56b8` · detail_guide **384,995 B** `02b2c2ac…e0c3`.
+- **자산(18개 유지 · `v12.3` 보존)**: PC **2,194,261 B** `710a84a1…4bf3` · Linux **2,181,924 B** `f2e0fa8e…15df` · server-pack **2,197,049 B** `d22d95d7…b8a6` · Extras **11,583,659 B** `8b869786…11c0` · guide_1st **107,767 B** `9101facb…6105` · detail_guide **384,995 B** `02b2c2ac…e0c3`.
 
 ### 🧩 2026-12-24 v12.5 — 「모드+플러그인」 전용 탭(기본 Velocity 2서버) · ⭐ 가장 추천 풀 패키지 · 전체 v12.5 통일 · APK v12.5
 

@@ -23,6 +23,7 @@ import {
 import type { CatalogPayload, ServerConfig } from '../types/server';
 import { CollapsePanel, DetailToggle } from './AdaptiveWarningsSection';
 import { McVersionNotesToggle } from './McVersionNotesToggle';
+import { CrossplayLimitsToggle } from './CrossplayLimitsToggle';
 import { copyTextToClipboard } from '../utils/clipboard';
 import {
   isBelowNeoForgeTarget,
@@ -507,6 +508,9 @@ export function DualServerTab({
 
         {/* 버전 참고 · 미지원/알파/Java/ViaProxy/확인 범위 안내 (기본 접힘) */}
         <McVersionNotesToggle testId="dual-mc-version-notes-toggle" className="mt-3" />
+
+        {/* 모드 vs 모바일(베드락) · 되는 것/안 되는 것 안내 (기본 접힘) */}
+        <CrossplayLimitsToggle testId="dual-crossplay-limits-toggle" className="mt-3" />
       </div>
 
       {/* ④ 포트 · 명령어 */}

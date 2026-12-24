@@ -22,6 +22,10 @@ echo   CrossPlay Server - One-Click Start - v12.5
 echo   Just double-click this file. That is all.
 echo ================================================================
 echo.
+echo [INFO] Bedrock crossplay supports server plugins, basic resource packs, and Floodgate Forms.
+echo [LIMIT] Java client mods - 3D/shaders/engine changes - cannot run on Bedrock.
+echo [TIP] For easiest setup, use PaperMC standalone without client mods.
+echo.
 
 if not exist "%~dp0viewer.py" goto :MISSING_FILES
 if not exist "%~dp0start_server.ps1" goto :MISSING_FILES
