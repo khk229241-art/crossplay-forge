@@ -12,8 +12,11 @@ PaperMC_PC_AllInOne_v12.5.zip 으로 안전하게 갱신한다.
      banned-ips.json, usercache.json, eula.txt, *.env, *.key, config.local.*)
      는 절대 덮어쓰거나 지우지 않는다. plugins/Geyser-Spigot/config.yml 은
      transport: nethernet 여부만 읽기 전용으로 점검한다.
-  3) 허용 목록(최상위 *.bat/*.ps1/*.sh/*.txt/*.html, 최상위 기능 .py 6종,
-     Modelfile.crossplay, tools/*, oracle_cloud/*)의 평범한 파일만 갱신한다.
+  3) 허용 목록(최상위 *.bat/*.ps1/*.sh/*.txt/*.html, 최상위 기능 .py 7종,
+     Modelfile.crossplay, tools/*, oracle_cloud/*, velocity_dual_server/*의 스크립트·문서·템플릿)의
+     평범한 파일만 갱신한다. velocity_dual_server/forwarding.secret · velocity.toml ·
+     server.properties · eula.txt · proxy/plugins/*/config.yml · user_jvm_args.txt 같은
+     사용자 설정/비밀값은 보호한다.
   4) 경로 순회(../), 절대 경로, 심볼릭 링크 항목, ZIP 폭탄(과도한 크기·압축률)은
      아카이브 전체를 거부한다.
   5) 적용 전 backups/update_YYYYMMDD_HHMMSS/ 에 교체 대상 원본을 백업하고,
@@ -69,8 +72,10 @@ PROTECTED_FILES = frozenset({
 })
 
 # 안전 갱신 허용 목록
-# - 최상위: 스크립트·설명서 확장자 + 기능에 쓰이는 .py 6종 + 로컬 AI 프리셋 Modelfile
+# - 최상위: 스크립트·설명서 확장자 + 기능에 쓰이는 .py 7종 + 로컬 AI 프리셋 Modelfile
 # - tools/ · oracle_cloud/: 서버 보조 스크립트 (보호 경로·비밀 파일은 is_protected_path 가 먼저 차단)
+# - velocity_dual_server/: 스크립트·tools/*.py·VELOCITY_* 문서/메타·*.template 만
+#   (forwarding.secret · velocity.toml · server.properties · eula.txt · plugins config · user_jvm_args.txt 는 보호)
 ALLOWED_TOP_EXTS = frozenset({".bat", ".ps1", ".sh", ".txt", ".html"})
 ALLOWED_TOP_PY_FILES = frozenset({
     "viewer.py",
@@ -79,10 +84,12 @@ ALLOWED_TOP_PY_FILES = frozenset({
     "mod_converter.py",
     "resource_pack_converter.py",
     "bluetooth_bridge.py",
+    "command_assistant.py",
 })
 ALLOWED_TOP_NAMES = frozenset({"modelfile.crossplay"})
 ALLOWED_TOOLS_EXTS = frozenset({".py", ".bat", ".ps1", ".sh", ".txt", ".html"})
 ALLOWED_ORACLE_CLOUD_EXTS = frozenset({".py", ".bat", ".ps1", ".sh", ".txt", ".html"})
+PROTECTED_VELOCITY_NAMES = frozenset({"forwarding.secret", "velocity.toml", "user_jvm_args.txt"})
 
 # 아카이브 안전 한도 (ZIP 폭탄 차단)
 MAX_ENTRIES = 4000
@@ -283,11 +290,50 @@ def is_protected_path(relpath: str) -> bool:
         return True
     if first == STAMP_FILE.lower():
         return True
+    if base in PROTECTED_VELOCITY_NAMES:
+        return True
+    if first == "velocity_dual_server":
+        # 로그·플러그인 설정은 사용자 영역이다 (proxy/plugins/*/config.yml 등)
+        if "logs" in parts[1:-1]:
+            return True
+        if len(parts) >= 4 and parts[1] == "proxy" and parts[2] == "plugins" and base in ("config.yml", "config.yaml"):
+            return True
+        # kit 메타(VELOCITY_*.json) 외의 JSON 은 사용자 설정으로 간주해 보호
+        if base.endswith(".json") and not base.startswith("velocity_"):
+            return True
+    return False
+
+
+def _is_velocity_allowlisted(parts: List[str]) -> bool:
+    """velocity_dual_server/ 하위 허용 범위: 스크립트·tools/*·VELOCITY_*·README·*.template."""
+    base = parts[-1].lower()
+    ext = os.path.splitext(base)[1]
+    sub = [p.lower() for p in parts[1:-1]]
+    if len(parts) == 4 and parts[1].lower() == "proxy" and parts[2].lower() == "plugins" and base == "plugins_pins.txt":
+        return True
+    if "logs" in sub or "plugins" in sub:
+        return False
+    if len(parts) == 2:
+        if base in ("start_velocity_all.bat", "start_velocity_all.sh"):
+            return True
+        if base.startswith("velocity_") and ext in (".txt", ".json"):
+            return True
+        if base.startswith("readme") and ext == ".txt":
+            return True
+        return False
+    if len(parts) == 3 and parts[1].lower() == "tools":
+        return ext in (".py", ".sh", ".bat", ".ps1", ".txt")
+    if ext == ".template" and "config" in sub:
+        return True
+    if len(parts) == 3 and base.startswith("velocity_") and ext in (".txt", ".json"):
+        return True
+    if len(parts) == 3 and base.startswith("readme") and ext == ".txt":
+        return True
     return False
 
 
 def is_allowlisted(relpath: str) -> bool:
-    """허용 목록: 최상위 스크립트·설명서·기능 .py 6종·Modelfile.crossplay, tools/*, oracle_cloud/*."""
+    """허용 목록: 최상위 스크립트·설명서·기능 .py 7종·Modelfile.crossplay, tools/*, oracle_cloud/*, velocity_dual_server/*."""
     parts = relpath.split("/")
     if any(part.startswith(".") for part in parts):
         return False
@@ -301,6 +347,8 @@ def is_allowlisted(relpath: str) -> bool:
         return ext in ALLOWED_TOOLS_EXTS
     if len(parts) == 2 and parts[0].lower() == "oracle_cloud":
         return ext in ALLOWED_ORACLE_CLOUD_EXTS
+    if parts[0].lower() == "velocity_dual_server":
+        return _is_velocity_allowlisted(parts)
     return False
 
 
@@ -582,6 +630,20 @@ def download_to_temp(url: str, timeout: float) -> Tuple[Path, str, int]:
 # 미리보기 / 적용
 # ---------------------------------------------------------------------------
 
+def desired_mode_for_new_file(relpath: str, info: zipfile.ZipInfo) -> int:
+    """새로 추가되는 파일의 권한: ZIP external_attr 의 0755/0644 우선, 없으면 .sh=0755 / 그 외=0644."""
+    try:
+        raw_mode = (info.external_attr >> 16) & 0o777
+        file_type = (info.external_attr >> 16) & 0o170000
+    except (AttributeError, TypeError):
+        raw_mode, file_type = 0, 0
+    if file_type in (0, stat.S_IFREG) and raw_mode in (0o755, 0o644):
+        return raw_mode
+    if relpath.lower().endswith(".sh"):
+        return 0o755
+    return 0o644
+
+
 def _summarize_skipped(planned: List[PlannedEntry], skipped_protected: List[str], skipped_other: List[str]) -> None:
     protected_roots = sorted({p.split("/")[0] for p in skipped_protected})
     say(
@@ -693,7 +755,10 @@ def apply_update(
     try:
         for entry in to_write:
             dest = check_destination_safe(server_dir, entry.relpath)
-            mode = stat.S_IMODE(dest.stat().st_mode) if entry.existed else None
+            if entry.existed:
+                mode = stat.S_IMODE(dest.stat().st_mode)
+            else:
+                mode = desired_mode_for_new_file(entry.relpath, entry.info)
             atomic_write_bytes(dest, entry.data, mode)
             if sha256_file(dest) != entry.sha256_new:
                 raise UpdaterError(f"기록 직후 확인 실패: {entry.relpath}")
@@ -802,6 +867,7 @@ def _restore_from_backup(server_dir: Path, backup_dir: Path) -> dict:
         if prev_stamp_norm is None:
             raise RollbackError("백업 매니페스트의 이전 스탬프 값이 올바르지 않습니다.")
 
+    removed_parents: List[Path] = []
     for action, rel, bpath, before in prepared:
         dest = check_destination_safe(server_dir, rel)
         if action == "restore":
@@ -815,6 +881,24 @@ def _restore_from_backup(server_dir: Path, backup_dir: Path) -> dict:
                 raise RollbackError(f"새로 추가됐던 파일 자리에 폴더가 있습니다: {rel}")
             if dest.exists():
                 dest.unlink()
+                removed_parents.append(dest.parent)
+
+    # 새로 추가되던 파일을 지워 비게 된 자동 생성 하위 폴더(예: velocity_dual_server/...)를 정리한다.
+    # 원래부터 파일이 있던 폴더는 비어 있지 않아 rmdir 가 실패하므로 그대로 남는다.
+    for parent in sorted(set(removed_parents), key=lambda p: len(p.parts), reverse=True):
+        cur = parent
+        while cur != server_dir and cur != cur.parent:
+            try:
+                rel_parent = cur.relative_to(server_dir)
+            except ValueError:
+                break
+            if rel_parent.parts and rel_parent.parts[0].lower() in PROTECTED_DIRS:
+                break
+            try:
+                cur.rmdir()
+            except OSError:
+                break
+            cur = cur.parent
 
     if prev_stamp_norm is None:
         sp = stamp_path(server_dir)

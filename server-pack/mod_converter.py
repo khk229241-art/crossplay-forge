@@ -2494,6 +2494,12 @@ def _redact_secret(text, secret):
 
 
 def _http_error_guidance(status, provider, env_key):
+    if 300 <= status < 400:
+        return (
+            f"[{provider}] AI API가 다른 주소로 리다이렉트(HTTP {status})했습니다. "
+            "보안을 위해 리다이렉트를 따르지 않았으며 API 키를 전달하지 않았습니다. "
+            f"리다이렉트되지 않는 최종 API 주소를 환경변수({env_key})로 직접 설정하세요."
+        )
     table = {
         400: "AI API 요청 형식이 거부되었습니다(400). 모델 이름/요청 설정/컨텍스트 길이를 확인하세요.",
         413: "AI API 요청이 너무 큽니다(413). 프롬프트를 줄이거나 더 큰 컨텍스트 모델을 쓰세요.",
@@ -2534,6 +2540,18 @@ def _check_ai_base_url(url, provider, env_name):
     return u.rstrip("/"), None
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """3xx 리다이렉트를 따라가지 않는다 (Authorization/x-api-key 헤더가 다른 호스트로 새는 것을 차단)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _open_no_redirect(req, timeout):
+    opener = urllib.request.build_opener(_NoRedirectHandler())
+    return opener.open(req, timeout=timeout)
+
+
 def _post_ai_json(url, headers, payload, timeout, api_key, provider, env_key):
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     hdrs = dict(headers)
@@ -2541,7 +2559,7 @@ def _post_ai_json(url, headers, payload, timeout, api_key, provider, env_key):
     hdrs.setdefault("Accept", "application/json")
     req = urllib.request.Request(url, data=body, headers=hdrs, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _open_no_redirect(req, timeout) as resp:
             raw = resp.read(AI_MAX_RESPONSE_BYTES + 1)
     except urllib.error.HTTPError as he:
         status = int(getattr(he, "code", 0) or 0)
@@ -2825,6 +2843,8 @@ def _call_chat_provider(provider, api_key, prompt, model, base, timeout, system_
             mt = 0
         if mt > 0:
             payload["max_tokens"] = mt
+    if provider == "deepseek":
+        payload["thinking"] = {"type": "disabled"}
     headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
     data = _post_ai_json(url, headers, payload, timeout, api_key, provider, cfg["env_key"])
     text = _extract_chat_text(data, provider, model)
@@ -2865,7 +2885,7 @@ def _http_get_json(url, timeout):
     """로컬 LLM 모델 목록 조회용 GET (실패해도 예외 대신 (None, 오류문자열) 반환)."""
     req = urllib.request.Request(url, headers={"Accept": "application/json"}, method="GET")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _open_no_redirect(req, timeout) as resp:
             raw = resp.read(1024 * 1024)
     except urllib.error.HTTPError as he:
         return None, f"HTTP {int(getattr(he, 'code', 0) or 0)}"

@@ -574,10 +574,18 @@ class Handler(BaseHTTPRequestHandler):
                 raw_errors = body.get("errors")
                 errors = [str(e) for e in raw_errors][:20] if isinstance(raw_errors, list) else []
                 no_cap = ai.get("no_cap") if isinstance(ai.get("no_cap"), bool) else None
+                raw_base = ai.get("base_url") if isinstance(ai.get("base_url"), str) else None
+                if raw_base and raw_base.strip():
+                    checked_base, base_err = at.check_ai_base_url(
+                        raw_base, str(ai.get("provider") or "auto"), "ai.base_url")
+                    if base_err:
+                        self._send_json(400, {"ok": False, "code": "AI_BASE_URL_REJECTED", "message": base_err})
+                        return True
+                    raw_base = checked_base
                 kwargs = dict(
                     ai_provider=str(ai.get("provider") or "auto"),
                     ai_model=ai.get("model") if isinstance(ai.get("model"), str) else None,
-                    ai_base_url=ai.get("base_url") if isinstance(ai.get("base_url"), str) else None,
+                    ai_base_url=raw_base,
                     ai_api_key=api_key,
                     no_cap=no_cap,
                     opt_in_ai_delegate=bool(body.get("opt_in_ai_delegate")),

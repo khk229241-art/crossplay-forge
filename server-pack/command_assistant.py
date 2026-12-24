@@ -943,8 +943,10 @@ def _rule_weather(text):
 
 def _rule_time(text):
     low = text.lower()
+    arrow_time = re.search(
+        r"(밤|낮|아침|저녁|정오|자정)\s*(?:→|->|=>|에서)\s*(밤|낮|아침|저녁|정오|자정)", low)
     if not re.search(r"시간|time|정오|한낮|자정|한밤|일출|일몰|해\s*뜨|해\s*지|동틀|낮으로|밤으로|doDaylightCycle", low):
-        if not re.search(r"(밤|낮)\s*(으로|에\s*하|만들|바꿔|고정)", low):
+        if not re.search(r"(밤|낮)\s*(으로|에\s*하|만들|바꿔|고정)", low) and not arrow_time:
             return None
     if re.search(r"시간\s*(을\s*)?(멈|정지|멈춰|멈추|고정)|시간\s*안\s*흐르|doDaylightCycle\s*false", low):
         return _result_ok("/gamerule doDaylightCycle false", "time_stop",
@@ -966,6 +968,19 @@ def _rule_time(text):
     if re.search(r"낮으로|낮으로\s*바꿔|낮에\s*(하|만들|바꿔)|대낮|day\b", low) and not re.search(r"오늘|매일|하루", low):
         if re.search(r"낮으로|낮에\s*(하|만들|바꿔)|낮\s*(으로|에\s*하|로\s*바꿔)|\bday\b|아침으로", low):
             return _result_ok("/time set day", "time_set", "시간을 낮(day, 1000틱)으로 설정합니다.")
+    # M-4: 축약 화살표 표현 (밤→낮 / 낮→밤 / 밤 -> 낮 / 밤=>낮 / 밤에서 낮)
+    if arrow_time and not re.search(r"오늘|매일|하루", low):
+        target = arrow_time.group(2)
+        time_map = {
+            "낮": ("day", "낮(day, 1000틱)"),
+            "아침": ("day", "낮(day, 1000틱)"),
+            "밤": ("night", "밤(night, 13000틱)"),
+            "저녁": ("night", "밤(night, 13000틱)"),
+            "정오": ("noon", "정오(noon, 6000틱)"),
+            "자정": ("midnight", "자정(midnight, 18000틱)"),
+        }
+        code, label = time_map[target]
+        return _result_ok(f"/time set {code}", "time_set", f"시간을 {label}로 설정합니다.")
     if re.search(r"정오|한낮|noon", low):
         return _result_ok("/time set noon", "time_set", "시간을 정오(noon, 6000틱)로 설정합니다.")
     if re.search(r"자정|한밤|midnight", low):
@@ -1520,7 +1535,7 @@ def _interactive_explain():
     print()
     print("[2] 콘솔 창에 빨강/노랑 글씨 도배")
     print("    Can't keep up! 또는 Geyser/NetherNet 경고가 계속 올라오는 경우,")
-    print("    전체 로그 대신 server\\logs\\latest.log 의 마지막 30줄만 보내거나 캡처 1장이면 충분합니다.")
+    print("    전체 로그 대신 server/logs/latest.log 의 마지막 30줄만 보내거나 캡처 1장이면 충분합니다.")
     print()
     print("참고: 이 안내는 진단용입니다. 비밀번호·토큰이 로그에 섞여 있으면 가리고 보내세요.")
 
@@ -1777,6 +1792,9 @@ def main(argv=None):
 
     query = " ".join(args.query).strip()
     if not query:
+        # L-9: --enable/--disable 단독 실행은 토글 결과만 보여 주고 도움말을 붙이지 않는다
+        if args.enable or args.disable:
+            return 0
         parser.print_help()
         return 0
     ai_cfg = None if args.no_ai else resolve_ai_config(

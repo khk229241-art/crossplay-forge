@@ -185,6 +185,9 @@ AI_PROVIDERS: dict[str, dict[str, Any]] = {
 }
 AI_PROVIDER_ORDER: tuple[str, ...] = ("gemini", "deepseek", "openai", "claude", "ollama", "lmstudio", "openai_compat")
 AI_LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1", "0.0.0.0", "host.docker.internal")
+# base_url 보안 검사(M-2)에서 허용하는 로컬 호스트: http 는 이 세 곳만
+AI_LOCAL_STRICT_HOSTS = ("localhost", "127.0.0.1", "::1")
+LOCAL_MODEL_DISCOVERY_TIMEOUT = 2.0
 AI_DEFAULT_MAX_TOKENS = 2048
 AI_TIMEOUT_DEFAULT_SEC = 120
 AI_TIMEOUT_NOCAP_SEC = 1800
@@ -1249,6 +1252,164 @@ def is_local_provider(provider: str, base_url: str = "") -> bool:
     return False
 
 
+def check_ai_base_url(url: str, provider: str = "", env_name: str = "AI_BASE_URL") -> tuple[str | None, str | None]:
+    """AI API base_url 스킴/호스트 검사(SSRF 가드). (정규화 URL, None) 또는 (None, 사유).
+
+    http 는 로컬 호스트(localhost·127.0.0.1·::1)만, 그 외에는 https 만 허용한다.
+    """
+    label = f"[{provider}] " if provider else ""
+    u = (url or "").strip()
+    if not u:
+        return None, f"{label}AI API 주소({env_name})가 비어 있습니다."
+    try:
+        parsed = _urlparse.urlparse(u)
+    except ValueError:
+        return None, f"{label}AI API 주소({env_name})를 해석하지 못했습니다."
+    if parsed.scheme not in ("http", "https"):
+        return None, f"{label}AI API 주소({env_name})는 https:// 또는 로컬 http://(localhost·127.0.0.1·::1)만 허용됩니다."
+    if not parsed.netloc or not parsed.hostname:
+        return None, f"{label}AI API 주소({env_name})에 호스트가 없습니다."
+    if parsed.username or parsed.password:
+        return None, f"{label}AI API 주소({env_name})에 아이디/비밀번호를 넣지 마세요. API 키는 별도 설정으로만 쓰세요."
+    if parsed.scheme == "http" and parsed.hostname.lower() not in AI_LOCAL_STRICT_HOSTS:
+        return None, (
+            f"{label}AI API 주소({env_name})가 암호화되지 않은 http:// 이고 로컬 주소가 아닙니다. "
+            "https:// 또는 로컬(http://localhost·127.0.0.1·::1)만 허용됩니다."
+        )
+    return u.rstrip("/"), None
+
+
+class _NoRedirectHandler(_urlrequest.HTTPRedirectHandler):
+    """3xx 리다이렉트를 따라가지 않는다 (Authorization/x-api-key 헤더 유출 차단)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _http_get_json(url: str, timeout: float = LOCAL_MODEL_DISCOVERY_TIMEOUT) -> tuple[Any, str | None]:
+    """로컬 LLM 모델 목록 조회용 GET. 실패해도 예외 대신 (None, 오류문자열) 반환."""
+    req = _urlrequest.Request(url, headers={"Accept": "application/json"}, method="GET")
+    try:
+        opener = _urlrequest.build_opener(_NoRedirectHandler())
+        with opener.open(req, timeout=timeout) as resp:
+            raw = resp.read(1024 * 1024)
+    except _urlerror.HTTPError as he:
+        return None, f"HTTP {int(getattr(he, 'code', 0) or 0)}"
+    except (socket.timeout, TimeoutError, OSError, _urlerror.URLError) as ue:
+        reason = getattr(ue, "reason", ue)
+        return None, f"{type(reason).__name__}: {str(reason)[:120]}"
+    try:
+        return json.loads(raw.decode("utf-8", errors="replace")), None
+    except (ValueError, UnicodeDecodeError) as exc:
+        return None, f"JSON {type(exc).__name__}"
+
+
+def _extract_model_names(data: Any, kind: str) -> list[str]:
+    names: list[str] = []
+    if isinstance(data, list):
+        items = data
+    elif isinstance(data, dict):
+        if kind == "openai" and isinstance(data.get("data"), list):
+            items = data["data"]
+        elif isinstance(data.get("models"), list):
+            items = data["models"]
+        elif isinstance(data.get("data"), list):
+            items = data["data"]
+        else:
+            items = []
+    else:
+        items = []
+    for it in items:
+        name = None
+        if isinstance(it, str):
+            name = it
+        elif isinstance(it, dict):
+            for key in ("name", "model", "id"):
+                val = it.get(key)
+                if isinstance(val, str) and val.strip():
+                    name = val.strip()
+                    break
+        if name and name not in names:
+            names.append(name)
+    return names
+
+
+def discover_local_models(base_url: str, timeout: float = LOCAL_MODEL_DISCOVERY_TIMEOUT) -> dict[str, Any]:
+    """로컬 LLM 모델 자동 감지: /api/ps(실행 중) → /api/tags(설치됨) → {base}/models(LM Studio 등)."""
+    result: dict[str, Any] = {"running": [], "installed": [], "all": [], "source": None, "errors": []}
+    base = (base_url or "").rstrip("/")
+    host = base[:-3] if base.endswith("/v1") else base
+    t = max(1.0, min(2.0, float(timeout)))
+
+    data, err = _http_get_json(host + "/api/ps", t)
+    if data is None:
+        if err:
+            result["errors"].append(f"/api/ps: {err}")
+    else:
+        names = _extract_model_names(data, "ollama")
+        if names:
+            result["running"] = names
+            result["all"] = list(names)
+            result["source"] = "실행 중(/api/ps)"
+            return result
+
+    data, err = _http_get_json(host + "/api/tags", t)
+    if data is None:
+        if err:
+            result["errors"].append(f"/api/tags: {err}")
+    else:
+        names = _extract_model_names(data, "ollama")
+        if names:
+            result["installed"] = names
+            result["all"] = list(names)
+            result["source"] = "설치됨(/api/tags)"
+            return result
+
+    data, err = _http_get_json(base + "/models", t)
+    if data is None:
+        if err:
+            result["errors"].append(f"/models: {err}")
+    else:
+        names = _extract_model_names(data, "openai")
+        if names:
+            result["installed"] = names
+            result["all"] = list(names)
+            result["source"] = "OpenAI 호환(/models)"
+    return result
+
+
+def _pick_local_model_auto(models: Sequence[str]) -> str | None:
+    """임베딩류 제외, 코딩/Qwen 우선 우선순위로 자동 선택."""
+    def score(m: str) -> int:
+        low = m.lower()
+        sc = 0
+        if any(k in low for k in ("embed", "whisper", "tts", "rerank")):
+            sc -= 100
+        if "qwen" in low:
+            sc += 30
+        if "coder" in low:
+            sc += 20
+        if "code" in low:
+            sc += 10
+        if "deepseek" in low:
+            sc += 8
+        if "devstral" in low or "codestral" in low:
+            sc += 8
+        if "llama" in low:
+            sc += 4
+        if "mistral" in low:
+            sc += 3
+        return sc
+
+    best: str | None = None
+    best_score: int | None = None
+    for m in models:
+        sc = score(m)
+        if best is None or (best_score is not None and sc > best_score):
+            best, best_score = m, sc
+    return best
+
+
 def resolve_no_cap(provider: str, base_url: str = "", no_cap: bool | None = None) -> bool:
     """로컬 LLM은 기본 no-cap(출력 토큰 상한 생략). 명시값이 있으면 그대로 따른다."""
     if no_cap is not None:
@@ -1299,12 +1460,26 @@ def resolve_ai_settings(
     if isinstance(eff_model, str) and eff_model.startswith("$") and len(eff_model) > 1:
         eff_model = source.get(eff_model[1:], "").strip() or info["default_model"]
 
+    checked_base, base_problem = check_ai_base_url(eff_base, chosen, info["env_base"])
+    if base_problem:
+        return None, f"{base_problem} 규칙 모드로 동작합니다."
+    eff_base = checked_base or eff_base
+
     if not info["optional_key"] and not eff_key:
         return None, f"{chosen} API 키가 없습니다({info['env_key']} 환경변수 또는 --api-key). 규칙 모드로 동작합니다."
-    if not eff_model and chosen == "ollama":
-        eff_model = info["default_model"]
+    disc: dict[str, Any] = {"errors": []}
+    if not eff_model and chosen in ("ollama", "lmstudio", "openai_compat"):
+        # M-1: 로컬 LLM 모델 자동 감지 (/api/ps → /api/tags → /v1/models), 2초 이내
+        disc = discover_local_models(eff_base, LOCAL_MODEL_DISCOVERY_TIMEOUT)
+        picked = _pick_local_model_auto(disc.get("all") or [])
+        if picked:
+            eff_model = picked
+        elif chosen == "ollama":
+            eff_model = info["default_model"]
     if not eff_model and chosen in ("lmstudio", "openai_compat"):
-        return None, f"{chosen} 모델 이름이 비어 있습니다(--model 또는 {info['env_model']}). 규칙 모드로 동작합니다."
+        details = "; ".join(disc.get("errors") or [])[:160]
+        hint = f" 로컬 모델 자동 감지({eff_base})도 실패했습니다" + (f": {details}" if details else "") + "."
+        return None, f"{chosen} 모델 이름이 비어 있습니다(--model 또는 {info['env_model']}).{hint} 규칙 모드로 동작합니다."
 
     nocap = resolve_no_cap(chosen, eff_base, no_cap)
     timeout_sec = AI_TIMEOUT_NOCAP_SEC if (timeout is None and nocap) else (AI_TIMEOUT_DEFAULT_SEC if timeout is None else max(5, int(timeout)))
@@ -1420,8 +1595,10 @@ def _extract_json_from_text(text: str) -> Any:
 
 def _default_transport(url: str, method: str, headers: dict[str, str], data: bytes | None, timeout: float) -> tuple[int, bytes]:
     req = _urlrequest.Request(url, data=data, headers=headers, method=method)
+    # M-3: 3xx 리다이렉트를 따라가지 않아 Authorization/x-api-key 헤더가 다른 호스트로 새는 것을 막는다
+    opener = _urlrequest.build_opener(_NoRedirectHandler())
     try:
-        with _urlrequest.urlopen(req, timeout=timeout) as resp:  # nosec B310 — 사용자가 지정한 공식/로컬 AI 엔드포인트
+        with opener.open(req, timeout=timeout) as resp:  # nosec B310 — 사용자가 지정한 공식/로컬 AI 엔드포인트
             body = resp.read(AI_MAX_RESPONSE_BYTES + 1)
             if len(body) > AI_MAX_RESPONSE_BYTES:
                 raise AiCallError("parse", "AI 응답이 너무 큽니다(512KB 초과).")
@@ -1484,9 +1661,9 @@ def _build_request(settings: AiSettings, system: str, user: str) -> tuple[str, d
             "system": system,
             "messages": [{"role": "user", "content": user}],
             "temperature": 0.2,
+            # L-3: Anthropic 은 max_tokens 필드가 필수 — no-cap 이어도 생략하지 않는다
+            "max_tokens": settings.max_tokens,
         }
-        if not settings.no_cap:
-            body["max_tokens"] = settings.max_tokens
     elif family == "ollama_native":
         if settings.api_key:
             headers["Authorization"] = f"Bearer {settings.api_key}"
@@ -1583,6 +1760,14 @@ def call_ai(
     except Exception as exc:  # transport 구현체의 연결 오류 등
         raise AiCallError("connect", f"AI 서버 연결 실패: {type(exc).__name__}", provider=settings.provider) from exc
     if status < 200 or status >= 300:
+        if 300 <= status < 400:
+            raise AiCallError(
+                "http",
+                f"AI 서버가 다른 주소로 리다이렉트(HTTP {status})했습니다. 보안을 위해 리다이렉트를 따르지 않아 "
+                "API 키를 전달하지 않았습니다. 리다이렉트되지 않는 최종 API 주소를 설정하세요.",
+                status=status,
+                provider=settings.provider,
+            )
         snippet = mask_secrets(body[:400].decode("utf-8", errors="replace"), extra_secrets=secrets).strip()
         snippet = re.sub(r"\s+", " ", snippet)[:200]
         suffix = f" · {snippet}" if snippet else ""
