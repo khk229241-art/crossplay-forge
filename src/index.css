@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* 🫧 Liquid Glass UI 경량 CSS판 — 유리 카드 · 버튼 · 스위치 · 탭 (WebGL2/외부 패키지 없음) */
+@import "./components/liquid-glass/liquid-glass.css";
 
 @theme {
   --font-display: 'Outfit', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
@@ -147,9 +149,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* UI/UX 플레이북: reduced-motion 에서는 전환·애니메이션을 완전히 0s 로 (0.01ms 금지) */
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
   }
 }

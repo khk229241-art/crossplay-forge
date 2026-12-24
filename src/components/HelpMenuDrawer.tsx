@@ -185,7 +185,7 @@ export function HelpMenuDrawer({ open, onClose }: HelpMenuDrawerProps) {
         <div className="flex shrink-0 flex-col gap-2 px-4 pb-2 pt-3">
           <div className="relative">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
               aria-hidden="true"
             />
             <input
@@ -197,7 +197,7 @@ export function HelpMenuDrawer({ open, onClose }: HelpMenuDrawerProps) {
               aria-label="도움말 주제 검색"
               data-testid="help-search-input"
               autoComplete="off"
-              className="h-11 w-full rounded-xl border border-hairline bg-slate-50 pl-9 pr-9 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
+              className="h-11 w-full rounded-xl border border-hairline bg-slate-50 pl-9 pr-9 text-[13px] text-slate-900 placeholder:text-slate-500 focus:border-emerald-500 focus:bg-white focus:outline-none"
             />
             {query && (
               <button
@@ -207,7 +207,7 @@ export function HelpMenuDrawer({ open, onClose }: HelpMenuDrawerProps) {
                   searchRef.current?.focus();
                 }}
                 aria-label="검색어 지우기"
-                className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-600"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -244,7 +244,7 @@ export function HelpMenuDrawer({ open, onClose }: HelpMenuDrawerProps) {
                   {c.label}
                   <span
                     className={`text-[10px] tabular-nums ${
-                      active ? 'text-emerald-100' : 'text-slate-400'
+                      active ? 'text-emerald-100' : 'text-slate-500'
                     }`}
                   >
                     {count}
@@ -302,7 +302,7 @@ export function HelpMenuDrawer({ open, onClose }: HelpMenuDrawerProps) {
                   </span>
                   <span
                     aria-hidden="true"
-                    className={`mt-1 shrink-0 text-[11px] text-slate-400 transition-transform ${
+                    className={`mt-1 shrink-0 text-[11px] text-slate-500 transition-transform ${
                       isOpen ? 'rotate-180 text-emerald-600' : ''
                     }`}
                   >

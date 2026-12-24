@@ -198,7 +198,7 @@ export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: Networ
 
           <div className="overflow-hidden rounded-xl border border-white/[0.06] bg-[#0F172A] p-4 shadow-terminal">
             <div className="flex items-center justify-between gap-4 mb-2">
-              <span className="flex items-center gap-2 text-[11px] font-medium text-slate-400"><i className="block h-2 w-2 rounded-full bg-[#28c840]" aria-hidden="true" />Windows PowerShell (관리자 권한 실행)</span>
+              <span className="flex items-center gap-2 text-[11px] font-medium text-slate-500"><i className="block h-2 w-2 rounded-full bg-[#28c840]" aria-hidden="true" />Windows PowerShell (관리자 권한 실행)</span>
               <button
                 type="button"
                 onClick={copyCommand}

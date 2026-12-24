@@ -34,6 +34,7 @@ import {
   QUICKSTART_HTML_LABEL,
   QUICKSTART_HTML_NOTE,
   QUICKSTART_HTML_URL,
+  RELEASE_ASSET_COUNT,
   RELEASE_ASSETS,
   RELEASE_AUX_ASSETS,
   RELEASE_HIGHLIGHTS,
@@ -117,7 +118,7 @@ function ReleaseAssetRow({ asset }: { asset: ReleaseAssetInfo }) {
                 </>
               )}
               {asset.displayName !== asset.fileName && (
-                <span className="break-all font-mono text-[11px] text-slate-400">
+                <span className="break-all font-mono text-[11px] text-slate-500">
                   Release 파일명: {asset.fileName}
                 </span>
               )}
@@ -165,7 +166,11 @@ function StandaloneCard({ testId, href, icon, title, file, sizeLabel, sha256, de
   const [open, setOpen] = useState(false);
   const toggleId = `${testId}-toggle`;
   return (
-    <div className="min-w-0 rounded-lg border border-hairline bg-white p-3 transition-colors hover:border-emerald-300">
+    <div
+      className={`min-w-0 rounded-lg border border-hairline p-3 transition-colors hover:border-emerald-300 ${
+        recommended ? 'lg-glass lg-glass-accent lg-glass-hover' : 'bg-white'
+      }`}
+    >
       <a
         href={href}
         target="_blank"
@@ -320,7 +325,7 @@ export function ReleaseDownload() {
 
   return (
     <section
-      className="space-y-5 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6"
+      className="lg-glass space-y-5 rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6"
       aria-labelledby="releaseDownloadTitle"
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -366,7 +371,7 @@ export function ReleaseDownload() {
             href={RELEASE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-slate-900 px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors hover:bg-slate-800 sm:text-sm"
+            className="lg-btn lg-btn-dark inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-slate-900 px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(15,23,42,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors hover:bg-slate-800 sm:text-sm"
           >
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
             Release 페이지 열기
@@ -378,13 +383,25 @@ export function ReleaseDownload() {
             id="quickStartLink"
             data-testid="release-quickstart-link"
             title={`${QUICKSTART_HTML_LABEL} · ${QUICKSTART_HTML_NOTE}`}
-            className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-hairline bg-white px-4 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-slate-300 hover:bg-slate-50 sm:text-sm"
+            className="lg-btn lg-btn-light inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-hairline bg-white px-4 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-slate-300 hover:bg-slate-50 sm:text-sm"
           >
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
             {QUICKSTART_HTML_LABEL} 열기
           </a>
         </div>
       </div>
+
+      {/* Apple App Store식 요약 스트립 — 버전 · 지원 OS · 라이선스 · 자산 수를 한 줄로 (tabular-nums) */}
+      <ul
+        data-testid="release-summary-strip"
+        aria-label={`Release ${RELEASE_TAG} 요약`}
+        className="inline-flex max-w-full flex-wrap items-center gap-x-1 gap-y-1 rounded-full border border-hairline bg-white/80 px-2 py-1.5 text-[11px] font-semibold tabular-nums text-slate-600 shadow-[0_1px_0_rgba(15,23,42,0.03)]"
+      >
+        <li className="whitespace-nowrap break-keep font-mono font-bold text-emerald-800">{RELEASE_TAG}</li>
+        <li className="whitespace-nowrap break-keep">Windows · Linux · Android</li>
+        <li className="whitespace-nowrap break-keep">무료 오픈소스</li>
+        <li className="whitespace-nowrap break-keep">{RELEASE_ASSET_COUNT}개 자산</li>
+      </ul>
 
       {/* 🪟 Windows용 (.bat) / 🐧 Linux용 (.sh) — OS별 통합 패키지 분리 카드 (상세 설명·SHA-256 은 기본 접힘) */}
       <div
@@ -407,7 +424,7 @@ export function ReleaseDownload() {
             sizeLabel={PC_ALLINONE_ZIP_SIZE_LABEL}
             sha256={PC_ALLINONE_ZIP_SHA256}
             recommended
-            description="Windows PC 통합 패키지 (83개 파일) — 0_여기만_누르세요_서버시작.bat 하나만 더블클릭 · 1순위 설명서.txt · 세부 설명.txt · bat_실행방법.txt · 주제별 정리.html · NeoForge 26.3/ViaProxy/Velocity 키트 전부 포함."
+            description="Windows PC 통합 패키지 (85개 파일) — 0_여기만_누르세요_서버시작.bat 하나만 더블클릭 · 1순위 설명서.txt · 세부 설명.txt · bat_실행방법.txt · 주제별 정리.html · NeoForge 26.3/ViaProxy/Velocity 키트 전부 포함."
           />
           <StandaloneCard
             testId="release-os-linux"

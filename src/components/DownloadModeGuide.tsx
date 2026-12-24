@@ -79,7 +79,7 @@ export function DownloadModeGuide({ placement }: DownloadModeGuideProps) {
     <section
       aria-labelledby={titleId}
       data-testid="download-mode-guide-hero"
-      className="@container min-w-0 space-y-3.5 rounded-2xl border border-hairline bg-white/90 p-4 shadow-card backdrop-blur-sm sm:p-5"
+      className="lg-glass @container min-w-0 space-y-3.5 rounded-2xl border border-hairline bg-white/90 p-4 shadow-card backdrop-blur-sm sm:p-5"
     >
       {/* CMD 불필요 안내 (v12.5) — "서버 설정할 때 CMD로 작업해야 하나?" 질문에 답하는 초보자용 콜아웃 */}
       <div

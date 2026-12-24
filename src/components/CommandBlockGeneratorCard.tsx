@@ -270,7 +270,7 @@ export function CommandBlockGeneratorCard({ className = '', storage, aiRunner }:
         data-testid="command-block-generator"
         data-enabled="false"
         aria-labelledby="cb-gen-title"
-        className={`min-w-0 rounded-2xl border border-hairline bg-white px-4 py-3 shadow-card sm:px-5 ${className}`}
+        className={`lg-glass min-w-0 rounded-2xl border border-hairline bg-white px-4 py-3 shadow-card sm:px-5 ${className}`}
       >
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
           <p className="flex min-w-0 items-center gap-2 text-[13px] font-semibold text-slate-800">
@@ -294,7 +294,7 @@ export function CommandBlockGeneratorCard({ className = '', storage, aiRunner }:
             aria-checked={false}
             aria-label="커맨드 블록 자동 생성기 켜기"
             onClick={() => toggleEnabled(true)}
-            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-4 text-[12.5px] font-bold text-emerald-900 transition-colors hover:bg-emerald-100"
+            className="lg-btn lg-btn-primary inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-4 text-[12.5px] font-bold text-emerald-900 transition-colors hover:bg-emerald-100"
           >
             켜기
           </button>
@@ -309,7 +309,7 @@ export function CommandBlockGeneratorCard({ className = '', storage, aiRunner }:
       data-testid="command-block-generator"
       data-enabled="true"
       aria-labelledby="cb-gen-title"
-      className={`scroll-mt-28 min-w-0 space-y-4 rounded-2xl border border-hairline bg-white p-4 shadow-card sm:p-6 ${className}`}
+      className={`lg-glass scroll-mt-28 min-w-0 space-y-4 rounded-2xl border border-hairline bg-white p-4 shadow-card sm:p-6 ${className}`}
     >
       {/* 헤더 + ON/OFF 토글 */}
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-3 border-b border-hairline pb-3.5">
@@ -336,10 +336,10 @@ export function CommandBlockGeneratorCard({ className = '', storage, aiRunner }:
           aria-checked={true}
           aria-label="커맨드 블록 자동 생성기 끄기"
           onClick={() => toggleEnabled(false)}
-          className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3 text-[12px] font-bold text-emerald-900 transition-colors hover:bg-emerald-100"
+          className="lg-switch inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-3.5 text-[12px] font-bold text-emerald-900 transition-colors hover:bg-emerald-100"
         >
-          <span aria-hidden="true" className="relative inline-flex h-5 w-9 items-center rounded-full bg-emerald-600">
-            <span className="absolute right-0.5 h-4 w-4 rounded-full bg-white shadow-sm" />
+          <span aria-hidden="true" className="lg-switch-track relative inline-flex h-6 w-11 items-center rounded-full bg-emerald-600">
+            <span className="lg-switch-knob absolute left-0.5 h-5 w-5 rounded-full bg-white shadow-sm" />
           </span>
           <span>켜짐 · 끄기</span>
         </button>
@@ -362,14 +362,14 @@ export function CommandBlockGeneratorCard({ className = '', storage, aiRunner }:
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
-          className="mt-1.5 block min-h-[84px] w-full min-w-0 resize-y rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-mono text-[12.5px] leading-relaxed text-slate-900 break-all shadow-[0_1px_1px_rgba(15,23,42,0.03)] transition-colors placeholder:font-sans placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+          className="mt-1.5 block min-h-[84px] w-full min-w-0 resize-y rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-mono text-[12.5px] leading-relaxed text-slate-900 break-all shadow-[0_1px_1px_rgba(15,23,42,0.03)] transition-colors placeholder:font-sans placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
         />
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
           <button
             type="button"
             data-testid="cb-copy"
             onClick={() => void handleCopy()}
-            className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 text-[12.5px] font-bold text-white shadow-primary transition-colors hover:bg-emerald-800 active:translate-y-px"
+            className="lg-btn lg-btn-primary inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 text-[12.5px] font-bold text-white shadow-primary transition-colors hover:bg-emerald-800 active:translate-y-px"
           >
             <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
             복사(커맨드 블록용)
@@ -464,13 +464,13 @@ export function CommandBlockGeneratorCard({ className = '', storage, aiRunner }:
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
-            className="h-11 w-full min-w-0 shrink-0 rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 shadow-[0_1px_1px_rgba(15,23,42,0.03)] transition-colors placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 sm:flex-1 sm:shrink"
+            className="h-11 w-full min-w-0 shrink-0 rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 shadow-[0_1px_1px_rgba(15,23,42,0.03)] transition-colors placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 sm:flex-1 sm:shrink"
           />
           <button
             type="button"
             data-testid="cb-auto-convert"
             onClick={handleAutoConvert}
-            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 text-[12.5px] font-bold text-white shadow-primary transition-colors hover:bg-emerald-800 active:translate-y-px"
+            className="lg-btn lg-btn-primary inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 text-[12.5px] font-bold text-white shadow-primary transition-colors hover:bg-emerald-800 active:translate-y-px"
           >
             <Wand2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             자동 변환 · 위에 채우기
@@ -585,7 +585,7 @@ export function CommandBlockGeneratorCard({ className = '', storage, aiRunner }:
               autoCapitalize="off"
               autoCorrect="off"
               spellCheck={false}
-              className="mt-1.5 block min-h-[84px] w-full min-w-0 resize-y rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-mono text-[12.5px] leading-relaxed text-slate-900 break-all shadow-[0_1px_1px_rgba(15,23,42,0.03)] transition-colors placeholder:font-sans placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
+              className="mt-1.5 block min-h-[84px] w-full min-w-0 resize-y rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-mono text-[12.5px] leading-relaxed text-slate-900 break-all shadow-[0_1px_1px_rgba(15,23,42,0.03)] transition-colors placeholder:font-sans placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
             />
             <button
               type="button"

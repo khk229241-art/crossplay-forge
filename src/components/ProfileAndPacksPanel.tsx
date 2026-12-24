@@ -271,10 +271,10 @@ function PresetCard({
       <details className="group mt-3 rounded-xl border border-hairline bg-white/80 open:bg-white">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-xs font-semibold text-slate-700 [&::-webkit-details-marker]:hidden">
           <span className="inline-flex items-center gap-1.5">
-            <Info className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+            <Info className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
             자세히 · 솔직 안내 (Java vs Bedrock, 서버 차원 대안)
           </span>
-          <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true" />
+          <ChevronDown className="h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
         <div className="space-y-3 border-t border-hairline px-3 py-3 text-xs leading-relaxed text-slate-600">
           <div>
@@ -381,7 +381,7 @@ function ApplyEntryRow({ entry }: { entry: ApplyModeEntry }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-[13px] font-semibold text-slate-900">{entry.label}</p>
-          <p className="mt-0.5 text-[10.5px] font-medium uppercase tracking-wide text-slate-400">
+          <p className="mt-0.5 text-[10.5px] font-medium uppercase tracking-wide text-slate-500">
             {CATEGORY_LABELS[entry.category]}
           </p>
         </div>
@@ -516,7 +516,7 @@ export function ProfileAndPacksPanel({
         step="4"
         title="프로필 저장·불러오기 · 기본 프리셋 · 실시간 적용 표기"
         description="현재 서버 설정과 플러그인 선택, 기본 프리셋을 .crossplay-profile.json 파일로 저장하고 나중에 그대로 불러옵니다. 감마(밝기)·공학/자동화·UI/최적화 프리셋과, 무엇이 실시간으로 바뀌고 무엇이 서버 재시작을 필요로 하는지 함께 안내합니다."
-        icon={<Sparkles className="mt-1 h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />}
+        icon={<Sparkles className="mt-1 h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />}
       />
 
       {/* ── 1. 프로필 저장 / 불러오기 ─────────────────────────────── */}
@@ -537,7 +537,7 @@ export function ProfileAndPacksPanel({
           </p>
           <ul className="mt-2 space-y-1 text-[11.5px] leading-relaxed text-slate-600">
             <li className="flex items-start gap-1.5">
-              <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+              <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
               <span>
                 <b className="text-slate-800">저장하지 않음:</b> API 키·비밀번호·토큰 같은 비밀값, Minecraft EULA 동의,
                 플러그인 JAR 파일 자체. JAR 는 서버 팩을 만들 때 공식 배포처에서 새로 내려받습니다.
@@ -551,7 +551,7 @@ export function ProfileAndPacksPanel({
                 className={`rounded-md border px-1.5 py-0.5 font-mono text-[10.5px] ${
                   plugin.enabled
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                    : 'border-slate-200 bg-white text-slate-400'
+                    : 'border-slate-200 bg-white text-slate-500'
                 }`}
                 title={`${plugin.name}${plugin.version ? ` ${plugin.version}` : ''} · ${plugin.enabled ? '포함' : '제외'}`}
               >
@@ -599,7 +599,7 @@ export function ProfileAndPacksPanel({
               </span>
             </li>
             <li className="flex items-start gap-1.5">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
               <span>
                 파일에 없거나 범위를 벗어난 값은 안전한 기본값으로 채우고, 조정된 내용은 결과 상자에 목록으로
                 보여 줍니다. EULA 동의·JAR 포함 여부는 파일로 바뀌지 않습니다.
@@ -681,7 +681,7 @@ export function ProfileAndPacksPanel({
             >
               <summary className="flex cursor-pointer list-none items-start justify-between gap-2 text-[12.5px] font-semibold leading-snug text-slate-800 [&::-webkit-details-marker]:hidden">
                 <span>{item.question}</span>
-                <ChevronDown className="mt-0.5 h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true" />
+                <ChevronDown className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180" aria-hidden="true" />
               </summary>
               <p className="mt-2 border-t border-hairline pt-2 text-xs leading-relaxed text-slate-600">{item.answer}</p>
             </details>
@@ -835,7 +835,7 @@ export function ProfileAndPacksPanel({
       </div>
 
       <p className="flex items-start gap-1.5 border-t border-hairline pt-3 text-[11px] leading-relaxed text-slate-500">
-        <Wrench className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+        <Wrench className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
         <span>
           AI 변환기 설정은 프로바이더·모델·모드·예산 같은 선택값만 프로필에 저장하며(기본값 사용 시{' '}
           <code className="font-mono">{DEFAULT_AI_SETTINGS.provider}</code>), API 키는 환경 변수에서만 읽고 프로필·로그·

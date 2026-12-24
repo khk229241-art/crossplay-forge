@@ -289,7 +289,7 @@ export function MobileInviteView({ config, onChange }: MobileInviteViewProps) {
                   className="h-52 w-52"
                 />
               ) : (
-                <div className="flex h-52 w-52 items-center justify-center text-xs text-slate-400">
+                <div className="flex h-52 w-52 items-center justify-center text-xs text-slate-500">
                   QR 생성 중...
                 </div>
               )}

@@ -644,6 +644,6 @@ export function KeyStatusIcon({ hasKey }: { hasKey: boolean }) {
   return hasKey ? (
     <KeyRound className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
   ) : (
-    <KeyRound className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+    <KeyRound className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
   );
 }

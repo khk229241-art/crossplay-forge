@@ -805,7 +805,7 @@ export function ServerBuilderView({
               step="3"
               title="크로스플레이 업그레이드 모듈 및 메모리 설정"
               description="단순 Geyser 설치를 넘어 모바일 버전 불일치·스킨 누락·청크 랙을 해결하는 확장 플러그인을 조합합니다."
-              icon={<Smartphone className="mt-1 h-5 w-5 shrink-0 text-slate-400" />}
+              icon={<Smartphone className="mt-1 h-5 w-5 shrink-0 text-slate-500" />}
             />
 
             <div className="divide-y divide-slate-100 border-y border-hairline">

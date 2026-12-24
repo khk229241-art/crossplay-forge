@@ -488,7 +488,7 @@ export function AiModConverterView() {
                 value={model}
                 onChange={(e) => setModel(e.target.value)}
                 placeholder={providerInfo.defaultModel || '자동 감지'}
-                className="mt-1.5 min-h-11 w-full rounded-xl border border-hairline bg-white px-3 font-mono text-[13px] text-slate-800 placeholder:text-slate-400"
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-hairline bg-white px-3 font-mono text-[13px] text-slate-800 placeholder:text-slate-500"
               />
             </label>
             <label className="block min-w-0">
@@ -616,7 +616,7 @@ export function AiModConverterView() {
                     value={lightModel}
                     onChange={(e) => setLightModel(e.target.value)}
                     placeholder={DEFAULT_MODEL_BY_PROVIDER[lightProvider] || '자동 감지'}
-                    className="min-h-11 w-full rounded-xl border border-hairline bg-white px-3 font-mono text-[12.5px] text-slate-800 placeholder:text-slate-400"
+                    className="min-h-11 w-full rounded-xl border border-hairline bg-white px-3 font-mono text-[12.5px] text-slate-800 placeholder:text-slate-500"
                   />
                 </div>
                 <div className="min-w-0 space-y-1.5">
@@ -638,7 +638,7 @@ export function AiModConverterView() {
                     value={strongModel}
                     onChange={(e) => setStrongModel(e.target.value)}
                     placeholder={DEFAULT_MODEL_BY_PROVIDER[strongProvider] || '자동 감지'}
-                    className="min-h-11 w-full rounded-xl border border-hairline bg-white px-3 font-mono text-[12.5px] text-slate-800 placeholder:text-slate-400"
+                    className="min-h-11 w-full rounded-xl border border-hairline bg-white px-3 font-mono text-[12.5px] text-slate-800 placeholder:text-slate-500"
                   />
                 </div>
               </div>
@@ -1051,7 +1051,7 @@ export function AiModConverterView() {
               <span className="block break-all font-mono text-[12.5px] font-bold text-slate-800">{PC_EXTRAS_ZIP_FILE}</span>
               <span className="block text-[11.5px] text-slate-500">부가 기능 ZIP (변환기·플러그인·APK·설명서)</span>
             </span>
-            <ExternalLink className="ml-auto h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+            <ExternalLink className="ml-auto h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
           </a>
           <a
             href={GUIDE_BY_TOPIC_URL}
@@ -1065,7 +1065,7 @@ export function AiModConverterView() {
               <span className="block break-all text-[12.5px] font-bold text-slate-800">주제별 정리.html</span>
               <span className="block text-[11.5px] text-slate-500">브라우저용 왕초보 상세 설명서</span>
             </span>
-            <ExternalLink className="ml-auto h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+            <ExternalLink className="ml-auto h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
           </a>
           <a
             href={TOPIC_GUIDE_HTML_URL}
@@ -1093,7 +1093,7 @@ export function AiModConverterView() {
               <span className="block break-all text-[12.5px] font-bold text-slate-800">자동 서버 가이드 — 웹 화면 바로 열기</span>
               <span className="block text-[11.5px] text-slate-500">PaperMC_AutoServer_Guide.html · ☰ 메뉴 포함</span>
             </span>
-            <ExternalLink className="ml-auto h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+            <ExternalLink className="ml-auto h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
           </a>
           <a
             href={QUICKSTART_HTML_URL}
@@ -1106,7 +1106,7 @@ export function AiModConverterView() {
               <span className="block text-[12.5px] font-bold text-slate-800">{QUICKSTART_HTML_LABEL}</span>
               <span className="block text-[11.5px] text-slate-500">({QUICKSTART_HTML_NOTE} · 같은 사이트)</span>
             </span>
-            <ExternalLink className="ml-auto h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+            <ExternalLink className="ml-auto h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
           </a>
           <a
             href={GUIDE_1ST_URL}
@@ -1120,7 +1120,7 @@ export function AiModConverterView() {
               <span className="block text-[12.5px] font-bold text-slate-800">1순위 설명서.txt</span>
               <span className="block text-[11.5px] text-slate-500">맨 먼저 읽는 총괄 길잡이</span>
             </span>
-            <ExternalLink className="ml-auto h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+            <ExternalLink className="ml-auto h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
           </a>
           <a
             href={PLUGIN_GUIDE_URL}
@@ -1134,7 +1134,7 @@ export function AiModConverterView() {
               <span className="block text-[12.5px] font-bold text-slate-800">ModConverterPlugin_설치및사용법.txt</span>
               <span className="block text-[11.5px] text-slate-500">플러그인 설치 · 명령어 · AI 옵션 안내</span>
             </span>
-            <ExternalLink className="ml-auto h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+            <ExternalLink className="ml-auto h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
           </a>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px]">

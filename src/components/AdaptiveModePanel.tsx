@@ -239,7 +239,7 @@ export function AdaptiveModePanel({
                   {selected ? (
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
                   ) : (
-                    <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                    <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
                   )}
                 </span>
                 <span className="mt-0.5 block break-keep text-[10.5px] font-semibold text-emerald-800">

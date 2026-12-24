@@ -183,7 +183,7 @@ export function DownloadFlowModal({
         tabIndex={-1}
         data-testid="download-flow-modal"
         data-step={step}
-        className="relative max-h-[92dvh] w-full max-w-[560px] overflow-y-auto rounded-t-3xl border border-hairline bg-white p-5 pb-6 shadow-[0_24px_60px_-24px_rgba(15,23,42,0.55)] outline-none sm:rounded-2xl sm:p-6"
+        className="lg-modal relative max-h-[92dvh] w-full max-w-[560px] overflow-y-auto rounded-t-3xl border border-hairline bg-white p-5 pb-6 shadow-[0_24px_60px_-24px_rgba(15,23,42,0.55)] outline-none sm:rounded-2xl sm:p-6"
       >
         {/* 우상단 X 닫기 — 44px 터치 타겟 */}
         <button
@@ -285,7 +285,7 @@ export function DownloadFlowModal({
               target="_blank"
               rel="noopener noreferrer"
               data-testid="download-full-package"
-              className="mt-4 flex min-h-[52px] w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl bg-slate-900 px-4 py-2.5 text-center text-sm font-bold leading-snug text-white shadow-[0_10px_24px_-12px_rgba(15,23,42,0.65)] transition-all hover:bg-slate-800 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
+              className="lg-btn lg-btn-dark mt-4 flex min-h-[52px] w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl bg-slate-900 px-4 py-2.5 text-center text-sm font-bold leading-snug text-white shadow-[0_10px_24px_-12px_rgba(15,23,42,0.65)] transition-all hover:bg-slate-800 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
             >
               <span className="inline-flex min-w-0 flex-wrap items-center justify-center gap-2">
                 <Package className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -307,7 +307,7 @@ export function DownloadFlowModal({
               target="_blank"
               rel="noopener noreferrer"
               data-testid="download-linux-full-package"
-              className="mt-3 flex min-h-[52px] w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-teal-600/70 bg-white px-4 py-2.5 text-center text-sm font-bold leading-snug text-slate-900 shadow-[0_6px_16px_-12px_rgba(15,118,110,0.55)] transition-all hover:border-teal-700 hover:bg-teal-50 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2"
+              className="lg-btn lg-btn-teal mt-3 flex min-h-[52px] w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-teal-600/70 bg-white px-4 py-2.5 text-center text-sm font-bold leading-snug text-slate-900 shadow-[0_6px_16px_-12px_rgba(15,118,110,0.55)] transition-all hover:border-teal-700 hover:bg-teal-50 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2"
             >
               <span className="inline-flex min-w-0 flex-wrap items-center justify-center gap-2">
                 <Terminal className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
@@ -328,7 +328,7 @@ export function DownloadFlowModal({
               data-testid="download-custom-zip"
               onClick={handleDownloadCustomZip}
               disabled={downloading}
-              className="mt-4 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-semibold text-white shadow-primary transition-all hover:bg-emerald-800 active:translate-y-px disabled:cursor-default disabled:opacity-60"
+              className="lg-btn lg-btn-primary mt-4 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-semibold text-white shadow-primary transition-all hover:bg-emerald-800 active:translate-y-px disabled:cursor-default disabled:opacity-60"
             >
               {downloading ? (
                 <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
@@ -415,7 +415,7 @@ export function DownloadFlowModal({
               href={PC_EXTRAS_ZIP_URL}
               rel="noopener noreferrer"
               data-testid="extras-download-link"
-              className="mt-3 inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-center text-[13px] font-semibold leading-snug text-white shadow-primary transition-all hover:bg-emerald-800 active:translate-y-px sm:text-sm"
+              className="lg-btn lg-btn-primary mt-3 inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-center text-[13px] font-semibold leading-snug text-white shadow-primary transition-all hover:bg-emerald-800 active:translate-y-px sm:text-sm"
             >
               <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="min-w-0 break-words">

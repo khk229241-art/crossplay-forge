@@ -198,7 +198,7 @@ export function TopBar({ activeTab, onTabChange, onDownloadClick, onHelpClick, i
           <div className="relative min-w-0 flex-1">
             <div
               ref={desktopStrip.ref}
-              className="cf-no-scrollbar cf-tab-strip flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-full border border-hairline bg-slate-100/70 p-1"
+              className="cf-no-scrollbar cf-tab-strip lg-tab-strip flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-full border border-hairline bg-slate-100/70 p-1"
             >
               {NAV_ITEMS.map((item) => {
                 const isActive = activeTab === item.id;
@@ -213,8 +213,8 @@ export function TopBar({ activeTab, onTabChange, onDownloadClick, onHelpClick, i
                     className={`relative h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-2.5 text-[12.5px] transition-all duration-150 ${
                       isActive
                         ? item.accent
-                          ? 'bg-sky-600 font-semibold text-white shadow-[0_1px_2px_rgba(3,105,161,0.35)]'
-                          : 'bg-white font-semibold text-emerald-700 shadow-[0_1px_2px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.04)]'
+                          ? 'lg-tab-active-sky font-semibold text-white'
+                          : 'lg-tab-active font-semibold text-emerald-700'
                         : item.accent
                           ? 'border border-sky-200 bg-sky-50/80 font-semibold text-sky-800 hover:border-sky-300 hover:bg-sky-100'
                           : 'font-medium text-slate-600 hover:bg-white/60 hover:text-slate-900'
@@ -252,7 +252,7 @@ export function TopBar({ activeTab, onTabChange, onDownloadClick, onHelpClick, i
             onClick={onDownloadClick}
             disabled={isDownloading}
             data-testid="download-pack-button"
-            className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl bg-emerald-700 px-2.5 text-[12px] font-semibold text-white shadow-primary transition-all duration-150 hover:bg-emerald-800 active:translate-y-px disabled:cursor-default disabled:opacity-60 sm:gap-2 sm:px-4 sm:text-sm"
+            className="lg-btn lg-btn-primary inline-flex h-11 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl bg-emerald-700 px-2.5 text-[12px] font-semibold text-white shadow-primary transition-all duration-150 hover:bg-emerald-800 active:translate-y-px disabled:cursor-default disabled:opacity-60 sm:gap-2 sm:px-4 sm:text-sm"
           >
             <Download className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" strokeWidth={2.2} />
             <span className="shrink-0">{isDownloading ? '패키지 생성 중...' : '서버 팩 다운로드'}</span>
@@ -299,8 +299,8 @@ export function TopBar({ activeTab, onTabChange, onDownloadClick, onHelpClick, i
                     className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full px-3.5 text-[13px] transition-colors duration-150 ${
                       isActive
                         ? item.accent
-                          ? 'bg-sky-600 font-semibold text-white shadow-[0_1px_2px_rgba(3,105,161,0.35)]'
-                          : 'bg-emerald-700 font-semibold text-white shadow-[0_1px_2px_rgba(4,120,87,0.35)]'
+                          ? 'lg-tab-active-sky font-semibold text-white'
+                          : 'lg-tab-active-mobile font-semibold text-white'
                         : item.accent
                           ? 'border border-sky-200 bg-sky-50/80 font-semibold text-sky-800'
                           : 'border border-hairline bg-white/70 font-medium text-slate-600'
