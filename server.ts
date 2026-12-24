@@ -76,6 +76,13 @@ interface BuildBundleRequest {
   networkMode: 'playit' | 'port-forward' | 'lan';
   acceptEula: boolean;
   includeJars: boolean;
+  publicHost?: string;
+  /** 링크 이름·서브도메인·슬러그·서버 별칭 등 공개 이름 필드 (선택) */
+  linkName?: string;
+  serverAlias?: string;
+  slug?: string;
+  inviteName?: string;
+  profileName?: string;
   customServerProperties?: string;
   customGeyserConfig?: string;
   customFloodgateConfig?: string;
@@ -939,6 +946,12 @@ async function startServer() {
       const profanity = detectProfanityInBundleFields({
         serverName: cfg.serverName,
         motd: cfg.motd,
+        publicHost: cfg.publicHost,
+        linkName: cfg.linkName,
+        serverAlias: cfg.serverAlias,
+        slug: cfg.slug,
+        inviteName: cfg.inviteName,
+        profileName: cfg.profileName,
         customServerProperties: cfg.customServerProperties,
         customGeyserConfig: cfg.customGeyserConfig,
       });

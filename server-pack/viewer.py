@@ -179,179 +179,161 @@ DEFAULT_PROPS = {
 }
 
 
-# ── 서버 이름·MOTD 비속어/은어/성적 표현/혐오·가족 지칭(패드립) 자동 차단 필터 ──
+# ── 서버 이름·MOTD·링크 이름 비속어/은어/성적 표현/혐오·가족 지칭(패드립) 자동 차단 필터 (v2 대폭 강화) ──
 # 웹 앱(src/utils/profanityFilter.ts)과 같은 목록·같은 정규화 규칙을 사용합니다.
 # 공개 오픈소스 금칙어 목록(LDNOOBW ko·en, korean-profanity-resources 등)과 알려진 커뮤니티
 # 은어·성드립·우회 표기를 정리한 결정론적(규칙 기반) 사전입니다.
-PROFANITY_BLOCK_MESSAGE = "부적절한 표현(비속어·가족 지칭/패드립 표현)은 서버 이름·소개 문구에 사용할 수 없습니다."
+PROFANITY_BLOCK_MESSAGE = "부적절한 표현(비속어·은어·혐오·가족 지칭/패드립 및 우회 결합 표현)은 서버 이름·소개 문구·링크 이름에 사용할 수 없습니다."
 
 KOREAN_PROFANITY = [
-    "시발", "씨발", "시팔", "씨팔", "씨빨", "시빨", "슈발", "슈벌",
-    "쉬발", "쉬벌", "씹", "씹할", "씹년", "씹새", "씹창", "씹덕",
-    "좆", "좆같", "좆나", "좆만", "좆밥", "개좆", "개씨발", "개시발",
-    "병신", "빙신", "븅신", "또라이", "지랄", "지랄년", "개새끼", "새끼",
-    "개년", "개놈", "개같", "개소리", "미친놈", "미친년", "미친새", "엿먹",
-    "엿같", "염병", "옘병", "니미럴", "니미", "뻐큐", "빡대가리", "대가리",
-    "호로새끼", "후레자식", "개쌍놈", "쌍놈", "쌍년", "개또라이", "또라이년", "꺼져",
-    "닥쳐", "죽어라", "귀하신", "닭쳐", "존나", "존맛", "존잘", "졸라",
-    "미친", "좃", "개좃", "개죷", "개자식", "개차반", "개쓰레기", "개등신",
-    "개병신", "개지랄", "개잡년", "개걸레", "개십", "개십새", "개십세", "개시키",
-    "개호로", "개쌍년", "병쉰", "병싄", "벵신", "뱅신", "붕신", "븅딱",
-    "븅따", "빙쉰", "븅새끼", "도라이", "똘아이", "떠라이", "돌대가리", "돌머리",
-    "돌아이", "머저리", "등신", "등쉰", "덩신", "덩쉰", "닭대가리", "닭대갈",
-    "새대가리", "쇠대가리", "대갈통", "대갈빡", "뒤져라", "뒈져", "뒈져라", "뒤질래",
-    "뒈질래", "디져라", "디질래", "자살해", "뒤지고싶", "닥처", "닥쵸", "닥춰",
-    "닦처", "닦쳐", "꺼져라", "조낸", "존내", "존만", "존나게", "쌔끼",
-    "쌔키", "쉐끼", "쉑끼", "쉑", "새꺄", "쌔꺄", "쉐꺄", "쌍넘",
-    "쌍뇬", "호로자식", "후레아들", "지랄병", "지랄맞", "미친뇬", "미친련", "시벌",
-    "시블", "시볼", "시불", "시부랄", "시부럴", "시브랄", "시펄", "시뻘",
-    "시뽈", "시뿔", "씨뻘", "씨블", "씨볼", "씨불", "씨부랄", "씨부럴",
-    "씨브랄", "씨펄", "씨뽈", "씨뿔", "씨뱅", "쉬팔", "쉬펄", "쉽발",
-    "쉽팔", "쉽빨", "쉽새", "쉽창", "쉽질", "쉽알", "슈팔", "슈펄",
-    "스발", "스벌", "스팔", "쓰발", "쓰벌", "쓰팔", "쒸발", "쒸벌",
-    "쒸팔", "쒸빨", "싯발", "싯팔", "싀발", "싀팔",
+    "시발", "씨발", "시팔", "씨팔", "씨빨", "시빨", "슈발", "슈벌", "쉬발", "쉬벌", "씹", "씹할", "씹년", "씹새", "씹창", "씹덕", "좆", "좆같",
+    "좆나", "좆만", "좆밥", "개좆", "개씨발", "개시발", "병신", "빙신", "븅신", "또라이", "지랄", "지랄년", "개새끼", "새끼", "개년", "개놈", "개같",
+    "개소리", "미친놈", "미친년", "미친새", "엿먹", "엿같", "염병", "옘병", "니미럴", "니미", "뻐큐", "빡대가리", "대가리", "호로새끼", "후레자식",
+    "개쌍놈", "쌍놈", "쌍년", "개또라이", "또라이년", "꺼져", "닥쳐", "죽어라", "귀하신", "닭쳐", "존나", "존맛", "존잘", "졸라", "미친", "좃", "개좃",
+    "개죷", "개자식", "개차반", "개쓰레기", "개등신", "개병신", "개지랄", "개잡년", "개걸레", "개십", "개십새", "개십세", "개시키", "개호로", "개쌍년",
+    "병쉰", "병싄", "벵신", "뱅신", "붕신", "븅딱", "븅따", "빙쉰", "븅새끼", "도라이", "똘아이", "떠라이", "돌대가리", "돌머리", "돌아이", "머저리",
+    "등신", "등쉰", "덩신", "덩쉰", "닭대가리", "닭대갈", "새대가리", "쇠대가리", "대갈통", "대갈빡", "뒤져라", "뒈져", "뒈져라", "뒤질래", "뒈질래",
+    "디져라", "디질래", "자살해", "뒤지고싶", "닥처", "닥쵸", "닥춰", "닦처", "닦쳐", "꺼져라", "조낸", "존내", "존만", "존나게", "쌔끼", "쌔키",
+    "쉐끼", "쉑끼", "쉑", "새꺄", "쌔꺄", "쉐꺄", "쌍넘", "쌍뇬", "호로자식", "후레아들", "지랄병", "지랄맞", "미친뇬", "미친련", "시벌", "시블",
+    "시볼", "시불", "시부랄", "시부럴", "시브랄", "시펄", "시뻘", "시뽈", "시뿔", "씨뻘", "씨블", "씨볼", "씨불", "씨부랄", "씨부럴", "씨브랄", "씨펄",
+    "씨뽈", "씨뿔", "씨뱅", "쉬팔", "쉬펄", "쉽발", "쉽팔", "쉽빨", "쉽새", "쉽창", "쉽질", "쉽알", "슈팔", "슈펄", "스발", "스벌", "스팔", "쓰발",
+    "쓰벌", "쓰팔", "쒸발", "쒸벌", "쒸팔", "쒸빨", "싯발", "싯팔", "싀발", "싀팔", "개새기", "개세끼", "개쉐끼", "개쌔끼", "개쉑", "개쉑기", "개새꺄",
+    "개쉐이", "개새이", "쉐기", "쉑년", "쉐이년", "쉐이놈", "개새끼야", "새끼야", "썅놈", "썅년", "개썅", "개썅놈", "개썅년", "좃같", "좆까", "좆꼬",
+    "좆물", "좆판", "좆집", "좆빨", "좆쳐", "씹좆", "씹구멍", "씹빨", "씹탱", "씹떡", "씹질", "씹년아", "지랄하", "지랄떨", "개뿔", "쥐뿔", "개뿔도",
+    "쥐뿔도", "뒤져", "죽어버", "죽고싶", "자살", "쳐먹", "쳐죽", "때려죽", "개노답", "노답년", "개한심", "개멍청", "개바보",
 ]
 KOREAN_SLANG = [
-    "찐따", "찐따새끼", "찐따년", "찐따놈", "꼬라지", "꼴통", "꼴값", "꼴갑",
-    "양아치", "양아치새끼", "인간쓰레기", "인간말종", "똥꼬", "싸이코", "사이코", "버러지",
-    "썩을놈", "썩을년", "잡종새끼",
+    "찐따", "찐따새끼", "찐따년", "찐따놈", "꼬라지", "꼴통", "꼴값", "꼴갑", "양아치", "양아치새끼", "인간쓰레기", "인간말종", "똥꼬", "싸이코", "사이코",
+    "버러지", "썩을놈", "썩을년", "잡종새끼", "노답", "한심", "저능", "저능아", "멍청", "멍청이", "멍충", "멍충이", "멍텅구리", "바보", "찌질", "찌질이",
+    "쫄보", "쫄랑이", "똘추", "똘마니", "쓰레기", "얼간이", "천치", "백치", "왕따", "사기꾼", "관종", "오지랖", "주둥이", "겁쟁이", "겁보", "꼰대",
+    "꼰대충", "꼴좋", "꼴사나", "꼴보기", "허접", "허접새끼", "댕청", "댕청이", "띵신", "띵청", "빡통", "빡통년", "한심충",
 ]
 KOREAN_HATE = [
-    "김치녀", "김치남", "한남충", "한녀충", "메갈", "워마드", "틀딱", "급식충",
-    "맘충", "충청", "짱깨", "쪽바리", "양놈", "흑형", "장애인새끼", "정신병자",
-    "페미년", "페미충", "된장녀", "김치년", "김치충", "메갈년", "메갈충", "워마녀",
-    "틀딱충", "애자년", "애자놈", "애자새끼", "찐빠", "깜둥이", "검둥이", "짱개",
-    "쪽발이", "조센징", "홍어년", "홍어놈", "홍어충", "전라디언", "장애년", "장애놈",
-    "장애충", "일본놈", "일본년",
+    "김치녀", "김치남", "한남충", "한녀충", "메갈", "워마드", "틀딱", "급식충", "맘충", "충청", "짱깨", "쪽바리", "양놈", "흑형", "장애인새끼", "정신병자",
+    "페미년", "페미충", "된장녀", "김치년", "김치충", "메갈년", "메갈충", "워마녀", "틀딱충", "애자년", "애자놈", "애자새끼", "찐빠", "깜둥이", "검둥이",
+    "짱개", "쪽발이", "조센징", "홍어년", "홍어놈", "홍어충", "전라디언", "장애년", "장애놈", "장애충", "일본놈", "일본년", "애자", "여혐", "남혐", "혐오",
+    "인종차별", "성차별", "지역비하", "일베충", "일베년", "경상디언", "백인충", "백인년", "장애인놈", "장애인년", "장애인충", "나치", "히틀러", "니거",
+    "중국놈", "중국년", "깜둥년", "깜둥놈", "검둥년", "검둥놈", "틀딱년", "맘충년",
 ]
 KOREAN_FAMILY = [
-    "어머니", "엄마", "애미", "애비", "엠창", "엠생", "엄창", "느금마",
-    "느금", "느개비", "니엄마", "니엄", "니애미", "니애비", "노애미", "노모",
-    "모친", "부친", "엄빠", "아빠", "아버지", "부모님", "느그엄마", "느그애미",
-    "느그애비", "느그에미", "느그에비", "너거애미", "너거애비", "너거어마이", "너거에미", "너거에비",
-    "뉘미랄", "뉘미럴", "니머럴", "니매럴", "니매랄", "니미랄", "니미롤", "애미년",
-    "애비년", "애미새", "애비새",
+    "어머니", "엄마", "애미", "애비", "엠창", "엠생", "엄창", "느금마", "느금", "느개비", "니엄마", "니엄", "니애미", "니애비", "노애미", "노모",
+    "모친", "부친", "엄빠", "아빠", "아버지", "부모님", "느그엄마", "느그애미", "느그애비", "느그에미", "느그에비", "너거애미", "너거애비", "너거어마이",
+    "너거에미", "너거에비", "뉘미랄", "뉘미럴", "니머럴", "니매럴", "니매랄", "니미랄", "니미롤", "애미년", "애비년", "애미새", "애비새", "어머님", "할머니",
+    "할아버지", "느그", "니애", "너엄", "너애", "느그아버지", "느그아빠", "느그어머니", "느그엄", "느그애", "느금엄마", "느금아비", "어머니없", "엄마없",
+    "애비없", "애미없", "애미뒤", "애비뒤", "엄마뒤", "어머니뒤", "호로", "후레", "패드립", "니엄빠", "니애비년", "니애미년", "느그부모", "애미충", "애비충",
+    "엄마충", "아빠충", "어머니충", "엄빠충", "애창년", "애창놈",
 ]
 FAMILY_PREFIXES = [
-    "누구", "니네", "너네", "너희", "느그", "너거", "니", "네",
-    "쟤", "걔", "그놈", "이놈",
+    "누구", "니네", "너네", "너희", "느그", "너거", "느금", "너엄", "너애", "니애", "니엄", "니", "네", "쟤", "걔", "그놈", "이놈",
 ]
 FAMILY_TARGETS = [
-    "어머니", "엄마", "애미", "애비", "모친", "부친", "아빠", "아버지",
-    "부모",
+    "어머니", "어머님", "엄마", "애미", "애비", "아비", "에미", "에비", "어미", "아버지", "아빠", "모친", "부친", "부모", "가족", "할매", "할배",
+    "할머니", "할아버지", "누나", "형", "동생",
 ]
 KOREAN_SEXUAL = [
-    "섹스", "섹쓰", "섹쑤", "섹녀", "섹걸", "섹기", "섹끼", "섹보지",
-    "섹파트너", "섹하자", "섹하장", "섹티쉬", "섹남", "섹마", "섹수", "야애니",
-    "야설", "음란", "음란물", "음담패설", "포르노", "뽀르노", "뻐르노", "헨타이",
-    "성인물", "성인방송", "성인용품", "성욕", "성폭행", "성폭력", "성관계", "성경험",
-    "성체위", "강간", "윤간", "근친", "근친상간", "수간섹스", "스와핑", "난교",
-    "매춘", "사창가", "룸섹스", "조건만남", "성매매", "원조교제", "몸파는", "몸파라",
-    "창녀", "창부", "갈보", "잡년", "걸레년", "화냥년", "계집년", "암캐",
-    "변태", "변녀", "변섹", "색녀", "색마", "색걸", "색골", "색귀",
-    "색뀌", "보쥐", "뽀지", "뽀쥐", "보오지", "뽀져", "보져", "자쥐",
-    "딸딸이", "딸따리", "딸치", "딸순이", "딸녀", "자위행위", "자위질", "자위기구",
-    "사까시", "사까쉬", "사카시", "사카씨", "빠구리", "빠꾸리", "빠구뤼", "젖탱이",
-    "젖탱", "가슴빨아", "가슴핥아", "가슴빨어", "가슴만져", "몰카", "오나홀", "펠라치오",
-    "커닐링구스", "오르가즘", "로리타", "로리콘", "쇼타콘", "로리물", "핸드잡", "풋잡",
-    "누드사진", "누드화보", "알몸사진", "개보지", "니조개", "쌍보지", "백보지", "굿보지",
-    "보지털", "자지털",
+    "섹스", "섹쓰", "섹쑤", "섹녀", "섹걸", "섹기", "섹끼", "섹보지", "섹파트너", "섹하자", "섹하장", "섹티쉬", "섹남", "섹마", "섹수", "야애니",
+    "야설", "음란", "음란물", "음담패설", "포르노", "뽀르노", "뻐르노", "헨타이", "성인물", "성인방송", "성인용품", "성욕", "성폭행", "성폭력", "성관계",
+    "성경험", "성체위", "강간", "윤간", "근친", "근친상간", "수간섹스", "스와핑", "난교", "매춘", "사창가", "룸섹스", "조건만남", "성매매", "원조교제",
+    "몸파는", "몸파라", "창녀", "창부", "갈보", "잡년", "걸레년", "화냥년", "계집년", "암캐", "변태", "변녀", "변섹", "색녀", "색마", "색걸", "색골",
+    "색귀", "색뀌", "보쥐", "뽀지", "뽀쥐", "보오지", "뽀져", "보져", "자쥐", "딸딸이", "딸따리", "딸치", "딸순이", "딸녀", "자위행위", "자위질",
+    "자위기구", "사까시", "사까쉬", "사카시", "사카씨", "빠구리", "빠꾸리", "빠구뤼", "젖탱이", "젖탱", "가슴빨아", "가슴핥아", "가슴빨어", "가슴만져", "몰카",
+    "오나홀", "펠라치오", "커닐링구스", "오르가즘", "로리타", "로리콘", "쇼타콘", "로리물", "핸드잡", "풋잡", "누드사진", "누드화보", "알몸사진", "개보지",
+    "니조개", "쌍보지", "백보지", "굿보지", "보지털", "자지털", "야한", "야한사진", "야한영상", "애널섹스", "펠라", "커닐", "리벤지포르노", "불법촬영",
+    "딥페이크", "성희롱", "성추행", "성고문", "성인영상", "성인사이트", "성인웹툰", "성인만화", "성인잡지", "야외노출", "노출증", "음란행위", "공공장소성행위",
+    "성기노출", "섹스하자", "섹스영상", "섹스사진", "야동사이트", "야동사진",
 ]
 # 짧거나 일상 단어와 겹치기 쉬운 항목은 '단어 경계(토큰 시작/끝)'에서만 차단한다.
 BOUNDARY_TERMS = [
-    ("보지", "sexual"),
-    ("자지", "sexual"),
-    ("후장", "sexual"),
-    ("거유", "sexual"),
-    ("빈유", "sexual"),
-    ("야동", "sexual"),
-    ("색스", "sexual"),
-    ("색쓰", "sexual"),
-    ("새키", "profanity"),
-    ("새킈", "profanity"),
-    ("상년", "profanity"),
-    ("상놈", "profanity"),
-    ("니어미", "family"),
-    ("니에미", "family"),
-    ("니에비", "family"),
-    ("폐급", "slang"),
-    ("존예", "slang"),
-    ("존멋", "slang"),
-    ("존좋", "slang"),
-    ("존못", "slang"),
-    ("존웃", "slang"),
+    ("보지", "sexual"), ("자지", "sexual"), ("후장", "sexual"), ("거유", "sexual"), ("빈유", "sexual"), ("야동", "sexual"),
+    ("색스", "sexual"), ("색쓰", "sexual"), ("새키", "profanity"), ("새킈", "profanity"), ("상년", "profanity"),
+    ("상놈", "profanity"), ("니어미", "family"), ("니에미", "family"), ("니에비", "family"), ("폐급", "slang"),
+    ("존예", "slang"), ("존멋", "slang"), ("존좋", "slang"), ("존못", "slang"), ("존웃", "slang"), ("누나", "family"),
+    ("동생", "family"), ("가족", "family"), ("부모", "family"), ("할매", "family"), ("할배", "family"), ("조부", "family"),
+    ("조모", "family"), ("아비", "family"), ("어미", "family"), ("고아", "family"), ("고모", "family"), ("형제", "family"),
+    ("자매", "family"), ("삼촌", "family"), ("형아", "family"), ("형님", "family"), ("호구", "slang"), ("자위", "sexual"),
+    ("야사", "sexual"), ("걸레", "sexual"),
+]
+# 한두 글자라 일반 단어 내부에 우연히 들어가기 쉬운 항목은 '토큰 전체 정확 일치'에서만 차단한다.
+EXACT_TERMS = [
+    ("형", "family"), ("이모", "family"), ("에미", "family"), ("에비", "family"), ("애창", "family"), ("한남", "hate"),
+    ("한녀", "hate"), ("야스", "sexual"), ("애널", "sexual"), ("로리", "sexual"),
+]
+# 숫자가 포함된 금칙어 (숫자를 보존한 압축 채널에서 검사)
+DIGIT_TERMS = [
+    ("19금", "sexual"), ("18금", "sexual"),
 ]
 # 정상 단어 안에 우연히 겹치는 경우를 제거할 허용 표현 (매칭 전에 삭제)
 SAFE_WORDS = [
-    "노모드", "시발점", "보지마", "보지않", "보지못", "보지도", "자지러", "자지않",
-    "자지못", "자지마", "섹션", "섹터", "등신대", "애자일", "폐급수", "수간호사",
-    "유모차",
+    "노모드", "시발점", "보지마", "보지않", "보지못", "보지도", "자지러", "자지않", "자지못", "자지마", "섹션", "섹터", "등신대", "애자일", "폐급수",
+    "수간호사", "유모차",
 ]
 JAMO_BLOCKED = [
-    "ㄴㄱㅁ", "ㄴㄱㅂ", "ㄴㅇㅁ", "ㄱㅅㄲ", "ㅅㅂ", "ㅆㅂ", "ㅅㅍ", "ㅆㅍ",
-    "ㅂㅅ", "ㅈㄹ", "ㅅㄲ", "ㅈㄴ", "ㅈ같", "ㄲㅈ", "ㅇㅊ", "ㅇㅅ",
-    "ㅇㅁ", "ㅄ", "ㅆㅅ", "ㄴㅁ", "ㅁㅊ", "ㅅㅅ", "ㅂㅈ", "ㅈㅈ",
+    "ㄴㄱㅁ", "ㄴㄱㅂ", "ㄴㅇㅁ", "ㄱㅅㄲ", "ㅅㅂ", "ㅆㅂ", "ㅅㅍ", "ㅆㅍ", "ㅂㅅ", "ㅈㄹ", "ㅅㄲ", "ㅈㄴ", "ㅈ같", "ㄲㅈ", "ㅇㅊ", "ㅇㅅ", "ㅇㅁ",
+    "ㅄ", "ㅆㅅ", "ㄴㅁ", "ㅁㅊ", "ㅅㅅ", "ㅂㅈ", "ㅈㅈ", "ㅁㅊㄴ", "ㅅㅂㄴ", "ㅅㅂㄹ", "ㅆㅂㄴ", "ㅆㅂㄹ", "ㅈㄹㅂ", "ㅂㅅㄴ", "ㅂㅅㄹ", "ㅁㅊㅅㄲ",
+    "ㅈㄴㅅㄲ", "ㄱㅅㄲㅇ", "ㅅㅂㅅㄲ", "ㅆㅂㅅㄲ",
 ]
-# 음절 + 자모 약어가 섞인 우회 표기 (섹ㅅ, 보ㅈ, 자ㅈ)
+# 음절 + 자모 약어가 섞인 우회 표기 (섹ㅅ, 보ㅈ, 자ㅈ, ㅅ발)
 MIXED_BLOCKED = [
-    ("섹ㅅ", "sexual"),
-    ("섹ㅆ", "sexual"),
-    ("보ㅈ", "sexual"),
-    ("자ㅈ", "sexual"),
+    ("섹ㅅ", "sexual"), ("섹ㅆ", "sexual"), ("보ㅈ", "sexual"), ("자ㅈ", "sexual"), ("ㅅ발", "profanity"),
+    ("ㅆ발", "profanity"), ("ㅅ빨", "profanity"), ("ㅆ빨", "profanity"), ("씨ㅂ", "profanity"), ("시ㅂ", "profanity"),
+    ("좃ㅈ", "sexual"), ("ㅈ같", "profanity"),
 ]
 # 영문 비속어·성적 표현·혐오 표현·한국어 로마자 표기 — 토큰 정확 일치 + 2개 이상 토큰 결합 시 경계 가로지르기만 허용
 ENGLISH_WORDS = [
-    "fuck", "fucking", "fucker", "fucked", "motherfucker", "motherfuck", "fck", "fuk",
-    "shit", "shitty", "bullshit", "shithole", "bitch", "bitches", "bitching", "sonofabitch",
-    "bastard", "bastards", "asshole", "assholes", "dumbass", "jackass", "dick", "dickhead",
-    "cock", "cunt", "pussy", "whore", "slut", "twat", "wanker", "bollocks",
-    "prick", "nigger", "nigga", "niggers", "faggot", "fag", "fags", "retard",
-    "retarded", "porn", "rape", "nazi", "hitler", "kkk", "sexy", "sex",
-    "boobs", "penis", "vagina", "fucks", "fuckers", "fuckin", "fukin", "fuks",
-    "fuking", "fcking", "fcuk", "fcuking", "phuck", "fux", "motherfuckers", "motherfucking",
-    "clusterfuck", "fuckface", "fuckhead", "fuckboy", "fuckwit", "fucktard", "fucktards", "fuckstick",
-    "fuckoff", "fuckyou", "fucku", "fuckme", "fuckall", "fuckery", "shits", "shittier",
+    "fuck", "fucking", "fucker", "fucked", "motherfucker", "motherfuck", "fck", "fuk", "shit", "shitty",
+    "bullshit", "shithole", "bitch", "bitches", "bitching", "sonofabitch", "bastard", "bastards", "asshole",
+    "assholes", "dumbass", "jackass", "dick", "dickhead", "cock", "cunt", "pussy", "whore", "slut", "twat",
+    "wanker", "bollocks", "prick", "nigger", "nigga", "niggers", "faggot", "fag", "fags", "retard", "retarded",
+    "porn", "rape", "nazi", "hitler", "kkk", "sexy", "sex", "boobs", "penis", "vagina", "fucks", "fuckers",
+    "fuckin", "fukin", "fuks", "fuking", "fcking", "fcuk", "fcuking", "phuck", "fux", "motherfuckers",
+    "motherfucking", "clusterfuck", "fuckface", "fuckhead", "fuckboy", "fuckwit", "fucktard", "fucktards",
+    "fuckstick", "fuckoff", "fuckyou", "fucku", "fuckme", "fuckall", "fuckery", "shits", "shittier",
     "shittest", "shithead", "shitheads", "shitface", "shitbag", "shitbags", "shitholes", "shitting",
     "bullshitting", "bullshitter", "horseshit", "dipshit", "dipshits", "batshit", "apeshit", "pieceofshit",
-    "shitstain", "shitlord", "bitchy", "bitched", "bitchass", "bitchface", "sonofabitches", "bitchslap",
-    "ass", "asses", "arse", "arses", "arsehole", "arseholes", "asshat", "asshats",
-    "asswipe", "asswipes", "asslick", "asslicker", "assfuck", "assfucker", "assclown", "asscrack",
-    "assmunch", "smartass", "dumbasses", "jackasses", "fatass", "hardass", "lardass", "kissass",
-    "dicks", "dickheads", "dickface", "dickwad", "dickweed", "dickhole", "dickless", "bigdick",
-    "cockhead", "cocks", "cocksucker", "cocksuckers", "cockface", "cockbite", "blackcock", "bigcock",
-    "dildo", "dildos", "schlong", "pricks", "prickface", "twats", "twatface", "wank",
-    "wanks", "wanking", "wankers", "knobhead", "bellend", "bollock", "cunts", "cuntface",
-    "cunthead", "cuntlicker", "cuntshit", "pussies", "pussylicker", "pussylover", "pussyfucker", "pussydestroyer",
-    "whorehouse", "whores", "whoring", "sluts", "slutty", "slutting", "slutbag", "twatwaffle",
-    "skank", "skanks", "skanky", "sexual", "sexually", "sexuality", "sexcam", "sexting",
-    "sext", "sexts", "sexo", "sexgod", "sextoy", "sextoys", "sexshop", "sexvideo",
-    "sexvideos", "sexporn", "porno", "pornography", "pornhub", "pornstar", "pornstars", "pornographic",
-    "nsfw", "xxx", "hentai", "ecchi", "yaoi", "yiff", "yiffy", "fap",
-    "faps", "fapping", "fapped", "fapper", "fappers", "cum", "cums", "cumming",
-    "cumshot", "cumshots", "cumslut", "cumdump", "cumstain", "cumface", "cumdumpster", "jizz",
-    "jizzes", "jizzed", "orgasm", "orgasms", "orgasmic", "masturbate", "masturbates", "masturbating",
-    "masturbation", "masturbator", "blowjob", "blowjobs", "handjob", "handjobs", "footjob", "rimjob",
-    "rimjobs", "deepthroat", "threesome", "foursome", "gangbang", "gangbangs", "gangrape", "rapes",
-    "raped", "raping", "rapist", "rapists", "molest", "molester", "molested", "incest",
-    "pedophile", "pedophilia", "paedophile", "pedophiles", "pedo", "pedos", "lolicon", "shotacon",
-    "bdsm", "bondage", "fetish", "fetishes", "swinger", "swingers", "orgy", "orgies",
-    "creampie", "creampies", "bukkake", "fellatio", "cunnilingus", "anilingus", "anal", "anus",
-    "semen", "sperm", "horny", "hornier", "nude", "nudes", "nudity", "doggystyle",
-    "milf", "milfs", "bbw", "gilf", "dilf", "clit", "clits", "clitoris",
-    "vulva", "vulvas", "labia", "nipple", "nipples", "boob", "boobies", "booby",
-    "tits", "titties", "titty", "tittie", "bigtits", "bigboobs", "areola", "areolae",
-    "ballsack", "ballsacks", "shemale", "shemales", "tranny", "trannies", "futanari", "pegging",
-    "rimming", "sodomy", "sodomize", "bestiality", "zoophilia", "necrophilia", "niggas", "nigglet",
-    "nigglets", "faggots", "faggotry", "fagot", "fagots", "retards", "retardedly", "retarding",
-    "trannies", "dyke", "dykes", "kike", "kikes", "spic", "spics", "chink",
-    "chinks", "wetback", "wetbacks", "beaner", "beaners", "coon", "coons", "darkie",
-    "darkies", "towelhead", "towelheads", "raghead", "ragheads", "honky", "honkies", "gook",
-    "gooks", "paki", "pakis", "spaz", "spazz", "spastic", "mongoloid", "mongoloids",
-    "neonazi", "neonazis", "nazis", "swastika", "whitepower", "whitesupremacy", "heilhitler", "kys",
-    "sibal", "sipal", "ssibal", "ssipal", "shibal", "siball", "sibalnom", "byungsin",
-    "byeongsin", "byungshin", "byeongshin", "jiral", "jirall", "jiralnom", "jotgat", "jot",
-    "jotna", "jonna", "jondda", "gaesaekki", "gaesekki", "gaeseggi", "gaesakki", "gyesaekki",
-    "aemi", "eomma", "appa", "ssibalnom",
+    "shitstain", "shitlord", "bitchy", "bitched", "bitchass", "bitchface", "sonofabitches", "bitchslap", "ass",
+    "asses", "arse", "arses", "arsehole", "arseholes", "asshat", "asshats", "asswipe", "asswipes", "asslick",
+    "asslicker", "assfuck", "assfucker", "assclown", "asscrack", "assmunch", "smartass", "dumbasses",
+    "jackasses", "fatass", "hardass", "lardass", "kissass", "dicks", "dickheads", "dickface", "dickwad",
+    "dickweed", "dickhole", "dickless", "bigdick", "cockhead", "cocks", "cocksucker", "cocksuckers",
+    "cockface", "cockbite", "blackcock", "bigcock", "dildo", "dildos", "schlong", "pricks", "prickface",
+    "twats", "twatface", "wank", "wanks", "wanking", "wankers", "knobhead", "bellend", "bollock", "cunts",
+    "cuntface", "cunthead", "cuntlicker", "cuntshit", "pussies", "pussylicker", "pussylover", "pussyfucker",
+    "pussydestroyer", "whorehouse", "whores", "whoring", "sluts", "slutty", "slutting", "slutbag",
+    "twatwaffle", "skank", "skanks", "skanky", "sexual", "sexually", "sexuality", "sexcam", "sexting", "sext",
+    "sexts", "sexo", "sexgod", "sextoy", "sextoys", "sexshop", "sexvideo", "sexvideos", "sexporn", "porno",
+    "pornography", "pornhub", "pornstar", "pornstars", "pornographic", "nsfw", "xxx", "hentai", "ecchi",
+    "yaoi", "yiff", "yiffy", "fap", "faps", "fapping", "fapped", "fapper", "fappers", "cum", "cums", "cumming",
+    "cumshot", "cumshots", "cumslut", "cumdump", "cumstain", "cumface", "cumdumpster", "jizz", "jizzes",
+    "jizzed", "orgasm", "orgasms", "orgasmic", "masturbate", "masturbates", "masturbating", "masturbation",
+    "masturbator", "blowjob", "blowjobs", "handjob", "handjobs", "footjob", "rimjob", "rimjobs", "deepthroat",
+    "threesome", "foursome", "gangbang", "gangbangs", "gangrape", "rapes", "raped", "raping", "rapist",
+    "rapists", "molest", "molester", "molested", "incest", "pedophile", "pedophilia", "paedophile",
+    "pedophiles", "pedo", "pedos", "lolicon", "shotacon", "bdsm", "bondage", "fetish", "fetishes", "swinger",
+    "swingers", "orgy", "orgies", "creampie", "creampies", "bukkake", "fellatio", "cunnilingus", "anilingus",
+    "anal", "anus", "semen", "sperm", "horny", "hornier", "nude", "nudes", "nudity", "doggystyle", "milf",
+    "milfs", "bbw", "gilf", "dilf", "clit", "clits", "clitoris", "vulva", "vulvas", "labia", "nipple",
+    "nipples", "boob", "boobies", "booby", "tits", "titties", "titty", "tittie", "bigtits", "bigboobs",
+    "areola", "areolae", "ballsack", "ballsacks", "shemale", "shemales", "tranny", "trannies", "futanari",
+    "pegging", "rimming", "sodomy", "sodomize", "bestiality", "zoophilia", "necrophilia", "niggas", "nigglet",
+    "nigglets", "faggots", "faggotry", "fagot", "fagots", "retards", "retardedly", "retarding", "trannies",
+    "dyke", "dykes", "kike", "kikes", "spic", "spics", "chink", "chinks", "wetback", "wetbacks", "beaner",
+    "beaners", "coon", "coons", "darkie", "darkies", "towelhead", "towelheads", "raghead", "ragheads", "honky",
+    "honkies", "gook", "gooks", "paki", "pakis", "spaz", "spazz", "spastic", "mongoloid", "mongoloids",
+    "neonazi", "neonazis", "nazis", "swastika", "whitepower", "whitesupremacy", "heilhitler", "kys", "sibal",
+    "sipal", "ssibal", "ssipal", "shibal", "siball", "sibalnom", "byungsin", "byeongsin", "byungshin",
+    "byeongshin", "jiral", "jirall", "jiralnom", "jotgat", "jot", "jotna", "jonna", "jondda", "gaesaekki",
+    "gaesekki", "gaeseggi", "gaesakki", "gyesaekki", "aemi", "eomma", "appa", "ssibalnom", "fack", "facking",
+    "facker", "fackers", "fucknut", "fucknuts", "fuckstain", "fuckstains", "fuckholes", "fuckwad", "fuckwits",
+    "fuckup", "fuckups", "fuckshit", "fuckers", "fuckface", "bullcrap", "crap", "crappy", "crapper", "biatch",
+    "biatches", "damn", "damned", "goddamn", "goddamned", "idiot", "idiots", "idiotic", "idiotically", "moron",
+    "morons", "moronic", "stupid", "stupider", "stupidest", "stupidity", "dumb", "dumber", "dumbest", "loser",
+    "losers", "dork", "dorks", "dorky", "noob", "noobs", "noobish", "suck", "sucks", "sucked", "sucker",
+    "suckers", "suckmy", "suckme", "suckit", "scum", "scumbag", "scumbags", "wtf", "stfu", "gtfo",
+    "killyourself", "killyourselves", "bimbo", "bimbos", "boner", "boners", "thot", "thots", "cuck", "cucks",
+    "incel", "incels", "paedo", "paedos", "loli", "lolis", "shota", "shotas", "jerkoff", "jackoff", "titjob",
+    "titfuck", "onlyfans", "kraut", "krauts", "wop", "wops", "dago", "dagos", "guido", "guidos", "whitetrash",
+    "aebi", "nimiral", "nimir", "nimilal", "neogeum", "neogeumma", "neogeur", "gaejot", "ssibaru", "sibaru",
+    "sibarnom", "jiralnom", "ssibalnyun", "gaenyeon", "appaya",
 ]
 ENGLISH_CROSS_MIN_LEN = 3
 _CHOSEONG = list("ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ")
@@ -359,12 +341,48 @@ _JUNGSEONG = list("ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢ�
 _JONGSEONG = ["", "ㄱ", "ㄲ", "ㄳ", "ㄴ", "ㄵ", "ㄶ", "ㄷ", "ㄹ", "ㄺ", "ㄻ", "ㄼ", "ㄽ", "ㄾ", "ㄿ", "ㅀ", "ㅁ", "ㅂ", "ㅄ", "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"]
 _INVISIBLE_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff\u00ad\u180e]")
 _HANGUL_JAMO_RE = re.compile(r"[가-힣ㄱ-ㅎㅏ-ㅣ]")
-# 두벌식 키보드로 한글을 영문 자판에 잘못 친 경우 (예: tlqkf → 시발)
+_HANGUL_JAMO_CLASS = r"[가-힣ㄱ-ㅎㅏ-ㅣ]"
+# NFKC 가 호환 겹받침(ㅄ·ㄳ·ㄵ …)을 고립 자모(U+1121 등)로 바꿔 버리는 것을 되돌리는 역방향 표
+_JONGSEONG_NFKC_BACKMAP = {}
+for _j in _JONGSEONG:
+    if len(_j) == 1:
+        _nk = unicodedata.normalize("NFKC", _j)
+        if len(_nk) == 1:
+            _JONGSEONG_NFKC_BACKMAP[ord(_nk)] = _j
+# 두벌식 키보드로 한글을 영문 자판에 잘못 친 경우 (예: tlqkf → 시발, djajsl → 어머니)
 _QWERTY_TO_JAMO = {
     "q": "ㅂ", "w": "ㅈ", "e": "ㄷ", "r": "ㄱ", "t": "ㅅ", "y": "ㅛ", "u": "ㅕ", "i": "ㅑ", "o": "ㅐ", "p": "ㅔ",
     "a": "ㅁ", "s": "ㄴ", "d": "ㅇ", "f": "ㄹ", "g": "ㅎ", "h": "ㅗ", "j": "ㅓ", "k": "ㅏ", "l": "ㅣ",
     "z": "ㅋ", "x": "ㅌ", "c": "ㅊ", "v": "ㅍ", "b": "ㅠ", "n": "ㅜ", "m": "ㅡ",
 }
+# 키릴·그리스 등 유사 문자(호모글리프)를 라틴 소문자로 접는다 (оh비 → oh비 → 애비)
+_HOMOGLYPH_MAP = {
+    "а": "a", "в": "b", "е": "e", "ё": "e", "к": "k", "м": "m", "н": "h", "о": "o", "р": "p",
+    "с": "c", "т": "t", "у": "y", "х": "x", "ѕ": "s", "і": "i", "ї": "i", "ј": "j", "ԁ": "d",
+    "ԛ": "q", "ԝ": "w", "ѡ": "w", "һ": "h", "ӏ": "l", "и": "u", "п": "n", "г": "r", "б": "b",
+    "α": "a", "β": "b", "γ": "y", "δ": "d", "ε": "e", "ζ": "z", "η": "n", "θ": "o", "ι": "i",
+    "κ": "k", "λ": "n", "μ": "m", "ν": "v", "ξ": "e", "ο": "o", "π": "p", "ρ": "p", "σ": "s",
+    "ς": "s", "τ": "t", "υ": "u", "φ": "f", "χ": "x", "ψ": "y", "ω": "w",
+}
+
+
+def _fold_homoglyphs(text):
+    return "".join(_HOMOGLYPH_MAP.get(ch, ch) for ch in text)
+
+
+def _fold_mixed_obfuscation(text):
+    """한영·숫자·시각/음가 결합 우회를 한글 음가로 접는다.
+    OH/oh/0H/o1/oㅣ/oㅐ/oㅔ → 애 (OH비 → 애비, OH미 → 애미), ae → 애,
+    엄m → 엄마, 어m니 → 어머니, 애b/애p → 애비, 병s → 병신.
+    이 채널은 한글 목록 검사에만 쓰므로 ohio·ohm·echo·john 같은 정상 영문은 통과한다."""
+    out = text.lower()
+    out = re.sub(r"[o0][h1ㅣㅐㅔ]", "애", out)
+    out = out.replace("ae", "애")
+    out = out.replace("엄m", "엄마")
+    out = out.replace("어m", "어머")
+    out = re.sub(r"애[bp]", "애비", out)
+    out = out.replace("병s", "병신")
+    return out
 
 
 def _restore_compat_jamo(text):
@@ -373,6 +391,8 @@ def _restore_compat_jamo(text):
         cp = ord(ch)
         if 0x1100 <= cp <= 0x1112:
             out.append(_CHOSEONG[cp - 0x1100])
+        elif 0x1113 <= cp <= 0x115F:
+            out.append(_JONGSEONG_NFKC_BACKMAP.get(cp, ch))
         elif 0x1161 <= cp <= 0x1175:
             out.append(_JUNGSEONG[cp - 0x1161])
         elif 0x11A8 <= cp <= 0x11C2:
@@ -442,6 +462,13 @@ def _leet_to_letters(text):
     return text
 
 
+def _leet_alt(text):
+    """보조 leet 복원: 1을 l 로도 읽는다 (s1ut → slut)."""
+    for a, b in (("0", "o"), ("1", "l"), ("3", "e"), ("4", "a"), ("5", "s"), ("7", "t"), ("8", "b"), ("9", "g"), ("@", "a"), ("$", "s"), ("!", "i"), ("€", "e")):
+        text = text.replace(a, b)
+    return text
+
+
 def _strip_safe_words(text):
     out = text
     for safe in SAFE_WORDS:
@@ -451,12 +478,12 @@ def _strip_safe_words(text):
 
 
 def _qwerty_to_hangul(text):
-    mapped = []
-    for ch in text:
-        jamo = _QWERTY_TO_JAMO.get(ch)
-        if jamo:
-            mapped.append(jamo)
-    return _compose_jamo("".join(mapped))
+    runs = re.findall(r"[a-z]+", text)
+    out = []
+    for run in runs:
+        mapped = "".join(_QWERTY_TO_JAMO.get(ch, "") for ch in run)
+        out.append(_compose_jamo(mapped))
+    return " ".join(out)
 
 
 def _loose_strip_safe_words(text):
@@ -508,18 +535,28 @@ def _korean_candidates_from(cleaned):
 
 
 def detect_profanity(value):
-    """서버 이름·MOTD 비속어/은어/성적 표현/혐오·가족 지칭(패드립) 감지."""
+    """서버 이름·MOTD·링크 이름 비속어/은어/성적 표현/혐오·가족 지칭(패드립) 감지 (v2)."""
     raw = "" if value is None else str(value)
     if not raw.strip():
         return {"blocked": False, "matches": [], "reason": None}
-    cleaned = _compose_jamo(_INVISIBLE_RE.sub("", _restore_compat_jamo(unicodedata.normalize("NFKC", raw)).lower()))
-    # 우회 표기용: ^/人 → ㅅ, |/1 → ㅣ (ㅅ|발, ㅆ1발, ㅅ1발 같은 우회)
-    cleaned_evasion = _compose_jamo(
-        cleaned.replace("^", "ㅅ").replace("人", "ㅅ").replace("|", "ㅣ").replace("1", "ㅣ")
+    # 0) NFKC · 제로폭 제거 · 소문자 · 호모글리프 접기 → 호환 자모 복원 → 음절 조합
+    normalized = _fold_homoglyphs(_INVISIBLE_RE.sub("", unicodedata.normalize("NFKC", raw)).lower())
+    cleaned = _compose_jamo(_restore_compat_jamo(normalized))
+    # 우회 표기용: ^/人 → ㅅ, |/1/!/l/i(한글 사이) → ㅣ, r(한글 사이) → ㅏ
+    evasion = (
+        cleaned.replace("^", "ㅅ").replace("人", "ㅅ")
+        .replace("|", "ㅣ").replace("1", "ㅣ").replace("!", "ㅣ")
     )
-    # 자모·음절 사이 공백/기호를 모두 붙여 다시 조합 (ㅅ ㅣ ㅂ ㅏ ㄹ → 시발)
+    evasion = re.sub(r"(?<=[가-힣ㄱ-ㅎㅏ-ㅣ])[li](?=[가-힣ㄱ-ㅎㅏ-ㅣ])", "ㅣ", evasion)
+    evasion = re.sub(r"(?<=[가-힣ㄱ-ㅎㅏ-ㅣ])r(?=[가-힣ㄱ-ㅎㅏ-ㅣ])", "ㅏ", evasion)
+    cleaned_evasion = _compose_jamo(evasion)
+    # 자모·음절 사이 공백/기호를 모두 붙여 다시 조합 (ㅅ ㅣ ㅂ ㅏ ㄹ → 시발, 어 머 니 → 어머니)
     cleaned_tight = _compose_jamo(re.sub(r"[^가-힣ㄱ-ㅎㅏ-ㅣ]", "", cleaned_evasion))
-    # 두벌식 영문 타자 우회 (tlqkf → 시발) — 음절 검사에만 사용
+    # 한영·숫자 결합 우회 채널 (OH비 → 애비, ae미 → 애미, 엄M → 엄마, 애B → 애비)
+    mixed_compact_source = re.sub(r"[^가-힣ㄱ-ㅎㅏ-ㅣa-z0-9]", "", cleaned_evasion)
+    mixed_folded = _fold_mixed_obfuscation(cleaned_evasion)
+    mixed_compact_folded = _fold_mixed_obfuscation(mixed_compact_source)
+    # 두벌식 영문 타자 우회 (tlqkf → 시발, djajsl → 어머니) — 음절 검사에만 사용
     qwerty_hangul = _qwerty_to_hangul(cleaned)
 
     matches = []
@@ -532,15 +569,21 @@ def detect_profanity(value):
             matches.append({"term": term, "category": category})
 
     # 1) 초성/자모 우회 (완성된 한글 음절 제외)
-    for source in _unique([cleaned, cleaned_evasion, cleaned_tight]):
+    for source in _unique([cleaned, cleaned_evasion, cleaned_tight, mixed_compact_folded]):
         for run in re.findall(r"[ㄱ-ㅎ]+", source):
             collapsed = _collapse_repeats(run)
             for bad in JAMO_BLOCKED:
                 if bad in run or bad in collapsed:
                     add(bad, "jamo")
 
-    # 2) 한글 정규화 문자열
-    hangul_candidates = _unique(_korean_candidates_from(cleaned) + _korean_candidates_from(cleaned_evasion) + _korean_candidates_from(cleaned_tight))
+    # 2) 한글 정규화 후보 문자열: 원문/우회/공백제거/한영결합
+    hangul_candidates = _unique(
+        _korean_candidates_from(cleaned)
+        + _korean_candidates_from(cleaned_evasion)
+        + _korean_candidates_from(cleaned_tight)
+        + _korean_candidates_from(mixed_folded)
+        + _korean_candidates_from(mixed_compact_folded)
+    )
 
     def check_list(words, category, candidates):
         for term in words:
@@ -555,8 +598,21 @@ def detect_profanity(value):
     check_list(KOREAN_FAMILY, "family", hangul_candidates)
     check_list(KOREAN_SEXUAL, "sexual", hangul_candidates)
 
+    # 2-a) 숫자를 보존한 압축 채널 (19금 · 19 금 같은 표기)
+    compact_sources = _unique([
+        re.sub(r"[^가-힣ㄱ-ㅎㅏ-ㅣa-z0-9]", "", cleaned),
+        mixed_compact_source,
+        mixed_compact_folded,
+    ])
+    for term, category in DIGIT_TERMS:
+        if any(term in s for s in compact_sources):
+            add(term, category)
+
     # 2-b) 두벌식 영문 타자 우회 후보 (음절 목록만 검사)
-    qwerty_candidates = _unique(_korean_candidates_from(qwerty_hangul))
+    qwerty_candidates = _unique(
+        _korean_candidates_from(qwerty_hangul)
+        + _korean_candidates_from(_fold_mixed_obfuscation(qwerty_hangul))
+    )
     if qwerty_candidates:
         check_list(KOREAN_PROFANITY, "profanity", qwerty_candidates)
         check_list(KOREAN_SLANG, "slang", qwerty_candidates)
@@ -564,10 +620,11 @@ def detect_profanity(value):
         check_list(KOREAN_FAMILY, "family", qwerty_candidates)
         check_list(KOREAN_SEXUAL, "sexual", qwerty_candidates)
 
-    # 2-c) 경계 제한 항목 (보지·자지·후장·야동 등): 한글 토큰의 시작 또는 끝에서만 차단
-    has_hangul = bool(re.search(r"[가-힣ㄱ-ㅎㅏ-ㅣ]", cleaned))
+    # 2-c) 경계 제한 항목 (보지·자지·후장·야동·누나·가족·형제 등): 한글 토큰의 시작 또는 끝에서만 차단
+    has_hangul = bool(_HANGUL_JAMO_RE.search(cleaned))
     boundary_tokens = _unique(
         _boundary_tokens_from(cleaned) + _boundary_tokens_from(cleaned_evasion)
+        + _boundary_tokens_from(cleaned_tight) + _boundary_tokens_from(mixed_compact_folded)
         + ([] if has_hangul else _boundary_tokens_from(qwerty_hangul))
     )
     for token in boundary_tokens:
@@ -576,9 +633,13 @@ def detect_profanity(value):
         for term, category in BOUNDARY_TERMS:
             if token.startswith(term) or token.endswith(term):
                 add(term, category)
+        # 2-c-2) 정확 일치 전용 항목 (형·이모·에미·에비·애창·한남·한녀·야스·애널·로리)
+        for term, category in EXACT_TERMS:
+            if token == term:
+                add(term, category)
 
-    # 2-d) 음절 + 자모 약어 혼합 우회 (섹ㅅ, 보ㅈ, 자ㅈ)
-    for source in _unique([cleaned_evasion, qwerty_hangul]):
+    # 2-d) 음절 + 자모 약어 혼합 우회 (섹ㅅ, 보ㅈ, 자ㅈ, ㅅ발, ㅆ발)
+    for source in _unique([cleaned_evasion, cleaned_tight, qwerty_hangul, mixed_folded, mixed_compact_folded]):
         mixed = _collapse_repeats(re.sub(r"[^가-힣ㄱ-ㅎㅏ-ㅣ]", "", source))
         for pattern, category in MIXED_BLOCKED:
             if pattern in mixed:
@@ -600,9 +661,10 @@ def detect_profanity(value):
 
     # 4) 영문 비속어 (leet 복원): 토큰 정확 일치 + 2개 이상 토큰 결합 시 경계 가로지르기만 허용
     leet = _leet_to_letters(cleaned)
+    leet_alt = _leet_alt(cleaned)
     word_set = set(ENGLISH_WORDS)
 
-    for source in (cleaned, leet):
+    for source in (cleaned, leet, leet_alt):
         for tok in re.findall(r"[a-z]+", source):
             if tok in word_set:
                 add(tok, "latin")
@@ -635,7 +697,7 @@ def detect_profanity(value):
                     add(word, "latin")
                 start = at + 1
 
-    for source in (cleaned, leet):
+    for source in (cleaned, leet, leet_alt):
         raw_tokens = re.findall(r"[a-z]+", source)
         check_cross_token(raw_tokens)
         collapsed_tokens = [_collapse_repeats(t) for t in raw_tokens]

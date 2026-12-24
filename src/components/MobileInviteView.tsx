@@ -3,7 +3,7 @@ import QRCode from 'qrcode';
 import { Check, Copy, ExternalLink, Smartphone, Monitor } from 'lucide-react';
 import type { ServerConfig } from '../types/server';
 import { buildBedrockDeepLink } from '../utils/configGenerator';
-import { detectProfanity, formatProfanityMatches } from '../utils/profanityFilter';
+import { detectProfanity, formatProfanityMatches, PROFANITY_BLOCK_MESSAGE } from '../utils/profanityFilter';
 import { copyTextToClipboard } from '../utils/clipboard';
 
 interface MobileInviteViewProps {
@@ -22,6 +22,10 @@ export function MobileInviteView({ config, onChange }: MobileInviteViewProps) {
   const [copyFailedKey, setCopyFailedKey] = useState<string | null>(null);
 
   const deepLink = buildBedrockDeepLink(config.serverName, config.publicHost, bedrockInvitePort);
+  const hostHasKorean = /[가-힣]/.test(config.publicHost || '');
+  const hostProfanity = detectProfanity(config.publicHost);
+  const nameProfanity = detectProfanity(config.serverName);
+  const inviteBlocked = nameProfanity.blocked || hostProfanity.blocked;
 
   useEffect(() => {
     setBedrockInvitePort(config.bedrockPort);
@@ -34,6 +38,10 @@ export function MobileInviteView({ config, onChange }: MobileInviteViewProps) {
   }, [config.publicHost, config.javaPort]);
 
   useEffect(() => {
+    if (inviteBlocked) {
+      setQrDataUrl('');
+      return;
+    }
     let cancelled = false;
     QRCode.toDataURL(deepLink, {
       width: 240,
@@ -49,7 +57,7 @@ export function MobileInviteView({ config, onChange }: MobileInviteViewProps) {
     return () => {
       cancelled = true;
     };
-  }, [deepLink]);
+  }, [deepLink, inviteBlocked]);
 
   const shareText = [
     `[${config.serverName}] 마인크래프트 서버 초대`,
@@ -62,10 +70,8 @@ export function MobileInviteView({ config, onChange }: MobileInviteViewProps) {
     deepLink,
   ].join('\n');
 
-  const hostHasKorean = /[가-힣]/.test(config.publicHost || '');
-  const hostProfanity = detectProfanity(config.publicHost);
-
   const handleCopy = async (key: string, text: string) => {
+    if (inviteBlocked) return;
     const ok = await copyTextToClipboard(text);
     if (ok) {
       setCopyFailedKey(null);
@@ -187,15 +193,17 @@ export function MobileInviteView({ config, onChange }: MobileInviteViewProps) {
               </div>
             )}
 
-            {hostProfanity.blocked && (
+            {inviteBlocked && (
               <div
                 id="serverAddressWarning"
                 role="alert"
-                className="rounded-xl border border-amber-300/80 bg-amber-50 p-3.5 text-xs font-medium leading-relaxed text-amber-900"
+                className="rounded-xl border border-red-300/80 bg-red-50 p-3.5 text-xs font-medium leading-relaxed text-red-900"
               >
-                ⚠ 서버 주소에 부적절한 표현(비속어·가족 지칭/패드립 표현)이 포함되어 있습니다. 공개 접속 주소에는 사용하지 않는 것을 권장합니다.
-                {hostProfanity.matches.length > 0 && (
-                  <span className="ml-1 font-normal">(감지: {formatProfanityMatches(hostProfanity.matches)})</span>
+                ⚠ {PROFANITY_BLOCK_MESSAGE}
+                {(nameProfanity.matches.length > 0 || hostProfanity.matches.length > 0) && (
+                  <span className="ml-1 font-normal">
+                    (감지: {formatProfanityMatches([...nameProfanity.matches, ...hostProfanity.matches])})
+                  </span>
                 )}
               </div>
             )}
@@ -204,8 +212,9 @@ export function MobileInviteView({ config, onChange }: MobileInviteViewProps) {
               <button
                 type="button"
                 id="btnCopyServerAddress"
+                disabled={inviteBlocked}
                 onClick={() => handleCopy('address', (config.publicHost || '').trim())}
-                className="inline-flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border border-emerald-200 bg-white px-4 text-[13px] font-semibold text-emerald-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-emerald-300 hover:bg-emerald-50/70 sm:text-sm"
+                className="inline-flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border border-emerald-200 bg-white px-4 text-[13px] font-semibold text-emerald-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-emerald-300 hover:bg-emerald-50/70 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
               >
                 {copiedKey === 'address' ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
                 <span>{copiedKey === 'address' ? '서버 주소 복사됨' : copyFailedKey === 'address' ? '복사 실패 — 직접 선택해 복사하세요' : '서버 주소 복사'}</span>
@@ -225,8 +234,9 @@ export function MobileInviteView({ config, onChange }: MobileInviteViewProps) {
               <button
                 type="button"
                 id="btnCopyInviteShare"
+                disabled={inviteBlocked}
                 onClick={handleCopyShare}
-                className="inline-flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-emerald-700 px-4 text-[13px] font-semibold text-white shadow-primary transition-all hover:bg-emerald-800 active:translate-y-px sm:text-sm"
+                className="inline-flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-emerald-700 px-4 text-[13px] font-semibold text-white shadow-primary transition-all hover:bg-emerald-800 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
               >
                 {copiedInvite ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
                 <span>
@@ -239,8 +249,14 @@ export function MobileInviteView({ config, onChange }: MobileInviteViewProps) {
               </button>
 
               <a
-                href={deepLink}
-                className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-xl border border-hairline bg-white px-4 text-[13px] font-medium text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-slate-300 hover:bg-slate-50 sm:text-sm"
+                href={inviteBlocked ? undefined : deepLink}
+                aria-disabled={inviteBlocked}
+                onClick={(e) => {
+                  if (inviteBlocked) e.preventDefault();
+                }}
+                className={`inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-xl border border-hairline bg-white px-4 text-[13px] font-medium text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-slate-300 hover:bg-slate-50 sm:text-sm ${
+                  inviteBlocked ? 'pointer-events-none opacity-40' : ''
+                }`}
               >
                 <ExternalLink className="h-4 w-4" />
                 <span>모바일 마크 바로 실행 링크</span>
@@ -262,7 +278,11 @@ export function MobileInviteView({ config, onChange }: MobileInviteViewProps) {
             </div>
 
             <div className="rounded-2xl border border-hairline bg-white p-4 shadow-card">
-              {qrDataUrl ? (
+              {inviteBlocked ? (
+                <div className="flex h-52 w-52 items-center justify-center px-4 text-center text-xs font-semibold text-red-500">
+                  부적절한 표현이 있어 QR 초대 링크를 만들 수 없습니다
+                </div>
+              ) : qrDataUrl ? (
                 <img
                   src={qrDataUrl}
                   alt="모바일 마인크래프트 서버 자동 추가 QR 코드"
@@ -276,7 +296,7 @@ export function MobileInviteView({ config, onChange }: MobileInviteViewProps) {
             </div>
 
             <div className="w-full break-words rounded-xl border border-hairline bg-slate-50/70 p-3 text-left font-mono text-[11px] leading-relaxed text-slate-600">
-              {deepLink}
+              {inviteBlocked ? '초대 링크를 만들 수 없습니다.' : deepLink}
             </div>
           </div>
         </div>

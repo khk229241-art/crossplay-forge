@@ -228,10 +228,12 @@ export default function App() {
       return false;
     }
 
-    // 비속어·가족 지칭/패드립 필터 (강제 차단) — 서버 이름·MOTD 및 업그레이드 override 포함
+    // 비속어·은어·가족 지칭/패드립 필터 (강제 차단) — 서버 이름·MOTD·링크 이름(공개 주소) 및 업그레이드 override 포함
     const profanity = detectProfanityInBundleFields({
       serverName: effectiveConfig.serverName,
       motd: effectiveConfig.motd,
+      publicHost: effectiveConfig.publicHost,
+      linkName: (effectiveConfig as { linkName?: string }).linkName,
       customServerProperties: effectiveOverrides.properties,
       customGeyserConfig: effectiveOverrides.geyser,
     });
@@ -340,6 +342,8 @@ export default function App() {
     const profanity = detectProfanityInBundleFields({
       serverName: config.serverName,
       motd: config.motd,
+      publicHost: config.publicHost,
+      linkName: (config as { linkName?: string }).linkName,
       customServerProperties: customOverrides.properties,
       customGeyserConfig: customOverrides.geyser,
     });
