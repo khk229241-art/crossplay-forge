@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy, Download, Package, RefreshCw, Scale, ShieldCheck, Smartphone, Monitor } from 'lucide-react';
+import { Check, Copy, Download, Package, RefreshCw, Scale, ShieldCheck, Smartphone, Monitor, VolumeX } from 'lucide-react';
 import type { CatalogPayload, ServerConfig } from '../types/server';
 import {
   generateFloodgateYamlPreview,
@@ -23,6 +23,8 @@ import { McVersionNotesToggle } from './McVersionNotesToggle';
 import { CrossplayLimitsToggle } from './CrossplayLimitsToggle';
 import { ProfileAndPacksPanel } from './ProfileAndPacksPanel';
 import { JavaCommandsTabCheatSheet } from './JavaCommandsTabCheatSheet';
+import { CommandBlockGeneratorCard } from './CommandBlockGeneratorCard';
+import { ServerNoiseHelpToggle } from './ServerNoiseHelpToggle';
 import { RELEASE_DATE, RELEASE_TAG } from '../utils/releaseInfo';
 import {
   SUPPORTED_VERSION_SUMMARY,
@@ -1206,6 +1208,30 @@ export function ServerBuilderView({
 
       {/* ⌨️ Java 명령어 & 모바일 Tab 치트시트 — 서버 빌더 하단(명령어·플러그인 안내 바로 뒤) */}
       <JavaCommandsTabCheatSheet />
+
+      {/* 🧱 커맨드 블록 자동 생성기 — 자연어 → Java 명령어 · ON/OFF 선택형 */}
+      <CommandBlockGeneratorCard />
+
+      {/* 🔇 서버가 시끄러울 때? — 본체 팬 소리 · 콘솔 로그 도배 도움말 (기본 접힘) */}
+      <section className="rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6">
+        <div className="flex min-w-0 items-start gap-3">
+          <span
+            aria-hidden="true"
+            className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-emerald-200/70 bg-emerald-50 text-emerald-700"
+          >
+            <VolumeX className="h-[18px] w-[18px]" />
+          </span>
+          <div className="min-w-0">
+            <h3 className="font-display text-[15px] font-semibold tracking-tight text-slate-900">
+              🔇 서버가 시끄러울 때? — 팬 소리 · 콘솔 로그 도배
+            </h3>
+            <p className="mt-0.5 break-keep text-xs leading-relaxed text-slate-500">
+              본체 팬이 시끄럽거나 콘솔에 빨강/노랑 글씨가 도배될 때 — 딱 두 가지만 확인하면 됩니다.
+            </p>
+          </div>
+        </div>
+        <ServerNoiseHelpToggle testId="builder-server-noise-help-toggle" className="mt-3" />
+      </section>
 
       {/* 4. 프로필 저장·불러오기 · 기본 프리셋(감마/공학/UI) · 실시간 적용 표기 */}
       <ProfileAndPacksPanel config={config} onChange={onChange} catalog={catalog} />

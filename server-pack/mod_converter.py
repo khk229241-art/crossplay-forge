@@ -6616,6 +6616,1614 @@ def main(base_dir=None, sync_geyser=False, interactive=False, ai_rebuild=False,
     return summary
 
 
+# ===========================================================================
+# StagedModPipeline v2 — 초고속 사전 판별(precheck) + 5단계 청크 파이프라인
+#  1) scan(사전 판별 포함)  2) classify  3) chunk  4) process(체크포인트/이어하기)
+#  5) merge_verify
+# 기존 analyze_mod()/main()/CLI(_cli) 동작은 그대로 두고, --staged 옵션으로만 실행됩니다.
+# ===========================================================================
+import math
+import time
+
+STAGED_PIPELINE_VERSION = "v2.0"
+STAGED_CHUNK_MAX_BYTES_DEFAULT = 48 * 1024
+STAGED_CHUNK_MAX_FILES_DEFAULT = 40
+STAGED_HEAVY_FILE_THRESHOLD = 150
+STAGED_HEAVY_SIZE_THRESHOLD = 8 * 1024 * 1024
+STAGED_HEAVY_CLASS_THRESHOLD = 120
+STAGED_MAX_TOTAL_UNCOMPRESSED = 512 * 1024 * 1024
+STAGED_MAX_TOTAL_RATIO = 150.0
+STAGED_MAX_EMBED_FILE_BYTES = 512 * 1024
+STAGED_MAX_CLASS_REF_FILES = 400
+STAGED_MAX_CLASS_REF_BYTES = 8 * 1024 * 1024
+STAGED_STALL_LIMIT = 5
+STAGED_AI_MAX_SPLIT_DEPTH = 3
+STAGED_MIN_CONVERTIBLE_FOR_PARTIAL = 3
+STAGED_EST_SECONDS_PER_AI_CALL = 3
+STAGED_COPY_BUDGET_BYTES = 128 * 1024 * 1024
+STAGED_AI_PROMPT_MAX_CHARS = 24000
+
+STAGED_3D_EXTS = (".obj", ".mtl", ".gltf", ".glb", ".bbmodel")
+STAGED_NATIVE_EXTS = (".dll", ".so", ".dylib", ".jnilib")
+STAGED_SHADER_EXTS = (".fsh", ".vsh", ".glsl", ".vert", ".frag")
+STAGED_CHUNKABLE_KINDS = ("lang", "model", "texture", "sound", "recipe", "data_json", "asset_json")
+STAGED_JSON_KINDS = ("lang", "model", "recipe", "data_json", "asset_json")
+STAGED_META_NAMES = ("fabric.mod.json", "quilt.mod.json", "pack.mcmeta", "META-INF/mods.toml",
+                     "META-INF/neoforge.mods.toml", "META-INF/MANIFEST.MF")
+STAGED_VERDICT_KO = {
+    "SUPPORTED": "완전 자동 변환 가능",
+    "PARTIAL_BEST_EFFORT": "부분 최대 변환(불가 항목 분리)",
+    "UNSUPPORTED_SKIP": "즉시 건너뜀(자동 변환 불가)",
+    "ERROR": "분석 오류",
+}
+
+
+class StagedPipelineError(ValueError):
+    """StagedModPipeline 설정/상태 오류."""
+
+
+def _staged_now():
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def _staged_write_json(path, obj):
+    parent = os.path.dirname(os.path.abspath(path))
+    if parent and not os.path.isdir(parent):
+        os.makedirs(parent, exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
+
+
+def _staged_json_len(obj):
+    return len(json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+
+
+def _staged_token_in_path(low_path, token):
+    t = token.lower()
+    return re.search(r"(?:^|[/._-])" + re.escape(t) + r"(?:[/._-]|$)", low_path) is not None
+
+
+def _staged_3d_label(low):
+    if low.endswith(".geo.json"):
+        return "GeckoLib 3D 모델(.geo.json)"
+    if low.endswith(".animation.json"):
+        return "GeckoLib 애니메이션(.animation.json)"
+    if low.endswith(".bbmodel"):
+        return "Blockbench 모델(.bbmodel)"
+    if low.endswith(".obj"):
+        return "OBJ 3D 모델(.obj)"
+    if low.endswith(".mtl"):
+        return "MTL 재질(.mtl)"
+    if low.endswith(".gltf") or low.endswith(".glb"):
+        return "glTF 3D 모델(.gltf/.glb)"
+    if not low.endswith(".class"):
+        if _staged_token_in_path(low, "geckolib"):
+            return "GeckoLib 참조"
+        if _staged_token_in_path(low, "blockbench"):
+            return "Blockbench 참조"
+        if "entity_model" in low:
+            return "엔티티 모델(entity_model) 참조"
+    return None
+
+
+def _staged_shader_label(low):
+    if low.endswith(".fsh"):
+        return "GLSL 프래그먼트 셰이더(.fsh)"
+    if low.endswith(".vsh"):
+        return "GLSL 버텍스 셰이더(.vsh)"
+    if low.endswith(".glsl"):
+        return "GLSL 셰이더(.glsl)"
+    if low.endswith(".vert"):
+        return "GLSL 버텍스 셰이더(.vert)"
+    if low.endswith(".frag"):
+        return "GLSL 프래그먼트 셰이더(.frag)"
+    if "/shaders/" in low or low.startswith("shaders/") or "/core_shaders" in low:
+        return "shaders 폴더"
+    for tok in ("iris", "sodium", "embeddium", "optifine"):
+        if not low.endswith(".class") and _staged_token_in_path(low, tok):
+            return f"{tok} 참조"
+    return None
+
+
+def staged_file_kind(name):
+    """jar 엔트리 1개의 분류(리소스/에셋/데이터/코드/셰이더/3D/네이티브)."""
+    low = name.lower().replace("\\", "/")
+    if low.endswith(".class"):
+        return "java_class"
+    if low in STAGED_META_NAMES or low.startswith("meta-inf/"):
+        return "metadata"
+    if not low.endswith(".class") and (_staged_token_in_path(low, "geckolib") or _staged_token_in_path(low, "blockbench")):
+        if low.endswith((".json", ".bbmodel", ".png")):
+            return "model_3d"
+    if low.endswith(STAGED_NATIVE_EXTS):
+        return "native"
+    if low.endswith(STAGED_SHADER_EXTS) or "/shaders/" in low or low.startswith("shaders/") or "/core_shaders" in low:
+        return "shader"
+    if low.endswith(".geo.json") or low.endswith(".animation.json") or low.endswith(STAGED_3D_EXTS):
+        return "model_3d"
+    if low.endswith(".json") and "entity_model" in low:
+        return "model_3d"
+    if re.match(r"^assets/[^/]+/lang/[^/]+\.json$", low):
+        return "lang"
+    if re.match(r"^assets/[^/]+/models/.+\.json$", low) or re.match(r"^assets/[^/]+/blockstates/.+\.json$", low):
+        return "model"
+    if re.match(r"^assets/[^/]+/textures/.+", low) and low.endswith(TEXTURE_EXTS):
+        return "texture"
+    if re.match(r"^assets/[^/]+/sounds/.+", low) and low.endswith(SOUND_EXTS):
+        return "sound"
+    if re.match(r"^assets/.+\.json$", low):
+        return "asset_json"
+    if re.match(r"^data/[^/]+/recipes?/[^/]+\.json$", low):
+        return "recipe"
+    if re.match(r"^data/.+\.json$", low):
+        return "data_json"
+    if low.endswith(".json"):
+        return "json_other"
+    return "other"
+
+
+def _staged_find_mixin_client(zf, infos, names):
+    """mixins*.json 설정에서 client 섹션 클래스 수를 센다."""
+    client_classes = 0
+    samples = []
+    for name in names:
+        base = name.rsplit("/", 1)[-1].lower()
+        if not base.endswith(".json") or "mixin" not in base:
+            continue
+        data, err = _read_json_ex(zf, infos, name)
+        if err or not isinstance(data, dict):
+            continue
+        cli = data.get("client")
+        if isinstance(cli, list):
+            for item in cli:
+                if isinstance(item, str):
+                    client_classes += 1
+                    if len(samples) < 5:
+                        samples.append(item)
+                elif isinstance(item, dict) and item.get("name"):
+                    client_classes += len(item.get("name") or [])
+                    if len(samples) < 5:
+                        samples.append(str(item.get("name"))[:80])
+    return client_classes, samples
+
+
+def _staged_precheck_scan(zf, infos, names, meta):
+    """전체 압축 해제 없이 엔트리 목록/메타데이터/소량의 mixin·class 단서만으로 초고속 사전 판별."""
+    findings = {
+        "models_3d": {"count": 0, "labels": {}, "samples": []},
+        "shader": {"count": 0, "labels": {}, "samples": []},
+        "native": {"count": 0, "labels": {}, "samples": []},
+        "client_gui_mixin": {"client_mixin_classes": 0, "gui_ref_files": 0, "shader_ref_files": 0,
+                              "samples": [], "suspected": False},
+    }
+    kind_counts = {}
+    for name in names:
+        low = name.lower().replace("\\", "/")
+        kind = staged_file_kind(name)
+        kind_counts[kind] = kind_counts.get(kind, 0) + 1
+        label3d = _staged_3d_label(low)
+        if label3d:
+            f = findings["models_3d"]
+            f["count"] += 1
+            f["labels"][label3d] = f["labels"].get(label3d, 0) + 1
+            if len(f["samples"]) < 5:
+                f["samples"].append(name)
+        slabel = _staged_shader_label(low)
+        if slabel:
+            f = findings["shader"]
+            f["count"] += 1
+            f["labels"][slabel] = f["labels"].get(slabel, 0) + 1
+            if len(f["samples"]) < 5:
+                f["samples"].append(name)
+        if low.endswith(STAGED_NATIVE_EXTS):
+            f = findings["native"]
+            f["count"] += 1
+            ext = low.rsplit(".", 1)[-1]
+            f["labels"][ext] = f["labels"].get(ext, 0) + 1
+            if len(f["samples"]) < 5:
+                f["samples"].append(name)
+
+    class_names = [n for n in names if n.lower().endswith(".class")]
+    client_mixin_classes, mixin_samples = _staged_find_mixin_client(zf, infos, names)
+    gui_names = []
+    for cname in class_names:
+        cl = cname.lower()
+        if "/client/gui/" in cl or "/client/render/" in cl or cl.endswith("screen.class") or cl.endswith("renderer.class"):
+            gui_names.append(cname)
+    gui_byte_files = 0
+    shader_byte_files = 0
+    byte_refs = (b"ShaderInstance", b"net/minecraft/client/gui")
+    scanned_bytes = 0
+    for cname in class_names[:STAGED_MAX_CLASS_REF_FILES]:
+        info = infos.get(cname)
+        if info is None:
+            continue
+        size = int(info.file_size or 0)
+        if scanned_bytes + size > STAGED_MAX_CLASS_REF_BYTES:
+            break
+        try:
+            raw = _read_bytes(zf, info, limit=STAGED_MAX_CLASS_REF_BYTES)
+        except (OSError, zipfile.BadZipFile, RuntimeError, ValueError, zlib.error, EOFError):
+            continue
+        if raw is None:
+            continue
+        scanned_bytes += len(raw)
+        if byte_refs[0] in raw:
+            shader_byte_files += 1
+        if byte_refs[1] in raw:
+            gui_byte_files += 1
+    f = findings["client_gui_mixin"]
+    f["client_mixin_classes"] = client_mixin_classes
+    f["gui_ref_files"] = len(gui_names) + gui_byte_files
+    f["shader_ref_files"] = shader_byte_files
+    f["samples"] = (mixin_samples + gui_names[:3])[:5]
+    f["suspected"] = bool(client_mixin_classes >= 3 or f["gui_ref_files"] >= 3 or f["shader_ref_files"] >= 1)
+
+    conv = {
+        "textures": kind_counts.get("texture", 0),
+        "lang_files": kind_counts.get("lang", 0),
+        "recipes": kind_counts.get("recipe", 0),
+        "models_json": kind_counts.get("model", 0),
+        "sounds": kind_counts.get("sound", 0),
+        "data_files": kind_counts.get("data_json", 0),
+        "asset_json": kind_counts.get("asset_json", 0),
+    }
+    conv["total_convertible"] = sum(conv.values())
+
+    class_names_all = class_names
+    cats = _scan_categories(class_names_all, names)
+    heavy_cats = [c for c in HEAVY_CATEGORIES if c in cats]
+    grade, grade_reasons = _classify_grade(len(class_names_all), cats)
+
+    blocking = []
+    if findings["models_3d"]["count"] > 0:
+        top = sorted(findings["models_3d"]["labels"].items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+        blocking.append(f"{top} {findings['models_3d']['count']}개 감지 → 3D 모델/애니메이션은 Bedrock 자동 이식 불가")
+    if findings["shader"]["count"] > 0:
+        top = sorted(findings["shader"]["labels"].items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+        blocking.append(f"셰이더 {findings['shader']['count']}개 감지(예: {top}) → Bedrock 셰이더 자동 변환 불가")
+    if f["suspected"]:
+        blocking.append(
+            f"클라이언트 Mixin {f['client_mixin_classes']}개·GUI/렌더 참조 {f['gui_ref_files']}건·셰이더 코드 참조 {f['shader_ref_files']}건 감지 "
+            "→ 커스텀 GUI/렌더링 자동 변환 불가"
+        )
+    if findings["native"]["count"] > 0:
+        exts = "/".join(sorted(findings["native"]["labels"].keys()))
+        blocking.append(f"네이티브 바이너리 {findings['native']['count']}개 감지({exts}) → Bedrock에서 실행 불가")
+    if class_names_all:
+        if heavy_cats:
+            labels = ", ".join(CATEGORY_LABELS.get(c, c) for c in heavy_cats[:5])
+            blocking.append(f"Java 코드 클래스 {len(class_names_all)}개 감지(핵심 로직: {labels}) → 코드 로직은 자동 변환 불가")
+        else:
+            blocking.append(f"Java 코드 클래스 {len(class_names_all)}개 감지 → 코드 로직은 자동 변환 불가")
+
+    conv_bits = []
+    if conv["textures"]:
+        conv_bits.append(f"텍스처 {conv['textures']}개")
+    if conv["lang_files"]:
+        conv_bits.append(f"언어 파일 {conv['lang_files']}개")
+    if conv["recipes"]:
+        conv_bits.append(f"레시피 {conv['recipes']}개")
+    if conv["models_json"]:
+        conv_bits.append(f"모델 JSON {conv['models_json']}개")
+    if conv["data_files"]:
+        conv_bits.append(f"데이터 JSON {conv['data_files']}개")
+    if conv["sounds"]:
+        conv_bits.append(f"사운드 {conv['sounds']}개")
+    if conv["asset_json"]:
+        conv_bits.append(f"에셋 JSON {conv['asset_json']}개")
+    conv_str = "·".join(conv_bits) if conv_bits else "변환 가능한 리소스 없음"
+
+    if not blocking:
+        verdict = "SUPPORTED"
+        reasons = [f"자동 변환 가능한 리소스/데이터 위주({conv_str}) → 전체 자동 변환 진행"]
+    elif conv["total_convertible"] >= STAGED_MIN_CONVERTIBLE_FOR_PARTIAL:
+        verdict = "PARTIAL_BEST_EFFORT"
+        reasons = list(blocking) + [f"안 되는 항목은 제외하고 변환 가능한 {conv_str}만 끝까지 최대한 변환합니다"]
+    else:
+        verdict = "UNSUPPORTED_SKIP"
+        reasons = list(blocking) + [
+            f"변환 가능한 리소스/데이터가 사실상 없어(텍스처 {conv['textures']} · 언어 {conv['lang_files']} · "
+            f"레시피 {conv['recipes']} · 모델 {conv['models_json']} · 데이터 {conv['data_files']}) "
+            "AI 호출·청크 처리 전에 즉시 건너뜁니다(EARLY_SKIP)"
+        ]
+
+    return {
+        "verdict": verdict,
+        "verdict_ko": STAGED_VERDICT_KO[verdict],
+        "reasons": reasons,
+        "reason_summary": " / ".join(reasons),
+        "findings": findings,
+        "convertible": conv,
+        "kind_counts": kind_counts,
+        "class_count": len(class_names_all),
+        "heavy_categories": heavy_cats,
+        "legacy_grade": grade,
+        "legacy_grade_reasons": grade_reasons,
+        "meta": {
+            "mod_id": meta.get("mod_id", ""),
+            "name": meta.get("name", ""),
+            "version": meta.get("version", ""),
+            "loaders": meta.get("loaders", []),
+            "entrypoint_count": meta.get("entrypoint_count", 0),
+        },
+    }
+
+
+def _staged_is_context_overflow(exc):
+    code = str(getattr(exc, "code", "") or "").upper()
+    if code in ("CONTEXT_LIMIT_EXCEEDED", "CONTEXT_OVERFLOW", "TOKEN_LIMIT"):
+        return True
+    text = str(exc).lower()
+    if "invalid token" in text or "unauthorized" in text or "api key" in text:
+        return False
+    needles = (
+        "context length", "context_length", "maximum context", "too many tokens", "token limit",
+        "prompt is too long", "prompt too long", "exceeds the context", "context window",
+        "payload too large", "request entity too large", "max_tokens", "too large",
+    )
+    if any(n in text for n in needles):
+        return True
+    status = getattr(exc, "status", None)
+    if status == 413:
+        return True
+    return bool(status == 400 and ("context" in text or "token" in text))
+
+
+def _staged_split_json_value(data, max_bytes):
+    """dict/list 를 항목 단위로 묶어 각 부분 직렬화 크기 <= max_bytes 로 분할. (parts | None, ok)."""
+    if isinstance(data, dict):
+        items = list(data.items())
+        is_dict = True
+    elif isinstance(data, list):
+        items = list(data)
+        is_dict = False
+    else:
+        return None, False
+    parts = []
+    cur = {} if is_dict else []
+    cur_size = 2
+    for item in items:
+        if is_dict:
+            k, v = item
+            key_cost = _staged_json_len(str(k)) + 2
+            item_cost = key_cost + _staged_json_len(v) + 1
+        else:
+            v = item
+            item_cost = _staged_json_len(v) + 1
+        if item_cost > max_bytes - 2:
+            return None, False
+        if cur_size + item_cost > max_bytes and (len(cur) > 0):
+            parts.append(cur)
+            cur = {} if is_dict else []
+            cur_size = 2
+        if is_dict:
+            cur[k] = v
+        else:
+            cur.append(v)
+        cur_size += item_cost
+    if len(cur) > 0:
+        parts.append(cur)
+    for p in parts:
+        if _staged_json_len(p) > max_bytes:
+            return None, False
+    return parts, True
+
+
+class StagedModPipeline:
+    """PC 모드(.jar) 단계별 변환 파이프라인 v2.
+
+    단계: scan(초고속 precheck 포함) -> classify -> chunk -> process -> merge_verify.
+    - precheck 판정: SUPPORTED / PARTIAL_BEST_EFFORT / UNSUPPORTED_SKIP(EARLY_SKIP).
+    - 무거운 모드는 에셋/언어/레시피/모델 JSON 을 ordered chunk_XXXX.json 로 분할.
+    - 청크마다 checkpoint.json 저장, resume=True(CLI --resume)로 이어하기.
+    - AI 실패(토큰/컨텍스트 초과) 시 청크 절반 재분할, 그 외 실패는 규칙 폴백,
+      진행 없는 실패가 stall_limit 회 연속이면 STALLED_NO_PROGRESS 로 안전 정지.
+    """
+
+    def __init__(self, base_dir, jar_paths=None, work_dir=None, out_dir=None,
+                 chunk_max_bytes=STAGED_CHUNK_MAX_BYTES_DEFAULT,
+                 chunk_max_files=STAGED_CHUNK_MAX_FILES_DEFAULT,
+                 ai_fn=None, resume=False, stop_after_chunks=None,
+                 stall_limit=STAGED_STALL_LIMIT, ai_max_retries=1,
+                 rule_processor=None, heavy_file_threshold=STAGED_HEAVY_FILE_THRESHOLD,
+                 heavy_size_threshold=STAGED_HEAVY_SIZE_THRESHOLD,
+                 heavy_class_threshold=STAGED_HEAVY_CLASS_THRESHOLD,
+                 copy_budget_bytes=STAGED_COPY_BUDGET_BYTES):
+        self.base = base_dir or BASE_DIR
+        self.out_dir = out_dir or os.path.join(self.base, ADDONS_OUT_DIRNAME)
+        self.work_root = work_dir or os.path.join(self.out_dir, "_staged_pipeline")
+        self.chunk_max_bytes = max(256, int(chunk_max_bytes))
+        self.chunk_max_files = max(1, int(chunk_max_files))
+        self.heavy_file_threshold = int(heavy_file_threshold)
+        self.heavy_size_threshold = int(heavy_size_threshold)
+        self.heavy_class_threshold = int(heavy_class_threshold)
+        self.copy_budget_bytes = int(copy_budget_bytes)
+        self.ai_fn = ai_fn
+        self.resume = bool(resume)
+        self.stop_after_chunks = stop_after_chunks
+        self.stall_limit = max(1, int(stall_limit))
+        self.ai_max_retries = max(0, int(ai_max_retries))
+        self.rule_processor = rule_processor or _staged_default_rule_process
+        if jar_paths:
+            self.jar_paths = [os.path.abspath(p) for p in jar_paths]
+        else:
+            self.jar_paths = self._discover_jars()
+        self.mods = []
+        self.stage_timings = {}
+        self.final_report = None
+
+    # ----- 공통 -----
+    def _discover_jars(self):
+        java_mods = os.path.join(self.base, JAVA_MODS_DIRNAME)
+        out = []
+        if os.path.isdir(java_mods):
+            for entry in sorted(os.scandir(java_mods), key=lambda e: e.name):
+                try:
+                    if entry.is_file() and entry.name.lower().endswith(".jar") and not entry.name.startswith("."):
+                        out.append(entry.path)
+                except OSError:
+                    continue
+        return out
+
+    def _mod_dir(self, jar_path):
+        jar_file = os.path.basename(jar_path)
+        sha = _sha256_file(jar_path)
+        mod_key = _sanitize_fs_name(os.path.splitext(jar_file)[0]) + "_" + sha[:8]
+        return mod_key, os.path.join(self.work_root, mod_key), jar_file, sha
+
+    # ----- 1단계: scan (+ 초고속 사전 판별 precheck) -----
+    def stage_scan(self):
+        t0 = time.perf_counter()
+        self.mods = []
+        os.makedirs(self.work_root, exist_ok=True)
+        for jar_path in self.jar_paths:
+            jar_file = os.path.basename(jar_path)
+            mod_key, mod_dir, _jar_file, sha = self._mod_dir(jar_path)
+            mod = {"jar_path": os.path.abspath(jar_path), "jar_file": jar_file, "mod_key": mod_key,
+                   "dir": mod_dir, "error": None, "status": "pending"}
+            os.makedirs(mod_dir, exist_ok=True)
+            s0 = time.perf_counter()
+            try:
+                jar_size = os.path.getsize(jar_path)
+                with zipfile.ZipFile(jar_path, "r") as zf:
+                    infos, archive_warnings = _index_jar(zf)
+                    names = list(infos.keys())
+                    total_uncompressed = sum(int(i.file_size or 0) for i in infos.values())
+                    total_compressed = sum(int(i.compress_size or 0) for i in infos.values())
+                    if total_uncompressed > STAGED_MAX_TOTAL_UNCOMPRESSED:
+                        raise ModArchiveError(
+                            f"전체 해제 크기 {total_uncompressed:,} bytes 가 상한({STAGED_MAX_TOTAL_UNCOMPRESSED // (1024 * 1024)}MB)을 "
+                            "넘어 zip-bomb 으로 보고 분석을 중단했습니다."
+                        )
+                    if total_compressed > 0 and total_uncompressed > 64 * 1024 * 1024 \
+                            and (total_uncompressed / total_compressed) > STAGED_MAX_TOTAL_RATIO:
+                        raise ModArchiveError(
+                            f"전체 압축률이 비정상적입니다(zip-bomb 의심): 해제 {total_uncompressed:,} / 압축 {total_compressed:,} bytes"
+                        )
+                    meta = _detect_metadata(zf, infos, os.path.splitext(jar_file)[0])
+                    precheck = _staged_precheck_scan(zf, infos, names, meta)
+                files = []
+                kind_counts = {}
+                for n in names:
+                    info = infos[n]
+                    kind = staged_file_kind(n)
+                    kind_counts[kind] = kind_counts.get(kind, 0) + 1
+                    files.append({"path": n, "size": int(info.file_size or 0),
+                                  "compress_size": int(info.compress_size or 0), "kind": kind})
+                file_count = len(files)
+                scan_ms = round((time.perf_counter() - s0) * 1000.0, 2)
+                if precheck["verdict"] == "UNSUPPORTED_SKIP":
+                    saved_n = max(1, math.ceil(file_count / self.chunk_max_files))
+                elif precheck["verdict"] == "PARTIAL_BEST_EFFORT":
+                    fd = precheck["findings"]
+                    excluded_n = fd["models_3d"]["count"] + fd["shader"]["count"] + fd["native"]["count"]
+                    saved_n = math.ceil(excluded_n / self.chunk_max_files) if excluded_n else 0
+                else:
+                    saved_n = 0
+                precheck["saved_ai_calls_estimate"] = saved_n
+                precheck["saved_time_sec_estimate"] = saved_n * STAGED_EST_SECONDS_PER_AI_CALL
+                precheck["scan_ms"] = scan_ms
+                scan = {
+                    "jar_file": jar_file, "jar_path": os.path.abspath(jar_path), "jar_size": jar_size,
+                    "jar_sha256": sha, "mod_key": mod_key, "entry_count": len(names), "file_count": file_count,
+                    "total_uncompressed": total_uncompressed, "total_compressed": total_compressed,
+                    "kind_counts": kind_counts, "archive_warnings": archive_warnings[:60],
+                    "meta": precheck["meta"], "scan_ms": scan_ms,
+                    "files": files,
+                }
+                mod["scan"] = scan
+                mod["precheck"] = precheck
+                mod["status"] = "scanned"
+                _staged_write_json(os.path.join(mod_dir, "scan.json"), scan)
+                _staged_write_json(os.path.join(mod_dir, "precheck.json"), precheck)
+            except (zipfile.BadZipFile, ModArchiveError, OSError, ValueError, KeyError, RuntimeError, UnicodeError) as exc:
+                mod["error"] = f"{type(exc).__name__}: {exc}"
+                mod["status"] = "error"
+                mod["precheck"] = {
+                    "verdict": "ERROR", "verdict_ko": STAGED_VERDICT_KO["ERROR"],
+                    "reasons": [f"스캔 실패: {type(exc).__name__}: {exc}"], "reason_summary": f"스캔 실패: {exc}",
+                    "findings": {}, "convertible": {"total_convertible": 0}, "kind_counts": {}, "class_count": 0,
+                    "saved_ai_calls_estimate": 0, "saved_time_sec_estimate": 0, "scan_ms": 0.0,
+                }
+            self.mods.append(mod)
+        self.stage_timings["scan_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+        return self.mods
+
+    # ----- 2단계: classify -----
+    def stage_classify(self):
+        t0 = time.perf_counter()
+        for mod in self.mods:
+            if mod.get("error"):
+                mod["classify"] = {"conversion_class": "error", "heavy": False, "heavy_reasons": [], "error": mod["error"]}
+                continue
+            scan = mod["scan"]
+            pre = mod["precheck"]
+            heavy_reasons = []
+            if scan["file_count"] >= self.heavy_file_threshold:
+                heavy_reasons.append(f"파일 수 {scan['file_count']}개 ≥ 임계값 {self.heavy_file_threshold}개")
+            if scan["total_uncompressed"] >= self.heavy_size_threshold:
+                heavy_reasons.append(
+                    f"총 용량 {scan['total_uncompressed'] / (1024 * 1024):.1f}MB ≥ 임계값 {self.heavy_size_threshold // (1024 * 1024)}MB"
+                )
+            if pre["class_count"] >= self.heavy_class_threshold:
+                heavy_reasons.append(f"클래스 {pre['class_count']}개 ≥ 임계값 {self.heavy_class_threshold}개")
+            fd = pre["findings"]
+            if fd["models_3d"]["count"]:
+                heavy_reasons.append(f"3D 모델/애니메이션 {fd['models_3d']['count']}개")
+            if fd["shader"]["count"]:
+                heavy_reasons.append(f"셰이더 {fd['shader']['count']}개")
+            if fd["client_gui_mixin"]["suspected"]:
+                heavy_reasons.append("클라이언트 Mixin/GUI 렌더 참조")
+            if fd["native"]["count"]:
+                heavy_reasons.append(f"네이티브 바이너리 {fd['native']['count']}개")
+            verdict = pre["verdict"]
+            conversion_class = {
+                "SUPPORTED": "auto_convertible",
+                "PARTIAL_BEST_EFFORT": "partial_resource",
+                "UNSUPPORTED_SKIP": "manual_required",
+            }.get(verdict, "manual_required")
+            kind_counts = scan["kind_counts"]
+            excluded = {k: v for k, v in kind_counts.items() if k not in STAGED_CHUNKABLE_KINDS}
+            classify = {
+                "verdict": verdict,
+                "verdict_ko": pre["verdict_ko"],
+                "conversion_class": conversion_class,
+                "auto_convertible": verdict == "SUPPORTED",
+                "partial_resource": verdict == "PARTIAL_BEST_EFFORT",
+                "manual_required": verdict == "UNSUPPORTED_SKIP",
+                "heavy": bool(heavy_reasons),
+                "heavy_reasons": heavy_reasons,
+                "reasons": pre["reasons"],
+                "categories": {k: v for k, v in kind_counts.items()},
+                "convertible": pre["convertible"],
+                "excluded_kinds": excluded,
+                "legacy_grade": pre.get("legacy_grade"),
+                "class_count": pre["class_count"],
+                "file_count": scan["file_count"],
+                "total_uncompressed": scan["total_uncompressed"],
+            }
+            mod["classify"] = classify
+            _staged_write_json(os.path.join(mod["dir"], "classify.json"), classify)
+        self.stage_timings["classify_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+        return [m.get("classify") for m in self.mods]
+
+    # ----- 3단계: chunk -----
+    def _chunkable_files(self, scan):
+        return [f for f in scan["files"] if f["kind"] in STAGED_CHUNKABLE_KINDS]
+
+    def _build_units(self, zf, infos, scan):
+        """청크에 넣을 unit 목록 생성(JSON 은 내용 포함, 텍스처/사운드는 메타만)."""
+        units = []
+        warnings = []
+        margin = 300
+        max_content = max(128, self.chunk_max_bytes - margin)
+        for f in self._chunkable_files(scan):
+            path = f["path"]
+            kind = f["kind"]
+            if kind in ("texture", "sound"):
+                units.append({"path": path, "kind": kind, "size": f["size"]})
+                continue
+            info = infos.get(path)
+            if info is None:
+                continue
+            if f["size"] > STAGED_MAX_EMBED_FILE_BYTES:
+                units.append({"path": path, "kind": kind, "size": f["size"], "oversized": True,
+                              "reason": f"파일 크기 상한({STAGED_MAX_EMBED_FILE_BYTES // 1024}KB) 초과"})
+                warnings.append(f"내용 생략(크기 초과): {path} ({f['size']:,} bytes)")
+                continue
+            try:
+                raw = _read_bytes(zf, info, limit=STAGED_MAX_EMBED_FILE_BYTES)
+            except (OSError, zipfile.BadZipFile, RuntimeError, ValueError, zlib.error, EOFError) as exc:
+                units.append({"path": path, "kind": kind, "parse_error": f"읽기 실패({type(exc).__name__})"})
+                continue
+            if raw is None:
+                units.append({"path": path, "kind": kind, "size": f["size"], "oversized": True,
+                              "reason": "크기 상한으로 읽지 못함"})
+                continue
+            data, err = _parse_json_bytes(raw)
+            if err:
+                units.append({"path": path, "kind": kind, "parse_error": err})
+                warnings.append(f"깨진 JSON: {path} ({err})")
+                continue
+            if _staged_json_len(data) + len(path) + 120 <= self.chunk_max_bytes:
+                units.append({"path": path, "kind": kind, "content": data})
+                continue
+            parts, ok = _staged_split_json_value(data, max_content)
+            if ok and parts and len(parts) > 1:
+                total = len(parts)
+                for idx, part_content in enumerate(parts, 1):
+                    units.append({"path": path, "kind": kind, "content": part_content,
+                                  "part": {"index": idx, "total": total}})
+            else:
+                units.append({"path": path, "kind": kind, "size": f["size"], "oversized": True,
+                              "reason": "단일 항목이 청크 한도보다 커서 분할 불가"})
+                warnings.append(f"분할 불가로 내용 생략: {path}")
+        return units, warnings
+
+    def _write_chunk_file(self, chunks_dir, chunk):
+        _staged_write_json(os.path.join(chunks_dir, chunk["chunk_id"] + ".json"), chunk)
+
+    def stage_chunk(self):
+        t0 = time.perf_counter()
+        for mod in self.mods:
+            if mod.get("error"):
+                mod["chunk_manifest"] = {"chunks": []}
+                mod["chunk_info"] = {"chunk_count": 0, "early_skip": False, "error": mod["error"]}
+                continue
+            pre = mod["precheck"]
+            mod_dir = mod["dir"]
+            chunks_dir = os.path.join(mod_dir, "chunks")
+            manifest_path = os.path.join(chunks_dir, "manifest.json")
+            checkpoint_path = os.path.join(mod_dir, "checkpoint.json")
+            if pre["verdict"] == "UNSUPPORTED_SKIP":
+                mod["chunk_manifest"] = {"chunks": []}
+                mod["chunk_info"] = {"chunk_count": 0, "early_skip": True,
+                                     "excluded_kinds": mod.get("classify", {}).get("excluded_kinds", {})}
+                continue
+            if self.resume and os.path.isfile(manifest_path) and os.path.isfile(checkpoint_path):
+                try:
+                    with open(manifest_path, "r", encoding="utf-8") as f:
+                        manifest = json.load(f)
+                    with open(checkpoint_path, "r", encoding="utf-8") as f:
+                        ckpt_peek = json.load(f)
+                    if (manifest.get("jar_sha256") == mod["scan"]["jar_sha256"]
+                            and ckpt_peek.get("jar_sha256") == mod["scan"]["jar_sha256"]
+                            and manifest.get("chunk_max_bytes") == self.chunk_max_bytes
+                            and manifest.get("chunk_max_files") == self.chunk_max_files):
+                        mod["chunk_manifest"] = manifest
+                        mod["chunk_info"] = {"chunk_count": len(manifest.get("chunks", [])),
+                                             "early_skip": False, "resumed_manifest": True,
+                                             "excluded_kinds": manifest.get("excluded_kinds", {}),
+                                             "warnings": manifest.get("warnings", [])}
+                        continue
+                except (OSError, ValueError):
+                    pass
+            for d in (chunks_dir, os.path.join(mod_dir, "results"), os.path.join(mod_dir, "merged")):
+                if os.path.isdir(d):
+                    shutil.rmtree(d, ignore_errors=True)
+            os.makedirs(chunks_dir, exist_ok=True)
+            if os.path.isfile(checkpoint_path):
+                try:
+                    os.remove(checkpoint_path)
+                except OSError:
+                    pass
+            units = []
+            warnings = []
+            try:
+                with zipfile.ZipFile(mod["jar_path"], "r") as zf:
+                    infos, _w = _index_jar(zf)
+                    units, warnings = self._build_units(zf, infos, mod["scan"])
+            except (zipfile.BadZipFile, ModArchiveError, OSError, ValueError, RuntimeError) as exc:
+                mod["error"] = f"청크 생성 실패: {type(exc).__name__}: {exc}"
+                mod["status"] = "error"
+                mod["chunk_manifest"] = {"chunks": []}
+                mod["chunk_info"] = {"chunk_count": 0, "error": mod["error"]}
+                continue
+            chunk_groups = []
+            cur = []
+            cur_bytes = 0
+            for unit in units:
+                ub = _staged_json_len(unit)
+                if cur and (len(cur) >= self.chunk_max_files or cur_bytes + ub > self.chunk_max_bytes):
+                    chunk_groups.append(cur)
+                    cur = []
+                    cur_bytes = 0
+                cur.append(unit)
+                cur_bytes += ub
+            if cur:
+                chunk_groups.append(cur)
+            manifest_chunks = []
+            for idx, group in enumerate(chunk_groups, 1):
+                cid = f"chunk_{idx:04d}"
+                chunk = {
+                    "chunk_id": cid, "index": idx, "mod_key": mod["mod_key"], "jar_file": mod["jar_file"],
+                    "jar_sha256": mod["scan"]["jar_sha256"], "parent": None, "depth": 0,
+                    "files": group, "file_count": len(group), "total_bytes": sum(_staged_json_len(u) for u in group),
+                }
+                self._write_chunk_file(chunks_dir, chunk)
+                manifest_chunks.append({"chunk_id": cid, "file": f"chunks/{cid}.json", "bytes": chunk["total_bytes"],
+                                        "file_count": len(group), "parent": None, "depth": 0})
+            kind_counts = mod["scan"]["kind_counts"]
+            excluded_kinds = {k: v for k, v in kind_counts.items() if k not in STAGED_CHUNKABLE_KINDS}
+            chunkable_count = sum(1 for f in mod["scan"]["files"] if f["kind"] in STAGED_CHUNKABLE_KINDS)
+            manifest = {
+                "version": 2, "pipeline_version": STAGED_PIPELINE_VERSION, "jar_file": mod["jar_file"],
+                "jar_sha256": mod["scan"]["jar_sha256"], "mod_key": mod["mod_key"],
+                "chunk_max_bytes": self.chunk_max_bytes, "chunk_max_files": self.chunk_max_files,
+                "chunk_count": len(manifest_chunks), "chunkable_files": chunkable_count,
+                "excluded_kinds": excluded_kinds, "warnings": warnings[:60], "chunks": manifest_chunks,
+            }
+            _staged_write_json(manifest_path, manifest)
+            mod["chunk_manifest"] = manifest
+            mod["chunk_info"] = {"chunk_count": len(manifest_chunks), "early_skip": False,
+                                 "excluded_kinds": excluded_kinds, "warnings": warnings[:60],
+                                 "chunkable_files": chunkable_count, "resumed_manifest": False}
+        self.stage_timings["chunk_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+        return [m.get("chunk_info") for m in self.mods]
+
+    # ----- 4단계: process -----
+    def _build_chunk_prompt(self, mod, chunk):
+        header = (
+            f"[StagedModPipeline {STAGED_PIPELINE_VERSION}] chunk={chunk['chunk_id']} mod={mod['scan']['meta'].get('mod_id', '')} "
+            f"jar={mod['jar_file']}\n"
+            "Convert the following Minecraft Java mod resource chunk into Bedrock add-on friendly JSON.\n"
+            "Reply with ONLY JSON: {\"files\":[{\"path\":\"<same path>\",\"content\":<object or string>}]}\n"
+        )
+        body = json.dumps(chunk, ensure_ascii=False, separators=(",", ":"))
+        if len(body) > STAGED_AI_PROMPT_MAX_CHARS:
+            body = body[:STAGED_AI_PROMPT_MAX_CHARS] + "\n...(truncated)"
+        return header + body
+
+    def _normalize_ai_result(self, chunk, text):
+        parsed = _try_json(text)
+        files_out = []
+        if isinstance(parsed, dict) and isinstance(parsed.get("files"), list):
+            seen_paths = set()
+            for entry in parsed["files"][:len(chunk["files"]) + 5]:
+                if not isinstance(entry, dict):
+                    continue
+                path = str(entry.get("path") or "")
+                if not path or path not in seen_paths:
+                    seen_paths.add(path)
+                files_out.append({"path": path, "kind": staged_file_kind(path) if path else "unknown",
+                                  "status": "ai_assisted", "content": entry.get("content"),
+                                  "part": entry.get("part")})
+        if not files_out:
+            for f in chunk["files"]:
+                files_out.append({"path": f["path"], "kind": f["kind"], "status": "ai_assisted",
+                                  "ai_note": text[:500], "part": f.get("part")})
+        return {"ok": True, "chunk_id": chunk["chunk_id"], "ai_used": True, "files": files_out,
+                "ai_excerpt": text[:1000]}
+
+    def _split_chunk(self, mod, chunk):
+        files = chunk["files"]
+        mid = len(files) // 2
+        if mid <= 0 or len(files) - mid <= 0:
+            return []
+        children = []
+        for suffix, group in (("s1", files[:mid]), ("s2", files[mid:])):
+            cid = f"{chunk['chunk_id']}_{suffix}"
+            child = {
+                "chunk_id": cid, "index": chunk.get("index"), "mod_key": chunk["mod_key"],
+                "jar_file": chunk["jar_file"], "jar_sha256": chunk["jar_sha256"],
+                "parent": chunk["chunk_id"], "depth": int(chunk.get("depth", 0)) + 1,
+                "files": group, "file_count": len(group),
+                "total_bytes": sum(_staged_json_len(u) for u in group),
+            }
+            self._write_chunk_file(os.path.join(mod["dir"], "chunks"), child)
+            children.append(child)
+            # manifest 갱신: 부모 항목 뒤에 자식 항목 추가(부모가 없으면 맨 끝에)
+            manifest = mod["chunk_manifest"]
+            entry = {"chunk_id": cid, "file": f"chunks/{cid}.json", "bytes": child["total_bytes"],
+                     "file_count": len(group), "parent": chunk["chunk_id"], "depth": child["depth"]}
+            ids = [c["chunk_id"] for c in manifest["chunks"]]
+            if cid not in ids:
+                if chunk["chunk_id"] in ids:
+                    pos = ids.index(chunk["chunk_id"]) + (2 if suffix == "s2" else 1)
+                    manifest["chunks"].insert(min(pos, len(manifest["chunks"])), entry)
+                else:
+                    manifest["chunks"].append(entry)
+        _staged_write_json(os.path.join(mod["dir"], "chunks", "manifest.json"), mod["chunk_manifest"])
+        return children
+
+    def _process_one_chunk(self, mod, chunk, ckpt, run_stats):
+        chunk_id = chunk["chunk_id"]
+        ai_error = None
+        if self.ai_fn is not None:
+            last_err = None
+            overflow = False
+            for _attempt in range(1 + self.ai_max_retries):
+                ckpt["ai_calls"] = int(ckpt.get("ai_calls", 0)) + 1
+                try:
+                    prompt = self._build_chunk_prompt(mod, chunk)
+                    text = self.ai_fn(prompt)
+                    if not isinstance(text, str) or not text.strip():
+                        raise RuntimeError("빈 AI 응답")
+                    result = self._normalize_ai_result(chunk, text)
+                    result["chunk_id"] = chunk_id
+                    return {"action": "done", "result": result, "ai_used": True, "fallback": False}
+                except Exception as exc:  # noqa: BLE001 - AI 호출/파싱 실패는 폴백으로 처리
+                    last_err = exc
+                    overflow = _staged_is_context_overflow(exc)
+                    if overflow:
+                        break
+            ckpt["ai_failures"] = int(ckpt.get("ai_failures", 0)) + 1
+            ai_error = f"{type(last_err).__name__}: {str(last_err)[:200]}"
+            if overflow and int(chunk.get("depth", 0)) < STAGED_AI_MAX_SPLIT_DEPTH and len(chunk.get("files", [])) >= 2:
+                children = self._split_chunk(mod, chunk)
+                if children:
+                    ckpt["resplit_count"] = int(ckpt.get("resplit_count", 0)) + 1
+                    for child in children:
+                        ckpt["split_depth"][child["chunk_id"]] = child["depth"]
+                    return {"action": "resplit", "children": [c["chunk_id"] for c in children], "ai_error": ai_error}
+        # 규칙 폴백
+        try:
+            res = self.rule_processor(chunk, mod)
+        except Exception as exc:  # noqa: BLE001 - 규칙 처리 실패는 진행 없음으로 집계
+            res = {"ok": False, "error": f"{type(exc).__name__}: {str(exc)[:200]}"}
+        if not isinstance(res, dict) or not res.get("ok", True):
+            err = (res or {}).get("error") if isinstance(res, dict) else "규칙 처리 결과 형식 오류"
+            return {"action": "no_progress", "error": f"규칙 폴백 실패: {err}" + (f" (AI 오류: {ai_error})" if ai_error else "")}
+        res = dict(res)
+        res["chunk_id"] = chunk_id
+        res["ai_used"] = False
+        res["fallback"] = self.ai_fn is not None
+        res["ai_error"] = ai_error
+        res.setdefault("files", [])
+        return {"action": "done", "result": res, "ai_used": False, "fallback": self.ai_fn is not None}
+
+    def _process_mod(self, mod, resume, stop_after):
+        res = {"jar_file": mod["jar_file"], "mod_key": mod["mod_key"], "processed_chunks": 0, "skipped_completed": 0,
+               "ai_calls": 0, "ai_failures": 0, "resplit_count": 0, "fallback_chunks": 0,
+               "status": "complete", "early_skip": False, "errors": []}
+        if mod.get("error"):
+            res["status"] = "error"
+            res["errors"].append(mod["error"])
+            return res
+        pre = mod["precheck"]
+        if pre["verdict"] == "UNSUPPORTED_SKIP":
+            res["status"] = "skipped_early"
+            res["early_skip"] = True
+            res["processed_chunks"] = 0
+            res["ai_calls"] = 0
+            mod["status"] = "skipped_early"
+            return res
+        manifest = mod.get("chunk_manifest") or {"chunks": []}
+        mod_dir = mod["dir"]
+        chunks_dir = os.path.join(mod_dir, "chunks")
+        results_dir = os.path.join(mod_dir, "results")
+        os.makedirs(results_dir, exist_ok=True)
+        ckpt_path = os.path.join(mod_dir, "checkpoint.json")
+        ckpt = None
+        if resume and os.path.isfile(ckpt_path):
+            try:
+                with open(ckpt_path, "r", encoding="utf-8") as f:
+                    ckpt = json.load(f)
+            except (OSError, ValueError):
+                ckpt = None
+            if ckpt is not None and ckpt.get("jar_sha256") != mod["scan"]["jar_sha256"]:
+                msg = "체크포인트의 JAR SHA-256 이 현재 파일과 달라 이어할 수 없습니다. --resume 없이 새로 실행하세요."
+                mod["error"] = msg
+                mod["status"] = "error"
+                res["status"] = "error"
+                res["errors"].append(msg)
+                return res
+        if ckpt is None:
+            order = [c["chunk_id"] for c in manifest.get("chunks", [])]
+            ckpt = {
+                "version": 2, "pipeline_version": STAGED_PIPELINE_VERSION, "jar_file": mod["jar_file"],
+                "jar_sha256": mod["scan"]["jar_sha256"], "mod_key": mod["mod_key"],
+                "chunk_max_bytes": self.chunk_max_bytes, "chunk_max_files": self.chunk_max_files,
+                "queue": order, "completed": {}, "attempts": {}, "split_depth": {},
+                "resplit_count": 0, "ai_calls": 0, "ai_failures": 0,
+                "status": "in_progress", "updated_at": _staged_now(),
+            }
+        else:
+            res["skipped_completed"] = sum(
+                1 for cid in ckpt.get("completed", {})
+                if cid not in ckpt.get("queue", []) and os.path.isfile(os.path.join(results_dir, cid + ".json"))
+            )
+            for cid in list(ckpt.get("completed", {}).keys()):
+                if not os.path.isfile(os.path.join(results_dir, cid + ".json")):
+                    ckpt["completed"].pop(cid, None)
+                    if cid not in ckpt["queue"]:
+                        ckpt["queue"].insert(0, cid)
+        mod["checkpoint"] = ckpt
+        stall_count = 0
+        status = "in_progress"
+        try:
+            while ckpt["queue"]:
+                if stop_after is not None and res["processed_chunks"] >= stop_after:
+                    status = "interrupted"
+                    res["errors"].append(f"--staged-stop-after {stop_after}: 처리 후 중단(체크포인트 저장됨)")
+                    break
+                chunk_id = ckpt["queue"].pop(0)
+                if chunk_id in ckpt["completed"] and os.path.isfile(os.path.join(results_dir, chunk_id + ".json")):
+                    res["skipped_completed"] += 1
+                    continue
+                chunk_path = os.path.join(chunks_dir, chunk_id + ".json")
+                if not os.path.isfile(chunk_path):
+                    res["errors"].append(f"청크 파일 누락: {chunk_id}")
+                    stall_count += 1
+                    if stall_count >= self.stall_limit:
+                        status = "STALLED_NO_PROGRESS"
+                        break
+                    continue
+                try:
+                    with open(chunk_path, "r", encoding="utf-8") as f:
+                        chunk = json.load(f)
+                except (OSError, ValueError) as exc:
+                    res["errors"].append(f"청크 읽기 실패 {chunk_id}: {type(exc).__name__}")
+                    stall_count += 1
+                    if stall_count >= self.stall_limit:
+                        status = "STALLED_NO_PROGRESS"
+                        break
+                    continue
+                ckpt["attempts"][chunk_id] = int(ckpt["attempts"].get(chunk_id, 0)) + 1
+                outcome = self._process_one_chunk(mod, chunk, ckpt, res)
+                action = outcome["action"]
+                if action == "resplit":
+                    for cid in reversed(outcome["children"]):
+                        if cid not in ckpt["queue"]:
+                            ckpt["queue"].insert(0, cid)
+                elif action == "done":
+                    result = outcome["result"]
+                    _staged_write_json(os.path.join(results_dir, chunk_id + ".json"), result)
+                    ckpt["completed"][chunk_id] = {
+                        "status": "done", "ai_used": bool(outcome.get("ai_used")),
+                        "fallback": bool(outcome.get("fallback")), "result_file": f"results/{chunk_id}.json",
+                        "attempts": ckpt["attempts"][chunk_id], "ts": _staged_now(),
+                    }
+                    if outcome.get("fallback"):
+                        res["fallback_chunks"] += 1
+                    res["processed_chunks"] += 1
+                    stall_count = 0
+                else:
+                    stall_count += 1
+                    res["errors"].append(f"{chunk_id}: {outcome.get('error', '진행 없음')}")
+                    failed = ckpt.setdefault("failed", {})
+                    failed[chunk_id] = {"attempts": ckpt["attempts"][chunk_id], "error": outcome.get("error")}
+                    ckpt["queue"].append(chunk_id)
+                    if stall_count >= self.stall_limit:
+                        status = "STALLED_NO_PROGRESS"
+                        break
+                ckpt["status"] = "in_progress"
+                ckpt["updated_at"] = _staged_now()
+                _staged_write_json(ckpt_path, ckpt)
+            if status == "in_progress":
+                status = "complete" if not ckpt["queue"] else "interrupted"
+        except KeyboardInterrupt:
+            status = "interrupted"
+            res["errors"].append("사용자 중단(KeyboardInterrupt) — 체크포인트를 저장했습니다. --resume 로 이어하기 가능")
+        ckpt["status"] = status
+        ckpt["updated_at"] = _staged_now()
+        _staged_write_json(ckpt_path, ckpt)
+        res["ai_calls"] = int(ckpt.get("ai_calls", 0))
+        res["ai_failures"] = int(ckpt.get("ai_failures", 0))
+        res["resplit_count"] = int(ckpt.get("resplit_count", 0))
+        res["completed_chunks"] = len(ckpt.get("completed", {}))
+        res["queue_remaining"] = len(ckpt.get("queue", []))
+        res["status"] = status
+        mod["status"] = status
+        return res
+
+    def stage_process(self, resume=None, stop_after_chunks=None):
+        t0 = time.perf_counter()
+        resume = self.resume if resume is None else resume
+        stop_after = self.stop_after_chunks if stop_after_chunks is None else stop_after_chunks
+        mod_runs = []
+        for mod in self.mods:
+            run = self._process_mod(mod, resume, stop_after)
+            mod["process"] = run
+            mod_runs.append(run)
+        self.stage_timings["process_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+        statuses = [r["status"] for r in mod_runs]
+        if "STALLED_NO_PROGRESS" in statuses:
+            overall = "STALLED_NO_PROGRESS"
+        elif "interrupted" in statuses:
+            overall = "interrupted"
+        else:
+            overall = "complete"
+        return {"status": overall, "mods": mod_runs,
+                "processed_chunks": sum(r["processed_chunks"] for r in mod_runs),
+                "skipped_completed": sum(r["skipped_completed"] for r in mod_runs),
+                "ai_calls": sum(r["ai_calls"] for r in mod_runs),
+                "ai_failures": sum(r["ai_failures"] for r in mod_runs),
+                "resplit_count": sum(r["resplit_count"] for r in mod_runs),
+                "fallback_chunks": sum(r["fallback_chunks"] for r in mod_runs)}
+
+    # ----- 5단계: merge_verify -----
+    def _merge_mod(self, mod):
+        pre = mod.get("precheck") or {}
+        base = {"jar_file": mod["jar_file"], "mod_key": mod["mod_key"], "verdict": pre.get("verdict"),
+                "verdict_ko": pre.get("verdict_ko"), "reasons": pre.get("reasons", [])}
+        if mod.get("error"):
+            return dict(base, status="error", error=mod["error"], files_merged=0, duplicate_keys=[],
+                        broken_json=[], issues=[mod["error"]], ok=False)
+        if pre.get("verdict") == "UNSUPPORTED_SKIP":
+            return dict(base, status="skipped_early", skipped=True, early_skip=True, files_merged=0,
+                        duplicate_keys=[], broken_json=[], issues=[], ok=True,
+                        note="EARLY_SKIP: 청크 처리/AI 호출 없이 건너뜀")
+        manifest = mod.get("chunk_manifest") or {"chunks": []}
+        ckpt = mod.get("checkpoint") or {}
+        completed = ckpt.get("completed", {}) if isinstance(ckpt, dict) else {}
+        mod_dir = mod["dir"]
+        results_dir = os.path.join(mod_dir, "results")
+        merged_dir = os.path.join(mod_dir, "merged")
+        if os.path.isdir(merged_dir):
+            shutil.rmtree(merged_dir, ignore_errors=True)
+        os.makedirs(merged_dir, exist_ok=True)
+        duplicate_keys = []
+        broken_json = []
+        issues = []
+        lang_files = {}
+        json_collect = {}
+        recipes_written = 0
+        recipes_skipped = 0
+        recipe_names_used = set()
+        textures_copied = 0
+        textures_skipped_budget = 0
+        sounds_listed = []
+        skipped_chunks = []
+        budget_remaining = self.copy_budget_bytes
+        zip_handle = None
+        try:
+            zip_handle = zipfile.ZipFile(mod["jar_path"], "r")
+            infos, _index_warnings = _index_jar(zip_handle)
+        except (OSError, zipfile.BadZipFile, ModArchiveError, ValueError, RuntimeError):
+            zip_handle = None
+            infos = {}
+
+        def _read_texture(path):
+            nonlocal budget_remaining, textures_copied, textures_skipped_budget
+            info = infos.get(path)
+            if info is None:
+                issues.append(f"텍스처가 JAR 에 없음: {path}")
+                return
+            size = int(info.file_size or 0)
+            if size > budget_remaining:
+                textures_skipped_budget += 1
+                return
+            try:
+                with zip_handle.open(info) as fp:
+                    data = fp.read(size + 1)
+            except (OSError, zipfile.BadZipFile, RuntimeError, ValueError, zlib.error, EOFError) as exc:
+                issues.append(f"텍스처 읽기 실패 {path}: {type(exc).__name__}")
+                return
+            if len(data) > budget_remaining:
+                textures_skipped_budget += 1
+                return
+            out = _safe_join(os.path.join(merged_dir, "textures"), path)
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            with open(out, "wb") as f:
+                f.write(data)
+            budget_remaining -= len(data)
+            textures_copied += 1
+
+        try:
+            for entry in manifest.get("chunks", []):
+                cid = entry["chunk_id"]
+                if cid not in completed:
+                    continue
+                rpath = os.path.join(results_dir, cid + ".json")
+                if not os.path.isfile(rpath):
+                    skipped_chunks.append(cid)
+                    broken_json.append({"path": f"results/{cid}.json", "error": "결과 파일 없음"})
+                    continue
+                try:
+                    with open(rpath, "r", encoding="utf-8") as f:
+                        result = json.load(f)
+                except (OSError, ValueError) as exc:
+                    broken_json.append({"path": f"results/{cid}.json", "error": f"{type(exc).__name__}"})
+                    continue
+                for item in result.get("files", []) or []:
+                    if not isinstance(item, dict):
+                        continue
+                    path = str(item.get("path") or "")
+                    kind = item.get("kind") or staged_file_kind(path)
+                    status = item.get("status")
+                    if status in ("broken_json", "skipped", "oversized_skipped"):
+                        if status == "broken_json":
+                            broken_json.append({"path": path, "error": item.get("reason")})
+                        continue
+                    part = item.get("part") if isinstance(item.get("part"), dict) else None
+                    if kind == "lang" and status in ("converted", "ai_assisted"):
+                        entries_src = item.get("entries")
+                        if entries_src is None and isinstance(item.get("content"), dict):
+                            entries_src = [[str(k), str(v)] for k, v in item["content"].items()
+                                           if isinstance(v, (str, int, float, bool))]
+                        if entries_src is None:
+                            continue
+                        out_rel = item.get("out_rel") or ("lang/" + _sanitize_fs_name(path) + ".lang")
+                        bucket = lang_files.setdefault(out_rel, {"entries": {}, "order": []})
+                        for pair in entries_src or []:
+                            if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+                                continue
+                            k, v = str(pair[0]), str(pair[1])
+                            if k in bucket["entries"]:
+                                duplicate_keys.append({"path": path, "key": k, "kept": bucket["entries"][k],
+                                                       "dropped": v, "chunk": cid})
+                                continue
+                            bucket["entries"][k] = v
+                            bucket["order"].append(k)
+                    elif kind == "recipe":
+                        if status == "converted" and isinstance(item.get("bedrock_recipe"), dict):
+                            base_name = os.path.basename(item.get("out_rel") or (_sanitize_fs_name(path.rsplit("/", 1)[-1][:-5]) + ".json"))
+                            out_name = base_name
+                            n = 2
+                            while out_name in recipe_names_used:
+                                out_name = base_name[:-5] + f"_{n}.json"
+                                n += 1
+                            recipe_names_used.add(out_name)
+                            out_path = _safe_join(os.path.join(merged_dir, "recipes"), out_name)
+                            os.makedirs(os.path.dirname(out_path), exist_ok=True)
+                            try:
+                                with open(out_path, "w", encoding="utf-8") as f:
+                                    json.dump(item["bedrock_recipe"], f, ensure_ascii=False, indent=2)
+                                recipes_written += 1
+                            except (OSError, TypeError, ValueError) as exc:
+                                broken_json.append({"path": path, "error": f"레시피 저장 실패: {type(exc).__name__}"})
+                        else:
+                            recipes_skipped += 1
+                    elif kind in ("model", "data_json", "asset_json"):
+                        content = item.get("content")
+                        if content is None and part is None:
+                            if item.get("status") in ("normalized", "copied_for_review"):
+                                broken_json.append({"path": path, "error": "내용 없음(분할 조각 누락)"})
+                            continue
+                        seg = json_collect.setdefault(path, {"kind": kind, "parts": {}, "total": None})
+                        part_idx = int(part.get("index", 1)) if part else 1
+                        seg["parts"][part_idx] = content
+                        if part:
+                            seg["total"] = int(part.get("total", seg["total"] or 0) or 0)
+                    elif kind == "texture" and status == "converted":
+                        if zip_handle is not None:
+                            _read_texture(path)
+                    elif kind == "sound":
+                        sounds_listed.append(path)
+        finally:
+            if zip_handle is not None:
+                try:
+                    zip_handle.close()
+                except OSError:
+                    pass
+
+        # 언어 .lang 파일 저장
+        lang_entry_total = 0
+        for out_rel, bucket in lang_files.items():
+            out_path = _safe_join(os.path.join(merged_dir, "lang"), out_rel)
+            os.makedirs(os.path.dirname(out_path), exist_ok=True)
+            with open(out_path, "w", encoding="utf-8") as f:
+                for k in bucket["order"]:
+                    f.write(f"{k}={bucket['entries'][k]}\n")
+            lang_entry_total += len(bucket["order"])
+
+        # JSON 병합 + 중복 키/깨진 JSON 검증
+        models_written = 0
+        data_written = 0
+        asset_json_written = 0
+        verified_json_files = 0
+        for path, seg in json_collect.items():
+            parts = seg["parts"]
+            expected_total = seg.get("total") or (max(parts.keys()) if parts else 0)
+            if expected_total and len(parts) < expected_total:
+                issues.append(f"분할 조각 누락: {path} ({len(parts)}/{expected_total})")
+            ordered = [parts[i] for i in sorted(parts.keys())]
+            combined = None
+            if ordered and all(isinstance(p, dict) for p in ordered):
+                combined = {}
+                for p in ordered:
+                    for k, v in p.items():
+                        if k in combined:
+                            duplicate_keys.append({"path": path, "key": str(k), "kept": combined[k], "dropped": v})
+                            continue
+                        combined[k] = v
+            elif ordered and all(isinstance(p, list) for p in ordered):
+                combined = []
+                for p in ordered:
+                    combined.extend(p)
+            elif len(ordered) == 1:
+                combined = ordered[0]
+            elif ordered:
+                issues.append(f"분할 조각 형식이 섞여 병합 불가: {path}")
+                combined = ordered[0]
+            if combined is None:
+                continue
+            out_path = _safe_join(os.path.join(merged_dir, seg["kind"]), path)
+            os.makedirs(os.path.dirname(out_path), exist_ok=True)
+            try:
+                with open(out_path, "w", encoding="utf-8") as f:
+                    json.dump(combined, f, ensure_ascii=False, indent=2, allow_nan=False)
+                with open(out_path, "r", encoding="utf-8") as f:
+                    json.load(f)
+                verified_json_files += 1
+            except (OSError, TypeError, ValueError) as exc:
+                broken_json.append({"path": path, "error": f"병합 JSON 저장/재검증 실패: {type(exc).__name__}"})
+                continue
+            if seg["kind"] == "model":
+                models_written += 1
+            elif seg["kind"] == "data_json":
+                data_written += 1
+            else:
+                asset_json_written += 1
+
+        if sounds_listed:
+            _staged_write_json(os.path.join(merged_dir, "sounds_index.json"), {"sounds": sounds_listed})
+        merged_files = (len(lang_files) + recipes_written + models_written + data_written + asset_json_written + textures_copied)
+        index = {
+            "pipeline_version": STAGED_PIPELINE_VERSION, "jar_file": mod["jar_file"], "mod_key": mod["mod_key"],
+            "verdict": pre.get("verdict"), "lang_files": list(lang_files.keys()),
+            "recipes": recipes_written, "models": models_written, "data": data_written,
+            "asset_json": asset_json_written, "textures_copied": textures_copied,
+            "textures_skipped_budget": textures_skipped_budget, "sounds": len(sounds_listed),
+            "duplicate_keys": len(duplicate_keys), "broken_json": len(broken_json), "issues": issues[:50],
+        }
+        _staged_write_json(os.path.join(merged_dir, "index.json"), index)
+        return dict(base, status=mod.get("status", "complete"), skipped=False,
+                    partial=mod.get("status") != "complete",
+                    files_merged=merged_files, lang_files=len(lang_files), lang_entries=lang_entry_total,
+                    recipes_written=recipes_written, recipes_skipped=recipes_skipped,
+                    models_written=models_written, data_written=data_written, asset_json_written=asset_json_written,
+                    verified_json_files=verified_json_files, textures_copied=textures_copied,
+                    textures_skipped_budget=textures_skipped_budget, sounds_listed=len(sounds_listed),
+                    duplicate_keys=duplicate_keys[:100], broken_json=broken_json[:100], issues=issues[:100],
+                    missing_result_chunks=skipped_chunks[:20],
+                    ok=not (duplicate_keys or broken_json or issues))
+
+    def _prefilter_summary(self):
+        summary = {"total": len(self.mods), "supported": 0, "partial": 0, "skipped_early": 0,
+                   "errors": 0, "ai_calls_saved_estimate": 0, "time_saved_sec_estimate": 0, "mods": []}
+        for mod in self.mods:
+            pre = mod.get("precheck") or {}
+            verdict = pre.get("verdict", "ERROR")
+            saved_n = int(pre.get("saved_ai_calls_estimate", 0) or 0)
+            saved_t = int(pre.get("saved_time_sec_estimate", 0) or 0)
+            if verdict == "SUPPORTED":
+                summary["supported"] += 1
+            elif verdict == "PARTIAL_BEST_EFFORT":
+                summary["partial"] += 1
+            elif verdict == "UNSUPPORTED_SKIP":
+                summary["skipped_early"] += 1
+            else:
+                summary["errors"] += 1
+            summary["ai_calls_saved_estimate"] += saved_n
+            summary["time_saved_sec_estimate"] += saved_t
+            summary["mods"].append({
+                "jar_file": mod["jar_file"], "verdict": verdict, "verdict_ko": pre.get("verdict_ko"),
+                "early_skip": verdict == "UNSUPPORTED_SKIP",
+                "reasons": pre.get("reasons", []), "reason_summary": pre.get("reason_summary", ""),
+                "saved_ai_calls_estimate": saved_n, "saved_time_sec_estimate": saved_t,
+            })
+        return summary
+
+    def stage_merge_verify(self):
+        t0 = time.perf_counter()
+        mod_reports = []
+        for mod in self.mods:
+            rep = self._merge_mod(mod)
+            mod["merge"] = rep
+            mod_reports.append(rep)
+        self.stage_timings["merge_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+        prefilter = self._prefilter_summary()
+        statuses = [m.get("status") for m in self.mods] + [m.get("merge", {}).get("status") for m in self.mods]
+        if "STALLED_NO_PROGRESS" in statuses:
+            overall = "STALLED_NO_PROGRESS"
+        elif "interrupted" in statuses:
+            overall = "interrupted"
+        elif any(s == "error" for s in statuses):
+            overall = "complete_with_errors"
+        else:
+            overall = "complete"
+        detailed = []
+        for mod in self.mods:
+            pre = mod.get("precheck") or {}
+            scan = mod.get("scan") or {}
+            cls = mod.get("classify") or {}
+            ci = mod.get("chunk_info") or {}
+            proc = mod.get("process") or {}
+            rp = mod.get("merge") or {}
+            ckpt = mod.get("checkpoint") or {}
+            detailed.append({
+                "jar_file": mod["jar_file"], "mod_key": mod["mod_key"],
+                "jar_sha256": scan.get("jar_sha256"), "mod_id": (pre.get("meta") or {}).get("mod_id", ""),
+                "name": (pre.get("meta") or {}).get("name", ""),
+                "verdict": pre.get("verdict"), "verdict_ko": pre.get("verdict_ko"),
+                "early_skip": pre.get("verdict") == "UNSUPPORTED_SKIP",
+                "reasons": pre.get("reasons", []),
+                "findings": pre.get("findings", {}), "convertible": pre.get("convertible", {}),
+                "scan_ms": scan.get("scan_ms"), "file_count": scan.get("file_count"),
+                "total_uncompressed": scan.get("total_uncompressed"),
+                "class_count": pre.get("class_count"),
+                "heavy": cls.get("heavy"), "heavy_reasons": cls.get("heavy_reasons", []),
+                "conversion_class": cls.get("conversion_class"),
+                "excluded_kinds": ci.get("excluded_kinds", {}),
+                "chunk_count": ci.get("chunk_count", 0),
+                "saved_ai_calls_estimate": pre.get("saved_ai_calls_estimate", 0),
+                "saved_time_sec_estimate": pre.get("saved_time_sec_estimate", 0),
+                "status": mod.get("status"),
+                "processed_chunks": proc.get("processed_chunks", 0),
+                "skipped_completed_chunks": proc.get("skipped_completed", 0),
+                "completed_chunks": proc.get("completed_chunks", len(ckpt.get("completed", {}))),
+                "ai_calls": proc.get("ai_calls", 0), "ai_failures": proc.get("ai_failures", 0),
+                "resplit_count": proc.get("resplit_count", 0),
+                "fallback_chunks": proc.get("fallback_chunks", 0),
+                "queue_remaining": proc.get("queue_remaining", 0),
+                "process_errors": proc.get("errors", [])[:20],
+                "merge": rp,
+            })
+        final = {
+            "version": STAGED_PIPELINE_VERSION, "tool": f"mod_converter {TOOL_VERSION}",
+            "generated_at": _staged_now(), "pipeline_version": STAGED_PIPELINE_VERSION,
+            "prefilter_summary": prefilter,
+            "status": overall,
+            "config": {"chunk_max_bytes": self.chunk_max_bytes, "chunk_max_files": self.chunk_max_files,
+                       "heavy_file_threshold": self.heavy_file_threshold,
+                       "heavy_size_threshold": self.heavy_size_threshold,
+                       "heavy_class_threshold": self.heavy_class_threshold,
+                       "stall_limit": self.stall_limit, "ai_enabled": self.ai_fn is not None},
+            "stage_timings_ms": dict(self.stage_timings),
+            "totals": {
+                "mods": len(self.mods),
+                "processed_chunks": sum(d["processed_chunks"] for d in detailed),
+                "completed_chunks": sum(d["completed_chunks"] for d in detailed),
+                "ai_calls": sum(d["ai_calls"] for d in detailed),
+                "ai_failures": sum(d["ai_failures"] for d in detailed),
+                "resplit_count": sum(d["resplit_count"] for d in detailed),
+                "files_merged": sum((d["merge"] or {}).get("files_merged", 0) for d in detailed),
+                "merge_ok": all((d["merge"] or {}).get("ok", False) for d in detailed),
+            },
+            "mods": detailed,
+        }
+        self.final_report = final
+        self._write_final_reports(final)
+        return final
+
+    def _write_final_reports(self, final):
+        os.makedirs(self.work_root, exist_ok=True)
+        _staged_write_json(os.path.join(self.work_root, "parity_report.json"), final)
+        with open(os.path.join(self.work_root, "parity_report_ko.txt"), "w", encoding="utf-8") as f:
+            f.write(_staged_report_text_ko(final))
+        with open(os.path.join(self.work_root, "parity_report_ko.txt"), "a", encoding="utf-8") as f:
+            f.write("\n")
+
+    # ----- 전체 실행 -----
+    def run(self, resume=None):
+        self.stage_scan()
+        self.stage_classify()
+        self.stage_chunk()
+        proc = self.stage_process(resume=resume)
+        final = self.stage_merge_verify()
+        final["process_summary"] = proc
+        _staged_write_json(os.path.join(self.work_root, "parity_report.json"), final)
+        with open(os.path.join(self.work_root, "parity_report_ko.txt"), "w", encoding="utf-8") as f:
+            f.write(_staged_report_text_ko(final))
+            f.write("\n")
+        self.final_report = final
+        return final
+
+
+# ---------------------------------------------------------------------------
+# 기본 규칙 처리기 (AI 없이/실패 시 폴백)
+# ---------------------------------------------------------------------------
+def _staged_default_rule_process(chunk, mod):
+    """청크 1개를 규칙 기반으로 처리한 결과 dict 반환. ok=False 면 진행 없음."""
+    files_out = []
+    for f in chunk.get("files", []) or []:
+        if not isinstance(f, dict):
+            continue
+        path = str(f.get("path") or "")
+        kind = f.get("kind") or staged_file_kind(path)
+        part = f.get("part")
+        if f.get("oversized"):
+            files_out.append({"path": path, "kind": kind, "status": "oversized_skipped",
+                              "reason": f.get("reason") or "청크 한도 초과", "part": part})
+            continue
+        if f.get("parse_error"):
+            files_out.append({"path": path, "kind": kind, "status": "broken_json",
+                              "reason": f.get("parse_error"), "part": part})
+            continue
+        if kind == "lang":
+            data = f.get("content")
+            if not isinstance(data, dict):
+                files_out.append({"path": path, "kind": kind, "status": "skipped", "reason": "언어 JSON 형식 아님"})
+                continue
+            entries = []
+            for k, v in data.items():
+                if isinstance(v, (str, int, float, bool)):
+                    entries.append([str(k), str(v)])
+            m = re.match(r"^assets/([^/]+)/lang/([^/]+)\.json$", path.lower())
+            ns = m.group(1) if m else "mod"
+            stem = re.sub(r"[^A-Za-z0-9_\-]", "_", path.rsplit("/", 1)[-1][:-5] if path.lower().endswith(".json") else path.rsplit("/", 1)[-1])
+            out_rel = f"{_sanitize_fs_name(ns)}_{_sanitize_fs_name(stem)}.lang"
+            files_out.append({"path": path, "kind": "lang", "status": "converted", "out_rel": out_rel,
+                              "format": "bedrock_lang", "entries": entries, "part": part})
+            continue
+        if kind == "recipe":
+            data = f.get("content")
+            m = re.match(r"^data/([^/]+)/recipes?/([^/]+)\.json$", path.lower())
+            ns = m.group(1) if m else "mod"
+            stem = m.group(2) if m else path.rsplit("/", 1)[-1][:-5]
+            recipe, reason, jtype = _convert_recipe(ns, stem, data)
+            if recipe is None:
+                files_out.append({"path": path, "kind": "recipe", "status": "skipped",
+                                  "reason": reason or "변환 불가", "java_type": jtype, "part": part})
+            else:
+                files_out.append({"path": path, "kind": "recipe", "status": "converted", "java_type": jtype,
+                                  "out_rel": f"recipes/{_sanitize_fs_name(stem)}.json",
+                                  "bedrock_recipe": recipe, "part": part})
+            continue
+        if kind in ("model", "data_json", "asset_json"):
+            content = f.get("content")
+            if content is None and part is None:
+                files_out.append({"path": path, "kind": kind, "status": "skipped", "reason": "내용 없음"})
+                continue
+            status = "normalized" if kind == "model" else "copied_for_review"
+            files_out.append({"path": path, "kind": kind, "status": status, "content": content, "part": part})
+            continue
+        if kind == "texture":
+            files_out.append({"path": path, "kind": "texture", "status": "converted",
+                              "size": f.get("size", 0), "part": part})
+            continue
+        if kind == "sound":
+            files_out.append({"path": path, "kind": "sound", "status": "listed",
+                              "size": f.get("size", 0), "part": part})
+            continue
+        files_out.append({"path": path, "kind": kind, "status": "skipped", "reason": "변환 대상 아님", "part": part})
+    return {"ok": True, "chunk_id": chunk.get("chunk_id"), "files": files_out,
+            "chunk_bytes": chunk.get("total_bytes", 0), "rule": "default"}
+
+
+# ---------------------------------------------------------------------------
+# 한국어 요약/콘솔 출력
+# ---------------------------------------------------------------------------
+def _staged_report_text_ko(final):
+    pre = final.get("prefilter_summary") or {}
+    lines = []
+    lines.append("=" * 68)
+    lines.append(f"  PC 모드 단계별 변환 리포트 (StagedModPipeline {final.get('version')}) — {final.get('generated_at')}")
+    lines.append("=" * 68)
+    lines.append("")
+    lines.append("■ 미리 걸러낸 모드 요약")
+    lines.append(
+        f"  전체 {pre.get('total', 0)}개 | 완전 가능(SUPPORTED) {pre.get('supported', 0)}개 | "
+        f"부분 변환(PARTIAL_BEST_EFFORT) {pre.get('partial', 0)}개 | "
+        f"즉시 건너뜀(UNSUPPORTED_SKIP) {pre.get('skipped_early', 0)}개 | 오류 {pre.get('errors', 0)}개"
+    )
+    lines.append(
+        f"  절약한 예상 AI 호출: {pre.get('ai_calls_saved_estimate', 0)}회 · "
+        f"절약한 예상 시간: {pre.get('time_saved_sec_estimate', 0)}초"
+    )
+    for m in pre.get("mods", []):
+        tag = " (EARLY_SKIP)" if m.get("early_skip") else ""
+        lines.append(f"  · {m.get('jar_file')}: {m.get('verdict')}{tag} — {m.get('reason_summary', '')}")
+    lines.append("")
+    lines.append("■ 모드별 상세")
+    for d in final.get("mods", []):
+        lines.append("-" * 68)
+        lines.append(f"[{d.get('jar_file')}]  판정: {d.get('verdict')} ({d.get('verdict_ko')})")
+        lines.append(f"  · 상태: {d.get('status')} | 파일 {d.get('file_count')}개 / 클래스 {d.get('class_count')}개 / "
+                     f"해제 용량 {(d.get('total_uncompressed') or 0) / (1024 * 1024):.2f}MB | 스캔 {d.get('scan_ms')}ms")
+        lines.append(f"  · 무거운 모드: {'예' if d.get('heavy') else '아니오'}"
+                     + (f" ({', '.join(d.get('heavy_reasons', []))})" if d.get('heavy_reasons') else ""))
+        if d.get("early_skip"):
+            lines.append("  · EARLY_SKIP: 청크 분할/AI 호출/자산 추출을 하지 않고 즉시 건너뛰었습니다.")
+        else:
+            lines.append(f"  · 청크: 총 {d.get('chunk_count')}개 | 이번 실행 처리 {d.get('processed_chunks')}개 | "
+                         f"완료 누적 {d.get('completed_chunks')}개 | 이어하기로 건너뜀 {d.get('skipped_completed_chunks')}개 | 남음 {d.get('queue_remaining')}개")
+            lines.append(f"  · AI 호출 {d.get('ai_calls')}회 / 실패 {d.get('ai_failures')}회 / 청크 재분할 {d.get('resplit_count')}회 / 규칙 폴백 {d.get('fallback_chunks')}개")
+        rp = d.get("merge") or {}
+        if rp.get("skipped"):
+            lines.append("  · 병합: 건너뜀(EARLY_SKIP)")
+        elif rp:
+            lines.append(f"  · 병합: 파일 {rp.get('files_merged', 0)}개 (언어 {rp.get('lang_files', 0)} · 레시피 {rp.get('recipes_written', 0)} · "
+                         f"모델 {rp.get('models_written', 0)} · 데이터 {rp.get('data_written', 0)} · 텍스처 {rp.get('textures_copied', 0)}) | "
+                         f"중복 키 {len(rp.get('duplicate_keys', []))} · 깨진 JSON {len(rp.get('broken_json', []))}")
+            for issue in (rp.get("issues") or [])[:5]:
+                lines.append("    ! " + str(issue))
+        for reason in d.get("reasons", []):
+            lines.append("  · 사유: " + reason)
+        for err in d.get("process_errors", [])[:5]:
+            lines.append("  · 처리 메모: " + str(err))
+    lines.append("")
+    lines.append("■ 다음 단계")
+    lines.append("  · 중단/안전 정지된 모드는 같은 명령에 --resume 을 붙여 완료된 청크를 건너뛰고 이어서 처리합니다.")
+    lines.append("  · UNSUPPORTED_SKIP 모드는 Bedrock 자동 변환이 불가능한 항목이 대부분이므로 시간을 더 쓰지 않습니다.")
+    lines.append("  · PARTIAL_BEST_EFFORT 모드는 불가 항목(3D/셰이더/네이티브/코드)을 제외한 리소스만 최대한 변환한 결과입니다.")
+    lines.append(f"  · 상태: {final.get('status')}")
+    return "\n".join(lines)
+
+
+def _staged_format_cli_summary(final):
+    pre = final.get("prefilter_summary") or {}
+    lines = []
+    lines.append("=" * 68)
+    lines.append(f"[StagedModPipeline {final.get('version')}] 상태: {final.get('status')} · 모드 {pre.get('total', 0)}개")
+    lines.append(
+        f"■ 미리 걸러낸 모드 요약: 완전 가능 {pre.get('supported', 0)} | 부분 변환 {pre.get('partial', 0)} | "
+        f"즉시 건너뜀 {pre.get('skipped_early', 0)} | 오류 {pre.get('errors', 0)}"
+    )
+    lines.append(
+        f"  절약한 예상 AI 호출 {pre.get('ai_calls_saved_estimate', 0)}회 · 예상 시간 {pre.get('time_saved_sec_estimate', 0)}초"
+    )
+    for m in pre.get("mods", []):
+        tag = " (EARLY_SKIP)" if m.get("early_skip") else ""
+        lines.append(f"  - {m.get('jar_file')}: {m.get('verdict')}{tag} — {m.get('reason_summary', '')}")
+    lines.append("■ 처리 현황")
+    for d in final.get("mods", []):
+        lines.append(
+            f"  - {d.get('jar_file')}: {d.get('status')} | 청크 {d.get('completed_chunks')}/{d.get('chunk_count')} 완료"
+            f" (이번 처리 {d.get('processed_chunks')} · 건너뜀 {d.get('skipped_completed_chunks')}) | "
+            f"AI {d.get('ai_calls')}회 · 재분할 {d.get('resplit_count')} · 폴백 {d.get('fallback_chunks')}"
+        )
+    totals = final.get("totals") or {}
+    lines.append(
+        f"■ 합계: 처리 청크 {totals.get('processed_chunks', 0)} · 완료 청크 {totals.get('completed_chunks', 0)} · "
+        f"병합 파일 {totals.get('files_merged', 0)} · 병합 검증 {'통과' if totals.get('merge_ok') else '문제 있음'}"
+    )
+    lines.append("리포트: " + os.path.join(final.get("_work_root", ""), "parity_report.json") if final.get("_work_root") else "")
+    return "\n".join(l for l in lines if l != "")
+
+
+# ---------------------------------------------------------------------------
+# CLI(--staged) 용 AI 함수 구성 + 실행 진입점
+# ---------------------------------------------------------------------------
+def _staged_cli_build_ai_fn(args):
+    """--staged-ai 일 때 기존 제공자 설정(--ai-provider/--ai-model/환경변수)으로 AI 호출 함수를 만든다."""
+    provider = (getattr(args, "ai_provider", None) or "").strip().lower() or _detect_provider_from_env() or _find_ollama_env()
+    if not provider or provider not in AI_PROVIDERS:
+        return None, "AI 제공자/키를 찾지 못해 규칙 기반 처리만 합니다."
+    cfg_p = AI_PROVIDERS[provider]
+    api_key = os.environ.get(cfg_p["env_key"], "").strip()
+    if not api_key and not cfg_p.get("optional_key"):
+        return None, f"{provider} API 키({cfg_p['env_key']})가 없어 규칙 기반 처리만 합니다."
+    base_url = os.environ.get(cfg_p["env_base"], "").strip() or cfg_p["default_base"]
+    base_url, problem = _check_ai_base_url(base_url, provider, cfg_p["env_base"])
+    if problem:
+        return None, problem
+    model = (getattr(args, "ai_model", None) or os.environ.get(cfg_p["env_model"], "")).strip() or cfg_p["default_model"]
+    timeout_val = _resolve_ai_timeout(getattr(args, "ai_timeout", None), False)
+    ai_cfg = {
+        "provider": provider, "api_key": api_key, "model": model, "base": base_url, "timeout": timeout_val,
+        "max_tokens": getattr(args, "ai_max_tokens", -1), "prompt_limit": getattr(args, "ai_prompt_limit", -1),
+        "max_retries": getattr(args, "ai_max_retries", -1), "budget": getattr(args, "ai_budget", "auto") or "auto",
+        "output_mode": getattr(args, "ai_output_mode", "full") or "full", "budget_effective": "medium",
+        "nocap": False, "no_stall_stop": bool(getattr(args, "no_stall_stop", False)), "pipeline": True,
+    }
+
+    def _ai_fn(prompt):
+        return _call_ai_provider(ai_cfg, prompt)
+
+    return _ai_fn, f"{provider} / {model}"
+
+
+def run_staged_cli(args):
+    """_cli 에서 --staged 일 때 호출하는 진입점."""
+    base = BASE_DIR
+    jar_paths = list(getattr(args, "staged_jar", None) or []) or None
+    ai_fn = None
+    ai_notice = None
+    if getattr(args, "staged_ai", False):
+        ai_fn, ai_notice = _staged_cli_build_ai_fn(args)
+    else:
+        ai_notice = "--staged-ai 미지정 → AI API 없이 규칙 기반 처리만 합니다."
+    pipe = StagedModPipeline(
+        base_dir=base, jar_paths=jar_paths, work_dir=getattr(args, "staged_work_dir", None),
+        chunk_max_bytes=(getattr(args, "staged_chunk_bytes", None) or STAGED_CHUNK_MAX_BYTES_DEFAULT),
+        chunk_max_files=(getattr(args, "staged_chunk_files", None) or STAGED_CHUNK_MAX_FILES_DEFAULT),
+        ai_fn=ai_fn, resume=bool(getattr(args, "resume", False)),
+        stop_after_chunks=getattr(args, "staged_stop_after", None),
+    )
+    final = pipe.run(resume=bool(getattr(args, "resume", False)))
+    final["_work_root"] = pipe.work_root
+    print(_staged_format_cli_summary(final))
+    if ai_notice:
+        print("[AI] " + ai_notice)
+    return final
+
+
 def _cli(argv=None):
     parser = argparse.ArgumentParser(
         description="PC 모드(.jar)를 분석해 변환 가능한 자산만 초안으로 추출하고 호환/대체 방안 리포트를 만듭니다. "
@@ -6658,7 +8266,25 @@ def _cli(argv=None):
     parser.add_argument("--ai-output-mode", choices=["full", "rp-mapping", "paper-plugin", "bedrock-addon", "geyser-extension"],
                         default="full", help="출력 모드: full(전체 통합 A~E) | rp-mapping(리소스팩+매핑) | paper-plugin(Paper 플러그인) | "
                                              "bedrock-addon(Bedrock JS) | geyser-extension(Geyser Extension 스캐폴드)")
+    parser.add_argument("--staged", action="store_true",
+                        help="v2 단계별 청크 파이프라인 실행(초고속 사전 판별 + 청크/체크포인트/--resume + 병합 검증). "
+                             "UNSUPPORTED_SKIP 모드는 AI 호출 전에 즉시 건너뜁니다.")
+    parser.add_argument("--resume", action="store_true",
+                        help="--staged: checkpoint.json 에서 완료된 청크를 건너뛰고 이어하기")
+    parser.add_argument("--staged-jar", action="append", default=None,
+                        help="--staged: 분석할 .jar 경로(여러 번 지정 가능). 미지정 시 java_mods/*.jar")
+    parser.add_argument("--staged-chunk-bytes", type=int, default=None,
+                        help="--staged: 청크 1개 최대 바이트(기본 49152)")
+    parser.add_argument("--staged-chunk-files", type=int, default=None,
+                        help="--staged: 청크 1개 최대 파일 수(기본 40)")
+    parser.add_argument("--staged-stop-after", type=int, default=None,
+                        help="--staged: N개 청크 처리 후 중단(체크포인트 저장, 테스트/부분 실행용)")
+    parser.add_argument("--staged-work-dir", default=None, help="--staged: 작업/리포트 폴더(기본 bedrock_addons_out/_staged_pipeline)")
+    parser.add_argument("--staged-ai", action="store_true",
+                        help="--staged: AI API(--ai-provider/--ai-model/키 환경변수)로 청크 보강")
     args = parser.parse_args(argv)
+    if getattr(args, "staged", False):
+        return run_staged_cli(args)
     interactive = (not args.no_prompt) and bool(getattr(sys.stdin, "isatty", lambda: False)())
     sync = bool(args.sync_geyser)
     ai = bool(args.ai_rebuild)
