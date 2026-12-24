@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Copy, Download, Package, RefreshCw, ShieldCheck, Smartphone, Monitor } from 'lucide-react';
 import type { CatalogPayload, ServerConfig } from '../types/server';
 import {
@@ -26,6 +26,16 @@ import {
   SUPPORTED_VERSION_SUMMARY,
   buildSupportedVersionLabel,
 } from '../utils/defaultCatalog';
+import {
+  PAPER_ALPHA_ONLY_VERSIONS,
+  PAPER_UNAVAILABLE_VERSIONS,
+  getMcVersionSupportInfo,
+  isValidMcVersionInput,
+  normalizeMcVersionInput,
+} from '../utils/mcVersion';
+
+/** 빠른 선택 버튼 — 친구 모드 1.21.1 포함 구버전까지 바로 고를 수 있게 */
+const QUICK_VERSION_PICKS = ['1.21.1', '1.20.1', '1.16.5', '1.12.2', '1.8.8'] as const;
 
 /**
  * 히어로 상단 지원 버전 배지 — 실제 카탈로그 버전 목록에서 동적으로 만든 문구.
@@ -105,13 +115,34 @@ export function ServerBuilderView({
   const [previewTab, setPreviewTab] = useState<PreviewTab>('properties');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [copyFailedKey, setCopyFailedKey] = useState<string | null>(null);
+  // 버전 직접 입력 칸 — config.mcVersion 과 양방향 동기화(모드+플러그인 탭과도 같은 상태)
+  const [customVersion, setCustomVersion] = useState(config.mcVersion);
+
+  useEffect(() => {
+    setCustomVersion((prev) =>
+      normalizeMcVersionInput(prev) === config.mcVersion ? prev : config.mcVersion
+    );
+  }, [config.mcVersion]);
+
+  const versionInfo = getMcVersionSupportInfo(customVersion);
+  const appliedVersionInfo = getMcVersionSupportInfo(config.mcVersion);
+  const customVersionInvalid = customVersion.trim().length > 0 && !versionInfo.valid;
+
+  const handleCustomVersionChange = (raw: string) => {
+    setCustomVersion(raw);
+    const normalized = normalizeMcVersionInput(raw);
+    // 형식이 맞는 값만 적용한다 — 셸 인젝션 문자 등은 config 에 들어가지 않는다.
+    if (isValidMcVersionInput(normalized)) {
+      onChange((prev) => (prev.mcVersion === normalized ? prev : { ...prev, mcVersion: normalized }));
+    }
+  };
 
   // 참조 유지: 최적화 프리셋 미리보기 유틸(향후 탭 확장용)
   void PRESET_CATALOG;
   void generatePaperWorldOptimization;
 
   const selectedPaper =
-    catalog?.paperVersions.find((v) => v.version === config.mcVersion) || catalog?.paperVersions[0];
+    catalog?.paperVersions.find((v) => v.version === config.mcVersion) || null;
 
   // 배지 문구는 드롭다운과 같은 버전 목록에서 파생한다(라이브 카탈로그 → 내장 목록 순).
   const dropdownVersions = (catalog?.paperVersions ?? []).map((v) => v.version).filter(Boolean);
@@ -252,15 +283,20 @@ export function ServerBuilderView({
         <div className="rounded-2xl border border-hairline bg-white/85 p-4 shadow-card backdrop-blur-sm sm:p-5">
           <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
             <span>코어 엔진</span>
-            <span className="rounded-md border border-hairline bg-slate-50 px-1.5 py-0.5 font-mono tabular-nums text-slate-600">
-              Java {selectedPaper?.recommendedJava ?? 21}+
+            <span
+              data-testid="core-engine-java"
+              className="rounded-md border border-hairline bg-slate-50 px-1.5 py-0.5 font-mono tabular-nums text-slate-600"
+            >
+              Java {appliedVersionInfo.recommendedJava}+
             </span>
           </div>
           <p className="mt-2.5 font-display text-[17px] font-semibold tracking-tight text-slate-900">
             PaperMC {selectedPaper?.version ?? config.mcVersion}
           </p>
           <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-500">
-            Build #{selectedPaper?.latestBuild ?? '—'} · 공식 안정화
+            {selectedPaper
+              ? `Build #${selectedPaper.latestBuild} · 공식 안정화`
+              : '직접 입력 버전 · 수동 server.jar / ViaProxy'}
           </p>
         </div>
 
@@ -352,21 +388,177 @@ export function ServerBuilderView({
 
               <div>
                 <label htmlFor="mcVersion" className={LABEL_CLASS}>
-                  서버 마인크래프트 버전 (PaperMC)
+                  서버 마인크래프트 버전 (PaperMC · 전체 {dropdownVersions.length}개)
                 </label>
                 <select
                   id="mcVersion"
+                  data-testid="mc-version-select"
                   value={config.mcVersion}
-                  onChange={(e) => onChange((prev) => ({ ...prev, mcVersion: e.target.value }))}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setCustomVersion(next);
+                    onChange((prev) => ({ ...prev, mcVersion: next }));
+                  }}
                   className={`${FIELD_BASE} ${FIELD_OK} cf-select font-mono`}
                 >
                   {(catalog?.paperVersions ?? []).map((pv) => (
                     <option key={pv.version} value={pv.version}>
-                      Paper {pv.version} (Build #{pv.latestBuild})
+                      Paper {pv.version} (Build #{pv.latestBuild}) · Java {pv.recommendedJava}
                     </option>
                   ))}
+                  {config.mcVersion && !dropdownVersions.includes(config.mcVersion) && (
+                    <option value={config.mcVersion}>{config.mcVersion} (직접 입력)</option>
+                  )}
                 </select>
               </div>
+            </div>
+
+            {/* 모든 마크 버전 직접 입력 + 빠른 선택 — 「모드+플러그인」 탭과 같은 config.mcVersion 양방향 동기화 */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="min-w-0">
+                <label htmlFor="mcVersionCustom" className={LABEL_CLASS}>
+                  버전 직접 입력 (1.8.8 ~ 26.3+ 모든 Java 버전)
+                </label>
+                <input
+                  id="mcVersionCustom"
+                  data-testid="mc-version-custom-input"
+                  type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={customVersion}
+                  onChange={(e) => handleCustomVersionChange(e.target.value)}
+                  placeholder="예: 1.21.1 · 1.21.2 · 1.20.1 · 1.12.2 · 1.7.10 · 26.1.2"
+                  aria-invalid={customVersionInvalid}
+                  aria-describedby="mcVersionCustomHelp"
+                  className={`${FIELD_BASE} ${customVersionInvalid ? FIELD_ERROR : FIELD_OK} font-mono`}
+                />
+                <p
+                  id="mcVersionCustomHelp"
+                  role={customVersionInvalid ? 'alert' : undefined}
+                  className={`mt-1.5 break-keep text-[11px] leading-relaxed ${
+                    customVersionInvalid ? 'font-semibold text-red-600' : 'text-slate-500'
+                  }`}
+                >
+                  {customVersionInvalid
+                    ? '⚠ 형식이 올바르지 않습니다. 숫자와 점만으로 입력하세요 (예: 1.21.1). 셸 문자는 허용되지 않습니다.'
+                    : '입력 즉시 적용되며 「모드+플러그인」 탭과 같은 버전입니다. 드롭다운에 없는 버전도 됩니다.'}
+                </p>
+              </div>
+              <div className="min-w-0">
+                <span className={LABEL_CLASS}>빠른 선택 (친구 모드 1.21.1 포함)</span>
+                <div className="flex flex-wrap gap-2" data-testid="mc-version-quick-picks">
+                  {QUICK_VERSION_PICKS.map((v) => {
+                    const active = config.mcVersion === v;
+                    return (
+                      <button
+                        key={v}
+                        type="button"
+                        data-testid={`mc-version-quick-${v}`}
+                        aria-pressed={active}
+                        onClick={() => {
+                          setCustomVersion(v);
+                          onChange((prev) => (prev.mcVersion === v ? prev : { ...prev, mcVersion: v }));
+                        }}
+                        className={`min-h-11 cursor-pointer rounded-xl border px-3 font-mono text-[12px] font-semibold tabular-nums transition-colors active:translate-y-px ${
+                          active
+                            ? 'border-emerald-500/70 bg-emerald-50 text-emerald-800'
+                            : 'border-hairline bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                        }`}
+                      >
+                        {v}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* 버전별 권장 Java · PaperMC 빌드 · ViaProxy · 플러그인 호환 안내 */}
+            <div
+              data-testid="mc-version-compat"
+              className="rounded-xl border border-emerald-200/80 bg-emerald-50/45 px-3.5 py-3 text-[11.5px] leading-relaxed text-slate-800"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  data-testid="mc-version-java"
+                  className="inline-flex items-center rounded-lg border border-emerald-300/80 bg-white px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-emerald-800"
+                >
+                  Java {appliedVersionInfo.recommendedJava}
+                </span>
+                <span className="break-keep text-[11px] font-medium text-slate-600">
+                  권장 {appliedVersionInfo.javaLabel}
+                </span>
+                <span
+                  data-testid="mc-version-paper-status"
+                  className="break-keep rounded-md bg-white/80 px-2 py-0.5 font-mono text-[10.5px] text-slate-600"
+                >
+                  {selectedPaper
+                    ? `Paper ${selectedPaper.version} Build #${selectedPaper.latestBuild}`
+                    : '직접 입력 — 공식 안정 빌드 없음/미확인'}
+                </span>
+              </div>
+              <ul className="mt-2 space-y-1 break-words">
+                {appliedVersionInfo.viaProxyBridge && (
+                  <li data-testid="mc-version-viaproxy-note">
+                    • <strong className="font-semibold">26.3 미만 모드 서버(Velocity · NeoForge)</strong> —{' '}
+                    <code className="font-mono text-[10.5px]">ViaProxy + Geyser-ViaProxy</code> 자동 브리지 대상입니다.{' '}
+                    <code className="font-mono text-[10.5px]">neoforge_config.py --mc-version {config.mcVersion} --engine neoforge</code>{' '}
+                    로 <code className="font-mono text-[10.5px]">viaproxy_bridge/</code> 를 생성합니다.
+                  </li>
+                )}
+                {appliedVersionInfo.legacyGeyserBridge && (
+                  <li data-testid="mc-version-legacy-note">
+                    • <strong className="font-semibold">1.16.5 이하 구버전</strong> — 최신 Geyser-Spigot 직결은 제한적이라{' '}
+                    <code className="font-mono text-[10.5px]">ViaProxy + Geyser-ViaProxy</code> 브리지가 필요합니다.
+                    구형 모드팩은 Java 8 을 권장합니다.
+                  </li>
+                )}
+                {!selectedPaper && (
+                  <li data-testid="mc-version-custom-note">
+                    •{' '}
+                    {PAPER_UNAVAILABLE_VERSIONS.includes(config.mcVersion)
+                      ? `${config.mcVersion} 은(는) PaperMC Fill v3 에 없는 버전입니다(1.21.2 · 1.20.3).`
+                      : PAPER_ALPHA_ONLY_VERSIONS.includes(config.mcVersion)
+                      ? `${config.mcVersion} 은(는) PaperMC Fill v3 에 ALPHA 빌드만 있는 버전입니다.`
+                      : `직접 입력 버전 ${config.mcVersion} — PaperMC 공식 안정 빌드 목록에 없습니다.`}{' '}
+                    <strong className="font-semibold">NeoForge/Forge/Fabric + ViaProxy</strong> 또는 수동{' '}
+                    <code className="font-mono text-[10.5px]">server.jar</code> 교체 대상입니다.
+                  </li>
+                )}
+                {appliedVersionInfo.aboveTarget && (
+                  <li data-testid="mc-version-above-target-note">
+                    • 26.3 초과 버전 — Geyser-NeoForge/Geyser-Spigot 고정 핀은 26.3 기준이라 호환 여부를 수동 확인하세요.
+                  </li>
+                )}
+                <li data-testid="mc-version-plugin-note">
+                  • <strong className="font-semibold">TAB 6.3.0</strong>{' '}
+                  {appliedVersionInfo.tabLegacyBuild
+                    ? '— 1.20.5~1.21.4 전용 빌드를 자동으로 씁니다.'
+                    : '— 통합 빌드를 씁니다(1.7.10~26.4 지원).'}{' '}
+                  <strong className="font-semibold">ViaVersion/ViaBackwards 5.13</strong> — 1.8~26.4 범위 지원.
+                </li>
+                <li data-testid="mc-version-floodgate-note">
+                  • <strong className="font-semibold">Geyser/Floodgate</strong> —{' '}
+                  {appliedVersionInfo.viaProxyBridge
+                    ? `구버전(${config.mcVersion})용 Floodgate jar 는 Modrinth Floodgate 버전 페이지에서 해당 버전을 직접 고르고, Bedrock 은 ViaProxy 브리지로 연결합니다.`
+                    : '최신 고정 빌드(26.3 기준)를 그대로 씁니다.'}
+                </li>
+                {!appliedVersionInfo.chunkyLatestCompatible && (
+                  <li data-testid="mc-version-chunky-note">
+                    • <strong className="font-semibold">Chunky</strong> 최신 빌드(1.5.123)는 26.x 전용 — 구버전은{' '}
+                    <a
+                      href="https://modrinth.com/plugin/chunky/versions"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-emerald-700 underline underline-offset-2 hover:text-emerald-800"
+                    >
+                      Modrinth 버전 목록
+                    </a>
+                    에서 해당 버전 빌드를 직접 받으세요.
+                  </li>
+                )}
+              </ul>
             </div>
 
             <div>

@@ -24,6 +24,7 @@ import { HelpMenuDrawer } from './components/HelpMenuDrawer';
 import type { CatalogPayload, OptimizationPreset, ServerConfig, WorkspaceTab } from './types/server';
 import { createDefaultConfig } from './utils/configGenerator';
 import { FALLBACK_CATALOG, fetchBrowserCatalog } from './utils/defaultCatalog';
+import { isValidMcVersionInput } from './utils/mcVersion';
 import { buildClientBundleZip, type BundleRequestPayload } from './utils/bundleBuilder';
 import { PRESET_CATALOG } from './utils/optimizationGenerator';
 import { PC_ALLINONE_ZIP_URL, RELEASE_TAG, RELEASE_URL } from './utils/releaseInfo';
@@ -141,8 +142,10 @@ export default function App() {
   const applyCatalog = (data: CatalogPayload) => {
     setCatalog(data);
     setConfig((prev) => {
-      const exists = data.paperVersions.some((v) => v.version === prev.mcVersion);
-      if (!exists && data.paperVersions.length > 0) {
+      // 직접 입력 버전(예: 1.21.2 · 1.7.10)은 공식 목록에 없어도 그대로 유지한다.
+      // (잘못된 형식이거나 빈 값일 때만 첫 번째 버전으로 되돌린다)
+      if (isValidMcVersionInput(prev.mcVersion)) return prev;
+      if (data.paperVersions.length > 0) {
         return { ...prev, mcVersion: data.paperVersions[0].version };
       }
       return prev;

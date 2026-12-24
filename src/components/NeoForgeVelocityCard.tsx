@@ -195,7 +195,10 @@ export function NeoForgeVelocityCard({
         )}
         {engine === 'neoforge' && (
           <p className="break-words">
-            <strong className="font-semibold text-emerald-900">NeoForge 26.3 모드 서버</strong> —{' '}
+            <strong className="font-semibold text-emerald-900">NeoForge {mcVersion} 모드 서버</strong> —{' '}
+            {belowTarget
+              ? '26.3 미만이라 ViaProxy 자동 브리지로 Bedrock 을 연결합니다. '
+              : ''}
             <code className="font-mono text-[11px]">mods/</code> 에{' '}
             <code className="font-mono text-[11px]">Geyser-NeoForge</code> +{' '}
             <code className="font-mono text-[11px]">Floodgate-NeoForge</code> ·{' '}

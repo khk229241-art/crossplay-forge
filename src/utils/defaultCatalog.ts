@@ -1,13 +1,17 @@
 import type { CatalogPayload, PaperVersionOption, PluginAssetInfo } from '../types/server';
+import { compareMcVersions, resolveRecommendedJava } from './mcVersion';
 
 /**
  * 내장 표준 카탈로그 (GitHub Pages 정적 배포용 폴백)
  *
  * - GitHub Pages 에서는 `/api/catalog` 백엔드가 없으므로, 브라우저가 PaperMC 공식 Fill v3 API 를
  *   직접 호출해 실시간 목록을 가져오고, 그것도 실패(타임아웃·CORS·오프라인)하면 이 내장 목록을 사용한다.
- * - 아래 PaperMC 버전·빌드 번호·다운로드 URL 은 2026-12-22(KST) Fill v3 API
+ * - 아래 PaperMC 버전·빌드 번호·다운로드 URL 은 2026-12-24(KST) Fill v3 API
  *   (`https://fill.papermc.io/v3/projects/paper/versions/{version}/builds`)에서 실제로 확인한
- *   STABLE 빌드만 담았다. (알파 채널뿐인 26.4.x 는 기본 목록에서 제외)
+ *   STABLE 빌드만 담았다. 1.7.10 ~ 26.3 전체 50개 안정 버전.
+ *   (알파 채널뿐인 26.4 · 26.4.1 · 26.1.1 · 1.21.5 · 1.21.9 와 Fill v3 에 없는 1.21.2 · 1.20.3 은 제외)
+ * - 목록에 없는 버전은 UI 의 "버전 직접 입력"으로 넣을 수 있고, 권장 Java · ViaProxy 안내는
+ *   `src/utils/mcVersion.ts` 의 공용 규칙을 따른다.
  * - 플러그인 메타데이터는 같은 날 GeyserMC API / Modrinth API 에서 확인한 최신 값이다.
  *   (spark 는 Modrinth 에 paper/spigot 로더 빌드가 없어 기존 server.ts 폴백 값을 그대로 둔다)
  * - TAB (NEZNAMY, Modrinth slug `tab-was-taken`, project id `gG7VFbG0`) 은 2026-12-23 Modrinth API 로
@@ -19,10 +23,10 @@ const STATIC_FETCHED_AT = '2026-12-22T00:00:00.000Z';
 const PAPER_VERSIONS: PaperVersionOption[] = [
   {
     version: '26.3',
-    latestBuild: 277,
+    latestBuild: 278,
     downloadUrl:
-      'https://fill-data.papermc.io/v1/objects/7b1ede07ecd07adea3b6fa1f6438a4e05c9ad7884306f9f91529e702be66c425/paper-26.3-277.jar',
-    fileName: 'paper-26.3-277.jar',
+      'https://fill-data.papermc.io/v1/objects/4f241ca112ac83c862ef6ccb06fa9b6f89a2e65a3ca20d0d3e0ab90815683a80/paper-26.3-278.jar',
+    fileName: 'paper-26.3-278.jar',
     recommendedJava: 21,
   },
   {
@@ -50,11 +54,35 @@ const PAPER_VERSIONS: PaperVersionOption[] = [
     recommendedJava: 21,
   },
   {
+    version: '1.21.10',
+    latestBuild: 130,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/158703f75a26f842ea656b3dc6d75bf3d1ec176b97a2c36384d0b80b3871af53/paper-1.21.10-130.jar',
+    fileName: 'paper-1.21.10-130.jar',
+    recommendedJava: 21,
+  },
+  {
     version: '1.21.8',
     latestBuild: 60,
     downloadUrl:
       'https://fill-data.papermc.io/v1/objects/8de7c52c3b02403503d16fac58003f1efef7dd7a0256786843927fa92ee57f1e/paper-1.21.8-60.jar',
     fileName: 'paper-1.21.8-60.jar',
+    recommendedJava: 21,
+  },
+  {
+    version: '1.21.7',
+    latestBuild: 32,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/83838188699cb2837e55b890fb1a1d39ad0710285ed633fbf9fc14e9f47ce078/paper-1.21.7-32.jar',
+    fileName: 'paper-1.21.7-32.jar',
+    recommendedJava: 21,
+  },
+  {
+    version: '1.21.6',
+    latestBuild: 48,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/35e2dfa66b3491b9d2f0bb033679fa5aca1e1fdf097e7a06a80ce8afeda5c214/paper-1.21.6-48.jar',
+    fileName: 'paper-1.21.6-48.jar',
     recommendedJava: 21,
   },
   {
@@ -66,11 +94,35 @@ const PAPER_VERSIONS: PaperVersionOption[] = [
     recommendedJava: 21,
   },
   {
+    version: '1.21.3',
+    latestBuild: 83,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/87e973e1d338e869e7fdbc4b8fadc1579d7bb0246a0e0cf6e5700ace6c8bc17e/paper-1.21.3-83.jar',
+    fileName: 'paper-1.21.3-83.jar',
+    recommendedJava: 21,
+  },
+  {
     version: '1.21.1',
     latestBuild: 133,
     downloadUrl:
       'https://fill-data.papermc.io/v1/objects/39bd8c00b9e18de91dcabd3cc3dcfa5328685a53b7187a2f63280c22e2d287b9/paper-1.21.1-133.jar',
     fileName: 'paper-1.21.1-133.jar',
+    recommendedJava: 21,
+  },
+  {
+    version: '1.21',
+    latestBuild: 130,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/ab9bb1afc3cea6978a0c03ce8448aa654fe8a9c4dddf341e7cbda1b0edaa73f5/paper-1.21-130.jar',
+    fileName: 'paper-1.21-130.jar',
+    recommendedJava: 21,
+  },
+  {
+    version: '1.20.6',
+    latestBuild: 151,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/4b011f5adb5f6c72007686a223174fce82f31aeb4b34faf4652abc840b47e640/paper-1.20.6-151.jar',
+    fileName: 'paper-1.20.6-151.jar',
     recommendedJava: 21,
   },
   {
@@ -80,6 +132,294 @@ const PAPER_VERSIONS: PaperVersionOption[] = [
       'https://fill-data.papermc.io/v1/objects/cabed3ae77cf55deba7c7d8722bc9cfd5e991201c211665f9265616d9fe5c77b/paper-1.20.4-499.jar',
     fileName: 'paper-1.20.4-499.jar',
     recommendedJava: 17,
+  },
+  {
+    version: '1.20.2',
+    latestBuild: 318,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/ba340a835ac40b8563aa7eda1cd6479a11a7623409c89a2c35cd9d7490ed17a7/paper-1.20.2-318.jar',
+    fileName: 'paper-1.20.2-318.jar',
+    recommendedJava: 17,
+  },
+  {
+    version: '1.20.1',
+    latestBuild: 196,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/234a9b32098100c6fc116664d64e36ccdb58b5b649af0f80bcccb08b0255eaea/paper-1.20.1-196.jar',
+    fileName: 'paper-1.20.1-196.jar',
+    recommendedJava: 17,
+  },
+  {
+    version: '1.20',
+    latestBuild: 17,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/1e4ccfc0599f491ee6fee4455d3722332ac5d78584fccd55cbb3b51e11504505/paper-1.20-17.jar',
+    fileName: 'paper-1.20-17.jar',
+    recommendedJava: 17,
+  },
+  {
+    version: '1.19.4',
+    latestBuild: 550,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/e587d78cba3e99ef8c4bc24cf20cc3bdbbe89e33b0b572070446af4eb6be5ccf/paper-1.19.4-550.jar',
+    fileName: 'paper-1.19.4-550.jar',
+    recommendedJava: 17,
+  },
+  {
+    version: '1.19.3',
+    latestBuild: 448,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/3007f2c638d5f04ed32b6adaa33053fe3634ccfa74345c83d3ea4982d38db5dc/paper-1.19.3-448.jar',
+    fileName: 'paper-1.19.3-448.jar',
+    recommendedJava: 17,
+  },
+  {
+    version: '1.19.2',
+    latestBuild: 307,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/2eb5c7459ec94bcdc597ed711d549a3ab4b0fda13e412a0792a1a069b5903864/paper-1.19.2-307.jar',
+    fileName: 'paper-1.19.2-307.jar',
+    recommendedJava: 17,
+  },
+  {
+    version: '1.19.1',
+    latestBuild: 111,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/5afe23a1fade92c547124fa874bc7d908fa676f49f09879fa876224b62e9d51b/paper-1.19.1-111.jar',
+    fileName: 'paper-1.19.1-111.jar',
+    recommendedJava: 17,
+  },
+  {
+    version: '1.19',
+    latestBuild: 81,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/0d39cacc51a77b2b071e1ce862fcbf0b4a4bd668cc7e8b313598d84fa09fabac/paper-1.19-81.jar',
+    fileName: 'paper-1.19-81.jar',
+    recommendedJava: 17,
+  },
+  {
+    version: '1.18.2',
+    latestBuild: 388,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/0578f18f4d632b494b468ec56b3b414b5b56fea087ee7d39cf6dcdf4c9d01f05/paper-1.18.2-388.jar',
+    fileName: 'paper-1.18.2-388.jar',
+    recommendedJava: 17,
+  },
+  {
+    version: '1.18.1',
+    latestBuild: 216,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/a94917a4472c2cbc9907a15c666bbb784f95ecd7b53c77bc08fe71103e5487f5/paper-1.18.1-216.jar',
+    fileName: 'paper-1.18.1-216.jar',
+    recommendedJava: 17,
+  },
+  {
+    version: '1.17.1',
+    latestBuild: 411,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/6cc1ee2f94253ce10b5374ed85fffc735a97d8f1b64db293683dfa24dd3cc05f/paper-1.17.1-411.jar',
+    fileName: 'paper-1.17.1-411.jar',
+    recommendedJava: 16,
+  },
+  {
+    version: '1.17',
+    latestBuild: 79,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/760a93b94a58d619bd647d71af84688617d0444d22b716500bc6b343858dc871/paper-1.17-79.jar',
+    fileName: 'paper-1.17-79.jar',
+    recommendedJava: 16,
+  },
+  {
+    version: '1.16.5',
+    latestBuild: 794,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/e67da4851d08cde378ab2b89be58849238c303351ed2482181a99c2c2b489276/paper-1.16.5-794.jar',
+    fileName: 'paper-1.16.5-794.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.16.4',
+    latestBuild: 416,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/963268ed564ac7d2ec076463e921ffa09570235f587bbd1a4d91a23ca4264b66/paper-1.16.4-416.jar',
+    fileName: 'paper-1.16.4-416.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.16.3',
+    latestBuild: 253,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/940303ee5f5bcc08377e388ea1c1daa109c1ac8c4d189dc67de1106853f2fc23/paper-1.16.3-253.jar',
+    fileName: 'paper-1.16.3-253.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.16.2',
+    latestBuild: 189,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/e5e10517daaa9bd6d54a8a0d22d866e31da7c1b47cb9e425ffaac236fde75ec9/paper-1.16.2-189.jar',
+    fileName: 'paper-1.16.2-189.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.16.1',
+    latestBuild: 138,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/929559ba1dfc6de2904e17289fb3d1ac95f0ab48c7540cf5b8c2f055fea9d59c/paper-1.16.1-138.jar',
+    fileName: 'paper-1.16.1-138.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.15.2',
+    latestBuild: 393,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/bd2dd6f2cc489cf9e2bb800cb4fb6d63e9d293945d3ac10b09dd9c6098fa9f34/paper-1.15.2-393.jar',
+    fileName: 'paper-1.15.2-393.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.15.1',
+    latestBuild: 62,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/22a7a19f378db8edf92cdba57d91ceea7e4fa6470b677e6bbe57e8f7e1d9a4dd/paper-1.15.1-62.jar',
+    fileName: 'paper-1.15.1-62.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.15',
+    latestBuild: 21,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/8b726c0deb6c3a265d679a3d3a2c0f8e5243fbc6ddcfcaf42e24209cb1f829b4/paper-1.15-21.jar',
+    fileName: 'paper-1.15-21.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.14.4',
+    latestBuild: 245,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/bd8ec5cdb22370d37816a6de26798df3d2b0d6f9c7c96c88ca45a1303fea50e8/paper-1.14.4-245.jar',
+    fileName: 'paper-1.14.4-245.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.14.3',
+    latestBuild: 134,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/b6d2d8ac67d685141697a8cecd99c47baf604900007eb0e270fd6ea86cbbc540/paper-1.14.3-134.jar',
+    fileName: 'paper-1.14.3-134.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.14.2',
+    latestBuild: 107,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/12034e578e014eb369e2929f3725bd409858bf94128e46d1f286d5be36c3cb0e/paper-1.14.2-107.jar',
+    fileName: 'paper-1.14.2-107.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.14.1',
+    latestBuild: 50,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/2bcf8017485cc41b3e72daa7285a46f26a85d055b9d638bc9a07f77632168ad7/paper-1.14.1-50.jar',
+    fileName: 'paper-1.14.1-50.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.14',
+    latestBuild: 17,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/338be77f5239c44cff3f80f5c107b5e61ac48fb39348bce7249303209201072a/paper-1.14-17.jar',
+    fileName: 'paper-1.14-17.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.13.2',
+    latestBuild: 657,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/11e828d0565ab76a0a0e180c056364a95de44958cfd6a6af3f9b1dc70b03e9cd/paper-1.13.2-657.jar',
+    fileName: 'paper-1.13.2-657.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.13.1',
+    latestBuild: 386,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/6637401d87d0f5db5aaee90d7103f52c5e1baaf6b6d4643a5793e7b02b5775cb/paper-1.13.1-386.jar',
+    fileName: 'paper-1.13.1-386.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.13',
+    latestBuild: 173,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/00db82d214242c9345266d44ff8d11a8e857a1a02edf7cb5fcc2d1d973283129/paper-1.13-173.jar',
+    fileName: 'paper-1.13-173.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.12.2',
+    latestBuild: 1620,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/3a2041807f492dcdc34ebb324a287414946e3e05ec3df6fd03f5b5f7d9afc210/paper-1.12.2-1620.jar',
+    fileName: 'paper-1.12.2-1620.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.12.1',
+    latestBuild: 1204,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/dba2219d674ad85e4ef2c41931d34b6fa4be75a887973ecaaf286727a03812da/paper-1.12.1-1204.jar',
+    fileName: 'paper-1.12.1-1204.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.12',
+    latestBuild: 1169,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/1e7e88a2ed6f2b70fa3f6ec6611373458c5d72b2a8707e60921df601c791e60e/paper-1.12-1169.jar',
+    fileName: 'paper-1.12-1169.jar',
+    recommendedJava: 11,
+  },
+  {
+    version: '1.11.2',
+    latestBuild: 1106,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/3d0f40ec1f9630dfdbafa626cc20c266d7fb90fc22583dc1b995e7fbfb76830d/paper-1.11.2-1106.jar',
+    fileName: 'paper-1.11.2-1106.jar',
+    recommendedJava: 8,
+  },
+  {
+    version: '1.10.2',
+    latestBuild: 918,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/83354d24a22b6265e76c089b3d17a568abb446c0ccd12c2452f5e148412b16c2/paper-1.10.2-918.jar',
+    fileName: 'paper-1.10.2-918.jar',
+    recommendedJava: 8,
+  },
+  {
+    version: '1.9.4',
+    latestBuild: 775,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/15a5821ddeacc596432c3fbf24262a2d264f556060ecd6f1838fb01ab5629a81/paper-1.9.4-775.jar',
+    fileName: 'paper-1.9.4-775.jar',
+    recommendedJava: 8,
+  },
+  {
+    version: '1.8.8',
+    latestBuild: 445,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/7ff6d2cec671ef0d95b3723b5c92890118fb882d73b7f8fa0a2cd31d97c55f86/paper-1.8.8-445.jar',
+    fileName: 'paper-1.8.8-445.jar',
+    recommendedJava: 8,
+  },
+  {
+    version: '1.7.10',
+    latestBuild: 2025,
+    downloadUrl:
+      'https://fill-data.papermc.io/v1/objects/33772078d92e9dbb027602da016524ef29af5b4c12eaddac1fe2465b01108185/paper-1.7.10-2025.jar',
+    fileName: 'paper-1.7.10-2025.jar',
+    recommendedJava: 8,
   },
 ];
 
@@ -254,9 +594,10 @@ const MODRINTH_API_ROOT = 'https://api.modrinth.com/v2';
 const PAPER_PROJECT_TIMEOUT_MS = 6000;
 const PAPER_BUILDS_TIMEOUT_MS = 6500;
 const PLUGIN_TIMEOUT_MS = 5500;
-/** 실시간 목록에서 확인할 후보 버전 수(rc/pre 제외) — 알파 전용 버전은 건너뛰고 STABLE 이 있는 버전만 채택 */
-const MAX_PAPER_CANDIDATES = 10;
-const MAX_PAPER_VERSIONS = 8;
+/** 실시간 목록에서 최신 빌드를 다시 확인할 후보 버전 수(rc/pre 제외) — 알파 전용 버전은 건너뛰고 STABLE 이 있는 버전만 채택 */
+const MAX_PAPER_CANDIDATES = 18;
+/** 라이브로 다시 확인하는 최대 버전 수 (초과분은 내장 폴백 값 유지) */
+const MAX_PAPER_VERSIONS = 12;
 
 async function fetchJsonWithTimeout(url: string, timeoutMs: number): Promise<unknown> {
   const controller = new AbortController();
@@ -329,7 +670,7 @@ async function fetchBrowserPaperVersions(candidates: string[]): Promise<PaperVer
         latestBuild: build.id || 1,
         downloadUrl: dl.url,
         fileName: dl.name,
-        recommendedJava: ver.startsWith('1.20.4') || ver.startsWith('1.20.1') || ver.startsWith('1.19') ? 17 : 21,
+        recommendedJava: resolveRecommendedJava(ver),
       };
     };
 
@@ -346,6 +687,28 @@ async function fetchBrowserPaperVersions(candidates: string[]): Promise<PaperVer
 
   if (versions.length > 0) return versions;
   return latestAnyChannel ? [latestAnyChannel] : [];
+}
+
+/**
+ * 실시간으로 다시 확인한 버전(최신 빌드)과 내장 전체 안정 버전 목록을 합친다.
+ * - 실시간 목록에 있는 버전은 실시간 값을 우선한다(최신 빌드 번호·URL).
+ * - 실시간 목록은 상위 12개만 조회하므로, 나머지 1.7.10~구버전은 검증된 내장 값으로 채운다.
+ * - 정렬: 항상 최신 버전이 위로 오도록 버전 내림차순.
+ */
+export function mergePaperVersionsWithFallback(live: readonly PaperVersionOption[]): PaperVersionOption[] {
+  const byVersion = new Map<string, PaperVersionOption>();
+  for (const item of FALLBACK_CATALOG.paperVersions) {
+    byVersion.set(item.version, item);
+  }
+  for (const item of live) {
+    if (!isValidCatalogVersion(item.version)) continue;
+    byVersion.set(item.version, item);
+  }
+  return Array.from(byVersion.values()).sort((a, b) => compareMcVersions(b.version, a.version));
+}
+
+function isValidCatalogVersion(version: string): boolean {
+  return /^\d+\.\d+(?:\.\d+)?$/.test(String(version || '').trim());
 }
 
 async function fetchBrowserGeyserPlugin(
@@ -448,7 +811,7 @@ export async function fetchBrowserCatalog(): Promise<CatalogPayload | null> {
   return {
     fetchedAt: new Date().toISOString(),
     source: 'live',
-    paperVersions,
+    paperVersions: mergePaperVersionsWithFallback(paperVersions),
     geyser,
     floodgate,
     viaversion,

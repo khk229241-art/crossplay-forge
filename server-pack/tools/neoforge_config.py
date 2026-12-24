@@ -158,6 +158,62 @@ def is_above_26_3(mc_version: str) -> bool:
     return parse_version(mc_version) > (26, 3, 0)
 
 
+def resolve_recommended_java(mc_version: str) -> int:
+    """선택한 마인크래프트 버전의 권장 Java 버전 (8 / 11 / 16 / 17 / 21).
+
+    26.x / 1.20.5+ (1.21.x 포함) → 21 · 1.18~1.20.4 → 17 · 1.17/1.17.1 → 16
+    1.12~1.16.5 → 11 (구형 모드팩은 Java 8 권장) · 1.8~1.11.x (1.7.10 포함) → 8
+    """
+    major, minor, patch = parse_version(mc_version)
+    if major >= 26:
+        return 21
+    if major != 1:
+        return 21
+    if minor >= 21:
+        return 21
+    if minor == 20:
+        return 21 if patch >= 5 else 17
+    if minor in (18, 19):
+        return 17
+    if minor == 17:
+        return 16
+    if minor >= 12:
+        return 11
+    return 8
+
+
+def describe_recommended_java(mc_version: str) -> str:
+    java = resolve_recommended_java(mc_version)
+    major, minor, _patch = parse_version(mc_version)
+    if java == 21:
+        return "Java 21 이상"
+    if java == 17:
+        return "Java 17 이상"
+    if java == 16:
+        return "Java 16 (Java 17도 호환)"
+    if java == 11:
+        if major == 1 and minor <= 16:
+            return "Java 11 이상 (구형 모드팩은 Java 8 권장)"
+        return "Java 11 이상"
+    return "Java 8"
+
+
+def is_legacy_java8_era(mc_version: str) -> bool:
+    """1.12 ~ 1.16.5 구간 — 구형 모드팩은 Java 8 을 요구하는 경우가 많다."""
+    major, minor, _patch = parse_version(mc_version)
+    return major == 1 and 12 <= minor <= 16
+
+
+def is_legacy_geyser_bridge_required(mc_version: str) -> bool:
+    """1.16.5 이하 구버전 — 최신 Geyser 직결은 제한적이라 ViaProxy + Geyser-ViaProxy 브리지가 필요하다."""
+    major, minor, patch = parse_version(mc_version)
+    if major != 1:
+        return False
+    if minor < 16:
+        return True
+    return minor == 16 and patch <= 5
+
+
 # ---------------------------------------------------------------------------
 # 계획(plan)
 # ---------------------------------------------------------------------------
@@ -172,6 +228,8 @@ class KitPlan:
     viaproxy_port: int = VIAPROXY_PORT
     needs_viaproxy: bool = False
     mode: str = "direct_26_3"
+    recommended_java: int = 21
+    java_label: str = "Java 21 이상"
     auto_profile: str = "auto"
     auto_profile_label: str = ""
     auto_banner: str = ""
@@ -196,6 +254,8 @@ class KitPlan:
             "mode": self.mode,
             "needs_viaproxy": self.needs_viaproxy,
             "direct_geyser": not self.needs_viaproxy,
+            "recommended_java": self.recommended_java,
+            "java_label": self.java_label,
             "java_port": self.java_port,
             "bedrock_port": self.bedrock_port,
             "viaproxy_port": self.viaproxy_port,
@@ -268,6 +328,8 @@ def build_plan(
         viaproxy_port=viaproxy_port,
         needs_viaproxy=via,
         mode="viaproxy_bridge" if via else "direct_26_3",
+        recommended_java=resolve_recommended_java(version),
+        java_label=describe_recommended_java(version),
         auto_profile=decision.key,
         auto_profile_label=decision.label,
         auto_banner=decision.banner,
@@ -377,6 +439,17 @@ def build_plan(
     plan.warnings.append(
         "EULA는 자동 동의하지 않았습니다(eula.txt eula=false). 서버 소유자가 https://aka.ms/MinecraftEULA 를 확인하고 직접 true 로 바꿔야 합니다."
     )
+    plan.warnings.append(
+        f"권장 Java: {plan.java_label} (Java {plan.recommended_java}+) — start_neoforge/start_paper, start_viaproxy 스크립트가 이 값을 확인합니다."
+    )
+    if is_legacy_java8_era(version):
+        plan.warnings.append(
+            f"{version} 은(는) 1.12~1.16.5 구형 모드팩 구간입니다. 모드팩이 Java 8 을 요구하는 경우가 많으니 모드팩 런처의 권장 Java 를 우선 확인하세요."
+        )
+    if is_legacy_geyser_bridge_required(version):
+        plan.warnings.append(
+            f"{version} 은(는) 1.16.5 이하 구버전입니다. 최신 Geyser 직접 연결은 제한적이라 ViaProxy + Geyser-ViaProxy 브리지가 필수이며, 클라이언트 모드·렌더링·커스텀 GUI 는 자동 변환되지 않습니다(PC 모드 클라이언트 필요)."
+        )
     for hw_warn in decision.warnings:
         plan.warnings.append(hw_warn)
 
@@ -513,6 +586,7 @@ def bat_neoforge(plan: KitPlan) -> str:
         'cd /d "%~dp0"',
         f'set "RAM_MB={plan.ram_mb}"',
         f"echo [INFO] NeoForge {v} Crossplay Server launcher",
+        f"echo [INFO] Recommended Java: {plan.recommended_java}+",
         f"echo [INFO] Java port: {plan.java_port} / Bedrock port: {plan.bedrock_port} {BEDROCK_PROTOCOLS}",
         f"echo [INFO] Bedrock transport: {TRANSPORT}",
         'if not exist "eula.txt" echo [WARN] eula.txt not found. Create it with eula=true after reading https://aka.ms/MinecraftEULA',
@@ -542,7 +616,7 @@ def bat_neoforge(plan: KitPlan) -> str:
         "call run.bat nogui",
         "goto :end",
         ":no_java",
-        "echo [ERROR] Java was not found in PATH. Install Java 25 or newer.",
+        f"echo [ERROR] Java was not found in PATH. Install Java {plan.recommended_java} or newer.",
         ":end",
         "echo [INFO] Server launcher finished.",
         "endlocal",
@@ -561,6 +635,7 @@ def bat_paper(plan: KitPlan) -> str:
         'cd /d "%~dp0"',
         f'set "RAM_MB={plan.ram_mb}"',
         f"echo [INFO] Paper {v} Crossplay Server launcher",
+        f"echo [INFO] Recommended Java: {plan.recommended_java}+",
         f"echo [INFO] Java port: {plan.java_port} / Bedrock port: {plan.bedrock_port} {BEDROCK_PROTOCOLS}",
         f"echo [INFO] Bedrock transport: {TRANSPORT}",
         'if not exist "eula.txt" echo [WARN] eula.txt not found. Create it with eula=true after reading https://aka.ms/MinecraftEULA',
@@ -589,7 +664,7 @@ def bat_paper(plan: KitPlan) -> str:
         'java -Xms512M -Xmx%RAM_MB%M -jar "paper.jar" nogui',
         "goto :end",
         ":no_java",
-        "echo [ERROR] Java was not found in PATH. Install Java 25 or newer.",
+        f"echo [ERROR] Java was not found in PATH. Install Java {plan.recommended_java} or newer.",
         ":end",
         "echo [INFO] Server launcher finished.",
         "endlocal",
@@ -643,6 +718,7 @@ def sh_neoforge(plan: KitPlan) -> str:
         'cd "$(dirname "$0")"',
         f'RAM_MB="${{RAM_MB:-{plan.ram_mb}}}"',
         f'echo "[INFO] NeoForge {v} Crossplay Server launcher"',
+        f'echo "[INFO] Recommended Java: {plan.recommended_java}+ ({plan.java_label})"',
         f'echo "[INFO] Java port: {plan.java_port} / Bedrock port: {plan.bedrock_port} {BEDROCK_PROTOCOLS} (transport: {TRANSPORT})"',
     ]
     if plan.needs_viaproxy:
@@ -657,7 +733,7 @@ def sh_neoforge(plan: KitPlan) -> str:
             'if [ ! -f "config/Geyser-NeoForge/config.yml" ]; then echo "[WARN] config/Geyser-NeoForge/config.yml is missing. Re-run neoforge_config.py"; fi',
         ]
     lines += [
-        'if ! command -v java >/dev/null 2>&1; then echo "[ERROR] Java not found in PATH. Install Java 25 or newer."; exit 1; fi',
+        f'if ! command -v java >/dev/null 2>&1; then echo "[ERROR] Java not found in PATH. Install Java {plan.recommended_java} or newer."; exit 1; fi',
         'if [ -f "run.sh" ]; then exec bash ./run.sh nogui; fi',
         f'echo "[ERROR] run.sh not found. Install the NeoForge {v} server first from https://neoforged.net/"',
         "exit 1",
@@ -674,6 +750,7 @@ def sh_paper(plan: KitPlan) -> str:
         'cd "$(dirname "$0")"',
         f'RAM_MB="${{RAM_MB:-{plan.ram_mb}}}"',
         f'echo "[INFO] Paper {v} Crossplay Server launcher"',
+        f'echo "[INFO] Recommended Java: {plan.recommended_java}+ ({plan.java_label})"',
         f'echo "[INFO] Java port: {plan.java_port} / Bedrock port: {plan.bedrock_port} {BEDROCK_PROTOCOLS} (transport: {TRANSPORT})"',
     ]
     if plan.needs_viaproxy:
@@ -684,7 +761,7 @@ def sh_paper(plan: KitPlan) -> str:
             'if [ ! -f "plugins/Geyser-Spigot/config.yml" ]; then echo "[WARN] plugins/Geyser-Spigot/config.yml is missing. Re-run neoforge_config.py"; fi',
         ]
     lines += [
-        'if ! command -v java >/dev/null 2>&1; then echo "[ERROR] Java not found in PATH. Install Java 25 or newer."; exit 1; fi',
+        f'if ! command -v java >/dev/null 2>&1; then echo "[ERROR] Java not found in PATH. Install Java {plan.recommended_java} or newer."; exit 1; fi',
         f'if [ -f "paper-{v}.jar" ]; then exec java -Xms512M -Xmx"${{RAM_MB}}"M -jar "paper-{v}.jar" nogui; fi',
         'if [ -f "paper.jar" ]; then exec java -Xms512M -Xmx"${RAM_MB}"M -jar "paper.jar" nogui; fi',
         f'echo "[ERROR] Paper jar not found. Download Paper {v} from https://papermc.io/downloads/paper"',
@@ -966,7 +1043,7 @@ def startup_order_text(plan: KitPlan) -> str:
     lines += [
         "",
         "■ 포트 정리",
-        f"- Java: TCP {plan.java_port}",
+        f"- Java: TCP {plan.java_port} (권장 Java {plan.recommended_java}+ · {plan.java_label})",
         f"- Bedrock: TCP {plan.bedrock_port} + UDP {plan.bedrock_port} (NetherNet: TCP 시그널링 + UDP 게임)",
     ]
     if plan.needs_viaproxy:
@@ -1109,6 +1186,7 @@ def format_plan_human(result: dict[str, Any]) -> str:
     p = result
     lines = [
         f"[{'dry-run' if p.get('dry_run') else '완료'}] {p['engine']} {p['mc_version']} 크로스플레이 키트 — mode={p['mode']}",
+        f"  - 권장 Java: Java {p.get('recommended_java', 21)}+ ({p.get('java_label', 'Java 21 이상')})",
         f"  - {p.get('auto_banner', '')}",
         f"  - RAM: {p['ram_mb']} MB / view {p.get('view_distance')} / sim {p.get('simulation_distance')} / max-players {p.get('max_players')}",
         f"  - Java TCP {p['java_port']} / Bedrock {p['bedrock_port']} {p['bedrock_protocols']} (transport {p['transport']})",
@@ -1130,7 +1208,7 @@ def main(argv: list[str] | None = None) -> int:
         description="NeoForge 26.3 + ViaProxy 자동 연결 크로스플레이 키트 생성기",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("--mc-version", default=TARGET_MC_VERSION, help="대상 Minecraft/모드팩 버전 (기본 26.3, 예: 1.21.1, 1.20.4, 1.20.1)")
+    parser.add_argument("--mc-version", default=TARGET_MC_VERSION, help="대상 Minecraft/모드팩 버전 (기본 26.3, 1.8.8~26.3+ 임의 버전 예: 1.21.1, 1.20.1, 1.12.2, 1.8.8)")
     parser.add_argument("--engine", choices=list(ENGINES), default="neoforge", help="서버 엔진 (기본 neoforge)")
     parser.add_argument("--ram-mb", type=int, default=None, help="JVM 힙 MB (미지정 시 하드웨어 자동 감지 프로필 사용)")
     parser.add_argument("--profile", default="auto", help="auto(기본) 또는 low|balanced_gaming|dedicated_16g|high|1|2|3|--max-mods")

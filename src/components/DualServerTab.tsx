@@ -7,7 +7,7 @@
  * - 긴 설명은 `자세한 설명 보기`(기본 접힘 · DetailToggle/CollapsePanel) 안에 두고,
  *   44px+ 터치 타겟 · 390px 가로 넘침 0 을 유지합니다.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -29,6 +29,13 @@ import {
   parseMcVersion,
 } from './NeoForgeVelocityCard';
 import { useEngineChoice, type RamProfileChoice, type ServerEngineChoice } from './engineStore';
+import {
+  PAPER_ALPHA_ONLY_VERSIONS,
+  PAPER_UNAVAILABLE_VERSIONS,
+  getMcVersionSupportInfo,
+  isValidMcVersionInput,
+  normalizeMcVersionInput,
+} from '../utils/mcVersion';
 import {
   LINUX_ALLINONE_ZIP_FILE,
   LINUX_ALLINONE_ZIP_SIZE_LABEL,
@@ -149,6 +156,27 @@ export function DualServerTab({
   const parsedVersion = parseMcVersion(config.mcVersion);
   const showViaProxy = engine !== 'paper' && belowTarget;
   const isVelocity = engine === 'velocity';
+
+  // 버전 직접 입력 — config.mcVersion 을 그대로 공유하므로 서버 빌더와 양방향 동기화된다.
+  const [customVersion, setCustomVersion] = useState(config.mcVersion);
+  useEffect(() => {
+    setCustomVersion((prev) =>
+      normalizeMcVersionInput(prev) === config.mcVersion ? prev : config.mcVersion
+    );
+  }, [config.mcVersion]);
+  const customVersionInfo = getMcVersionSupportInfo(customVersion);
+  const customVersionInvalid = customVersion.trim().length > 0 && !customVersionInfo.valid;
+  const versionInfo = getMcVersionSupportInfo(config.mcVersion);
+  const paperInCatalog = (catalog?.paperVersions ?? []).some(
+    (v) => v.version === config.mcVersion
+  );
+  const handleCustomVersionChange = (raw: string) => {
+    setCustomVersion(raw);
+    const normalized = normalizeMcVersionInput(raw);
+    if (isValidMcVersionInput(normalized)) {
+      onChange((prev) => (prev.mcVersion === normalized ? prev : { ...prev, mcVersion: normalized }));
+    }
+  };
 
   const commandSummary = useMemo(() => {
     if (engine === 'paper') {
@@ -337,15 +365,55 @@ export function DualServerTab({
               id="dual-mc-version"
               data-testid="dual-mc-version"
               value={config.mcVersion}
-              onChange={(e) => onChange((prev) => ({ ...prev, mcVersion: e.target.value }))}
+              onChange={(e) => {
+                const next = e.target.value;
+                setCustomVersion(next);
+                onChange((prev) => ({ ...prev, mcVersion: next }));
+              }}
               className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 shadow-[0_1px_1px_rgba(15,23,42,0.03)] transition-colors focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
             >
               {versions.map((v) => (
                 <option key={v} value={v}>
                   {v}
+                  {(catalog?.paperVersions ?? []).some((pv) => pv.version === v) ? '' : ' (직접 입력)'}
                 </option>
               ))}
             </select>
+            <label
+              htmlFor="dual-mc-version-custom"
+              className="mb-1.5 mt-3 block text-xs font-semibold text-slate-700"
+            >
+              버전 직접 입력 (1.8.8 ~ 26.3+ 모든 Java 버전)
+            </label>
+            <input
+              id="dual-mc-version-custom"
+              data-testid="dual-mc-version-custom"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              spellCheck={false}
+              value={customVersion}
+              onChange={(e) => handleCustomVersionChange(e.target.value)}
+              placeholder="예: 1.21.1 · 1.21.2 · 1.20.1 · 1.12.2 · 26.1.2"
+              aria-invalid={customVersionInvalid}
+              aria-describedby="dual-mc-custom-help"
+              className={`h-11 w-full rounded-xl border px-3.5 font-mono text-sm text-slate-900 shadow-[0_1px_1px_rgba(15,23,42,0.03)] transition-colors focus:outline-none focus:ring-4 ${
+                customVersionInvalid
+                  ? 'border-red-400 bg-red-50/30 focus:border-red-500 focus:ring-red-500/10'
+                  : 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/10'
+              }`}
+            />
+            <p
+              id="dual-mc-custom-help"
+              role={customVersionInvalid ? 'alert' : undefined}
+              className={`mt-1.5 break-keep text-[11px] leading-relaxed ${
+                customVersionInvalid ? 'font-semibold text-red-600' : 'text-slate-500'
+              }`}
+            >
+              {customVersionInvalid
+                ? '⚠ 형식이 올바르지 않습니다. 숫자와 점만으로 입력하세요 (예: 1.21.1).'
+                : '입력 즉시 적용되며 서버 빌더와 같은 버전입니다.'}
+            </p>
             {catalogLoading && (
               <p className="mt-1 text-[11px] text-slate-500">공식 버전 목록을 불러오는 중…</p>
             )}
@@ -375,11 +443,25 @@ export function DualServerTab({
             />
             <div className="min-w-0 break-words">
               {engine === 'paper' ? (
-                <p>
-                  <strong className="font-semibold">PaperMC 단독</strong> — 선택한 버전{' '}
-                  <span className="font-mono text-[11px]">{config.mcVersion}</span> 은 PaperMC 가 그대로
-                  직접 지원합니다. ViaProxy 브리지가 필요 없습니다.
-                </p>
+                paperInCatalog ? (
+                  <p>
+                    <strong className="font-semibold">PaperMC 단독</strong> — 선택한 버전{' '}
+                    <span className="font-mono text-[11px]">{config.mcVersion}</span> 은 PaperMC 가 그대로
+                    직접 지원합니다. ViaProxy 브리지가 필요 없습니다.
+                  </p>
+                ) : (
+                  <p>
+                    <strong className="font-semibold">PaperMC 단독 · 직접 입력 버전</strong> —{' '}
+                    <span className="font-mono text-[11px]">{config.mcVersion}</span>
+                    {PAPER_UNAVAILABLE_VERSIONS.includes(config.mcVersion)
+                      ? ' 은(는) PaperMC Fill v3 에 없는 버전입니다.'
+                      : PAPER_ALPHA_ONLY_VERSIONS.includes(config.mcVersion)
+                      ? ' 은(는) PaperMC Fill v3 에 ALPHA 빌드만 있습니다.'
+                      : ' 은(는) 공식 안정 빌드 목록에 없습니다.'}{' '}
+                    <code className="font-mono text-[11px]">server.jar</code> 를 직접 준비하거나
+                    NeoForge/Forge/Fabric + ViaProxy 브리지를 쓰세요.
+                  </p>
+                )
               ) : showViaProxy ? (
                 <p>
                   <strong className="font-semibold">ViaProxy 자동 브리지</strong> — 선택한 버전{' '}
@@ -390,6 +472,11 @@ export function DualServerTab({
                   <code className="font-mono text-[11px]">start_viaproxy.bat</code> · Geyser-ViaProxy ·
                   서버 연결 <span className="font-mono text-[11px]">127.0.0.1:25568</span>) 를 자동으로 함께
                   생성합니다.
+                  {versionInfo.legacyGeyserBridge && (
+                    <span className="mt-1 block text-[11px] font-semibold text-amber-800">
+                      1.16.5 이하 구버전 — Geyser 직결 제한으로 ViaProxy 브리지가 필수입니다.
+                    </span>
+                  )}
                 </p>
               ) : (
                 <p>
@@ -403,6 +490,16 @@ export function DualServerTab({
                   <span className="font-mono text-[11px]">19132/TCP+UDP</span>
                 </p>
               )}
+              <p
+                data-testid="dual-java-note"
+                className="mt-1.5 break-keep text-[11px] font-semibold text-slate-700"
+              >
+                권장 Java: <span className="font-mono tabular-nums">Java {versionInfo.recommendedJava}</span> ·{' '}
+                {versionInfo.javaLabel}
+                {engine === 'paper' && !paperInCatalog
+                  ? ' · 직접 입력 버전은 수동 server.jar 교체 대상'
+                  : ''}
+              </p>
             </div>
           </div>
         </div>

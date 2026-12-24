@@ -5,7 +5,8 @@ import dgram from 'dgram';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import JSZip from 'jszip';
-import { FALLBACK_CATALOG as SHARED_FALLBACK_CATALOG, resolveTabAsset } from './src/utils/defaultCatalog.ts';
+import { FALLBACK_CATALOG as SHARED_FALLBACK_CATALOG, mergePaperVersionsWithFallback, resolveTabAsset } from './src/utils/defaultCatalog.ts';
+import { getMcVersionSupportInfo, resolveRecommendedJava } from './src/utils/mcVersion.ts';
 import { detectProfanityInBundleFields } from './src/utils/profanityFilter.ts';
 import { buildStartBat } from './src/utils/bundleBuilder.ts';
 
@@ -192,7 +193,7 @@ async function getLiveCatalog(): Promise<CatalogPayload> {
               latestBuild: latest.id || 1,
               downloadUrl: dl.url,
               fileName: dl.name,
-              recommendedJava: ver.startsWith('1.20.4') || ver.startsWith('1.20.1') || ver.startsWith('1.19') ? 17 : 21,
+              recommendedJava: resolveRecommendedJava(ver),
             });
           }
         }
@@ -232,7 +233,7 @@ async function getLiveCatalog(): Promise<CatalogPayload> {
     const payload: CatalogPayload = {
       fetchedAt: new Date().toISOString(),
       source: 'live',
-      paperVersions: paperVersions.length > 0 ? paperVersions : FALLBACK_CATALOG.paperVersions,
+      paperVersions: mergePaperVersionsWithFallback(paperVersions.length > 0 ? paperVersions : FALLBACK_CATALOG.paperVersions),
       geyser: geyserInfo,
       floodgate: floodgateInfo,
       viaversion: via.status === 'fulfilled' ? via.value : FALLBACK_CATALOG.viaversion,
@@ -374,28 +375,41 @@ config-version: 2
 function recommendedJavaFor(cfg: BuildBundleRequest, catalog: CatalogPayload): number {
   const paper = catalog.paperVersions.find((v) => v.version === cfg.mcVersion);
   if (paper?.recommendedJava) return paper.recommendedJava;
-  // 카탈로그에 없는 버전(예: 1.20.4)은 버전 문자열 규칙으로 판정한다.
-  return cfg.mcVersion.startsWith('1.20.4') || cfg.mcVersion.startsWith('1.20.1') || cfg.mcVersion.startsWith('1.19')
-    ? 17
-    : 21;
+  // 카탈로그에 없는 버전(예: 직접 입력 1.12.2 · 1.21.2 등)은 공용 버전 규칙으로 판정한다.
+  return resolveRecommendedJava(cfg.mcVersion);
 }
 
 function buildStartSh(cfg: BuildBundleRequest, catalog: CatalogPayload): string {
-  const paper = catalog.paperVersions.find((v) => v.version === cfg.mcVersion) || catalog.paperVersions[0];
+  const info = getMcVersionSupportInfo(cfg.mcVersion);
+  const paper = info.valid ? catalog.paperVersions.find((v) => v.version === info.version) : undefined;
   const ramMb = Math.max(2, cfg.ramGb) * 1024;
   const lines = [
     '#!/usr/bin/env bash',
     'set -e',
+    `# Minecraft ${info.valid ? info.version : 'custom'} · Java ${info.recommendedJava}+ recommended`,
+    info.viaProxyBridge ? '# Version below 26.3: modded servers use the ViaProxy bridge (server-pack tools/neoforge_config.py).' : '# 26.3 or newer: direct Geyser connection.',
     'mkdir -p plugins',
-    `if [ ! -f server.jar ]; then`,
-    `  echo "[CrossPlay] Downloading PaperMC ${paper.version}..."`,
-    `  curl -fsSL "${paper.downloadUrl}" -o server.jar`,
-    `fi`,
+  ];
+  if (paper?.downloadUrl) {
+    lines.push(
+      `if [ ! -f server.jar ]; then`,
+      `  echo "[CrossPlay] Downloading PaperMC ${paper.version}..."`,
+      `  curl -fsSL "${paper.downloadUrl}" -o server.jar`,
+      `fi`
+    );
+  } else {
+    lines.push(
+      `if [ ! -f server.jar ]; then`,
+      `  echo "[CrossPlay] No built-in stable PaperMC build for ${info.valid ? info.version : 'this version'}. Place server.jar manually."`,
+      `fi`
+    );
+  }
+  lines.push(
     `if [ ! -f "plugins/${catalog.geyser.fileName}" ]; then`,
     `  echo "[CrossPlay] Downloading ${catalog.geyser.fileName}..."`,
     `  curl -fsSL "${catalog.geyser.downloadUrl}" -o "plugins/${catalog.geyser.fileName}"`,
-    `fi`,
-  ];
+    `fi`
+  );
 
   if (cfg.authMode === 'floodgate') {
     lines.push(
@@ -427,12 +441,18 @@ function buildStartSh(cfg: BuildBundleRequest, catalog: CatalogPayload): string 
     );
   }
   if (cfg.includeChunky && catalog.chunky.downloadUrl.endsWith('.jar')) {
-    lines.push(
-      `if [ ! -f "plugins/Chunky.jar" ]; then`,
-      `  echo "[CrossPlay] Downloading Chunky..."`,
-      `  curl -fsSL "${catalog.chunky.downloadUrl}" -o "plugins/Chunky.jar"`,
-      `fi`
-    );
+    if (info.chunkyLatestCompatible) {
+      lines.push(
+        `if [ ! -f "plugins/Chunky.jar" ]; then`,
+        `  echo "[CrossPlay] Downloading Chunky..."`,
+        `  curl -fsSL "${catalog.chunky.downloadUrl}" -o "plugins/Chunky.jar"`,
+        `fi`
+      );
+    } else {
+      lines.push(
+        `# Chunky latest build is for 26.x only — pick a matching build at https://modrinth.com/plugin/chunky/versions`
+      );
+    }
   }
   if (cfg.includeSpark) {
     lines.push(
@@ -458,7 +478,22 @@ function buildStartSh(cfg: BuildBundleRequest, catalog: CatalogPayload): string 
 }
 
 function buildReadmeGuide(cfg: BuildBundleRequest, catalog: CatalogPayload): string {
-  const javaVer = recommendedJavaFor(cfg, catalog);
+  const info = getMcVersionSupportInfo(cfg.mcVersion);
+  const versionLabel = info.valid ? info.version : String(cfg.mcVersion || 'custom');
+  const versionNotes: string[] = [];
+  versionNotes.push(`- 권장 Java: ${info.javaLabel}`);
+  if (info.legacyJava8Era) {
+    versionNotes.push('- 1.12~1.16.5 구형 모드팩은 Java 8 을 요구하는 경우가 많습니다.');
+  }
+  if (info.viaProxyBridge) {
+    versionNotes.push('- 26.3 미만 모드 서버(NeoForge/Velocity): ViaProxy + Geyser-ViaProxy 자동 브리지가 필요합니다. server-pack tools/neoforge_config.py --mc-version <버전> --engine neoforge 로 viaproxy_bridge/ 를 생성하세요.');
+  }
+  if (info.legacyGeyserBridge) {
+    versionNotes.push('- 1.16.5 이하 구버전: 최신 Geyser-Spigot 직결은 제한적입니다. ViaProxy + Geyser-ViaProxy 브리지가 필수입니다.');
+  }
+  if (!info.chunkyLatestCompatible) {
+    versionNotes.push('- Chunky 최신 빌드는 26.x 전용이라 구버전은 Modrinth 에서 해당 버전 빌드를 직접 받아야 합니다.');
+  }
   return `=======================================================
   ${cfg.serverName} - PC(Java) + 모바일(Bedrock) 접속 가이드
 =======================================================
@@ -466,7 +501,7 @@ function buildReadmeGuide(cfg: BuildBundleRequest, catalog: CatalogPayload): str
 1. 실행 방법
 - Windows: start-server.bat 더블 클릭 (최초 실행 시 필요한 서버/플러그인 자동 다운로드)
 - macOS / Linux: chmod +x start-server.sh && ./start-server.sh
-- 주의: PaperMC ${cfg.mcVersion} 은 Java ${javaVer} 이상이 필요합니다. (최신 버전은 Java 21 권장)
+- 주의: Minecraft ${versionLabel} 은 ${info.javaLabel}이(가) 필요합니다.
 
 2. 포트 안내 (가장 중요!)
 - PC(자바 에디션) 접속 포트: ${cfg.javaPort} (반드시 TCP)
@@ -501,6 +536,9 @@ ${
 - 공격 쿨다운 표시: ${cfg.showCooldown}
 - 네더(지옥) 천장 위 건축: ${cfg.allowNetherRoof ? '허용' : '기본'}
 - 비행(Fly) 오탐 킥 방지: ${cfg.allowFlight ? '적용됨' : '미적용'}
+
+5. 버전 호환 메모 (Minecraft ${versionLabel} · Java ${info.recommendedJava}+)
+${versionNotes.join('\n')}
 `;
 }
 

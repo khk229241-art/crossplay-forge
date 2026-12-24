@@ -2,6 +2,7 @@ import JSZip from 'jszip';
 import type { CatalogPayload, ServerConfig } from '../types/server';
 import { detectProfanityInBundleFields, PROFANITY_BLOCK_MESSAGE } from './profanityFilter';
 import { resolveTabAsset } from './defaultCatalog';
+import { getMcVersionSupportInfo, normalizeMcVersionInput } from './mcVersion';
 
 /**
  * 브라우저에서 바로 생성하는 CrossPlay Forge "빠른 설치 팩" ZIP 빌더.
@@ -203,16 +204,6 @@ function asciiPort(value: unknown, fallback: number): number {
   return Number.isFinite(n) && n > 0 && n <= 65535 ? n : fallback;
 }
 
-/** 선택한 PaperMC 버전의 권장 Java 버전 (카탈로그 값 우선, 없으면 버전 문자열로 판정) */
-function recommendedJavaFor(cfg: BundleRequestPayload, catalog: CatalogPayload): number {
-  const paper = catalog.paperVersions.find((v) => v.version === cfg.mcVersion);
-  if (paper?.recommendedJava) return paper.recommendedJava;
-  // 카탈로그에 없는 버전(예: 1.20.4)은 버전 문자열 규칙으로 판정한다.
-  return cfg.mcVersion.startsWith('1.20.4') || cfg.mcVersion.startsWith('1.20.1') || cfg.mcVersion.startsWith('1.19')
-    ? 17
-    : 21;
-}
-
 export interface StartBatConfig {
   serverName: string;
   mcVersion: string;
@@ -235,14 +226,19 @@ export interface StartBatConfig {
  * if (...) 괄호 블록과 echo 안의 ( ) | & < > 를 쓰지 않아 cmd.exe 파싱 함정을 원천 차단한다.
  */
 export function buildStartBat(cfg: StartBatConfig, catalog: CatalogPayload): string {
-  const paper = catalog.paperVersions.find((v) => v.version === cfg.mcVersion) || catalog.paperVersions[0];
+  const versionInfo = getMcVersionSupportInfo(cfg.mcVersion);
+  // 직접 입력 버전은 안전한 토큰만 사용한다 (형식이 아니면 latest 로 대체).
+  const versionTok = versionInfo.valid ? versionInfo.version : asciiSafeLabel(cfg.mcVersion, 'latest');
+  const paper = versionInfo.valid
+    ? catalog.paperVersions.find((v) => v.version === versionInfo.version)
+    : undefined;
   const ramGb = Math.max(2, Math.trunc(Number(cfg.ramGb)) || 2);
   const ramMb = ramGb * 1024;
   const javaPort = asciiPort(cfg.javaPort, 25565);
   const bedrockPort = asciiPort(cfg.bedrockPort, 19132);
   const serverLabel = asciiSafeLabel(cfg.serverName, 'CrossPlay Forge Server');
-  const paperVersion = asciiSafeLabel(paper?.version, 'latest');
-  const paperBuild = Math.trunc(Number(paper?.latestBuild)) || 1;
+  const paperVersion = asciiSafeLabel(paper?.version ?? versionTok, 'latest');
+  const paperBuild = Math.trunc(Number(paper?.latestBuild)) || 0;
   const lines: string[] = [];
 
   lines.push('@echo off');
@@ -251,9 +247,22 @@ export function buildStartBat(cfg: StartBatConfig, catalog: CatalogPayload): str
   lines.push(serverLabel === 'CrossPlay Forge Server' ? `title ${serverLabel}` : `title ${serverLabel} - CrossPlay Forge Server`);
   lines.push('echo ===================================================');
   lines.push(`echo  ${serverLabel} - PC Java + Mobile Bedrock`);
+  lines.push(`echo   Minecraft Version: ${paperVersion}`);
+  lines.push(`echo   Recommended Java: ${versionInfo.recommendedJava}+`);
+  if (versionInfo.legacyJava8Era) {
+    lines.push('echo   Legacy modpacks: Java 8 recommended.');
+  }
   lines.push(`echo   Java Port: ${javaPort}/TCP`);
   lines.push(`echo   Mobile Port: ${bedrockPort}/UDP+TCP NetherNet`);
   lines.push('echo ===================================================');
+  if (versionInfo.viaProxyBridge) {
+    lines.push('echo [INFO] Version below 26.3: modded servers use the ViaProxy bridge.');
+    lines.push('echo        Run server-pack tools/neoforge_config.py for viaproxy_bridge files.');
+  }
+  if (versionInfo.legacyGeyserBridge) {
+    lines.push('echo [INFO] Legacy version 1.16.5 or older: Geyser direct may be limited.');
+    lines.push('echo        Use the ViaProxy + Geyser-ViaProxy bridge for Bedrock players.');
+  }
   lines.push('echo.');
   lines.push('if not exist "plugins" mkdir plugins');
   lines.push('');
@@ -263,7 +272,13 @@ export function buildStartBat(cfg: StartBatConfig, catalog: CatalogPayload): str
     lines.push(`if not exist "${target}" ${psDownload(url, target)}`);
   };
 
-  download('server.jar', `PaperMC ${paperVersion} Build #${paperBuild}`, paper?.downloadUrl || '');
+  if (paper?.downloadUrl) {
+    download('server.jar', `PaperMC ${paperVersion} Build #${paperBuild}`, paper.downloadUrl);
+  } else {
+    lines.push(`echo [CrossPlay] No built-in stable PaperMC build for ${paperVersion}.`);
+    lines.push('echo            Place server.jar manually: PaperMC https://papermc.io/downloads/paper');
+    lines.push('echo            or NeoForge/Forge/Fabric server + ViaProxy bridge.');
+  }
   lines.push('');
 
   const geyserJar = asciiFileToken(catalog.geyser.fileName, 'Geyser-Spigot.jar');
@@ -288,7 +303,12 @@ export function buildStartBat(cfg: StartBatConfig, catalog: CatalogPayload): str
   }
   if (cfg.includeChunky && catalog.chunky.downloadUrl.endsWith('.jar')) {
     lines.push('');
-    download('plugins\\Chunky.jar', 'Chunky', catalog.chunky.downloadUrl);
+    if (versionInfo.chunkyLatestCompatible) {
+      download('plugins\\Chunky.jar', 'Chunky', catalog.chunky.downloadUrl);
+    } else {
+      // Chunky 1.5.123 최신 빌드는 26.x 전용 — 구버전은 버전별 빌드를 직접 받아야 한다.
+      lines.push(`echo [CrossPlay] Chunky latest build is for 26.x only. Pick a ${paperVersion} build: https://modrinth.com/plugin/chunky/versions`);
+    }
   }
   if (cfg.includeSpark) {
     // spark 는 Modrinth 에 paper/spigot 빌드가 없어 자동 다운로드하지 않는다.
@@ -319,21 +339,40 @@ export function buildStartBat(cfg: StartBatConfig, catalog: CatalogPayload): str
 }
 
 function buildStartSh(cfg: BundleRequestPayload, catalog: CatalogPayload): string {
-  const paper = catalog.paperVersions.find((v) => v.version === cfg.mcVersion) || catalog.paperVersions[0];
+  const versionInfo = getMcVersionSupportInfo(cfg.mcVersion);
+  const paper = versionInfo.valid
+    ? catalog.paperVersions.find((v) => v.version === versionInfo.version)
+    : undefined;
   const ramMb = Math.max(2, cfg.ramGb) * 1024;
   const lines = [
     '#!/usr/bin/env bash',
     'set -e',
+    `# Minecraft ${versionInfo.valid ? versionInfo.version : 'custom'} · Java ${versionInfo.recommendedJava}+ recommended`,
+    versionInfo.viaProxyBridge ? '# Version below 26.3: modded servers use the ViaProxy bridge (server-pack tools/neoforge_config.py).' : '# 26.3 or newer: direct Geyser connection.',
+    versionInfo.legacyGeyserBridge ? '# Legacy version 1.16.5 or older: use ViaProxy + Geyser-ViaProxy bridge.' : '#',
     'mkdir -p plugins',
-    `if [ ! -f server.jar ]; then`,
-    `  echo "[CrossPlay] Downloading PaperMC ${paper.version}..."`,
-    `  curl -fsSL "${paper.downloadUrl}" -o server.jar`,
-    `fi`,
+  ];
+  if (paper?.downloadUrl) {
+    lines.push(
+      `if [ ! -f server.jar ]; then`,
+      `  echo "[CrossPlay] Downloading PaperMC ${paper.version}..."`,
+      `  curl -fsSL "${paper.downloadUrl}" -o server.jar`,
+      `fi`
+    );
+  } else {
+    lines.push(
+      `if [ ! -f server.jar ]; then`,
+      `  echo "[CrossPlay] No built-in stable PaperMC build for ${versionInfo.valid ? versionInfo.version : 'this version'}. Place server.jar manually."`,
+      `  echo "           PaperMC https://papermc.io/downloads/paper or NeoForge/Forge/Fabric + ViaProxy"`,
+      `fi`
+    );
+  }
+  lines.push(
     `if [ ! -f "plugins/${catalog.geyser.fileName}" ]; then`,
     `  echo "[CrossPlay] Downloading ${catalog.geyser.fileName}..."`,
     `  curl -fsSL "${catalog.geyser.downloadUrl}" -o "plugins/${catalog.geyser.fileName}"`,
-    `fi`,
-  ];
+    `fi`
+  );
 
   if (cfg.authMode === 'floodgate') {
     lines.push(
@@ -365,12 +404,18 @@ function buildStartSh(cfg: BundleRequestPayload, catalog: CatalogPayload): strin
     );
   }
   if (cfg.includeChunky && catalog.chunky.downloadUrl.endsWith('.jar')) {
-    lines.push(
-      `if [ ! -f "plugins/Chunky.jar" ]; then`,
-      `  echo "[CrossPlay] Downloading Chunky..."`,
-      `  curl -fsSL "${catalog.chunky.downloadUrl}" -o "plugins/Chunky.jar"`,
-      `fi`
-    );
+    if (versionInfo.chunkyLatestCompatible) {
+      lines.push(
+        `if [ ! -f "plugins/Chunky.jar" ]; then`,
+        `  echo "[CrossPlay] Downloading Chunky..."`,
+        `  curl -fsSL "${catalog.chunky.downloadUrl}" -o "plugins/Chunky.jar"`,
+        `fi`
+      );
+    } else {
+      lines.push(
+        `# Chunky latest build is for 26.x only — pick a ${versionInfo.valid ? versionInfo.version : 'matching'} build at https://modrinth.com/plugin/chunky/versions`
+      );
+    }
   }
   if (cfg.includeSpark) {
     lines.push(
@@ -396,7 +441,30 @@ function buildStartSh(cfg: BundleRequestPayload, catalog: CatalogPayload): strin
 }
 
 function buildReadmeGuide(cfg: BundleRequestPayload, catalog: CatalogPayload): string {
-  const javaVer = recommendedJavaFor(cfg, catalog);
+  const info = getMcVersionSupportInfo(cfg.mcVersion);
+  const versionLabel = info.valid ? info.version : normalizeMcVersionInput(cfg.mcVersion) || 'custom';
+  const paperEntry = info.valid ? catalog.paperVersions.find((v) => v.version === info.version) : undefined;
+  const versionNotes: string[] = [];
+  versionNotes.push(`- 권장 Java: ${info.javaLabel}`);
+  versionNotes.push(
+    paperEntry
+      ? `- PaperMC 공식 안정 빌드: ${paperEntry.version} Build #${paperEntry.latestBuild} (start-server 가 자동 다운로드)`
+      : `- 직접 입력 버전 ${versionLabel}: 내장 PaperMC 안정 빌드 목록에 없습니다. start-server 는 server.jar 를 자동으로 받지 않으니 https://papermc.io/downloads/paper 에서 직접 받거나 NeoForge/Forge/Fabric 서버 + ViaProxy 브리지를 쓰세요.`
+  );
+  if (info.legacyJava8Era) {
+    versionNotes.push('- 1.12~1.16.5 구형 모드팩은 Java 8 을 요구하는 경우가 많습니다. 모드팩 런처의 권장 Java 를 우선 확인하세요.');
+  }
+  if (info.viaProxyBridge) {
+    versionNotes.push('- 26.3 미만 모드 서버(NeoForge/Velocity): ViaProxy + Geyser-ViaProxy 자동 브리지가 필요합니다. server-pack 의 tools/neoforge_config.py --mc-version <버전> --engine neoforge 로 viaproxy_bridge/ 를 생성하세요(예: 1.21.1).');
+  }
+  if (info.legacyGeyserBridge) {
+    versionNotes.push('- 1.16.5 이하 구버전: 최신 Geyser-Spigot 직결은 제한적입니다. ViaProxy + Geyser-ViaProxy 브리지가 필수이며, 클라이언트 모드는 PC 모드 클라이언트에서만 보입니다.');
+  }
+  versionNotes.push('- TAB 6.3.0 은 1.20.5~1.21.4 구간만 전용 빌드를 자동으로 쓰고 그 외 버전은 통합 빌드를 씁니다. ViaVersion/ViaBackwards 는 1.8~26.4 범위를 지원합니다.');
+  if (!info.chunkyLatestCompatible) {
+    versionNotes.push('- Chunky 최신 빌드는 26.x 전용이라 구버전은 https://modrinth.com/plugin/chunky/versions 에서 해당 버전 빌드를 직접 받아야 합니다.');
+  }
+  versionNotes.push('- Floodgate-Spigot 최신 고정 빌드는 최신 Paper 기준입니다. 구버전에서는 Floodgate 프로젝트 페이지에서 해당 버전 jar 를 직접 고르세요.');
   return `=======================================================
   ${cfg.serverName} - PC(Java) + 모바일(Bedrock) 접속 가이드
 =======================================================
@@ -404,7 +472,7 @@ function buildReadmeGuide(cfg: BundleRequestPayload, catalog: CatalogPayload): s
 1. 실행 방법
 - Windows: start-server.bat 더블 클릭 (최초 실행 시 필요한 서버/플러그인 자동 다운로드)
 - macOS / Linux: chmod +x start-server.sh && ./start-server.sh
-- 주의: PaperMC ${cfg.mcVersion} 은 Java ${javaVer} 이상이 필요합니다. (최신 버전은 Java 21 권장)
+- 주의: Minecraft ${versionLabel} 은 ${info.javaLabel}이(가) 필요합니다.
 
 2. 포트 안내 (가장 중요!)
 - PC(자바 에디션) 접속 포트: ${cfg.javaPort} (반드시 TCP)
@@ -439,7 +507,10 @@ ${
 - 공격 쿨다운 표시: ${cfg.showCooldown}
 - 네더(지옥) 천장 위 건축: ${cfg.allowNetherRoof ? '허용' : '기본'}
 - 비행(Fly) 오탐 킥 방지: ${cfg.allowFlight ? '적용됨' : '미적용'}
-${cfg.includeTab ? '- TAB (NEZNAMY): 접속자 수·핑·TPS·머리말/꼬리말·역할 색상 표시 (기본 제공 — start-server.bat 이 plugins/TAB.jar 로 자동 다운로드, Java·Bedrock 공통)\n' : ''}`;
+${cfg.includeTab ? '- TAB (NEZNAMY): 접속자 수·핑·TPS·머리말/꼬리말·역할 색상 표시 (기본 제공 — start-server.bat 이 plugins/TAB.jar 로 자동 다운로드, Java·Bedrock 공통)\n' : ''}
+5. 버전 호환 메모 (Minecraft ${versionLabel} · Java ${info.recommendedJava}+)
+${versionNotes.join('\n')}
+`;
 }
 
 function buildPaperWorldDefaults(preset: string): string {
