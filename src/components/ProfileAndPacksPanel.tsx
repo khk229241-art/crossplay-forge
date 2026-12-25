@@ -211,7 +211,7 @@ function PresetCard({
               {categoryChip.label}
             </span>
             {preset.recommended && (
-              <span className="rounded-md border border-emerald-300/70 bg-emerald-600 px-1.5 py-0.5 text-[10.5px] font-semibold text-white">
+              <span className="rounded-md border border-emerald-300/70 bg-emerald-700 px-1.5 py-0.5 text-[10.5px] font-semibold text-white">
                 기본 추천
               </span>
             )}

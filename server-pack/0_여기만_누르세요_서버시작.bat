@@ -25,6 +25,7 @@ echo.
 echo [INFO] Bedrock crossplay supports server plugins, basic resource packs, and Floodgate Forms.
 echo [LIMIT] Java client mods - 3D/shaders/engine changes - cannot run on Bedrock.
 echo [TIP] For easiest setup, use PaperMC standalone without client mods.
+echo [TIP] Friend from another Wi-Fi gets InitialConnection-149? Run fix_network_auto.bat once.
 echo.
 
 if not exist "%~dp0viewer.py" goto :MISSING_FILES

@@ -382,7 +382,7 @@ export function AiModConverterView() {
               <code className="font-mono text-[11.5px]">mod_converter.py</code>/<code className="font-mono text-[11.5px]">.bat</code>{' '}
               및 같은 PC의 <code className="font-mono text-[11.5px]">ModConverterPlugin</code>에서는 바로 자동 연동(실행 중인
               모델 자동 감지)되지만, 공개 <code className="font-mono text-[11.5px]">.io</code> 웹사이트나 폰의{' '}
-              <code className="break-all font-mono text-[11.5px]">PaperMC_Remote_v12.5.1.apk</code>에서는 내 PC{' '}
+              <code className="break-all font-mono text-[11.5px]">PaperMC_Remote_v12.5.2.apk</code>에서는 내 PC{' '}
               <code className="font-mono text-[11.5px]">localhost</code>에 직접 접근할 수 없습니다.
             </span>
           </p>

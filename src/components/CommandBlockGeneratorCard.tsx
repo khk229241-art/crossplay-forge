@@ -263,6 +263,36 @@ export function CommandBlockGeneratorCard({ className = '', storage, aiRunner }:
     setExtractRan(true);
   };
 
+  // 단일 토글 스위치(role=switch · aria-checked 는 enabled 상태를 그대로 반영).
+  // OFF(한 줄 카드)와 ON(펼친 카드) 양쪽에서 같은 정의 하나만 렌더한다.
+  const enableToggle = (
+    <button
+      type="button"
+      data-testid="cb-enable-toggle"
+      role="switch"
+      aria-checked={enabled}
+      aria-controls={enabled ? 'cb-gen-body' : undefined}
+      aria-label={enabled ? '커맨드 블록 자동 생성기 끄기' : '커맨드 블록 자동 생성기 켜기'}
+      onClick={() => toggleEnabled(!enabled)}
+      className={
+        enabled
+          ? 'lg-switch inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-3.5 text-[12px] font-bold text-emerald-900 transition-colors hover:bg-emerald-100'
+          : 'lg-btn lg-btn-primary inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-4 text-[12.5px] font-bold text-emerald-900 transition-colors hover:bg-emerald-100'
+      }
+    >
+      {enabled ? (
+        <>
+          <span aria-hidden="true" className="lg-switch-track relative inline-flex h-6 w-11 items-center rounded-full bg-emerald-600">
+            <span className="lg-switch-knob absolute left-0.5 h-5 w-5 rounded-full bg-white shadow-sm" />
+          </span>
+          <span>켜짐 · 끄기</span>
+        </>
+      ) : (
+        '켜기'
+      )}
+    </button>
+  );
+
   if (!enabled) {
     return (
       <section
@@ -287,17 +317,7 @@ export function CommandBlockGeneratorCard({ className = '', storage, aiRunner }:
               </span>
             </span>
           </p>
-          <button
-            type="button"
-            data-testid="cb-enable-toggle"
-            role="switch"
-            aria-checked={false}
-            aria-label="커맨드 블록 자동 생성기 켜기"
-            onClick={() => toggleEnabled(true)}
-            className="lg-btn lg-btn-primary inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-4 text-[12.5px] font-bold text-emerald-900 transition-colors hover:bg-emerald-100"
-          >
-            켜기
-          </button>
+          {enableToggle}
         </div>
       </section>
     );
@@ -329,24 +349,11 @@ export function CommandBlockGeneratorCard({ className = '', storage, aiRunner }:
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          data-testid="cb-enable-toggle"
-          role="switch"
-          aria-checked={true}
-          aria-label="커맨드 블록 자동 생성기 끄기"
-          onClick={() => toggleEnabled(false)}
-          className="lg-switch inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-3.5 text-[12px] font-bold text-emerald-900 transition-colors hover:bg-emerald-100"
-        >
-          <span aria-hidden="true" className="lg-switch-track relative inline-flex h-6 w-11 items-center rounded-full bg-emerald-600">
-            <span className="lg-switch-knob absolute left-0.5 h-5 w-5 rounded-full bg-white shadow-sm" />
-          </span>
-          <span>켜짐 · 끄기</span>
-        </button>
+        {enableToggle}
       </div>
 
       {/* 1) 위: 생성된 커맨드 편집/복사 칸 */}
-      <div className="min-w-0 rounded-xl border border-hairline bg-slate-50/80 p-3 sm:p-3.5">
+      <div id="cb-gen-body" className="min-w-0 rounded-xl border border-hairline bg-slate-50/80 p-3 sm:p-3.5">
         <div className="flex min-w-0 items-center justify-between gap-2">
           <label htmlFor="cb-command-editor" className="min-w-0 text-[12px] font-semibold text-slate-800">
             생성된 커맨드 <span className="font-normal text-slate-500">(직접 편집 가능 · 한 줄에 하나)</span>

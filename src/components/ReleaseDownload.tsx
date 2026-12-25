@@ -344,7 +344,7 @@ export function ReleaseDownload() {
             뭘 받아야 할지 헷갈리면 딱 2개만 — 컴퓨터는{' '}
             <strong className="font-semibold text-slate-900">PaperMC_PC_AllInOne_v12.5.zip</strong>(🪟 Windows용 · .bat), Linux 는{' '}
             <strong className="font-semibold text-slate-900">PaperMC_Linux_AllInOne_v12.5.zip</strong>(🐧 Linux용 · .sh), 휴대폰은{' '}
-            <strong className="font-semibold text-slate-900">PaperMC_Remote_v12.5.1.apk</strong> 입니다.
+            <strong className="font-semibold text-slate-900">PaperMC_Remote_v12.5.2.apk</strong> 입니다.
           </p>
           <div>
             <DetailToggle
@@ -355,7 +355,7 @@ export function ReleaseDownload() {
             <CollapsePanel id="release-intro-toggle-panel" open={introOpen}>
               <p className="mt-2 break-words text-sm leading-relaxed text-slate-600">
                 뭘 받아야 할지 헷갈리면 딱 2개만 — 컴퓨터는 PaperMC_PC_AllInOne_v12.5.zip, 휴대폰은
-                PaperMC_Remote_v12.5.1.apk 입니다. 웹 앱에서 '맞춤 설정 ZIP'만 받은 경우에는 대시보드 · 모바일
+                PaperMC_Remote_v12.5.2.apk 입니다. 웹 앱에서 '맞춤 설정 ZIP'만 받은 경우에는 대시보드 · 모바일
                 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 상세 설명서만 모은
                 CrossPlay_Extras_v12.5.zip({PC_EXTRAS_ZIP_SIZE_LABEL})을 추가로 받으세요. 서버에 단독으로 넣을 모드 변환
                 플러그인이 필요하면 ModConverterPlugin-1.0.0.jar(201 KB)를 받아 plugins/ 폴더에
@@ -424,7 +424,7 @@ export function ReleaseDownload() {
             sizeLabel={PC_ALLINONE_ZIP_SIZE_LABEL}
             sha256={PC_ALLINONE_ZIP_SHA256}
             recommended
-            description="Windows PC 통합 패키지 (85개 파일) — 0_여기만_누르세요_서버시작.bat 하나만 더블클릭 · 1순위 설명서.txt · 세부 설명.txt · bat_실행방법.txt · 주제별 정리.html · NeoForge 26.3/ViaProxy/Velocity 키트 전부 포함."
+            description="Windows PC 통합 패키지 (87개 파일) — 0_여기만_누르세요_서버시작.bat 하나만 더블클릭 · 1순위 설명서.txt · 세부 설명.txt · bat_실행방법.txt · 주제별 정리.html · NeoForge 26.3/ViaProxy/Velocity 키트 전부 포함."
           />
           <StandaloneCard
             testId="release-os-linux"
@@ -648,7 +648,7 @@ export function ReleaseDownload() {
       {/* 리모컨 앱 역할 1줄 명확화 — 핵심 경고 한 줄만 보이고 자세한 설명은 기본 접힘 */}
       <div className="rounded-xl border border-emerald-200/70 bg-emerald-50/50 px-4 py-3 text-xs leading-relaxed text-emerald-950 sm:text-sm">
         <p className="break-words">
-          <strong>PaperMC_Remote_v12.5.1.apk</strong>는 <strong>게임 접속 앱이 아닙니다.</strong>
+          <strong>PaperMC_Remote_v12.5.2.apk</strong>는 <strong>게임 접속 앱이 아닙니다.</strong>
         </p>
         <div className="mt-1.5">
           <DetailToggle
@@ -658,7 +658,7 @@ export function ReleaseDownload() {
           />
           <CollapsePanel id="release-remote-role-toggle-panel" open={remoteRoleOpen}>
             <p className="mt-2 break-words">
-              <strong>PaperMC_Remote_v12.5.1.apk</strong>는 <strong>게임 접속 앱이 아닙니다.</strong> 마인크래프트는
+              <strong>PaperMC_Remote_v12.5.2.apk</strong>는 <strong>게임 접속 앱이 아닙니다.</strong> 마인크래프트는
               공식 앱으로 접속하고, 이 APK는{' '}
               <strong>폰에서 PC 서버 상태·접속자·백업을 원격으로 보고 관리하는 선택용 앱</strong>입니다.
             </p>

@@ -323,7 +323,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     steps: [
       "처음이면 **⭐ 가장 추천 — PaperMC_PC_AllInOne_v12.5.zip**(🪟 Windows용) 또는 **PaperMC_Linux_AllInOne_v12.5.zip**(🐧 Linux용) 하나만 받아 압축을 풉니다.",
       "웹에서 **맞춤 ZIP**만 받았다면 같은 폴더에 **CrossPlay_Extras_v12.5.zip**을 풀어 덮어쓰기(모두 예)로 합칩니다.",
-      "휴대폰 리모컨은 별도로 **PaperMC_Remote_v12.5.1.apk**를, 서버 플러그인만 원하면 **ModConverterPlugin-1.0.0.jar**를 받습니다.",
+      "휴대폰 리모컨은 별도로 **PaperMC_Remote_v12.5.2.apk**를, 서버 플러그인만 원하면 **ModConverterPlugin-1.0.0.jar**를 받습니다.",
     ],
     commands: [
       { label: "받은 폴더의 파일 구성 확인 (PowerShell)", code: "Get-ChildItem | Select-Object Name, Length" },
@@ -532,9 +532,9 @@ export const HELP_TOPICS: HelpTopic[] = [
     id: "remote-apk",
     num: 24,
     cat: "mobile",
-    title: "PaperMC_Remote_v12.5.1.apk 역할·QR/IP 연결 안 될 때",
+    title: "PaperMC_Remote_v12.5.2.apk 역할·QR/IP 연결 안 될 때",
     summary: "이 APK는 게임 접속 앱이 아니라, 폰에서 PC 서버 상태·접속자·백업을 원격으로 보고 관리하는 선택용 리모컨 앱이에요.",
-    cause: "원인·경로: 폰의 `PaperMC_Remote_v12.5.1.apk`(v12.5.1)는 PC에서 켠 **`mobile_bridge.py`**(HTTP 8765 / UDP 8766, 6자리 PIN)에 연결합니다. 같은 Wi-Fi가 아니거나, 브리지를 안 켰거나, PC 방화벽이 8765를 막거나, PIN이 틀리면 연결되지 않습니다. 마크 게임은 공식 앱으로 접속합니다.",
+    cause: "원인·경로: 폰의 `PaperMC_Remote_v12.5.2.apk`(v12.5.2)는 PC에서 켠 **`mobile_bridge.py`**(HTTP 8765 / UDP 8766, 6자리 PIN)에 연결합니다. 같은 Wi-Fi가 아니거나, 브리지를 안 켰거나, PC 방화벽이 8765를 막거나, PIN이 틀리면 연결되지 않습니다. 마크 게임은 공식 앱으로 접속합니다.",
     steps: [
       "PC에서 `모바일앱_실행.bat`(또는 `python mobile_bridge.py`)을 실행합니다. 콘솔에 주소 `http://192.168.x.x:8765`와 **6자리 PIN**이 표시됩니다.",
       "폰이 PC와 **같은 Wi-Fi**인지 확인하고, 앱의 Wi-Fi 탭에서 PC 자동 찾기 또는 IP·포트(8765)·PIN을 입력해 연결합니다 (딥링크 `mcremote://connect?host=...&port=8765&pin=...`도 가능).",

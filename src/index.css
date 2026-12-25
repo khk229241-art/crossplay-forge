@@ -148,6 +148,39 @@
   }
 }
 
+/* ── 원클릭 네트워크 자동 설정 · 단계별 펼침 (v12.5) ──
+   grid-template-rows: 0fr -> 1fr + opacity 순수 CSS 전환.
+   닫힘 상태는 높이 0·투명·숨김, 열림은 자연 높이. reduced-motion 에서는 0s (전역 규칙 + 명시). */
+.net-step-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease,
+    visibility 0s linear 0.32s;
+}
+
+.net-step-panel--open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease,
+    visibility 0s linear 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .net-step-panel,
+  .net-step-panel--open {
+    transition: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* UI/UX 플레이북: reduced-motion 에서는 전환·애니메이션을 완전히 0s 로 (0.01ms 금지) */
   *, *::before, *::after {

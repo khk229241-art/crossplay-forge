@@ -91,6 +91,11 @@ export function DownloadFlowModal({
     }, 0);
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      // 한국어·일본어·중국어 IME 조합 중에는 Esc/Tab 이 입력기 소유다.
+      // 조합 중 모달이 닫히거나 포커스 트랩이 조합을 끊지 않도록 가로채지 않는다.
+      if (event.isComposing || event.keyCode === 229) {
+        return;
+      }
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();

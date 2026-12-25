@@ -39,7 +39,7 @@ const PREVIEW_PANES: PreviewPane[] = [
     img: mobileShot,
     alt: '휴대폰 리모컨(모바일) 실제 화면 — 서버 상태와 백업 버튼 (클릭하면 크게 보기)',
     caption:
-      '휴대폰 리모컨 (8765) — 같은 Wi-Fi에서 브라우저나 PaperMC_Remote_v12.5.1.apk(v12.5.1)로 접속하는 모바일 화면 (캡처는 v12.2)',
+      '휴대폰 리모컨 (8765) — 같은 Wi-Fi에서 브라우저나 PaperMC_Remote_v12.5.2.apk(v12.5.2)로 접속하는 모바일 화면 (캡처는 v12.2)',
     width: 960,
     height: 1600,
   },

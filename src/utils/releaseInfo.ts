@@ -3,7 +3,7 @@
 
 export const RELEASE_TAG = 'v12.5';
 export const RELEASE_ASSET_COUNT = 24;
-export const RELEASE_NAME = 'PaperMC Crossplay v12.5 (PC + mod_converter v12.5.1 · v2 + Mobile APK 12.5.1)';
+export const RELEASE_NAME = 'PaperMC Crossplay v12.5 (PC + mod_converter v12.5.1 · v2 + Mobile APK 12.5.2)';
 export const RELEASE_DATE = '2026-12-25';
 export const RELEASE_URL = 'https://github.com/khk229241-art/crossplay-forge/releases/tag/v12.5';
 const RELEASE_DOWNLOAD_BASE =
@@ -12,22 +12,22 @@ const RELEASE_DOWNLOAD_BASE =
 /** PC 통합 패키지(ZIP) 직접 다운로드 URL — 정적 GitHub Pages의 '플러그인 JAR 포함 풀 패키지' 버튼이 사용 */
 export const PC_ALLINONE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne_v12.5.zip`;
 export const PC_ALLINONE_ZIP_FILE = 'PaperMC_PC_AllInOne_v12.5.zip';
-export const PC_ALLINONE_ZIP_SIZE_BYTES = 2243579;
-export const PC_ALLINONE_ZIP_SIZE_LABEL = '2,191 KB';
+export const PC_ALLINONE_ZIP_SIZE_BYTES = 2253654;
+export const PC_ALLINONE_ZIP_SIZE_LABEL = '2,201 KB';
 export const PC_ALLINONE_ZIP_SHA256 =
-  '9703963b22d95ac38737cb30cae657254d5e88fe44018260783411da452877af';
+  'a01719b9e0624fa9386998c14b34eebc5db56a43b2fe39ed69091720e4446591';
 export const PC_ALLINONE_ZIP_OS_LABEL = '🪟 Windows용 (.bat)';
 
 /** 🐧 Linux 통합 패키지(ZIP, 2026-12-23 2단계 신규) — Windows PC 통합 패키지의 Linux 동반 패키지 */
 export const LINUX_ALLINONE_ZIP_FILE = 'PaperMC_Linux_AllInOne_v12.5.zip';
 export const LINUX_ALLINONE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/${LINUX_ALLINONE_ZIP_FILE}`;
-export const LINUX_ALLINONE_ZIP_SIZE_BYTES = 2233457;
-export const LINUX_ALLINONE_ZIP_SIZE_LABEL = '2,181 KB';
+export const LINUX_ALLINONE_ZIP_SIZE_BYTES = 2245248;
+export const LINUX_ALLINONE_ZIP_SIZE_LABEL = '2,193 KB';
 export const LINUX_ALLINONE_ZIP_SHA256 =
-  'f000aac3e9ef61b9dd46c59ad2a3c0fa3694c702ab3360e1267b2e92d0d16869';
+  '7b8cbd93eeec7794a5428bfcd3ea28b977110fe16a8ceb8df386ad3a80b16c8f';
 export const LINUX_ALLINONE_ZIP_OS_LABEL = '🐧 Linux용 (.sh)';
 export const LINUX_ALLINONE_ZIP_ROLE =
-  'Linux용 통합 패키지 (68개 파일 = server-pack 공용 60개 바이트 미러 + Linux 전용 8개) — start_server.sh · stop_and_backup.sh · update_pack.sh · ollama_setup_ai.sh · ai_autotune.sh · firewall_linux.sh · command_block_ai.sh(.sh 10개 전부 0755 · LF · bash -n) · LINUX_QUICKSTART.txt · NeoForge 26.3 · ViaProxy · Velocity 2서버 키트의 Linux 파일(start_velocity_all.sh · tools/apply_profile.sh) 포함 · Windows 전용 .bat/.ps1 24개 제외 · command_assistant.py · mod_converter.py v2 포함 · 검증 369 PASS / 0 FAIL (SKIP 1: shellcheck 없음)';
+  'Linux용 통합 패키지 (70개 파일 = server-pack 공용 61개 바이트 미러 + Linux 전용 9개) — start_server.sh · stop_and_backup.sh · update_pack.sh · ollama_setup_ai.sh · ai_autotune.sh · firewall_linux.sh · command_block_ai.sh · 🆕 setup_network_auto.sh(.sh 11개 전부 0755 · LF · bash -n) · LINUX_QUICKSTART.txt · NeoForge 26.3 · ViaProxy · Velocity 2서버 키트의 Linux 파일(start_velocity_all.sh · tools/apply_profile.sh) 포함 · Windows 전용 .bat/.ps1 24개 제외 · command_assistant.py · mod_converter.py v2 포함 · 🆕 tools/net_autofix.py(원클릭 방화벽+UPnP+CGNAT 진단) · 검증 389 PASS / 0 FAIL (SKIP 1: oracle_cloud 업스트림 shellcheck 경고)';
 
 export const PC_EXTRAS_ZIP_FILE_LABEL = 'CrossPlay_Extras_v12.5.zip';
 
@@ -38,12 +38,12 @@ export const PC_EXTRAS_ZIP_FILE_LABEL = 'CrossPlay_Extras_v12.5.zip';
  */
 export const PC_EXTRAS_ZIP_FILE = 'CrossPlay_Extras_v12.5.zip';
 export const PC_EXTRAS_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/${PC_EXTRAS_ZIP_FILE}`;
-export const PC_EXTRAS_ZIP_SIZE_BYTES = 11714787;
+export const PC_EXTRAS_ZIP_SIZE_BYTES = 11761025;
 export const PC_EXTRAS_ZIP_SIZE_LABEL = '11.2 MB';
 export const PC_EXTRAS_ZIP_SHA256 =
-  '5eebeb8b413dfcdee8bda7fe1986ab0112f68bf7827642e7697b3159c17a9571';
+  'f91893ae6da2401e42ae13090c94a1d90481e3cbab9ac6d152de4e38823289df';
 export const PC_EXTRAS_ZIP_ROLE =
-  '딸깍 1클릭 시작(0_여기만_누르세요_서버시작.bat · 종료및백업 · 대시보드_열기 · tools/oneclick_ctl.ps1) · 스마트 적응형 자동 조절(ai_autotune.bat · tools/adaptive_tuner.py · mobile_bridge.py /api/adaptive) · 안전 자동 업데이터(update_pack.bat · tools/safe_updater.py) · VRAM별 로컬 AI 프리셋(ollama_setup_ai.bat · tools/ollama_vram_helper.py · Modelfile.crossplay) · 대시보드(최신 viewer.py · dashboard.html) · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 5단계 AI 파이프라인·Geyser Extension 스캐폴드 · 로컬 샌드박스 빌더(sandbox_builder) · 오라클 연동 · 세부 설명.txt · bat_실행방법.txt · ☰ 28주제 도움말 메뉴 설명서까지 모은 79개 파일 · command_assistant.py(자연어→명령어) · command_block_ai.bat · mod_converter.py v2(사전 판별·StagedModPipeline·--resume) · APK v12.5.1';
+  '딸깍 1클릭 시작(0_여기만_누르세요_서버시작.bat · 종료및백업 · 대시보드_열기 · tools/oneclick_ctl.ps1) · 스마트 적응형 자동 조절(ai_autotune.bat · tools/adaptive_tuner.py · mobile_bridge.py /api/adaptive) · 안전 자동 업데이터(update_pack.bat · tools/safe_updater.py) · VRAM별 로컬 AI 프리셋(ollama_setup_ai.bat · tools/ollama_vram_helper.py · Modelfile.crossplay) · 대시보드(최신 viewer.py · dashboard.html) · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 5단계 AI 파이프라인·Geyser Extension 스캐폴드 · 로컬 샌드박스 빌더(sandbox_builder) · 오라클 연동 · 세부 설명.txt · bat_실행방법.txt · ☰ 28주제 도움말 메뉴 설명서까지 모은 81개 파일 · command_assistant.py(자연어→명령어) · command_block_ai.bat · mod_converter.py v2(사전 판별·StagedModPipeline·--resume) · 🆕 fix_network_auto.bat · tools/net_autofix.py(원클릭 방화벽+UPnP+CGNAT 진단) · APK v12.5.2';
 
 /** GitHub Pages 라이브 사이트 (메인 화면) */
 export const LIVE_SITE_URL = 'https://khk229241-art.github.io/crossplay-forge/';
@@ -74,25 +74,25 @@ export const SECURITY_GUIDE_HTML_URL = `${import.meta.env.BASE_URL}guides/securi
  * 단독 배포 ZIP 2종(v12.5 신규) — 원하는 기능만 따로 받을 때 사용.
  * 통합 패키지(PaperMC_PC_AllInOne_v12.5.zip)에는 둘 다 들어 있으므로, 통합 패키지를 이미 받았다면 필요 없습니다.
  */
-/** 📱 최신 안드로이드 리모컨 앱 v12.5.1 (2026-12-25) — versionCode 5 · 같은 v2 서명 · Release v12.5 의 기존 v12.5 APK 자산은 그대로 보존 */
-export const ANDROID_APK_FILE = 'PaperMC_Remote_v12.5.1.apk';
+/** 📱 최신 안드로이드 리모컨 앱 v12.5.2 (2026-12-25) — versionCode 6 · 같은 v2 서명 · Release v12.5 의 기존 v12.5 APK 자산은 그대로 보존 */
+export const ANDROID_APK_FILE = 'PaperMC_Remote_v12.5.2.apk';
 export const ANDROID_APK_URL = `${RELEASE_DOWNLOAD_BASE}/${ANDROID_APK_FILE}`;
-export const ANDROID_APK_SIZE_BYTES = 9647980;
+export const ANDROID_APK_SIZE_BYTES = 9680748;
 export const ANDROID_APK_SIZE_LABEL = '9.2 MB';
 export const ANDROID_APK_SHA256 =
-  'd8adacca8b61c3b3bcdeda3605a3b7dda01df3fb928582300d7c71a23acf944a';
-export const ANDROID_SOURCE_ZIP_FILE = 'papermc-remote-android-v12.5.1.zip';
+  '461ccf5bbe0d43a0bfbb7dcbc5d5d7aeaa7471b242a9d40c8479be411e2d9942';
+export const ANDROID_SOURCE_ZIP_FILE = 'papermc-remote-android-v12.5.2.zip';
 export const ANDROID_SOURCE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/${ANDROID_SOURCE_ZIP_FILE}`;
-export const ANDROID_SOURCE_ZIP_SIZE_BYTES = 284771;
-export const ANDROID_SOURCE_ZIP_SIZE_LABEL = '278 KB';
+export const ANDROID_SOURCE_ZIP_SIZE_BYTES = 293916;
+export const ANDROID_SOURCE_ZIP_SIZE_LABEL = '287 KB';
 export const ANDROID_SOURCE_ZIP_SHA256 =
-  '04341994fe3b4d193b149cb45ded1576d5b55e5a46a3d0255a3675a3c99f6789';
+  '99f54ab5f46c14c86897292e15867072f5f43112517191ef21301224788b81c6';
 export const REMOTE_STANDALONE_ZIP_FILE = 'PaperMC_Remote_Standalone_v12.5.zip';
 export const REMOTE_STANDALONE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/${REMOTE_STANDALONE_ZIP_FILE}`;
-export const REMOTE_STANDALONE_ZIP_SIZE_BYTES = 10086327;
-export const REMOTE_STANDALONE_ZIP_SIZE_LABEL = '9.6 MB';
+export const REMOTE_STANDALONE_ZIP_SIZE_BYTES = 10122596;
+export const REMOTE_STANDALONE_ZIP_SIZE_LABEL = '9.7 MB';
 export const REMOTE_STANDALONE_ZIP_SHA256 =
-  '255c8364ffa68a46378f099cb6a6a6d333f0c0c7b1871ab6e920881da27171c3';
+  '486bba945543d77cdbe23af93722b87c91b170e95bfb82cb405673e7c2b647ef';
 export const MODCONVERTER_STANDALONE_ZIP_FILE = 'ModConverterPlugin_Standalone_v12.5.zip';
 export const MODCONVERTER_STANDALONE_ZIP_URL = `${RELEASE_DOWNLOAD_BASE}/${MODCONVERTER_STANDALONE_ZIP_FILE}`;
 export const MODCONVERTER_STANDALONE_ZIP_SIZE_BYTES = 2722940;
@@ -201,7 +201,7 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     sizeBytes: PC_ALLINONE_ZIP_SIZE_BYTES,
     sha256: PC_ALLINONE_ZIP_SHA256,
     description:
-      '🪟 Windows용 (.bat) PC 통합 패키지 v12.5 (2026-12-25 최종 통합 갱신 · 85개 파일) — 🆕 NeoForge 26.3 · 26.3 미만 자동 ViaProxy(`tools/neoforge_config.py`) · Velocity 2서버(`velocity_dual_server/` 25개 파일 · start_velocity_all.bat) · AI 반복 패리티 루프(`tools/parity_loop_neoforge.py`) · 0_여기만_누르세요_서버시작.bat 딸깍 1클릭 · update_pack.bat + tools/safe_updater.py(안전 자동 업데이터 · SHA-256 검증 · 월드·설정 보호 · 자동 백업/롤백) · ollama_setup_ai.bat + tools/ollama_vram_helper.py + Modelfile.crossplay(VRAM별 로컬 AI 프리셋 crossplay-admin) · ai_autotune.bat(Windows 1-click · 순수 ASCII·CRLF) · tools/adaptive_tuner.py(--fix-all/--fix KEY 경고 자동 수정) · 3줄_빠른시작.txt · bat_실행방법.txt(513줄) · 세부 설명.txt(4,961줄 · 83개 파일 전수 사전 · 18개 자산 표 · [F군] 키트 29개) · 🆕 `command_assistant.py`(자연어 → Java 명령어 · Floodgate `.닉네임` · 위험 명령 경고 · AI 선택) · 🆕 `command_block_ai.bat`(순수 ASCII+CRLF · 메뉴 [6] 조용한 서버 도움말 = 팬 소음·로그 도배 2항목) · `mod_converter.py` v2(사전 판별 SUPPORTED/PARTIAL_BEST_EFFORT/UNSUPPORTED_SKIP · StagedModPipeline · `--resume`) · 주제별 정리.html(83개 파일 최신) · 비속어/패드립 차단 필터 · 스마트 앱 컨트롤 안내 · Fill v3 자동 다운로드(SHA-256 검증) · 로컬 LLM no-cap · tools/hardware_autotune.py · velocity_dual_server/ 25개(velocity.toml · forwarding.secret 자리표시자 · start_velocity_all.bat · VELOCITY_QUICKSTART.txt) · Linux 사용자는 PaperMC_Linux_AllInOne_v12.5.zip(🐧 Linux용 .sh · 68개 파일)',
+      '🪟 Windows용 (.bat) PC 통합 패키지 v12.5 (2026-12-25 최종 통합 갱신 · 87개 파일) — 🆕 NeoForge 26.3 · 26.3 미만 자동 ViaProxy(`tools/neoforge_config.py`) · Velocity 2서버(`velocity_dual_server/` 25개 파일 · start_velocity_all.bat) · AI 반복 패리티 루프(`tools/parity_loop_neoforge.py`) · 0_여기만_누르세요_서버시작.bat 딸깍 1클릭 · 🆕 `fix_network_auto.bat` + `tools/net_autofix.py`(원클릭 방화벽 19132 TCP+UDP · 25565 TCP + UPnP 포트 매핑 + 이중 공유기/CGNAT 진단 + 접속 주소 분리 출력) · update_pack.bat + tools/safe_updater.py(안전 자동 업데이터 · SHA-256 검증 · 월드·설정 보호 · 자동 백업/롤백) · ollama_setup_ai.bat + tools/ollama_vram_helper.py + Modelfile.crossplay(VRAM별 로컬 AI 프리셋 crossplay-admin) · ai_autotune.bat(Windows 1-click · 순수 ASCII·CRLF) · tools/adaptive_tuner.py(--fix-all/--fix KEY 경고 자동 수정) · 3줄_빠른시작.txt · bat_실행방법.txt(513줄) · 세부 설명.txt(4,961줄 · 83개 파일 전수 사전 · 18개 자산 표 · [F군] 키트 29개) · `command_assistant.py`(자연어 → Java 명령어 · Floodgate `.닉네임` · 위험 명령 경고 · AI 선택) · `command_block_ai.bat`(순수 ASCII+CRLF · 메뉴 [6] 조용한 서버 도움말 = 팬 소음·로그 도배 2항목) · `mod_converter.py` v2(사전 판별 SUPPORTED/PARTIAL_BEST_EFFORT/UNSUPPORTED_SKIP · StagedModPipeline · `--resume`) · 주제별 정리.html(83개 파일 최신) · 비속어/패드립 차단 필터 · 스마트 앱 컨트롤 안내 · Fill v3 자동 다운로드(SHA-256 검증) · 로컬 LLM no-cap · tools/hardware_autotune.py · velocity_dual_server/ 25개(velocity.toml · forwarding.secret 자리표시자 · start_velocity_all.bat · VELOCITY_QUICKSTART.txt) · Linux 사용자는 PaperMC_Linux_AllInOne_v12.5.zip(🐧 Linux용 .sh · 70개 파일)',
     url: `${RELEASE_DOWNLOAD_BASE}/PaperMC_PC_AllInOne_v12.5.zip`,
     kind: 'pc-zip',
   },
@@ -224,7 +224,7 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     sizeBytes: PC_EXTRAS_ZIP_SIZE_BYTES,
     sha256: PC_EXTRAS_ZIP_SHA256,
     description:
-      '부가 기능 전용 ZIP (맞춤 설정 ZIP만 받은 분용, 2026-12-25 최종 통합 갱신 — 79개 파일) — 기본 서버 팩(start_server.ps1 · start-server.bat · server.properties 등)은 빼고 딸깍 1클릭(0_여기만_누르세요_서버시작.bat · 0_여기만_누르세요_종료및백업.bat · 1_대시보드_열기.bat · 3줄_빠른시작.txt · tools/oneclick_ctl.ps1) · 스마트 적응형 자동 조절(ai_autotune.bat · tools/adaptive_tuner.py · mobile_bridge.py /api/adaptive) · 최신 대시보드(viewer.py · dashboard.html) · 모바일 리모컨 앱(PaperMC_Remote_v12.5.1.apk) · 모드 변환기 플러그인(ModConverterPlugin-1.0.0.jar) · 오라클 클라우드 연동 · 상세 설명서(1순위 설명서.txt · 세부 설명.txt · bat_실행방법.txt · 주제별 정리.html · ☰ 28주제 검색 메뉴) · 로컬 샌드박스 빌더(sandbox_builder/ — javac 자동 빌드·AI 재수정 러너 + paper_bridge 샘플) · command_assistant.py(자연어→명령어) · command_block_ai.bat · mod_converter.py v2 · 부가기능_구성안내.txt 를 모은 79개 파일. 통합 패키지와 겹치는 67개 파일은 바이트 단위 동일 (맞춤 설정 ZIP과 같은 폴더에 풀면 겹치는 파일 덮어쓰기로 합쳐짐)',
+      '부가 기능 전용 ZIP (맞춤 설정 ZIP만 받은 분용, 2026-12-25 최종 통합 갱신 — 81개 파일) — 기본 서버 팩(start_server.ps1 · start-server.bat · server.properties 등)은 빼고 딸깍 1클릭(0_여기만_누르세요_서버시작.bat · 0_여기만_누르세요_종료및백업.bat · 1_대시보드_열기.bat · 3줄_빠른시작.txt · tools/oneclick_ctl.ps1) · 스마트 적응형 자동 조절(ai_autotune.bat · tools/adaptive_tuner.py · mobile_bridge.py /api/adaptive) · 최신 대시보드(viewer.py · dashboard.html) · 모바일 리모컨 앱(PaperMC_Remote_v12.5.2.apk) · 모드 변환기 플러그인(ModConverterPlugin-1.0.0.jar) · 오라클 클라우드 연동 · 상세 설명서(1순위 설명서.txt · 세부 설명.txt · bat_실행방법.txt · 주제별 정리.html · ☰ 28주제 검색 메뉴) · 로컬 샌드박스 빌더(sandbox_builder/ — javac 자동 빌드·AI 재수정 러너 + paper_bridge 샘플) · command_assistant.py(자연어→명령어) · command_block_ai.bat · mod_converter.py v2 · 🆕 fix_network_auto.bat · tools/net_autofix.py(원클릭 방화벽+UPnP+CGNAT 진단) · 부가기능_구성안내.txt 를 모은 81개 파일. 통합 패키지와 겹치는 69개 파일은 바이트 단위 동일 (맞춤 설정 ZIP과 같은 폴더에 풀면 겹치는 파일 덮어쓰기로 합쳐짐)',
     url: PC_EXTRAS_ZIP_URL,
     kind: 'extras-zip',
   },
@@ -236,7 +236,7 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     sizeBytes: REMOTE_STANDALONE_ZIP_SIZE_BYTES,
     sha256: REMOTE_STANDALONE_ZIP_SHA256,
     description:
-      '📦 리모컨 단독 — 휴대폰 리모컨만 필요할 때. PaperMC_Remote_v12.5.1.apk(v12.5.1 · versionCode 5 · 5탭 대시보드/알림/로그/튜너/AI 제어 · 자연어 커맨드 자동 생성 · 341/341) + Rust 브리지 3종(Windows/Linux x86_64/Linux ARM64) + mobile_bridge.py(적응형 API 포함)·bluetooth_bridge.py + mobile_app.html(PWA) + 실행 .bat 2개 + 리모컨_단독_설치및사용법.txt (13개 파일). 서버 본체·모드 변환기·대시보드 없음. 통합 패키지에는 이미 포함',
+      '📦 리모컨 단독 — 휴대폰 리모컨만 필요할 때. PaperMC_Remote_v12.5.2.apk(v12.5.2 · versionCode 6 · 5탭 대시보드/알림/로그/튜너/AI 제어 · Liquid Glass·App Store HIG·60fps UI/UX · 자연어 커맨드 자동 생성 · 349/349) + Rust 브리지 3종(Windows/Linux x86_64/Linux ARM64) + mobile_bridge.py(적응형 API 포함)·bluetooth_bridge.py + mobile_app.html(PWA) + 실행 .bat 2개 + 리모컨_단독_설치및사용법.txt (13개 파일). 서버 본체·모드 변환기·대시보드 없음. 통합 패키지에는 이미 포함',
     url: REMOTE_STANDALONE_ZIP_URL,
     kind: 'standalone-remote',
   },
@@ -260,7 +260,7 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     sizeBytes: ANDROID_APK_SIZE_BYTES,
     sha256: ANDROID_APK_SHA256,
     description:
-      '⭐ 최신 안드로이드 리모컨 앱 v12.5.1 (versionCode 5 · 9,647,980 B · 모던 UI + 알림 탭 + AI/LLM 오류 자동 진단 + 3단계 스마트 적응형 AI + 🆕 명령어 자연어 → Java 커맨드 자동 생성/복사 · 5탭 대시보드/알림/로그/튜너/AI 제어 · 341/341 · 같은 v2 서명이라 기존 앱 위에 덮어 설치) — 게임 접속 앱 아님(마크는 공식 앱으로 접속, 이 APK는 폰에서 PC 서버 상태·접속자·백업을 원격 관리) · 알림 탭(서버 열림/꺼짐 · 연결 끊김/재연결 · 포트 닫힘 · 백업 성공/실패 · 로그 ERROR 자동 기록 · 배지 · 필터 전체/오류/연결/백업 · 최근 100건) · AI/LLM 오류 자동 진단(Claude·Gemini·DeepSeek·OpenAI·Ollama·LM Studio·OpenAI 호환 7종 · 오류 로그 40줄 · 원인 + 해결 단계 1→2→3 · PIN/API 키/IPv4 마스킹 · 자동 요청 10분 1회) · 3단계 스마트 적응형 자동 조절(튜너 탭 · rule/hybrid/ai_delegate · 허용 10키 가드레일 · 드라이런·적용·1-click 롤백 · PC 브리지 /api/adaptive/preview|apply|rollback · 오프라인이면 앱 로컬 미리보기 폴백) · AI 제어 탭(튜너와 같은 상태 공유 · [API / 로컬 LLM 연동] 버튼 + 상태 알약 미연결/로컬 LLM 연결됨(키 불필요)/API 연결됨 · 로컬·클라우드 프리셋 · 연결 테스트/해제 · 예산·라우팅 · 자동 진단) · 경고 자동 수정(경고 행 1-tap 자동 수정 · 모든 경고 일괄 해결 · 🤖 AI로 모든 오류 자동 수정 = AI 미연결 시 내장 규칙 엔진으로 즉시 해결) · 하단 5탭 X / N 카운터(344dp 미만 가로 스크롤) · 10가지 개선(LazyColumn/remember 캐시 · 지수 백오프 10→60초 · inForeground 배터리 보호 · 48dp 터치 타겟 · WCAG 대비) · 같은 서명이라 덮어 설치 가능',
+      '⭐ 최신 안드로이드 리모컨 앱 v12.5.2 (versionCode 6 · 9,680,748 B · 🆕 Liquid Glass UI/UX · App Store HIG 요약 스트립 · 60fps 마이크로인터랙션(눌림 0.97f·페이드) · 알림 탭 + AI/LLM 오류 자동 진단 + 3단계 스마트 적응형 AI + 명령어 자연어 → Java 커맨드 자동 생성/복사 · 5탭 대시보드/알림/로그/튜너/AI 제어 · 349/349 · 같은 v2 서명이라 기존 앱 위에 덮어 설치) — 게임 접속 앱 아님(마크는 공식 앱으로 접속, 이 APK는 폰에서 PC 서버 상태·접속자·백업을 원격 관리) · 알림 탭(서버 열림/꺼짐 · 연결 끊김/재연결 · 포트 닫힘 · 백업 성공/실패 · 로그 ERROR 자동 기록 · 배지 · 필터 전체/오류/연결/백업 · 최근 100건) · AI/LLM 오류 자동 진단(Claude·Gemini·DeepSeek·OpenAI·Ollama·LM Studio·OpenAI 호환 7종 · 오류 로그 40줄 · 원인 + 해결 단계 1→2→3 · PIN/API 키/IPv4 마스킹 · 자동 요청 10분 1회) · 3단계 스마트 적응형 자동 조절(튜너 탭 · rule/hybrid/ai_delegate · 허용 10키 가드레일 · 드라이런·적용·1-click 롤백 · PC 브리지 /api/adaptive/preview|apply|rollback · 오프라인이면 앱 로컬 미리보기 폴백) · AI 제어 탭(튜너와 같은 상태 공유 · [API / 로컬 LLM 연동] 버튼 + 상태 알약 미연결/로컬 LLM 연결됨(키 불필요)/API 연결됨 · 로컬·클라우드 프리셋 · 연결 테스트/해제 · 예산·라우팅 · 자동 진단) · 경고 자동 수정(경고 행 1-tap 자동 수정 · 모든 경고 일괄 해결 · 🤖 AI로 모든 오류 자동 수정 = AI 미연결 시 내장 규칙 엔진으로 즉시 해결) · 하단 5탭 X / N 카운터(344dp 미만 가로 스크롤) · 48dp 터치 타겟 · WCAG 대비 · 같은 서명이라 덮어 설치 가능',
     url: ANDROID_APK_URL,
     kind: 'android-apk',
   },
@@ -272,7 +272,7 @@ export const RELEASE_ASSETS: ReleaseAssetInfo[] = [
     sizeBytes: ANDROID_SOURCE_ZIP_SIZE_BYTES,
     sha256: ANDROID_SOURCE_ZIP_SHA256,
     description:
-      '📱 PaperMC Remote v12.5.1 안드로이드 앱 소스 ZIP — Kotlin + Jetpack Compose 전체 소스(60개 항목 · `app/src` · Gradle 래퍼 · README) · versionCode 5 / versionName 12.5.1 · 단위 테스트 341/341 · 같은 v2 서명(`8c71b9fb…654b9`) · `local.properties` 없이 Android Studio에서 열면 됩니다',
+      '📱 PaperMC Remote v12.5.2 안드로이드 앱 소스 ZIP — Kotlin + Jetpack Compose 전체 소스(61개 항목 · `app/src` · Gradle 래퍼 · README) · versionCode 6 / versionName 12.5.2 · 단위 테스트 349/349 · 같은 v2 서명(`8c71b9fb…654b9`) · `local.properties` 없이 Android Studio에서 열면 됩니다',
     url: ANDROID_SOURCE_ZIP_URL,
     kind: 'source-zip',
   },
@@ -517,10 +517,10 @@ export const RELEASE_AUX_ASSETS: ReleaseAssetInfo[] = [
     id: 'actions-server-pack',
     displayName: 'crossplay-server-pack.zip',
     fileName: 'crossplay-server-pack.zip',
-    sizeLabel: '2,194 KB',
-    sizeBytes: 2246367,
-    sha256: '52413cbd59b883aa2e65bf5ac32ebd63fac9e66f241c69c5b67a3e0dd70030f8',
-    description: 'GitHub Actions 자동 생성 서버팩 (PaperMC_PC_AllInOne_v12.5.zip과 같은 85개 파일 + 디렉터리 엔트리 23 · 이미 통합 ZIP을 받았다면 무시)',
+    sizeLabel: '2,204 KB',
+    sizeBytes: 2256442,
+    sha256: 'e413d5df016c2cd2e2904bcd733cbd0dbe0f22513517e212665f49f13418b86f',
+    description: 'GitHub Actions 자동 생성 서버팩 (PaperMC_PC_AllInOne_v12.5.zip과 같은 87개 파일 + 디렉터리 엔트리 23 · 이미 통합 ZIP을 받았다면 무시)',
     url: `${RELEASE_DOWNLOAD_BASE}/crossplay-server-pack.zip`,
     kind: 'server-pack-zip',
   },
@@ -590,8 +590,9 @@ export const RELEASE_PORTS: Array<{ port: string; proto: string; label: string }
 ];
 
 export const RELEASE_HIGHLIGHTS: string[] = [
-  '🫧 2026-12-25 v12.5 — **웹 · .bat · .sh UI/UX 업그레이드** — ① 🫧 **Liquid Glass v1 포인트 적용**(순수 CSS 경량 · WebGL2·`<canvas>` 0 · 외부 패키지 0 · gzip +1.58 kB) — 상단 CTA `lg-btn-primary` · 활성 탭 렌즈 `lg-tab-active` · 히어로·Release·생성기 카드 `lg-glass` · 추천 카드(Windows/Linux) `lg-glass-accent` · ON/OFF 스위치 `lg-switch`(`role=switch` 유지) · 다운로드 모달 `lg-modal` · `@supports not (backdrop-filter)` 불투명 폴백 · 저사양 모바일 blur 12px ② ♿ **WCAG 대비 교정** — 흰 배경 위 `text-slate-400`(2.56:1) 33곳 → `text-slate-500`(4.76:1) (placeholder 포함 · 어두운 터미널 안 2곳은 유지) ③ ⏱️ **`prefers-reduced-motion` 전역 `0.01ms` → `0s`** ④ 🏬 **Apple App Store식 요약 스트립** `release-summary-strip` (v12.5 · Windows · Linux · Android · 무료 오픈소스 · 24개 자산 · `tabular-nums` · 한 줄) ⑤ 🖥️ **CLI 메뉴 UX 대칭 반영** — `command_block_ai.bat`(순수 ASCII+CRLF+BOM 0 · 섹션 박스 헤더 · `[1]`~`[6]` 그룹핑 · `[RECOMMENDED]` 태그 · `[6]` 조용한 서버 도움말 딱 2항목 그대로 · `gamerule` 없음) + `command_block_ai.sh`(0755 · LF · 같은 박스 헤더/그룹/RECOMMENDED · `bash -n`) ⑥ 📦 **ZIP 4종 재포장 · Release `v12.5` 자산 24개 유지** — PC **2,243,579 B** `9703963b…77af` · Linux **2,233,457 B** `f000aac3…6869`(68개 = 공용 60 + Linux 8) · server-pack **2,246,367 B** `52413cbd…300f8` · Extras **11,714,787 B** `5eebeb8b…9571`(79개 · 공유 67/67 동일) · 기존 `v12.3` 18자산 무변경 · `tsc` 0 · `vite build` 성공 · `test_bat_safety.py` 7/7 · `verify_linux_pack.py` 369 PASS / 0 FAIL · Playwright 390×844/844×390/1280×900 · 비로그인 GET 24/24 HTTP 200',
-  '🚀 2026-12-25 v12.5 — **최종 통합 배포** — ① 📱 **APK v12.5.1** (`PaperMC_Remote_v12.5.1.apk` **9,647,980 B** `d8adacca…f944a` · versionCode 5 / versionName 12.5.1 · 같은 v2 서명 `8c71b9fb…654b9` · 명령어 자연어→자바 커맨드 자동 생성 · 테스트 341/341) + 소스 ZIP(`papermc-remote-android-v12.5.1.zip` **284,771 B** `04341994…f6789`) ② 🧱 **커맨드 블록 자동 생성기 카드**(`CommandBlockGeneratorCard` · ON/OFF 토글 · 예시 칩 6개 · 🤖 AI 생성·다듬기 · Google 검색 폴백·검색 결과에서 커맨드 추출 · 위험 명령 경고 · Floodgate `.닉네임`) + 서버 소음 도움말(기본 접힘 · **딱 2항목**: 팬 소리 · 콘솔 로그 도배 · `gamerule` 없음) ③ 🧪 **모드 변환기 v2 사전 판별**(`ModPrecheckSummaryNote` · SUPPORTED / PARTIAL_BEST_EFFORT / UNSUPPORTED_SKIP · 5단계 파이프라인 · `--resume`) ④ PC `server-pack/` **85개 파일**(`command_assistant.py` · `command_block_ai.bat` 추가 · `mod_converter.py` v2) ⑤ ZIP 5종 재포장(PC **2,243,579 B** `9703963b…77af` · Linux **2,233,457 B** `f000aac3…6869` 68개 · server-pack **2,246,367 B** `52413cbd…300f8` · Extras **11,714,787 B** `5eebeb8b…9571` 79개 · Remote Standalone **10,086,327 B** `255c8364…71c3`) ⑥ Release `v12.5` 자산 22 → **24개**(기존 `v12.3` 18자산 무변경) ⑦ 🛠️ **리눅스·윈도우 감사 수정 H-1~H-4 · M-1~M-4**(`safe_updater.py` `command_assistant.py`·`velocity_dual_server/*` 허용·비밀값 보호·신규 파일 권한 0644/0755 · Linux `command_block_ai.sh` 래퍼 · `LINUX_QUICKSTART.txt` 「🔇 서버가 시끄울 때?」 2항목 · `adaptive_tuner.py` 로컬 LLM 자동 감지·base_url 검증 · `mod_converter.py`·`adaptive_tuner.py` 리다이렉트 헤더 유출 차단 · `command_assistant.py` `밤→낮`/`낮→밤` 인식) · `verify_linux_pack.py` 369 PASS / 0 FAIL · AI 감사 77/77 · `tsc` 0 · `vite build` 성공 · Playwright 390×844/844×390/1280×900 · 비로그인 GET 24/24 HTTP 200',
+  '🛠️ 2026-12-25 v12.5.2 — **원클릭 네트워크 자동 설정(UPnP/방화벽/CGNAT) · APK v12.5.2 · 단계별 가이드 · UI/UX 3건** — ① 🛠️ **원클릭 자동 설정** `fix_network_auto.bat`(Windows: 방화벽 `19132 TCP+UDP` · `25565 TCP` 자동 추가 + `tools/net_autofix.py`) · `setup_network_auto.sh`(Linux: ufw + 같은 진단) — 로컬 IPv4 자동 탐지 · 공인 IP 조회(공개 API 2곳 폴백) · SSDP UPnP IGD 자동 탐색 + `AddPortMapping`(`19132/TCP` · `19132/UDP` · `25565/TCP` · SOAP XML 직접 처리 · 외부 패키지 0) · 공유기 WAN IP vs 공인 IP 비교로 이중 공유기/통신사 CGNAT 판별(`10.` · `100.64–127.` · `172.16–31.` · `192.168.`) · 로컬 TCP `19132` 시그널링 대기 확인 · 접속 주소 분리 출력(같은 집 Wi-Fi `내부 IP:19132` vs 다른 집 친구 `공인 IP:19132`) · UPnP 실패/CGNAT 시 Playit.gg / 오라클 24시간 무료 서버 안내 · `--dry-run` · `--json` · `--check-only` · 단위 테스트 31/31 ② 🪜 **웹 `NetworkSetupStepsGuide`** — 기본 접힘 4단계(1 원클릭 실행 · 2 접속 주소 구분 · 3 UPnP 꺼짐 수동 포워딩 · 4 이중 공유기/CGNAT) · 개별 펼침 + `모두 펼치기`/`모두 접기` · 순수 CSS `grid-template-rows: 0fr→1fr` + `opacity`(reduced-motion `0s`) · `aria-expanded`/`aria-controls` · 44px+ 터치 타겟 · `NetworkGuideView` 상단 배치 ③ 📱 **APK v12.5.2** (`PaperMC_Remote_v12.5.2.apk` **9,680,748 B** `461ccf5bbe0d43a0bfbb7dcbc5d5d7aeaa7471b242a9d40c8479be411e2d9942` · versionCode 6 / versionName 12.5.2 · 349/349 · Liquid Glass·App Store HIG·60fps UI/UX) + 소스 ZIP `papermc-remote-android-v12.5.2.zip` **293,916 B** `99f54ab5…81c6` ④ ♿ **UI 3건** — `DownloadFlowModal` 한국어 IME 조합 중 Esc/Tab 가드(`isComposing || keyCode === 229`) · `CommandBlockGeneratorCard` 단일 `role="switch"` + 동적 `aria-checked` · `ProfileAndPacksPanel` `기본 추천` 배지 `bg-emerald-700` 대비 교정 ⑤ 📦 **ZIP 5종 재포장** — PC **2,253,654 B** `a01719b9…6591`(87개) · Linux **2,245,248 B** `7b8cbd93…6c8f`(70개 = 공용 61 + Linux 9 · `.sh` 11개 0755 · 검증 389 PASS / 0 FAIL) · server-pack **2,256,442 B** `e413d5df…b86f`(87개 + 디렉터리 23) · Extras **11,761,025 B** `f91893ae…89df`(81개 · 공유 69/69 동일) · Remote Standalone **10,122,596 B** `486bba94…47ef`(APK v12.5.2) · Release `v12.5` 자산 **24개 유지**(기존 `v12.3` 18자산 무변경) · `tsc --noEmit` 0 · `vite build` 성공 · `test_bat_safety.py` 7/7 · 비로그인 GET 24/24 HTTP 200 + 크기·SHA-256 일치',
+  '🫧 2026-12-25 v12.5 — **웹 · .bat · .sh UI/UX 업그레이드** — ① 🫧 **Liquid Glass v1 포인트 적용**(순수 CSS 경량 · WebGL2·`<canvas>` 0 · 외부 패키지 0 · gzip +1.58 kB) — 상단 CTA `lg-btn-primary` · 활성 탭 렌즈 `lg-tab-active` · 히어로·Release·생성기 카드 `lg-glass` · 추천 카드(Windows/Linux) `lg-glass-accent` · ON/OFF 스위치 `lg-switch`(`role=switch` 유지) · 다운로드 모달 `lg-modal` · `@supports not (backdrop-filter)` 불투명 폴백 · 저사양 모바일 blur 12px ② ♿ **WCAG 대비 교정** — 흰 배경 위 `text-slate-400`(2.56:1) 33곳 → `text-slate-500`(4.76:1) (placeholder 포함 · 어두운 터미널 안 2곳은 유지) ③ ⏱️ **`prefers-reduced-motion` 전역 `0.01ms` → `0s`** ④ 🏬 **Apple App Store식 요약 스트립** `release-summary-strip` (v12.5 · Windows · Linux · Android · 무료 오픈소스 · 24개 자산 · `tabular-nums` · 한 줄) ⑤ 🖥️ **CLI 메뉴 UX 대칭 반영** — `command_block_ai.bat`(순수 ASCII+CRLF+BOM 0 · 섹션 박스 헤더 · `[1]`~`[6]` 그룹핑 · `[RECOMMENDED]` 태그 · `[6]` 조용한 서버 도움말 딱 2항목 그대로 · `gamerule` 없음) + `command_block_ai.sh`(0755 · LF · 같은 박스 헤더/그룹/RECOMMENDED · `bash -n`) ⑥ 📦 **ZIP 4종 재포장 · Release `v12.5` 자산 24개 유지** — PC **2,253,654 B** `a01719b9…6591` · Linux **2,245,248 B** `7b8cbd93…6c8f`(70개 = 공용 61 + Linux 9) · server-pack **2,256,442 B** `e413d5df…b86f` · Extras **11,761,025 B** `f91893ae…89df`(81개 · 공유 69/69 동일) · 기존 `v12.3` 18자산 무변경 · `tsc` 0 · `vite build` 성공 · `test_bat_safety.py` 7/7 · `verify_linux_pack.py` 389 PASS / 0 FAIL · Playwright 390×844/844×390/1280×900 · 비로그인 GET 24/24 HTTP 200',
+  '🚀 2026-12-25 v12.5 — **최종 통합 배포** — ① 📱 **APK v12.5.2** (`PaperMC_Remote_v12.5.2.apk` **9,680,748 B** `461ccf5b…9942` · versionCode 6 / versionName 12.5.2 · 같은 v2 서명 `8c71b9fb…654b9` · 명령어 자연어→자바 커맨드 자동 생성 · 테스트 349/349) + 소스 ZIP(`papermc-remote-android-v12.5.2.zip` **293,916 B** `99f54ab5…81c6`) ② 🧱 **커맨드 블록 자동 생성기 카드**(`CommandBlockGeneratorCard` · ON/OFF 토글 · 예시 칩 6개 · 🤖 AI 생성·다듬기 · Google 검색 폴백·검색 결과에서 커맨드 추출 · 위험 명령 경고 · Floodgate `.닉네임`) + 서버 소음 도움말(기본 접힘 · **딱 2항목**: 팬 소리 · 콘솔 로그 도배 · `gamerule` 없음) ③ 🧪 **모드 변환기 v2 사전 판별**(`ModPrecheckSummaryNote` · SUPPORTED / PARTIAL_BEST_EFFORT / UNSUPPORTED_SKIP · 5단계 파이프라인 · `--resume`) ④ PC `server-pack/` **87개 파일**(`command_assistant.py` · `command_block_ai.bat` 추가 · `mod_converter.py` v2) ⑤ ZIP 5종 재포장(PC **2,253,654 B** `a01719b9…6591` · Linux **2,245,248 B** `7b8cbd93…6c8f` 70개 · server-pack **2,256,442 B** `e413d5df…b86f` · Extras **11,761,025 B** `f91893ae…89df` 81개 · Remote Standalone **10,122,596 B** `486bba94…47ef`) ⑥ Release `v12.5` 자산 22 → **24개**(기존 `v12.3` 18자산 무변경) ⑦ 🛠️ **리눅스·윈도우 감사 수정 H-1~H-4 · M-1~M-4**(`safe_updater.py` `command_assistant.py`·`velocity_dual_server/*` 허용·비밀값 보호·신규 파일 권한 0644/0755 · Linux `command_block_ai.sh` 래퍼 · `LINUX_QUICKSTART.txt` 「🔇 서버가 시끄울 때?」 2항목 · `adaptive_tuner.py` 로컬 LLM 자동 감지·base_url 검증 · `mod_converter.py`·`adaptive_tuner.py` 리다이렉트 헤더 유출 차단 · `command_assistant.py` `밤→낮`/`낮→밤` 인식) · `verify_linux_pack.py` 389 PASS / 0 FAIL · AI 감사 77/77 · `tsc` 0 · `vite build` 성공 · Playwright 390×844/844×390/1280×900 · 비로그인 GET 24/24 HTTP 200',
   '⚔️ 2026-12-24 v12.5 — **선택(옵셔널) CrossPlayPack v1.0.0** — 모드 없이 PC(Java)+모바일(Bedrock) 공통 기능 6종(커스텀 무기 3종 · 이동/TPA · 경제/상점 · 모바일 `/menu` · 일일 퀘스트 · 미니 보스)을 더하는 단독 Paper 1.21.1 플러그인(`CrossPlayPackPlugin-1.0.0.jar` **118,687 B** `33c305ce…fe6d`) + 베드락 리소스팩(`CrossPlayPack_Bedrock.mcpack` **5,550 B** `ad81976b…dcdd`) + 소스 ZIP(**80,361 B** `67923ced…f880`) + 설치·터치 호환 설명서(`crossplaypack_readme_ko.txt` **24,304 B** `aad4e0c0…8a76`). 기능 6종은 전부 선택식 ON/OFF(`config.yml` `features:` · OP `/cpp toggle <기능> on|off` · `/cpp features` · 기본 전부 ON) · 모바일 터치 우선(단일 탭 상점 `[구매]`/`[판매]` 탭 전환 · `/cpp use` 스킬 폴백 · `/tpa` 무인자 친구 선택 · Floodgate `.닉네임` 접두사 무시 매칭) · Geyser custom item 매핑은 선택(없어도 기본 외형으로 동작) · 실제 인게임 플레이는 미확인. 웹 다운로드 카드에 **선택(옵셔널)** 섹션 + `CrossPlayPack v1.0.0 기능 6종 ON/OFF · 모바일 터치 호환 안내 보기` 기본 접힘 토글 · Release `v12.5` 자산 18 → **22개**(기존 `v12.3` 18자산 보존)',
   '⚖️ 2026-12-24 v12.5 — 웹·.bat·설명서에 「모드 vs 모바일(베드락): 되는 것 / 안 되는 것」 명시 — 공용 접이식 버튼 `모드 vs 모바일(베드락): 되는 것 / 안 되는 것 보기`(기본 접힘 · 44px+ · `aria-expanded`)를 「🧩 모드+플러그인」 탭과 `서버 빌더` 하단에 배치 · O(서버 플러그인 · 커스텀 텍스처/효과 · Floodgate Form · 순정 PaperMC+Geyser/Floodgate) / X(클라이언트 전용 Java 모드 · 남의 `.jar` 자동 재빌드) / 추천(모드 없이 `PaperMC 단독`) · `.bat` 배너 `[INFO]`/`[LIMIT]`/`[TIP]` 3줄(ASCII+CRLF) · `1순위 설명서.txt` [12] · `3줄_빠른시작.txt` 2줄 · ZIP 4종 재포장(PC 2,194,261 B · Linux 2,181,924 B · server-pack 2,197,049 B · Extras 11,583,659 B) · Release `v12.5` 5자산 교체(18개 유지 · `v12.3` 보존)',
   '🧩 2026-12-24 v12.5 — 「모드+플러그인」 전용 탭(기본 Velocity 2서버 · 서버 빌더와 같은 상태 공유) · ⭐ 가장 추천 풀 패키지 배지 · 전체 v12.5 버전 통일 · APK v12.5(versionCode 4 · 9,566,052 B `d369970d…6e20` · 214/214) — 상단 탭 10개(`X / 10`) · `모드+플러그인` 탭에서 엔진(Velocity 2서버 기본 / PaperMC 단독 / NeoForge 26.3 단독) · RAM 프로필 빠른 선택(자동 감지 / 16GB 게임 병행 / 16GB 서버 전용 / 저사양 / 고사양) · MC 버전과 ViaProxy 자동 브리지 상태 · 포트·명령어(25565 TCP · 19132 TCP+UDP · 127.0.0.1:25566/25567 · `/server mods` ↔ `/server lobby`) · Windows/Linux 빠른 다운로드 · `자세한 설명 보기` 기본 접힘(44px+ · 390px 넘침 0) · 엔진 상태는 `engineStore` 로 `서버 빌더` 엔진 카드와 즉시 공유 · 다운로드 모달·다운로드 카드·모드+플러그인 탭·안내 카드에 **⭐ 가장 추천** 배지 · Release `v12.5` 자산 18개(기존 `v12.3` Release 보존)',
@@ -617,7 +618,7 @@ export const RELEASE_HIGHLIGHTS: string[] = [
   '🧩 CrossPlay_Extras_v12.5.zip (11.0 MB · 77개 파일 · 2026-12-23 최종 통합 갱신) — 기본 서버 팩은 빼고 딸깍 1클릭(0_여기만_누르세요_서버시작.bat 등) · 최신 대시보드 · 모바일 리모컨 앱(APK) · 모드 변환기 플러그인(JAR) · 오라클 연동 · 세부 설명.txt · bat_실행방법.txt · sandbox_builder 로컬 빌드 러너만 모은 부가 기능 ZIP. 통합 패키지와 겹치는 65개 파일 바이트 동일. 웹 앱에서 맞춤 설정 ZIP을 받은 뒤 안내 모달 2단계에서 바로 받을 수 있습니다',
   '📄 PC 패키지 v12.5 갱신 — 83개 파일(서버팩 45 + 딸깍 3 bat · 3줄_빠른시작.txt · tools/oneclick_ctl.ps1 · 세부 설명.txt · bat_실행방법.txt) = server-pack/ 과 바이트 동일 · 설명서 1순위 설명서.txt(총괄 길잡이) + 세부 설명.txt(4,961줄 백과사전) + bat_실행방법.txt + 주제별 정리.html(브라우저 상세 매뉴얼) · 🆕 Terracotta/NetherNet 전수 패치(bedrock.transport: nethernet · firewall.bat TCP 19132 · error_advisor InitialConnection 149/83/13/122 진단)',
   '🧩 mod_converter.py v12.5 — Zip-bomb 방어(15,000 엔트리·단일 64MB·누적 256MB·압축률 100x) · 경로 탈출 차단 · quilt.mod.json / 멀티라인 TOML / blockstates / 레시피 7종 · Geyser v2 식별자 정규화 · 손상·0바이트 자산 제외 (165/165 + 교차 패리티 112/112)',
-  '📱 PaperMC_Remote_v12.5.1.apk (v12.5.1 · versionCode 5 · 9,647,980 B · `d8adacca…f944a` · 341/341 · 커맨드 블록 자동 생성 카드 · 서버 소음 도움말) — 이전 v12.5 APK `9,566,052 B d369970d…6e20` 도 Release 에 보존 — 게임 접속 앱이 아닌 선택용 원격 관리 앱 · 🆕 5탭(대시보드/알림/로그/튜너/AI 제어) · 🆕 3단계 스마트 적응형 자동 조절(튜너 탭 · rule/hybrid/ai_delegate · 가드레일 10키 · 드라이런/적용/1-click 롤백) · 🆕 AI 제어 탭(튜너와 상태 공유 · [API / 로컬 LLM 연동] 버튼 + 상태 알약 · 로컬/클라우드 프리셋) · 알림 탭(서버/포트/백업/로그 오류 자동 기록 · 배지 · 필터 · 100건) · 연결된 AI/LLM 오류 자동 진단(7종 · 오류 로그 40줄 · 원인+해결 단계 · 마스킹) · 지수 백오프 재시도 · 배터리 보호 · InFlightGuard · 48dp 터치 타겟 · WCAG 대비',
+  '📱 PaperMC_Remote_v12.5.2.apk (v12.5.2 · versionCode 6 · 9,680,748 B · `461ccf5b…9942` · 349/349 · 커맨드 블록 자동 생성 카드 · 서버 소음 도움말) — 이전 v12.5 APK `9,566,052 B d369970d…6e20` 도 Release 에 보존 — 게임 접속 앱이 아닌 선택용 원격 관리 앱 · 🆕 5탭(대시보드/알림/로그/튜너/AI 제어) · 🆕 3단계 스마트 적응형 자동 조절(튜너 탭 · rule/hybrid/ai_delegate · 가드레일 10키 · 드라이런/적용/1-click 롤백) · 🆕 AI 제어 탭(튜너와 상태 공유 · [API / 로컬 LLM 연동] 버튼 + 상태 알약 · 로컬/클라우드 프리셋) · 알림 탭(서버/포트/백업/로그 오류 자동 기록 · 배지 · 필터 · 100건) · 연결된 AI/LLM 오류 자동 진단(7종 · 오류 로그 40줄 · 원인+해결 단계 · 마스킹) · 지수 백오프 재시도 · 배터리 보호 · InFlightGuard · 48dp 터치 타겟 · WCAG 대비',
   '🔥 로컬 LLM 진짜 no-cap — ollama/lmstudio/로컬 OpenAI 호환 + 예산 auto(unlimited)에서 출력 토큰 상한(max_tokens) 생략(Ollama 네이티브 options.num_predict=-1) · 프롬프트 12,000자 절단 해제 · --ai-max-retries 0/--max-rounds 0(오류가 바뀌면 계속, 같은 오류 3회 연속이면 STALLED_IDENTICAL_ERROR 안전 중단) · HTTP 400 컨텍스트 초과는 CONTEXT_LIMIT_EXCEEDED 로 정직 실패 · 유료 API 는 유한 상한 유지',
   '🛡️ 보안 점검 — Rust zip 9.10.0 · apps/desktop electron 45.8.2 + overrides · 로컬/OSV 취약점 0건 · Rust 브리지 3종 & Desktop Setup EXE Actions 빌드 성공',
   '🌐 GitHub Pages 라이브 — https://khk229241-art.github.io/crossplay-forge/ 에서 웹 앱과 빠른 시작 페이지를 바로 사용할 수 있습니다',

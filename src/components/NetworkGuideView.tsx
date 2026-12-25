@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, Copy, Globe, Router, Wifi } from 'lucide-react';
 import type { NetworkMode, ServerConfig } from '../types/server';
 import { copyTextToClipboard } from '../utils/clipboard';
+import { NetworkSetupStepsGuide } from './NetworkSetupStepsGuide';
 
 interface NetworkGuideViewProps {
   config: ServerConfig;
@@ -77,6 +78,9 @@ export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: Networ
           포트 열림 실시간 테스트하기
         </button>
       </section>
+
+      {/* 🛠️ 원클릭 네트워크 자동 설정 — 단계별 펼침 가이드 (기본 접힘) */}
+      <NetworkSetupStepsGuide testId="network-steps-guide" />
 
       {/* Mode Selector */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
