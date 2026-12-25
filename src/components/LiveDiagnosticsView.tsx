@@ -62,7 +62,7 @@ export function LiveDiagnosticsView({ config }: LiveDiagnosticsViewProps) {
           <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 sm:mt-0" aria-hidden="true" />
           실시간 Java TCP 핸드셰이크 · Bedrock UDP(NetherNet) 핑 검사
         </p>
-        <h1 className="font-display text-[28px] font-bold leading-[1.14] tracking-[-0.035em] text-slate-900 sm:text-4xl lg:text-[40px]">
+        <h1 className="font-display text-[28px] font-bold leading-[1.14] tracking-[-0.025em] text-slate-900 sm:text-4xl lg:text-[40px]">
           PC · 모바일 서버 접속 가능 여부 실시간 진단
         </h1>
         <p className="max-w-xl text-sm leading-7 text-slate-600 sm:text-[15px]">

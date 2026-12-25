@@ -244,7 +244,7 @@ export function HelpMenuDrawer({ open, onClose }: HelpMenuDrawerProps) {
                   {c.label}
                   <span
                     className={`text-[10px] tabular-nums ${
-                      active ? 'text-emerald-100' : 'text-slate-500'
+                      active ? 'text-white' : 'text-slate-500'
                     }`}
                   >
                     {count}

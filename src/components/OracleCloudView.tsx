@@ -122,7 +122,7 @@ export function OracleCloudView() {
             <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500 sm:mt-0" aria-hidden="true" />
             ☁️ Always Free · PC를 꺼도 24시간 서버 · 선택 기능
           </p>
-          <h1 className="font-display text-[28px] font-bold leading-[1.14] tracking-[-0.035em] text-slate-900 sm:text-4xl lg:text-[40px]">
+          <h1 className="font-display text-[28px] font-bold leading-[1.14] tracking-[-0.025em] text-slate-900 sm:text-4xl lg:text-[40px]">
             ☁️ 오라클 클라우드 24시간 무료 서버
           </h1>
           <p className="max-w-xl text-sm leading-7 text-slate-600 sm:text-[15px]">

@@ -161,7 +161,7 @@ export function TopBar({ activeTab, onTabChange, onDownloadClick, onHelpClick, i
           >
             <span
               aria-hidden="true"
-              className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px] bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-[0_1px_2px_rgba(4,120,87,0.4),inset_0_1px_0_rgba(255,255,255,0.18)] transition-transform duration-150 group-hover:scale-[1.03] sm:h-8 sm:w-8 sm:rounded-[10px]"
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px] bg-gradient-to-br from-[#0A84FF] to-[#0071E3] text-white shadow-[0_1px_2px_rgba(0,113,227,0.35),inset_0_1px_0_rgba(255,255,255,0.18)] transition-transform duration-150 group-hover:scale-[1.03] sm:h-8 sm:w-8 sm:rounded-[10px]"
             >
               <Boxes className="h-4 w-4 sm:h-[17px] sm:w-[17px]" strokeWidth={2.2} />
             </span>

@@ -202,7 +202,7 @@ export function AiControlCenterTab({
           <ConnectionStatusPill state={state} testId="cc-header-status-pill" />
         </div>
 
-        <h1 className="mt-2.5 font-display text-xl font-bold tracking-[-0.02em] text-slate-900 sm:text-2xl">
+        <h1 className="mt-2.5 font-display text-xl font-bold tracking-[-0.025em] text-slate-900 sm:text-2xl">
           🤖 AI 제어판
         </h1>
         <p className="mt-1.5 max-w-3xl break-keep text-[12.5px] leading-relaxed text-slate-700 sm:text-[13.5px]">

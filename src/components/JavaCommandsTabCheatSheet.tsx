@@ -184,7 +184,7 @@ export function JavaCommandsTabCheatSheet() {
                   }}
                   className={`inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg px-2.5 text-[11.5px] font-semibold transition-colors sm:flex-none ${
                     commandTarget === 'console'
-                      ? 'bg-emerald-700 text-white shadow-[0_1px_2px_rgba(4,120,87,0.35)]'
+                      ? 'bg-emerald-700 text-white shadow-[0_1px_2px_rgba(0,113,227,0.30)]'
                       : 'text-slate-600 hover:bg-slate-50'
                   }`}
                 >
@@ -200,7 +200,7 @@ export function JavaCommandsTabCheatSheet() {
                   }}
                   className={`inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg px-2.5 text-[11.5px] font-semibold transition-colors sm:flex-none ${
                     commandTarget === 'chat'
-                      ? 'bg-emerald-700 text-white shadow-[0_1px_2px_rgba(4,120,87,0.35)]'
+                      ? 'bg-emerald-700 text-white shadow-[0_1px_2px_rgba(0,113,227,0.30)]'
                       : 'text-slate-600 hover:bg-slate-50'
                   }`}
                 >

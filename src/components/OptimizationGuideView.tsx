@@ -97,7 +97,7 @@ export function OptimizationGuideView({
             <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 sm:mt-0" aria-hidden="true" />
             20 TPS 고정 · 모바일 터치 반응속도 극대화 · 24시간 PC 저전력 가이드
           </p>
-          <h1 className="font-display text-[28px] font-bold leading-[1.14] tracking-[-0.035em] text-slate-900 sm:text-4xl lg:text-[40px]">
+          <h1 className="font-display text-[28px] font-bold leading-[1.14] tracking-[-0.025em] text-slate-900 sm:text-4xl lg:text-[40px]">
             서버 안정화 · 최적화 · 전력소비 절감 · 딜레이 최소화 설명서
           </h1>
           <p className="max-w-xl text-sm leading-7 text-slate-600 sm:text-[15px]">
@@ -140,7 +140,7 @@ export function OptimizationGuideView({
                 aria-pressed={active}
                 className={`rounded-2xl border p-4 text-left transition-all cursor-pointer ${
                   active
-                    ? 'border-emerald-500/70 bg-emerald-50/50 shadow-[0_0_0_3px_rgba(5,150,105,0.08)]'
+                    ? 'border-emerald-500/70 bg-emerald-50/50 shadow-[0_0_0_3px_rgba(0,113,227,0.10)]'
                     : 'border-hairline bg-white shadow-card hover:border-slate-300'
                 }`}
               >
@@ -423,7 +423,7 @@ export function OptimizationGuideView({
               <div className="divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-[#0F172A] font-mono text-xs text-slate-200">
                 {chunkyGuide.commands.map((cmd, idx) => (
                   <div key={idx} className="flex items-center justify-between p-3">
-                    <span className={cmd.startsWith('#') ? 'text-slate-500' : 'text-emerald-400'}>
+                    <span className={cmd.startsWith('#') ? 'text-slate-400' : 'text-emerald-400'}>
                       {cmd}
                     </span>
                     {!cmd.startsWith('#') && (

@@ -739,7 +739,7 @@ export function ReleaseDownload() {
           <dl className="mt-3 grid grid-cols-1 gap-2 text-xs">
             {RELEASE_PORTS.map((item) => (
               <div key={item.port} className="flex items-center justify-between gap-3">
-                <dt className="min-w-0 truncate text-slate-600">
+                <dt className="min-w-0 break-keep text-slate-600">
                   <span className="font-mono font-semibold tabular-nums text-slate-900">
                     {item.port}
                   </span>{' '}

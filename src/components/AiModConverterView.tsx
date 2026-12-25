@@ -422,7 +422,7 @@ export function AiModConverterView() {
                   onClick={() => setEnv(id)}
                   className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-3.5 text-[13px] transition-colors ${
                     env === id
-                      ? 'bg-emerald-700 font-semibold text-white shadow-[0_1px_2px_rgba(4,120,87,0.35)]'
+                      ? 'bg-emerald-700 font-semibold text-white shadow-[0_1px_2px_rgba(0,113,227,0.30)]'
                       : 'border border-hairline bg-white font-medium text-slate-600 hover:bg-slate-50'
                   }`}
                 >
@@ -445,7 +445,7 @@ export function AiModConverterView() {
                   onClick={() => setMode(m.id)}
                   className={`min-w-0 cursor-pointer rounded-xl border px-3 py-2.5 text-left transition-colors ${
                     mode === m.id
-                      ? 'border-emerald-600 bg-emerald-50 shadow-[0_0_0_1px_rgba(4,120,87,0.25)]'
+                      ? 'border-emerald-600 bg-emerald-50 shadow-[0_0_0_1px_rgba(0,113,227,0.22)]'
                       : 'border-hairline bg-white hover:bg-slate-50'
                   }`}
                 >

@@ -152,7 +152,7 @@ export function NeoForgeVelocityCard({
               onClick={() => selectEngine(opt.id)}
               className={`flex min-h-[56px] w-full cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-all active:translate-y-px ${
                 selected
-                  ? 'border-emerald-500/70 bg-emerald-50/60 shadow-[0_0_0_3px_rgba(5,150,105,0.08)]'
+                  ? 'border-emerald-500/70 bg-emerald-50/60 shadow-[0_0_0_3px_rgba(0,113,227,0.10)]'
                   : 'border-hairline bg-white hover:border-slate-300 hover:bg-slate-50/50'
               }`}
             >

@@ -193,7 +193,7 @@ export function AdaptiveModePanel({
             </span>
             <ConnectionStatusPill state={state} testId="adaptive-header-status" />
           </div>
-          <h1 className="mt-2.5 font-display text-xl font-bold tracking-[-0.02em] text-slate-900 sm:text-2xl">
+          <h1 className="mt-2.5 font-display text-xl font-bold tracking-[-0.025em] text-slate-900 sm:text-2xl">
             스마트 적응형 자동 조절
           </h1>
           <p className="mt-1.5 break-keep text-[12.5px] leading-relaxed text-slate-700 sm:text-[13.5px]">

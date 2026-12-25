@@ -205,7 +205,7 @@ export function ServerBuilderView({
             <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 sm:mt-0" aria-hidden="true" />
             PC 자바 서버 · 모바일 베드락 통합 엔진 · 원클릭 설치 팩
           </p>
-          <h1 className="font-display text-[28px] font-bold leading-[1.14] tracking-[-0.035em] text-slate-900 sm:text-4xl lg:text-[40px]">
+          <h1 className="font-display text-[28px] font-bold leading-[1.14] tracking-[-0.025em] text-slate-900 sm:text-4xl lg:text-[40px]">
             컴퓨터 서버에 모바일 마크까지 바로 연결하기
           </h1>
           <p className="max-w-xl text-sm leading-7 text-slate-600 sm:text-[15px]">
@@ -697,7 +697,7 @@ export function ServerBuilderView({
                 onClick={() => onChange((prev) => ({ ...prev, authMode: 'floodgate' }))}
                 className={`cursor-pointer rounded-2xl border p-4 text-left transition-all ${
                   config.authMode === 'floodgate'
-                    ? 'border-emerald-500/70 bg-emerald-50/50 shadow-[0_0_0_3px_rgba(5,150,105,0.08)]'
+                    ? 'border-emerald-500/70 bg-emerald-50/50 shadow-[0_0_0_3px_rgba(0,113,227,0.10)]'
                     : 'border-hairline bg-white hover:border-slate-300 hover:bg-slate-50/40'
                 }`}
               >
@@ -729,7 +729,7 @@ export function ServerBuilderView({
                 onClick={() => onChange((prev) => ({ ...prev, authMode: 'offline' }))}
                 className={`cursor-pointer rounded-2xl border p-4 text-left transition-all ${
                   config.authMode === 'offline'
-                    ? 'border-emerald-500/70 bg-emerald-50/50 shadow-[0_0_0_3px_rgba(5,150,105,0.08)]'
+                    ? 'border-emerald-500/70 bg-emerald-50/50 shadow-[0_0_0_3px_rgba(0,113,227,0.10)]'
                     : 'border-hairline bg-white hover:border-slate-300 hover:bg-slate-50/40'
                 }`}
               >
@@ -1147,7 +1147,7 @@ export function ServerBuilderView({
                   <Download className="h-4 w-4 shrink-0" />
                   <span className="flex min-w-0 flex-col leading-tight">
                     <span className="text-[13.5px] font-semibold">② 설정 맞춤 (맞춤 ZIP)</span>
-                    <span className="text-[10.5px] font-medium text-emerald-50/95">
+                    <span className="text-[10.5px] font-medium text-white">
                       ✓ 현재 폼 설정 반영됨 · 빠른 설치 팩 (.zip)
                     </span>
                   </span>

@@ -89,7 +89,7 @@ export function ServerUpgraderView({ onApplyUpgradeToBuilder }: ServerUpgraderVi
             <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 sm:mt-0" aria-hidden="true" />
             기존 PC 서버 · 기존 Geyser 설정 자동 진단 및 크로스플레이 업그레이드
           </p>
-          <h1 className="font-display text-[28px] font-bold leading-[1.14] tracking-[-0.035em] text-slate-900 sm:text-4xl lg:text-[40px]">
+          <h1 className="font-display text-[28px] font-bold leading-[1.14] tracking-[-0.025em] text-slate-900 sm:text-4xl lg:text-[40px]">
             이미 열어둔 마크 서버를 가져와 모바일 지원 및 업그레이드
           </h1>
           <p className="max-w-xl text-sm leading-7 text-slate-600 sm:text-[15px]">

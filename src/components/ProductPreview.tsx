@@ -166,7 +166,7 @@ export function ProductPreview() {
                   onKeyDown={(event) => handleTabKeyDown(event, pane.key)}
                   className={`inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg border px-3 text-xs font-bold leading-tight transition-colors cursor-pointer sm:min-h-0 sm:py-1.5 ${
                     isActive
-                      ? 'border-emerald-400/60 bg-emerald-400/10 text-emerald-300 shadow-[inset_0_-2px_0_#34d399]'
+                      ? 'border-emerald-400/60 bg-emerald-400/10 text-emerald-300 shadow-[inset_0_-2px_0_#4e9bf5]'
                       : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-emerald-400/50 hover:text-white'
                   }`}
                 >
@@ -190,13 +190,13 @@ export function ProductPreview() {
         {/* 주소창 */}
         <div className="flex items-center gap-2 border-b border-white/[0.08] bg-[#0F172A] px-3 py-2">
           <span
-            className="shrink-0 select-none text-[11px] tracking-[2px] text-slate-500"
+            className="shrink-0 select-none text-[11px] tracking-[2px] text-slate-400"
             aria-hidden="true"
           >
             ◀ ▶ ⟳
           </span>
           <span
-            className="min-w-0 flex-1 truncate rounded-full border border-white/[0.08] bg-white/[0.05] px-3.5 py-1.5 text-left font-mono text-xs text-slate-300"
+            className="min-w-0 flex-1 break-words rounded-full border border-white/[0.08] bg-white/[0.05] px-3.5 py-1.5 text-left font-mono text-xs leading-snug text-slate-300"
             title="현재 미리보기 주소"
           >
             🔒 {activePane.url}

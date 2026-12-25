@@ -210,7 +210,7 @@ export function DownloadFlowModal({
             aria-current={step === 1 ? 'step' : undefined}
             className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 ${
               step === 1
-                ? 'bg-emerald-700 text-white shadow-[0_1px_2px_rgba(4,120,87,0.35)]'
+                ? 'bg-emerald-700 text-white shadow-[0_1px_2px_rgba(0,113,227,0.30)]'
                 : 'border border-emerald-200 bg-emerald-50 text-emerald-800'
             }`}
           >
@@ -222,7 +222,7 @@ export function DownloadFlowModal({
             aria-current={step === 2 ? 'step' : undefined}
             className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 ${
               step === 2
-                ? 'bg-emerald-700 text-white shadow-[0_1px_2px_rgba(4,120,87,0.35)]'
+                ? 'bg-emerald-700 text-white shadow-[0_1px_2px_rgba(0,113,227,0.30)]'
                 : 'border border-hairline bg-slate-50 text-slate-500'
             }`}
           >

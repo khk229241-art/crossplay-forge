@@ -63,7 +63,7 @@ export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: Networ
             <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 sm:mt-0" aria-hidden="true" />
             TCP {config.javaPort} (PC) · UDP+TCP {config.bedrockPort} (모바일 NetherNet) 네트워크 개방 가이드
           </p>
-          <h1 className="font-display text-[28px] font-bold leading-[1.14] tracking-[-0.035em] text-slate-900 sm:text-4xl lg:text-[40px]">
+          <h1 className="font-display text-[28px] font-bold leading-[1.14] tracking-[-0.025em] text-slate-900 sm:text-4xl lg:text-[40px]">
             외부에서 모바일 친구가 내 컴퓨터로 들어오게 연결하기
           </h1>
           <p className="max-w-xl text-sm leading-7 text-slate-600 sm:text-[15px]">
@@ -95,7 +95,7 @@ export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: Networ
               aria-pressed={active}
               className={`rounded-2xl border p-5 text-left transition-all cursor-pointer ${
                 active
-                  ? 'border-emerald-500/70 bg-emerald-50/50 shadow-[0_0_0_3px_rgba(5,150,105,0.08)]'
+                  ? 'border-emerald-500/70 bg-emerald-50/50 shadow-[0_0_0_3px_rgba(0,113,227,0.10)]'
                   : 'border-hairline bg-white shadow-card hover:border-slate-300 hover:bg-slate-50/40'
               }`}
             >
@@ -202,7 +202,7 @@ export function NetworkGuideView({ config, onChange, onGoToDiagnostics }: Networ
 
           <div className="overflow-hidden rounded-xl border border-white/[0.06] bg-[#0F172A] p-4 shadow-terminal">
             <div className="flex items-center justify-between gap-4 mb-2">
-              <span className="flex items-center gap-2 text-[11px] font-medium text-slate-500"><i className="block h-2 w-2 rounded-full bg-[#28c840]" aria-hidden="true" />Windows PowerShell (관리자 권한 실행)</span>
+              <span className="flex items-center gap-2 text-[11px] font-medium text-slate-400"><i className="block h-2 w-2 rounded-full bg-[#28c840]" aria-hidden="true" />Windows PowerShell (관리자 권한 실행)</span>
               <button
                 type="button"
                 onClick={copyCommand}
